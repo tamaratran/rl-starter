@@ -1,0 +1,6 @@
+{
+  "world": "grocery",
+  "task": "visual.json",
+  "practice_attempts": 3,
+  "held_out": {"case": "card-basket", "seed": 2}
+}

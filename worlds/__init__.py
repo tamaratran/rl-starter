@@ -5,3 +5,4 @@ from gymnasium.envs.registration import register
 register(id="Whim/Shop-v0", entry_point="worlds.shop:Shop", max_episode_steps=16)
 register(id="Whim/Marble-v0", entry_point="worlds.marble:Marble", max_episode_steps=160)
 register(id="Whim/Dockyard-v0", entry_point="truckpark.env:DockyardEnv")
+register(id="Whim/GroceryCheckout-v0", entry_point="worlds.grocery:GroceryCheckout")

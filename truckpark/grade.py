@@ -8,18 +8,25 @@ from .env import DockyardEnv
 from .tool import drive
 
 
-def grade(attempt):
+def replay(attempt):
     env = DockyardEnv()
-    _, info = env.reset(seed=attempt["seed"], options={"case": attempt["case"]})
+    frame, info = env.reset(seed=attempt["seed"], options={"case": attempt["case"]})
     for command in attempt["actions"]:
         if env.done:
             break
-        _, _, _, _, info = drive(env, **command)
-    return {
+        frame, _, _, _, info = drive(env, **command)
+    reason = info["reason"] if env.done else "incomplete"
+    if not env.done and info["calls"] == attempt.get("task", {}).get("max_drives"):
+        reason = "call limit"
+    return frame, {
         **info,
         "score": int(info["success"]),
-        "reason": info["reason"] if env.done else "incomplete",
+        "reason": reason,
     }
+
+
+def grade(attempt):
+    return replay(attempt)[1]
 
 
 if __name__ == "__main__":

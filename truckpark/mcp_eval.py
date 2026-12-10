@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ImageContent, TextContent
@@ -18,7 +18,7 @@ class Task(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
     prompt: str
-    case: str
+    case: Literal["straight", "angle", "pullup"]
     seed: int = Field(ge=0)
     max_drives: int = Field(gt=0)
     tools: list[str]
