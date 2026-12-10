@@ -1,0 +1,34 @@
+{
+  "model": "claude-sonnet-4-6",
+  "case": "angle",
+  "seed": 42,
+  "actions": [
+    {
+      "steer_deg": 0,
+      "speed_mps": 2,
+      "seconds": 1.5
+    },
+    {
+      "steer_deg": -8,
+      "speed_mps": 2,
+      "seconds": 1.5
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": 2,
+      "seconds": 1.5
+    },
+    {
+      "steer_deg": 5,
+      "speed_mps": 2,
+      "seconds": 1.5
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": 2,
+      "seconds": 1.5
+    }
+  ],
+  "reason": "yard boundary",
+  "score": 0
+}
