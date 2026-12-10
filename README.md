@@ -35,7 +35,30 @@ uv run --extra dockyard --extra vision python -m truckpark.agent --case angle --
 uv run --extra dockyard python -m truckpark.grade attempt.json
 ```
 
-To run all tests, use `uv run --extra dockyard --with pytest --with httpx python -m pytest -q`.
+### Evaluate an agent through MCP
+
+The visual driving eval runs a whole agent against a fresh simulator with two MCP tools. `observe()` returns the initial PNG and `drive(...)` returns the next PNG. The simulator owns the clock and records the actions. Parking, collision, a simulator limit, or the configured drive budget ends the attempt. The terminal image includes a short end-of-episode message.
+
+With Claude Code 2.1.248 or later on PATH and `ANTHROPIC_API_KEY` set, run:
+
+```sh
+uv run --extra agent-eval python evals/dockyard/run_claude_code.py --model claude-sonnet-4-6 --output claude-attempt.json
+```
+
+The launcher reads the prompt, case, seed, drive budget, MCP tools and Claude Code built-ins from `evals/dockyard/visual.json`. For this profile it starts Claude Code in a fresh directory with built-in tools disabled and only Dockyard configured as an MCP server. Each trace records the task settings, harness version, model and executed drives. The launcher replays the trace and prints the independent grade.
+
+**Other MCP clients, including Codex**, can launch the same server over stdio. Install it once from the repository with `uv sync --extra agent-eval`. For example, a Codex configuration can point to this interpreter and a fresh host-side output path:
+
+```toml
+[mcp_servers.dockyard]
+command = "/absolute/path/to/rl-starter/.venv/bin/python"
+args = ["-m", "truckpark.mcp_eval", "--task", "/absolute/path/to/rl-starter/evals/dockyard/visual.json", "--output", "/absolute/path/to/new-attempt.json", "--agent", "codex-cli-VERSION", "--model", "MODEL-ID"]
+enabled_tools = ["observe", "drive"]
+```
+
+Give the Codex session the prompt from that same task file, select the named model, and independently grade its trace with `uv run --extra agent-eval python -m truckpark.grade /absolute/path/to/new-attempt.json`. The MCP allowlist controls that server's tools. For comparable image-only scores, the harness owner must also restrict the client's other tools and isolate the agent from the simulator source, reference actions and trace. The supplied Claude Code launcher configures the visual profile automatically. The Codex example configures the MCP connection only.
+
+To run all tests, use `uv run --extra dockyard --extra agent-eval --with pytest --with httpx python -m pytest -q`.
 
 ## Shop and Marble
 
