@@ -59,6 +59,13 @@ function monitors(playing) {
   el("camera").hidden = el("live").hidden = playing;
   el("playback").hidden = movie.hidden = !playing;
 }
+function syncPlayingTake() {
+  if (!replay || reference.paused || reference.seeking || movie.paused || movie.seeking || movie.readyState < 2) return;
+  // The simulation renders at 8 fps. Correct differences larger than one frame.
+  if (Math.abs(reference.currentTime - movie.currentTime) > 1 / 8) movie.currentTime = reference.currentTime;
+}
+reference.addEventListener("timeupdate", syncPlayingTake);
+movie.addEventListener("playing", syncPlayingTake);
 async function startBoth() {
   reference.pause(); movie.pause();
   seek(reference, 0); seek(movie, 0);
