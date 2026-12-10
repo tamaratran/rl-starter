@@ -1,0 +1,9 @@
+{
+  "id": "camera-dance-v1",
+  "prompt": "You film six consecutive shots of a dance. Match the lead dancer’s position and size in the original reference throughout every shot. Observe shows the original on the left and your live viewfinder on the right. Reference lets you inspect any shot in time order. Pan moves the camera right across the six dancers, tilt moves it down, and zoom magnifies. Preview settings with viewfinder, then record each shot with your chosen pan, tilt, and zoom. Use only the camera tools.",
+  "case": "studio",
+  "seed": 42,
+  "tool_turns": 48,
+  "tools": ["observe", "reference", "viewfinder", "record"],
+  "claude_code_builtin_tools": []
+}

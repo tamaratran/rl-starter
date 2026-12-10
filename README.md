@@ -2,6 +2,18 @@
 
 Build several worlds and play them through one Gymnasium interface. Each world defines what the player can observe and do. Each task defines what earns a reward.
 
+## Browse the environments
+
+Run `uv run --extra players worlds-serve` and open http://127.0.0.1:8000. Each browser simulation has a direct link on the same server.
+
+| Environment folder | Player | Objective |
+|---|---|---|
+| [Dockyard](truckpark/) | [/dockyard/](http://127.0.0.1:8000/dockyard/) | Reverse and park without a collision. |
+| [Grocery checkout](worlds/grocery/) | [/grocery/](http://127.0.0.1:8000/grocery/) | Identify all eligible lines and join the fastest. Play manually or replay the two recorded Claude decisions. |
+| [Cameraman](worlds/cameraman/) | [/cameraman/](http://127.0.0.1:8000/cameraman/) | Film six simulated dancers to match the framing in a reference video. Compare both videos and download your take. |
+| [Shop](worlds/shop/) | Command line | Compare, buy or cancel a kettle order. |
+| [Marble](worlds/marble/) | Command line | Settle a marble on the target. |
+
 ## Run it
 
 Use Python 3.10+ and uv.

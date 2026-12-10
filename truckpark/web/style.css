@@ -74,6 +74,11 @@ button:disabled, select:disabled, input:disabled { opacity: .45; cursor: default
 #play { min-width: 74px; }
 #case { max-width: 100%; }
 #controls-toggle { margin-left: auto; }
+#directory { color: var(--muted); font-size: 13px; }
+@media (max-width: 490px) {
+  .transport:has(#directory:not([hidden])) { flex-wrap: wrap; }
+  #directory { width: 100%; }
+}
 #controls-toggle::after { content: "⌄"; display: inline-block; margin-left: 7px; }
 #controls-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
 #outcome { display: flex; align-items: center; gap: 12px; color: var(--accent); }

@@ -1,0 +1,21 @@
+# Cameraman
+
+Film the lead dancer through the six cuts in the [original video](https://x.com/jarvis_best/status/2129210828679512226). Open **Cameraman** in the environment directory. **Watch matched take** plays the original alongside a scripted reconstruction. To film your own, adjust pan, tilt and zoom, then choose **Record shot** six times. The player encodes your actions as a downloadable silent MP4.
+
+## Scene and score
+
+The source is a 19.3-second portrait clip with six lead performers. The simulation samples it at 8 fps. Each of the 155 frames has 13 lead-dancer landmarks (nose, shoulders, elbows, wrists, hips, knees and ankles), measured offline using MediaPipe Pose. Frame 99 uses linear interpolation between adjacent detections. The office, wardrobe and cast are drawn in 2D. Background dancers loop their own measured movement while the lead performs the corresponding shot.
+
+Each cut has a stage mark and a scale calibrated from the lead's median torso size in the source. These map the recorded movement onto the stage. A camera action sets the shot's horizontal position, vertical position and magnification. The reconstructed pose moves throughout the shot. The operator can rehearse the framing before committing it.
+
+For each frame the verifier projects the lead's 13 joints through the submitted camera and compares them to the same joints in the original. It averages the Euclidean distances in pixels and divides by the frame diagonal. A completed take earns 1 when **every** frame is within 4.5%. The reported worst and mean errors show how far the framing drifted. The score measures composition and timing at fixed cuts. Clothing, background texture, sound and pixel equality are outside the metric.
+
+## Agent interface
+
+`gym.make("Whim/Cameraman-v0")` returns paired RGB frames after importing `worlds`. The Box action is `[pan, tilt, zoom]`. The MCP adapter exposes `observe`, `reference(shot)`, `viewfinder(pan, tilt, zoom)`, and `record(pan, tilt, zoom)`. The separate practice runner freezes and replays the six recorded camera settings to grade an agent. The held-out setup reverses the cast's stage marks.
+
+From the repository root with Claude Code and an Anthropic key:
+
+```sh
+uv run --extra agent-eval python -m worlds.practice --plan evals/cameraman/practice.json --model claude-sonnet-4-6 --output-dir camera-practice
+```
