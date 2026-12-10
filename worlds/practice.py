@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 from typing import Literal
 
@@ -51,15 +52,27 @@ def run_practice(plan_path, directory, agent):
         folder = directory / name
         folder.mkdir()
         print(f"Starting {name}", flush=True)
-        trace = agent.run_episode(
-            settings,
-            folder / "attempt.json",
-            list(notes),
-            server_name=plan.world,
-            module=module,
-            action_limit=budget,
-        )
+        output = folder / "attempt.json"
+        timeout_seconds = None
+        try:
+            trace = agent.run_episode(
+                settings,
+                output,
+                list(notes),
+                server_name=plan.world,
+                module=module,
+                action_limit=budget,
+            )
+        except subprocess.TimeoutExpired as exc:
+            # The MCP server saves accepted actions as it goes. A timed-out
+            # agent still has a trajectory to grade once its server has started.
+            if not output.is_file():
+                raise
+            trace = json.loads(output.read_text())
+            timeout_seconds = exc.timeout
         frame, verdict = replay(trace)
+        if timeout_seconds is not None:
+            verdict["agent_timeout_seconds"] = timeout_seconds
         image = folder / "final.png"
         Image.fromarray(frame).save(image)
         result = {

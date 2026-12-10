@@ -109,6 +109,8 @@ class ClaudeCode:
             "Inspect your final image. Write one short note to yourself for the next "
             "attempt: what worked or what would you change? Use at most 400 characters."
         )
+        if "agent_timeout_seconds" in verdict:
+            instruction += f" Your episode hit the {verdict['agent_timeout_seconds']}s wall-clock limit."
         message = {
             "type": "user",
             "message": {

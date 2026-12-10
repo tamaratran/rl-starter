@@ -75,6 +75,8 @@ One held-out attempt follows, even if practice never succeeds. Dockyard changes 
 
 Open `report.json` in the output directory for the first-try, within-budget, and held-out scores. Each trial directory contains the action trace, final PNG, and independently replayed verdict. Practice results also contain the note passed forward.
 
+The Claude Code launcher allows 15 minutes of wall time per episode. If that expires after the MCP server starts, the runner grades the actions already recorded and marks the verdict with `agent_timeout_seconds`.
+
 ### Grocery checkout
 
 In `Whim/GroceryCheckout-v0`, the shopper sees a basket size, a payment method, and five signs. The agent calls `observe()`, then submits `checkout(eligible_lanes, join_lane)`. It earns 1 point for naming **every** open lane that accepts the basket and payment, and joining the one with the shortest posted wait. A valid submission ends the episode.

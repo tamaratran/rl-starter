@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -8,6 +9,29 @@ pytest.importorskip("mcp")
 from worlds.practice import run_practice
 
 ROOT = Path(__file__).parents[1] / "evals"
+
+
+def test_timeout_grades_on_disk_actions_and_preserves_timeout(tmp_path):
+    agent = Mock(version="test", model="test")
+    agent.reflect.return_value = "Try an open lane"
+
+    def timeout(task, output, notes, **kwargs):
+        output.write_text(json.dumps({**task, "actions": []}))
+        raise subprocess.TimeoutExpired("test", 900)
+
+    agent.run_episode.side_effect = timeout
+    report = run_practice(ROOT / "grocery/practice.json", tmp_path / "run", agent)
+    assert len(report["trials"]) == 4
+    for trial in report["trials"]:
+        assert trial["verdict"] == {
+            "reason": "incomplete",
+            "calls": 0,
+            "score": 0,
+            "agent_timeout_seconds": 900,
+        }
+    agent.run_episode.side_effect = subprocess.TimeoutExpired("test", 900)
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_practice(ROOT / "grocery/practice.json", tmp_path / "never-started", agent)
 
 
 @pytest.mark.parametrize(
