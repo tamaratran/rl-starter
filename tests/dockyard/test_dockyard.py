@@ -99,3 +99,32 @@ def test_drive_endpoint_returns_frame_and_handles_retries():
     assert client.post(url, json={**cmd, "seconds": 2}).status_code == 409
     assert client.post(url, json={**cmd, "seconds": 40}).status_code == 422
     assert client.post(url.replace(a["id"], b["id"]), json=cmd).json() == first
+
+
+def test_refresh_preserves_crash_and_reset_starts_a_fresh_run():
+    client = TestClient(app)
+    start = {"case": "straight", "seed": 42}
+    episode = client.post("/api/episodes", json=start).json()
+    url = "/api/episodes/" + episode["id"]
+    initial = client.get(url).json()
+    assert (initial["image"], initial["history"]) == (episode["image"], [])
+    assert (initial["case"], initial["seed"]) == ("straight", 42)
+    action = {"steer_deg": 32, "speed_mps": -2, "seconds": 2}
+    state = initial
+    while state["reason"] == "driving":
+        command = {**action, "revision": state["calls"]}
+        state = client.post(url + "/drive", json=command).json()
+    assert state["reason"] == "contact: north doorpost"
+    assert client.post(url + "/drive", json=command).json() == state
+    assert client.post(url + "/drive", json={**action, "revision": state["calls"]}).status_code == 409
+    response = client.get(url)
+    assert response.headers["cache-control"] == "no-store"
+    restored = response.json()
+    assert {k: restored[k] for k in state} == state
+    assert [row["calls"] for row in restored["history"]] == list(range(1, state["calls"] + 1))
+    assert restored["history"][-1] == {"action": action, "reason": state["reason"], "calls": state["calls"]}
+    fresh = client.post("/api/episodes", json=start).json()
+    assert fresh["id"] != episode["id"]
+    assert fresh["image"] == initial["image"]
+    assert fresh["reason"] == "driving" and fresh["calls"] == 0
+    assert client.get("/api/episodes/missing").status_code == 404

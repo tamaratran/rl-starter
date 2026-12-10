@@ -6,7 +6,7 @@ from threading import Lock
 from time import monotonic
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -36,10 +36,12 @@ class Command(BaseModel):
 @dataclass
 class Session:
     env: DockyardEnv
+    seed: int
     lock: Lock = field(default_factory=Lock)
     used: float = field(default_factory=monotonic)
     last_command: Command | None = None
     last_result: dict | None = None
+    history: list[dict] = field(default_factory=list)
 
 
 def packet(frame, info):
@@ -59,18 +61,35 @@ def start(req: Start):
             or monotonic() - next(iter(SESSIONS.values())).used > 3600
         ):
             SESSIONS.popitem(last=False)
-        SESSIONS[key] = Session(env)
+        SESSIONS[key] = Session(env, req.seed)
     return {"id": key, **packet(frame, info)}
 
 
-@app.post("/api/episodes/{key}/drive")
-def move(key: str, req: Command):
+def get_session(key: str):
     with MUTEX:
         session = SESSIONS.get(key)
         if session is None:
             raise HTTPException(404, "Episode expired. Start a new run.")
         session.used = monotonic()
         SESSIONS.move_to_end(key)
+        return session
+
+
+@app.get("/api/episodes/{key}")
+def current(key: str, response: Response):
+    session = get_session(key)
+    response.headers["Cache-Control"] = "no-store"
+    with session.lock:
+        state = session.last_result or packet(session.env.render(), session.env.info())
+        return {
+            "id": key, "case": session.env.case, "seed": session.seed,
+            "history": list(session.history), **state,
+        }
+
+
+@app.post("/api/episodes/{key}/drive")
+def move(key: str, req: Command):
+    session = get_session(key)
     with session.lock:
         if session.last_command == req:
             return session.last_result
@@ -82,6 +101,7 @@ def move(key: str, req: Command):
         frame, _, _, _, info = drive(session.env, **args)
         session.last_command = req
         session.last_result = packet(frame, info)
+        session.history.append({"action": args, "calls": info["calls"], "reason": info["reason"]})
         return session.last_result
 
 
