@@ -60,9 +60,11 @@ function monitors(playing) {
   el("playback").hidden = movie.hidden = !playing;
 }
 function syncPlayingTake() {
-  if (!replay || reference.paused || reference.seeking || movie.paused || movie.seeking || movie.readyState < 2) return;
-  // The simulation renders at 8 fps. Correct differences larger than one frame.
-  if (Math.abs(reference.currentTime - movie.currentTime) > 1 / 8) movie.currentTime = reference.currentTime;
+  if (!replay || reference.paused || reference.seeking || movie.paused || movie.seeking) return;
+  if (reference.readyState < 2 || movie.readyState < 2) return;
+  // Follow the controls the operator is using. Default to the reference clock.
+  const [leader, follower] = document.activeElement === movie ? [movie, reference] : [reference, movie];
+  if (Math.abs(leader.currentTime - follower.currentTime) > 1 / 8) follower.currentTime = leader.currentTime;
 }
 reference.addEventListener("timeupdate", syncPlayingTake);
 movie.addEventListener("playing", syncPlayingTake);
