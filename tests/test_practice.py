@@ -26,9 +26,7 @@ def test_timeout_grades_on_disk_actions_and_preserves_timeout(tmp_path):
     assert len(report["trials"]) == 4
     for trial, server_path in zip(report["trials"], server_paths, strict=True):
         # Simulate a late publish to the path originally given to the MCP server.
-        # It either fails after cleanup or remains independent of the graded file.
-        if server_path.parent.exists():
-            server_path.write_text('{"actions": ["late action"]}')
+        server_path.write_text('{"actions": ["late action"]}')
         saved = tmp_path / "run" / trial["trial"] / "attempt.json"
         assert json.loads(saved.read_text())["actions"] == []
         assert trial["verdict"] == {

@@ -4,7 +4,6 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Literal
 
 import numpy as np
@@ -54,27 +53,26 @@ def run_practice(plan_path, directory, agent):
         folder.mkdir()
         print(f"Starting {name}", flush=True)
         output = folder / "attempt.json"
+        live = folder / ".live-attempt.json"
         timeout_seconds = None
-        with TemporaryDirectory(dir=folder) as staging:
-            live = Path(staging) / "attempt.json"
-            try:
-                agent.run_episode(
-                    settings,
-                    live,
-                    list(notes),
-                    server_name=plan.world,
-                    module=module,
-                    action_limit=budget,
-                )
-            except subprocess.TimeoutExpired as exc:
-                if not live.is_file():
-                    raise
-                timeout_seconds = exc.timeout
-            finally:
-                # Both MCP servers publish each action by replacing the live file.
-                # Freeze its last published version, even if the server outlives Claude.
-                if live.is_file():
-                    live.replace(output)
+        try:
+            agent.run_episode(
+                settings,
+                live,
+                list(notes),
+                server_name=plan.world,
+                module=module,
+                action_limit=budget,
+            )
+        except subprocess.TimeoutExpired as exc:
+            if not live.is_file():
+                raise
+            timeout_seconds = exc.timeout
+        finally:
+            # Freeze the last published trace. A late MCP write can only
+            # recreate the live file, and each trial owns its directory.
+            if live.is_file():
+                live.replace(output)
         trace = json.loads(output.read_text())
         frame, verdict = replay(trace)
         if timeout_seconds is not None:
