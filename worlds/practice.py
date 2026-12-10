@@ -4,6 +4,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Literal
 
 import numpy as np
@@ -54,22 +55,27 @@ def run_practice(plan_path, directory, agent):
         print(f"Starting {name}", flush=True)
         output = folder / "attempt.json"
         timeout_seconds = None
-        try:
-            trace = agent.run_episode(
-                settings,
-                output,
-                list(notes),
-                server_name=plan.world,
-                module=module,
-                action_limit=budget,
-            )
-        except subprocess.TimeoutExpired as exc:
-            # The MCP server saves accepted actions as it goes. A timed-out
-            # agent still has a trajectory to grade once its server has started.
-            if not output.is_file():
-                raise
-            trace = json.loads(output.read_text())
-            timeout_seconds = exc.timeout
+        with TemporaryDirectory(dir=folder) as staging:
+            live = Path(staging) / "attempt.json"
+            try:
+                agent.run_episode(
+                    settings,
+                    live,
+                    list(notes),
+                    server_name=plan.world,
+                    module=module,
+                    action_limit=budget,
+                )
+            except subprocess.TimeoutExpired as exc:
+                if not live.is_file():
+                    raise
+                timeout_seconds = exc.timeout
+            finally:
+                # Both MCP servers publish each action by replacing the live file.
+                # Freeze its last published version, even if the server outlives Claude.
+                if live.is_file():
+                    live.replace(output)
+        trace = json.loads(output.read_text())
         frame, verdict = replay(trace)
         if timeout_seconds is not None:
             verdict["agent_timeout_seconds"] = timeout_seconds
