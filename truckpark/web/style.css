@@ -107,8 +107,8 @@ h2 { font-size: 15px; font-weight: 600; }
 @media (max-width: 700px) and (orientation: portrait) {
   main { padding-block: 0 12px; }
   .stage { grid-template-columns: minmax(0, 1fr); }
-  .bay .picture { position: relative; aspect-ratio: 2.4; }
-  .bay img { object-fit: contain; transform: scale(2.55); }
+  .bay .picture { position: relative; aspect-ratio: 1.9; }
+  .bay img { object-fit: contain; transform: scale(1.95); }
   .hud { font-size: 11px; padding: 3px 7px; }
   .caption { top: 6px; left: 6px; }
   .yard .caption { right: 6px; }
