@@ -54,10 +54,19 @@ def test_trials_notes_and_independent_scoring(tmp_path, world, scores):
         run_practice(ROOT / world / "practice.json", destination, agent)
 
 
-def test_requires_different_start(tmp_path):
-    plan = json.loads((ROOT / "dockyard/practice.json").read_text())
-    plan["task"] = str(ROOT / "dockyard/visual.json")
-    plan["held_out"] = {"case": "straight", "seed": 42}
+@pytest.mark.parametrize(
+    ("world", "practice_seed", "test_seed"),
+    [
+        ("dockyard", 42, 42),
+        ("grocery", 6, 45),  # Distinct seeds produce identical posted lane signs.
+    ],
+)
+def test_requires_different_start(tmp_path, world, practice_seed, test_seed):
+    plan = json.loads((ROOT / world / "practice.json").read_text())
+    task = json.loads((ROOT / world / "visual.json").read_text())
+    task["seed"] = practice_seed
+    (tmp_path / plan["task"]).write_text(json.dumps(task))
+    plan["held_out"] = {"case": task["case"], "seed": test_seed}
     path = tmp_path / "plan.json"
     path.write_text(json.dumps(plan))
     with pytest.raises(ValueError, match="must differ"):

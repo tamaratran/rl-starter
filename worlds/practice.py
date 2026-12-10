@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Literal
 
+import numpy as np
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,10 +39,11 @@ def run_practice(plan_path, directory, agent):
         module = "worlds.grocery_mcp"
     task = Task.load(plan_path.parent / plan.task).model_dump()
     budget = task.get("max_drives", 1)
-    holdout = plan.held_out.model_dump()
-    if all(task[key] == value for key, value in holdout.items()):
+    test_task = Task.model_validate({**task, **plan.held_out.model_dump()}).model_dump()
+    practice_start, _ = replay({**task, "actions": []})
+    test_start, _ = replay({**test_task, "actions": []})
+    if np.array_equal(practice_start, test_start):
         raise ValueError("The held-out start must differ from the practice start")
-    test_task = Task.model_validate({**task, **holdout}).model_dump()
     directory.mkdir(parents=True, exist_ok=False)
     notes, results = [], []
 
