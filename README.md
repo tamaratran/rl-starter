@@ -60,6 +60,27 @@ Give the Codex session the prompt from that same task file, select the named mod
 
 To run all tests, use `uv run --extra dockyard --extra agent-eval --with pytest --with httpx python -m pytest -q`.
 
+### Practice across attempts
+
+Run either visual agent eval with Claude Code and `ANTHROPIC_API_KEY`. Choose a new output directory each time.
+
+```sh
+uv run --extra agent-eval python -m worlds.practice --plan evals/dockyard/practice.json --model claude-sonnet-4-6 --output-dir parking-run
+uv run --extra agent-eval python -m worlds.practice --plan evals/grocery/practice.json --model claude-sonnet-4-6 --output-dir grocery-run
+```
+
+The runner resets to the same practice start for up to three attempts, stopping practice at the first verified success. After each practice attempt it replays the recorded actions and gives the same agent its final image, actions, and verdict. The agent writes a short note. Each subsequent episode starts in a fresh session with the original prompt and accumulated notes. This tests adaptation through notes with fixed model weights.
+
+One held-out attempt follows, even if practice never succeeds. Dockyard changes from a straight to an angled approach. Grocery changes the basket, payment method, and lane layout. The driving or shopping agent receives images via MCP and has no built-in tools in these profiles. The plan's `practice_attempts` and `held_out` fields set the budget and test start.
+
+Open `report.json` in the output directory for the first-try, within-budget, and held-out scores. Each trial directory contains the action trace, final PNG, and independently replayed verdict. Practice results also contain the note passed forward.
+
+### Grocery checkout
+
+In `Whim/GroceryCheckout-v0`, the shopper sees a basket size, a payment method, and five signs. The agent calls `observe()`, then submits `checkout(eligible_lanes, join_lane)`. It earns 1 point for naming **every** open lane that accepts the basket and payment, and joining the one with the shortest posted wait. A valid submission ends the episode.
+
+For example, 12 items and cash rule out a 10-item express lane and a card-only self-checkout. At the default practice start, lanes 1 and 4 accept the shopper. Their waits are 1 and 6 minutes, so `checkout([1, 4], 1)` earns 1 point. Lane numbers and waits depend on the seed.
+
 ## Shop and Marble
 
 **Shop** is a simulated store with two kettle offers, a selection, a quote, and one order slot. Selecting a kettle and ordering it are separate actions. The observation includes prices, delivery times, order state, and the assigned task ID. Set the task at reset or let the environment sample one. Finish submits the result for grading.

@@ -1,0 +1,8 @@
+{
+  "id": "grocery-checkout-v1",
+  "prompt": "Call observe to read your basket, payment method, and the five checkout signs. Which lines can you go in? Use checkout to submit the numbers of ALL open lanes that accept both your item count and payment method, and join the one with the shortest posted wait among them. You get one submission. Use only the grocery tools.",
+  "case": "cash-cart",
+  "seed": 42,
+  "tools": ["observe", "checkout"],
+  "claude_code_builtin_tools": []
+}

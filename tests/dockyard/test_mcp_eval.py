@@ -63,5 +63,6 @@ def test_agent_tools_images_budget_and_trace(tmp_path):
         attempt = json.loads(output.read_text())
         assert attempt["actions"] == [action] and attempt["reason"] == "call limit"
         assert attempt["task"] == task and grade(attempt)["score"] == 0
+        assert grade(attempt)["reason"] == "call limit"
 
     asyncio.run(run())

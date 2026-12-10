@@ -1,0 +1,64 @@
+import json
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+pytest.importorskip("mcp")
+from worlds.practice import run_practice
+
+ROOT = Path(__file__).parents[1] / "evals"
+
+
+@pytest.mark.parametrize(
+    ("world", "scores"),
+    [
+        ("grocery", [1, 0]),
+        ("grocery", [0, 1, 0]),
+        ("dockyard", [0, 0, 0, 0]),
+    ],
+)
+def test_trials_notes_and_independent_scoring(tmp_path, world, scores):
+    agent = Mock(version="test harness", model="test model")
+    agent.reflect.side_effect = [f"lesson {i}" for i in range(3)]
+    received = []
+
+    def run(task, output, notes, **kwargs):
+        turn = len(received)
+        assert notes == [f"lesson {i}" for i in range(turn)]
+        received.append(task)
+        assert task["claude_code_builtin_tools"] == []
+        assert "held_out" not in task
+        actions = [{"eligible_lanes": [1, 4], "join_lane": 1}] if scores[turn] else []
+        trace = {**task, "actions": actions, "score": 1, "reason": "success"}
+        output.write_text(json.dumps(trace))
+        return trace
+
+    agent.run_episode.side_effect = run
+    destination = tmp_path / "run"
+    report = run_practice(ROOT / world / "practice.json", destination, agent)
+    assert [r["verdict"]["score"] for r in report["trials"]] == scores
+    assert agent.reflect.call_count == len(scores) - 1
+    assert received.count(received[0]) == len(scores) - 1
+    assert received[-1]["case"] != received[0]["case"]
+    assert "note" not in report["trials"][-1]
+    assert [
+        report[k]
+        for k in ("first_try_success", "success_within_budget", "held_out_success")
+    ] == [scores[0], max(scores[:-1]), scores[-1]]
+    assert json.loads((destination / "report.json").read_text()) == report
+    assert all(
+        (destination / row["trial"] / "final.png").is_file() for row in report["trials"]
+    )
+    with pytest.raises(FileExistsError):
+        run_practice(ROOT / world / "practice.json", destination, agent)
+
+
+def test_requires_different_start(tmp_path):
+    plan = json.loads((ROOT / "dockyard/practice.json").read_text())
+    plan["task"] = str(ROOT / "dockyard/visual.json")
+    plan["held_out"] = {"case": "straight", "seed": 42}
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="must differ"):
+        run_practice(path, tmp_path / "run", Mock())
