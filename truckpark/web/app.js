@@ -18,8 +18,8 @@ function sync() {
   $("reset").disabled = $("retry").disabled = ctx.busy;
   $("play").disabled = !ctx.catalog || ctx.busy || ctx.done;
   $("play").textContent = ctx.playing ? pauseLabel : ctx.replay && !ctx.done ? "▶ Resume" : "▶ Play";
-  $("source").textContent = ctx.replayKey === "model" ? "Recorded · "+ctx.catalog.model.model :
-                            ctx.replayKey === "reference" ? "Scripted reference" : "Manual driver";
+  $("source").textContent = ctx.replayKey === "model" ? $("driver").selectedOptions[0].text :
+                            ctx.replayKey === "reference" ? "Reference driver" : "Manual driver";
 }
 function displayValues() {
   $("steer-out").value = Number($("steer").value) + "°";
@@ -40,13 +40,14 @@ function apply(data) {
   ctx.calls = data.calls;
   ctx.done = data.reason !== "driving";
   $("frame").src = data.image;
+  $("bay-frame").src = data.image;
   $("clock").textContent = data.elapsed.toFixed(1) + " s";
   $("count").textContent = ctx.calls;
   const limited = !ctx.done && ctx.replay && ctx.calls >= ctx.replay.actions.length;
   if (limited) ctx.done = true;
   const contact = data.reason.startsWith("contact: ");
   const title = contact ? "Crashed" : data.success ? "Parked" : limited ? "Call limit" : ctx.done ? "Run ended" : "Live";
-  $("score").textContent = ctx.done ? (data.success ? "1 / 1" : "0 / 1") : "Pending";
+  $("score").textContent = ctx.done ? (data.success ? "1 / 1" : "0 / 1") : "—";
   $("status").textContent = title;
   $("status").dataset.state = ctx.done && !data.success ? "failed" : "live";
   $("outcome").hidden = !ctx.done;
@@ -101,7 +102,7 @@ async function reset(caseName = $("case").value, seed=42, driverKey=$("driver").
   $("case").value = caseName;
   $("note").textContent = "";
   $("status").textContent = "Loading";
-  $("history").innerHTML = '<p class="empty">Send a drive call or play a run to see each maneuver and its result.</p>';
+  $("history").innerHTML = '<p class="empty">No calls yet.</p>';
   sync();
   try {
     const [first, catalog] = await Promise.all([api("./api/episodes",{case:caseName,seed}),api("./api/replays/"+caseName+"/"+seed)]);
@@ -159,11 +160,15 @@ async function play() {
     ctx.replay = selected;
     ctx.replayKey = key;
     remember();
-    $("note").textContent = key === "model" ? "Replaying the model’s recorded tool calls on the original starting position." : "Executing the reference driver’s maneuvers in the simulator.";
   }
   ctx.playing = true; sync(); await replayStep();
 }
 $("case").onchange = () => reset($("case").value,42,null).catch(problem);
+$("controls-toggle").onclick = () => {
+  const panel = $("drawer");
+  panel.hidden = !panel.hidden;
+  $("controls-toggle").setAttribute("aria-expanded", String(!panel.hidden));
+};
 $("reset").onclick = $("retry").onclick = () => reset().catch(problem);
 $("driver").onchange = () => {ctx.replay=null; ctx.replayKey=null; remember(); sync();};
 $("play").onclick = () => play().catch(problem);

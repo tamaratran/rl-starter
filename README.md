@@ -24,7 +24,7 @@ From the repository root, start the simulator with one command:
 uv run --extra dockyard dockyard
 ```
 
-Open http://127.0.0.1:8000 and press **Play** to watch Claude Sonnet 4.6 reverse a tractor-trailer using only the overhead images. Try **Angled approach** to watch its failed attempt, or use the steering and speed controls and press **Send drive call** to park it yourself. The two recorded model runs and the scripted reference drivers play locally without an API key.
+Open http://127.0.0.1:8000 and press **Play** to watch Claude Sonnet 4.6 reverse a tractor-trailer. The overhead view and bay close-up show the same drive call. Try **Angled approach** to watch the failed attempt. Open **Controls** for manual driving, driver selection, reset, and the tool-call history. The two recorded model runs and the scripted reference drivers play locally without an API key.
 
 Each `drive(steer_deg, speed_mps, seconds)` call advances the simulator and returns an RGB frame. Negative speed reverses and zero brakes. A clean park requires reversing into the bay, aligning the trailer rear, and holding still for one second without a collision. The verifier checks both vehicle bodies throughout each maneuver.
 
