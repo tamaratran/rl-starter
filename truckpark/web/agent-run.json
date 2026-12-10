@@ -1,0 +1,84 @@
+{
+  "model": "claude-sonnet-4-6",
+  "case": "straight",
+  "seed": 42,
+  "actions": [
+    {
+      "steer_deg": 0,
+      "speed_mps": -1,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -1.5,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -1.5,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -1.5,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -1,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.8,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.8,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.5,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.5,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.3,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.3,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.2,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.2,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": 0,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": 0,
+      "seconds": 1
+    }
+  ],
+  "reason": "parked",
+  "score": 1
+}

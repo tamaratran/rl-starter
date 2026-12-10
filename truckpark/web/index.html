@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dockyard · Truck parking simulator</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header><div class="shell mast"><div class="brand"><span class="brand-sign" aria-hidden="true"><i></i><i></i><i></i></span>Dockyard</div><div class="mast-note">Truck parking simulator</div></div></header>
+<main class="shell">
+  <div class="heading"><div><div class="kicker">Loading yard</div><h1>Reverse into the bay.</h1></div>
+  <label class="scene-select">Starting position <select id="case"><option value="straight">Straight approach</option><option value="angle">Angled approach</option><option value="pullup">Forward correction</option></select></label></div>
+  <div class="work">
+   <section aria-label="Yard camera" class="camera">
+    <div class="bar"><span class="camera-name"><span class="lens"></span> Overhead camera</span><span id="status" role="status">Connecting</span></div>
+    <div class="image-box"><img id="frame" alt="Top-down yard. The orange tractor and white trailer must back into the green receiving bay." /></div>
+    <div class="readings"><div><span>Simulated time</span><b id="clock">0.0 s</b></div><div><span>Tool calls</span><b id="count">0</b></div><div><span>Verifier score</span><b id="score">Pending</b></div></div>
+   </section>
+   <section class="controls"><div class="control-head"><h2>Drive controls</h2><button id="reset" class="text-btn" title="Restart the current scenario">↺ Reset</button></div>
+    <p class="hint">Back the trailer to the stop line. Brake and hold for one second.</p>
+    <div class="range"><label for="steer">Steering</label><output id="steer-out">0°</output><input type="range" id="steer" min="-32" max="32" value="0" step="1"><div class="ends"><span>Right −32°</span><span>Left +32°</span></div></div>
+    <div class="range"><label for="speed">Target speed</label><output id="speed-out">−2.0 m/s</output><input type="range" id="speed" min="-2" max="2" value="-2" step="0.1"><div class="ends"><span>Reverse</span><button id="brake" class="tiny">Brake to 0</button><span>Forward</span></div></div>
+    <div class="duration"><label for="duration">Duration</label><select id="duration"><option value=".5">0.5 s</option><option value="1">1 s</option><option selected value="2">2 s</option></select></div>
+    <button class="primary" id="send">Send drive call <span aria-hidden="true">↗</span></button>
+    <div class="replay"><label for="driver">Watch a run</label><div class="play-row"><select id="driver"><option value="reference">Reference driver</option></select><button id="play">▶ Play</button></div></div>
+   </section>
+  </div>
+  <div id="note" aria-live="polite"></div>
+  <section class="log"><div class="log-head"><h2>Tool calls</h2><span id="source">Manual driver</span></div><div id="history"><p class="empty">Send a drive call or play a run to see each maneuver and its result.</p></div></section>
+</main>
+<script type="module" src="./app.js"></script></body></html>

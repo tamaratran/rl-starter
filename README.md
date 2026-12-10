@@ -16,7 +16,28 @@ uv run python -m unittest discover -s tests
 
 With pip, install the project into a virtual environment with `python -m pip install -e .`, then run the Python commands above without `uv run`.
 
-## Two different worlds
+## Park a truck in Dockyard
+
+From the repository root, start the simulator with one command:
+
+```sh
+uv run --extra dockyard dockyard
+```
+
+Open http://127.0.0.1:8000 and press **Play** to watch Claude Sonnet 4.6 reverse a tractor-trailer using only the overhead images. Try **Angled approach** to watch its failed attempt, or use the steering and speed controls and press **Send drive call** to park it yourself. The two recorded model runs and the scripted reference drivers play locally without an API key.
+
+Each `drive(steer_deg, speed_mps, seconds)` call advances the simulator and returns an RGB frame. Negative speed reverses and zero brakes. A clean park requires reversing into the bay, aligning the trailer rear, and holding still for one second without a collision. The verifier checks both vehicle bodies throughout each maneuver.
+
+To use it as a Gymnasium environment, import `worlds` and create `gym.make("Whim/Dockyard-v0")`. Set `options={"case": "straight"}`, `"angle"`, or `"pullup"` at reset. To run a **new** vision-model attempt, set `ANTHROPIC_API_KEY` in your environment:
+
+```sh
+uv run --extra dockyard --extra vision python -m truckpark.agent --case angle --seed 42 --output attempt.json
+uv run --extra dockyard python -m truckpark.grade attempt.json
+```
+
+To run all tests, use `uv run --extra dockyard --with pytest --with httpx python -m pytest -q`.
+
+## Shop and Marble
 
 **Shop** is a simulated store with two kettle offers, a selection, a quote, and one order slot. Selecting a kettle and ordering it are separate actions. The observation includes prices, delivery times, order state, and the assigned task ID. Set the task at reset or let the environment sample one. Finish submits the result for grading.
 
