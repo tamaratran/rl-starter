@@ -55,6 +55,7 @@ async function view(next = actions, preview = false) {
 }
 function monitors(playing) {
   replay = playing;
+  el("progress").hidden = playing;
   el("camera").hidden = el("live").hidden = playing;
   el("playback").hidden = movie.hidden = !playing;
 }
