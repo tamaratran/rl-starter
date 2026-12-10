@@ -64,6 +64,7 @@ function syncPlayingTake() {
   if (reference.readyState < 2 || movie.readyState < 2) return;
   // Follow the controls the operator is using. Default to the reference clock.
   const [leader, follower] = document.activeElement === movie ? [movie, reference] : [reference, movie];
+  if (leader.playbackRate !== follower.playbackRate) follower.playbackRate = leader.playbackRate;
   if (Math.abs(leader.currentTime - follower.currentTime) > 1 / 8) follower.currentTime = leader.currentTime;
 }
 reference.addEventListener("timeupdate", syncPlayingTake);
