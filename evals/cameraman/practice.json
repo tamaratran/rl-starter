@@ -1,0 +1,6 @@
+{
+  "world": "cameraman",
+  "task": "visual.json",
+  "practice_attempts": 3,
+  "held_out": {"case": "reverse-marks", "seed": 7}
+}

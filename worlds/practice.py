@@ -21,7 +21,7 @@ class Start(BaseModel):
 
 class Plan(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    world: Literal["dockyard", "grocery"]
+    world: Literal["dockyard", "grocery", "cameraman"]
     task: str
     practice_attempts: int = Field(gt=0)
     held_out: Start
@@ -34,12 +34,17 @@ def run_practice(plan_path, directory, agent):
         from truckpark.mcp_eval import Task
 
         module = "truckpark.mcp_eval"
-    else:
-        from .grocery_mcp import Task, replay
+    elif plan.world == "grocery":
+        from .grocery.mcp import Task, replay
 
-        module = "worlds.grocery_mcp"
+        module = "worlds.grocery.mcp"
+    else:
+        from .cameraman import replay
+        from .cameraman.mcp import Task
+
+        module = "worlds.cameraman.mcp"
     task = Task.load(plan_path.parent / plan.task).model_dump()
-    budget = task.get("max_drives", 1)
+    budget = task.get("max_drives", task.get("tool_turns", 1))
     test_task = Task.model_validate({**task, **plan.held_out.model_dump()}).model_dump()
     practice_start, _ = replay({**task, "actions": []})
     test_start, _ = replay({**test_task, "actions": []})

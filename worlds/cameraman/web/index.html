@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cameraman · Whimsical RL</title><link rel="stylesheet" href="../worlds.css"><link rel="stylesheet" href="./camera.css"></head>
+<body><main><nav><a href="../">← Environments</a></nav><header><h1>Cameraman</h1><span id="progress"></span></header>
+<div class="monitors"><figure><figcaption>Original reference</figcaption><video id="reference" src="./reference.mp4" controls playsinline preload="auto"></video></figure>
+<figure><figcaption id="monitor-label">Your camera</figcaption><img id="live" alt="Your current framing of the simulated dancers"><video id="recording" hidden controls playsinline></video></figure></div>
+<p class="quiet" id="hint">Match the lead dancer’s position and size. Set the camera, then record each shot.</p>
+<form id="camera"><div class="sliders">
+<label>Pan <output for="pan"></output><input id="pan" type="range" min="-0.75" max="5.75" step=".01" value="2.5"></label>
+<label>Tilt <output for="tilt"></output><input id="tilt" type="range" min="-.35" max=".35" step=".01" value="0"></label>
+<label>Zoom <output for="zoom"></output><input id="zoom" type="range" min=".55" max="1.65" step=".01" value=".75"></label>
+</div><div class="toolbar"><button class="primary" id="record">Record shot</button>
+<button type="button" id="example">Watch matched take</button><button type="button" id="restart">Start over</button></div></form>
+<div class="toolbar" id="playback" hidden><button class="primary" id="play">Play both</button><a id="download" class="button" download="camera-take.mp4">Download take</a><button id="back">Back to camera</button></div>
+<p id="result" role="status"></p><a class="quiet" href="https://x.com/jarvis_best/status/2129210828679512226">Original post ↗</a></main>
+<script type="module" src="./player.js"></script></body></html>

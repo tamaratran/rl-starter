@@ -207,4 +207,5 @@ async function openEpisode() {
     $("note").textContent = "Your previous run expired. A new attempt is ready.";
   } finally { ctx.busy=false; sync(); }
 }
+$("directory").hidden = !location.pathname.endsWith("/dockyard/");
 openEpisode().catch(problem);

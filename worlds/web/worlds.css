@@ -1,0 +1,16 @@
+:root{color-scheme:dark;font:16px/1.5 Inter,system-ui,sans-serif;background:#171819;color:#f2f0e9;--line:#414347;--muted:#b1b1ae;--accent:#efab75}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}main{width:min(1080px,100%);margin:auto;padding:24px clamp(12px,3vw,32px) 32px}
+a{color:inherit;text-underline-offset:3px}button,select,input{font:inherit;accent-color:var(--accent)}
+button,select,.button{font-size:.9rem;background:#282a2c;color:#f2f0e9;border:1px solid var(--line);border-radius:5px;min-height:38px;padding:6px 12px;cursor:pointer}
+button.primary,.primary.button{background:#ecece7;color:#171819;font-weight:650}button:disabled{opacity:.5;cursor:default}
+button:enabled:hover,a:hover,select:enabled:hover{border-color:var(--accent);color:var(--accent)}button.primary:hover{color:#583319}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
+nav,.toolbar,header,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{margin-bottom:18px}nav a,figcaption,p,small,summary{color:var(--muted)}
+h1{font-size:clamp(1.4rem,4vw,2.2rem);letter-spacing:-.035em}h2{font-size:1.1rem}header{justify-content:space-between;margin:0 0 16px}
+.library{padding-block:clamp(30px,10vh,100px)}.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0 32px}
+.shelf a{text-decoration:none}.shelf img{width:100%;aspect-ratio:1.7;object-fit:cover;background:#222426;border-radius:6px}
+.shelf h2{margin:6px 0 3px}.shelf span{font-weight:400;color:var(--muted)}.shelf p{font-size:.9rem}.shelf a:hover h2{color:var(--accent)}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer}details p{margin:8px 0;font-size:.9rem}code{overflow-wrap:anywhere}
+.toolbar,.actions{margin:12px 0}.actions{align-items:end}.toolbar label,.actions label{display:grid;gap:3px;font-size:.85rem}
+[role=status]{min-height:1.5em;color:var(--accent)}.picture{max-width:100%;display:block}.quiet{font-size:.9rem;color:var(--muted)}
+@media(max-width:640px){.shelf{grid-template-columns:1fr}.shelf img{max-height:170px}.library{padding-block:24px}main{padding-top:14px}}
