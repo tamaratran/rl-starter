@@ -1,0 +1,9 @@
+{
+  "id": "dockyard-visual-v1",
+  "prompt": "Back the white trailer with the orange tractor into the green receiving bay. Call observe to see the initial overhead image. Use drive to steer, reverse or pull forward, and inspect the next image before choosing another maneuver. Center the trailer's rear on the REAR STOP line, brake and hold for one simulated second. Avoid contact. The scale bar is five metres. Use only the Dockyard tools. Stop when the episode ends.",
+  "case": "straight",
+  "seed": 42,
+  "max_drives": 25,
+  "tools": ["observe", "drive"],
+  "claude_code_builtin_tools": []
+}
