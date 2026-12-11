@@ -1,0 +1,127 @@
+{
+  "environment": "spacewalk",
+  "policy": "claude-sonnet-4-6",
+  "seed": 770001,
+  "options": {},
+  "actions": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    6,
+    1
+  ],
+  "goal": "Repair the amber-marked panel, then latch to the airlock before oxygen runs out. Counter thrust or brake to stop before latching. A coast keeps the current velocity. Stay inside the tether envelope. The pale circle is you, the amber outline is the active target, and the top-right compass indicates drift. Each thrust changes velocity on one axis by one grid cell per tick.",
+  "tool": {
+    "name": "act",
+    "description": "Choose the next control. Write an optional short memory for your next decision.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "control": {
+          "type": "string",
+          "enum": [
+            "coast",
+            "left",
+            "right",
+            "up",
+            "down",
+            "brake",
+            "latch"
+          ]
+        },
+        "memory": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "control"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "call_limit": 64,
+  "calls": [
+    {
+      "response_id": "msg_011ChuFYjKhxMdwa89GDuiK6",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle (me) is to the right of the amber panel target. Horizontal offset is negative (target is left of me), vertical offset is ~0. No drift visible. Pattern: -000 \u2192 LEFT."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFYsbnY4bNLQ4PLsUn8",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle is still to the right of the amber panel. Horizontal offset is negative (target is left), vertical offset ~0, no drift. Pattern: -000 \u2192 LEFT."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFYxQkj261MeF6drm6R",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle is still to the right of the amber panel. Target is to the left, no vertical offset, no drift. Pattern: -000 \u2192 LEFT. Continuing to thrust left toward the amber panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFZ5AZA9FU9vcWHAf3m",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle is still slightly to the right of the amber panel. Target is to the left, no vertical offset, no drift. Pattern: -000 \u2192 LEFT. Continuing to thrust left toward the amber panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFZACBJKCsnC9yLe8Qd",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle (me) is still to the right of the amber panel. Target is to the left, no vertical offset, no drift. Pattern: -000 \u2192 LEFT. Continuing to thrust left toward the amber panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFZErUGrJ9tNCB7jh6h",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Pale circle is very close to the amber panel now, still slightly to the right. Target is to the left, no vertical offset, no drift. Pattern: -000 \u2192 LEFT. One more left thrust should get me on target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFZM6GFj8A84FagoQsC",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "latch",
+        "memory": "Pale circle appears to be on the amber panel now (0000 pattern). No drift visible, on target. LATCH."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFZTFMJufCvZfPsFRQU",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "The latch attempt on call 7 didn't complete repair - still showing REPAIR PANEL. Pale circle (me) is to the left of the amber panel now, connected by a line. The amber target (panel) appears to be to the right of me. Pattern: +000 \u2192 RIGHT. Need to thrust right toward the panel."
+      }
+    }
+  ],
+  "practice_note": "SUIT DISPLAY PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (+/-/0/*)\nPRIORITY (first match wins):\n1. ANY vertical drift (***- or ***+) \u2192 BRAKE immediately.\n2. Zero drift, diagonal offset: --00\u2192UP | -+00\u2192DOWN | +-00\u2192RIGHT | ++00\u2192RIGHT.\n3. Zero drift, single-axis offset: -000\u2192LEFT | +000\u2192RIGHT | 0-00\u2192UP | 0+00\u2192DOWN.\n4. Any remaining horizontal drift (*-0 or *+0 columns) \u2192 BRAKE.\n5. 0000 (on target, zero drift) \u2192 LATCH.\n6. Default \u2192 COAST.\nSEQUENCE: Brake all drift \u2192 thrust one axis toward amber target (panel first, then airlock) \u2192 brake any induced drift \u2192 latch when 0000. Never coast with drift. Prioritize reaching target fast to save O2.\nThe four characters of a pattern are, in order, the sign of horizontal target offset (right is +), vertical target offset (down is +), horizontal drift, vertical drift. Use -, 0, + or wildcard *. The first matching rule selects one control for one tick. The amber target switches to the airlock after repair. The interpreter reads only RGB.\n[{\"when\": \"***-\", \"control\": \"brake\"}, {\"when\": \"***+\", \"control\": \"brake\"}, {\"when\": \"--00\", \"control\": \"up\"}, {\"when\": \"-+00\", \"control\": \"down\"}, {\"when\": \"-000\", \"control\": \"left\"}, {\"when\": \"+000\", \"control\": \"right\"}, {\"when\": \"0-00\", \"control\": \"up\"}, {\"when\": \"0+00\", \"control\": \"down\"}, {\"when\": \"+-00\", \"control\": \"right\"}, {\"when\": \"++00\", \"control\": \"right\"}, {\"when\": \"-*-0\", \"control\": \"brake\"}, {\"when\": \"-*+0\", \"control\": \"brake\"}, {\"when\": \"+*-0\", \"control\": \"brake\"}, {\"when\": \"+*+0\", \"control\": \"brake\"}, {\"when\": \"0*-0\", \"control\": \"brake\"}, {\"when\": \"0*+0\", \"control\": \"brake\"}, {\"when\": \"0000\", \"control\": \"latch\"}, {\"when\": \"****\", \"control\": \"coast\"}]",
+  "verdict": {
+    "score": 0,
+    "reason": "safety reel tripped",
+    "steps": 8,
+    "total_reward": -2.17,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "reason": "safety reel tripped",
+      "oxygen": 24,
+      "repaired": false,
+      "score": 0
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "model": "claude-sonnet-4-6",
+  "rules": [
+    {
+      "when": "***-",
+      "control": "brake"
+    },
+    {
+      "when": "***+",
+      "control": "brake"
+    },
+    {
+      "when": "--00",
+      "control": "up"
+    },
+    {
+      "when": "-+00",
+      "control": "down"
+    },
+    {
+      "when": "-000",
+      "control": "left"
+    },
+    {
+      "when": "+000",
+      "control": "right"
+    },
+    {
+      "when": "0-00",
+      "control": "up"
+    },
+    {
+      "when": "0+00",
+      "control": "down"
+    },
+    {
+      "when": "+-00",
+      "control": "right"
+    },
+    {
+      "when": "++00",
+      "control": "right"
+    },
+    {
+      "when": "-*-0",
+      "control": "brake"
+    },
+    {
+      "when": "-*+0",
+      "control": "brake"
+    },
+    {
+      "when": "+*-0",
+      "control": "brake"
+    },
+    {
+      "when": "+*+0",
+      "control": "brake"
+    },
+    {
+      "when": "0*-0",
+      "control": "brake"
+    },
+    {
+      "when": "0*+0",
+      "control": "brake"
+    },
+    {
+      "when": "0000",
+      "control": "latch"
+    },
+    {
+      "when": "****",
+      "control": "coast"
+    }
+  ],
+  "pilot_note": "SUIT DISPLAY PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (+/-/0/*)\nPRIORITY (first match wins):\n1. ANY vertical drift (***- or ***+) \u2192 BRAKE immediately.\n2. Zero drift, diagonal offset: --00\u2192UP | -+00\u2192DOWN | +-00\u2192RIGHT | ++00\u2192RIGHT.\n3. Zero drift, single-axis offset: -000\u2192LEFT | +000\u2192RIGHT | 0-00\u2192UP | 0+00\u2192DOWN.\n4. Any remaining horizontal drift (*-0 or *+0 columns) \u2192 BRAKE.\n5. 0000 (on target, zero drift) \u2192 LATCH.\n6. Default \u2192 COAST.\nSEQUENCE: Brake all drift \u2192 thrust one axis toward amber target (panel first, then airlock) \u2192 brake any induced drift \u2192 latch when 0000. Never coast with drift. Prioritize reaching target fast to save O2."
+}
