@@ -1,0 +1,4766 @@
+[
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "38f663db2c247c29382aca99d65d70caa4c5424a8a9e9d699021cf84c9991e69",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d1ed1329c8d240f43899ac5d3af84c1400ca396875718a36cf61003847d3c1e6",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d00f638c2a06aceb70c05e61541c32998ca3681bc1a345485e886854527b17b0",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "aabe8d8fc2e04bd26cdd8b2cd214a307ce3162dc8602fc02e154067072dc051e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "e0e6dd646efb21a643c8e3968c37a400204f07ea4e3aa7d9c3ead0128861184c",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "c0fbae602d7ae91ad9c873d444ad17ecfe3e46c9678945bc84f99ada0a878f16",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "23725e9db5d77aa7dfe21ba8ccc44dc667df5155440ef03f4e64bcabc4b5552e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "ae4377e7dd50e36527ba7b10544b726050c50699aa9e13a646625b0a7453e995",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "efaf70b444ab18d010e30a0e34873a1c6296450d6680055386cd443418bf8e96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "f05b9c154c402507983f38ea4d3fb2e876d3a337bb7ac1da54588ae417434e51",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "contact: back wall",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "contact: back wall",
+        "calls": 8,
+        "elapsed": 11.89,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "6178c7208de5f02bb47cd21ebe6b7b906fdd120cf2ace6e5cfb36bd5f9c60788",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "6dc423b93a14e16bc374d6ed77859bc6298cbfa0ce817296e5f2400d0b8fcb9a",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "b3723137024d1a0b7f4b5d84340fa8280b3f87dd1c89d4a2d7a384df7bdcc3d6",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "44ecb0c46fba56a6bc90b407ca10a052bbd493563e35e79672ba664276047cb5",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "32e8bea7dbaf64ee4aeab8c9f77f4b6bc9efbad6a3be1b80d0dc7d9308c18ab1",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "908133ec194c62140ca0ce5a92bc7a9d7a1c3136b31ac1ae9d1ceea477d7aa9d",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "04a47f52be0ce58781423e9f29dd6c86a7cf25d75af8cc7ea8b00719cc6e86cc",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "0eb599fbb9be00829eb41b4064897e0eaaa67b20e4a3defabef9c70a87cf970a",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "23725e9db5d77aa7dfe21ba8ccc44dc667df5155440ef03f4e64bcabc4b5552e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "ae4377e7dd50e36527ba7b10544b726050c50699aa9e13a646625b0a7453e995",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "efaf70b444ab18d010e30a0e34873a1c6296450d6680055386cd443418bf8e96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "a4e7cdf6ab3a2a0944fad2070d838e92bd54db79310c7bf7d893b4a82f7350d4",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "74b280097c95f48dd8f74d337e01d014242cc98fa7d3376ef8edea0e9bda775e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "432407988f62cd53b5128ec22e94fc5c1a022e742656a435decf8b9ab3b62fa8",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "6a88b86314ac2739fc5ed03870281418ac96540952fc32ddc6318011c0443a3f",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "acbe0f5e3328865bc18b75968f523f198fb5586087a9b1aecda43efdd273e0d2",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "c673c74cde53b00cdab508da32a63d725d1d41adefb5e3efbce5c16d985849e3",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "54d88033f7e98d7370b2695a4351fc701a2d69dc7fac67940eb5c2839beeb7f4",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 13.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d50ff0f0eb33a49f090ee38094bbbb4336d68025c436836b38556951a240a016",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "1090dc173460dfd46c54e0ab8a08272dfb157064a6b8f67f5052ca9726fb8dc8",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "63ac95e99527a4f284107402f6ae68976210cfa83f498d23f999e9976d67dc66",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "contact: back wall",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "contact: back wall",
+        "calls": 8,
+        "elapsed": 11.93,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "7a76bc05e4e3346b3e8bd5316af836326da9cf18d049cbf26525c7ca5cc7cf94",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d8ef5a35db0b5ab179e64ff44a6f1503c113dd6af5e6d9d52054b37905be1a96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "ebb7d95b5a17653b64e3b40560b3771a192beacd586546287d5b8c1163ab6b03",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "contact: back wall",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "contact: back wall",
+        "calls": 8,
+        "elapsed": 11.89,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "a763417680217f93ebed5a8194f2d581361f7611ae2c6807947d4a6867ae523d",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM base",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "00fd4872928c32356ccfee6659405a1b2d85ef591052b28914c4b6156fa205c5",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 0,
+      "reason": "incomplete",
+      "steps": 8,
+      "total_reward": 0.0,
+      "terminated": false,
+      "truncated": false,
+      "info": {
+        "reason": "driving",
+        "calls": 8,
+        "elapsed": 12.85,
+        "success": false
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "38f663db2c247c29382aca99d65d70caa4c5424a8a9e9d699021cf84c9991e69",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d1ed1329c8d240f43899ac5d3af84c1400ca396875718a36cf61003847d3c1e6",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910000,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "d00f638c2a06aceb70c05e61541c32998ca3681bc1a345485e886854527b17b0",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "aabe8d8fc2e04bd26cdd8b2cd214a307ce3162dc8602fc02e154067072dc051e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "e0e6dd646efb21a643c8e3968c37a400204f07ea4e3aa7d9c3ead0128861184c",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910001,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "c0fbae602d7ae91ad9c873d444ad17ecfe3e46c9678945bc84f99ada0a878f16",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "23725e9db5d77aa7dfe21ba8ccc44dc667df5155440ef03f4e64bcabc4b5552e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "ae4377e7dd50e36527ba7b10544b726050c50699aa9e13a646625b0a7453e995",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910002,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "efaf70b444ab18d010e30a0e34873a1c6296450d6680055386cd443418bf8e96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "f05b9c154c402507983f38ea4d3fb2e876d3a337bb7ac1da54588ae417434e51",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "6178c7208de5f02bb47cd21ebe6b7b906fdd120cf2ace6e5cfb36bd5f9c60788",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910003,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "6dc423b93a14e16bc374d6ed77859bc6298cbfa0ce817296e5f2400d0b8fcb9a",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "b3723137024d1a0b7f4b5d84340fa8280b3f87dd1c89d4a2d7a384df7bdcc3d6",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "44ecb0c46fba56a6bc90b407ca10a052bbd493563e35e79672ba664276047cb5",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910004,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "32e8bea7dbaf64ee4aeab8c9f77f4b6bc9efbad6a3be1b80d0dc7d9308c18ab1",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "908133ec194c62140ca0ce5a92bc7a9d7a1c3136b31ac1ae9d1ceea477d7aa9d",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "04a47f52be0ce58781423e9f29dd6c86a7cf25d75af8cc7ea8b00719cc6e86cc",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910005,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "0eb599fbb9be00829eb41b4064897e0eaaa67b20e4a3defabef9c70a87cf970a",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "23725e9db5d77aa7dfe21ba8ccc44dc667df5155440ef03f4e64bcabc4b5552e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "ae4377e7dd50e36527ba7b10544b726050c50699aa9e13a646625b0a7453e995",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910006,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "efaf70b444ab18d010e30a0e34873a1c6296450d6680055386cd443418bf8e96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "a4e7cdf6ab3a2a0944fad2070d838e92bd54db79310c7bf7d893b4a82f7350d4",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "74b280097c95f48dd8f74d337e01d014242cc98fa7d3376ef8edea0e9bda775e",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910007,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "432407988f62cd53b5128ec22e94fc5c1a022e742656a435decf8b9ab3b62fa8",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "6a88b86314ac2739fc5ed03870281418ac96540952fc32ddc6318011c0443a3f",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "acbe0f5e3328865bc18b75968f523f198fb5586087a9b1aecda43efdd273e0d2",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910008,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "c673c74cde53b00cdab508da32a63d725d1d41adefb5e3efbce5c16d985849e3",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "54d88033f7e98d7370b2695a4351fc701a2d69dc7fac67940eb5c2839beeb7f4",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "d50ff0f0eb33a49f090ee38094bbbb4336d68025c436836b38556951a240a016",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910009,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "1090dc173460dfd46c54e0ab8a08272dfb157064a6b8f67f5052ca9726fb8dc8",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "63ac95e99527a4f284107402f6ae68976210cfa83f498d23f999e9976d67dc66",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "7a76bc05e4e3346b3e8bd5316af836326da9cf18d049cbf26525c7ca5cc7cf94",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910010,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "d8ef5a35db0b5ab179e64ff44a6f1503c113dd6af5e6d9d52054b37905be1a96",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "A",
+    "image_sha256": "ebb7d95b5a17653b64e3b40560b3771a192beacd586546287d5b8c1163ab6b03",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 7,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 7,
+        "elapsed": 12.37,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        1.2
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "B",
+    "image_sha256": "a763417680217f93ebed5a8194f2d581361f7611ae2c6807947d4a6867ae523d",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 12.87,
+        "success": true
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 910011,
+    "policy": "SmolVLM reward-trained",
+    "actions": [
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        2
+      ],
+      [
+        0,
+        -2,
+        0.7
+      ],
+      [
+        0,
+        -1,
+        1.15
+      ],
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "model_choice": "C",
+    "image_sha256": "00fd4872928c32356ccfee6659405a1b2d85ef591052b28914c4b6156fa205c5",
+    "scripted_prefix_length": 6,
+    "verdict": {
+      "score": 1,
+      "reason": "parked",
+      "steps": 8,
+      "total_reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "info": {
+        "reason": "parked",
+        "calls": 8,
+        "elapsed": 13.37,
+        "success": true
+      }
+    }
+  }
+]

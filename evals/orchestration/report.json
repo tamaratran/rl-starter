@@ -1,0 +1,130 @@
+{
+  "astra": {
+    "episodes": 9,
+    "wins": 8,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 3,
+      "pullup": 2
+    },
+    "worker_calls": 9,
+    "first_worker": {
+      "astra": 9
+    },
+    "tests": 0,
+    "revisions": 0,
+    "empty_submissions": 1,
+    "mean_utility": 0.8489,
+    "reasons": {
+      "parked": 8,
+      "incomplete": 1
+    }
+  },
+  "fable": {
+    "episodes": 9,
+    "wins": 3,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 0,
+      "pullup": 0
+    },
+    "worker_calls": 9,
+    "first_worker": {
+      "fable": 9
+    },
+    "tests": 0,
+    "revisions": 0,
+    "empty_submissions": 6,
+    "mean_utility": 0.2933,
+    "reasons": {
+      "parked": 3,
+      "incomplete": 6
+    }
+  },
+  "untrained": {
+    "episodes": 9,
+    "wins": 3,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 0,
+      "pullup": 0
+    },
+    "worker_calls": 15,
+    "first_worker": {
+      "fable": 9
+    },
+    "tests": 6,
+    "revisions": 6,
+    "empty_submissions": 5,
+    "mean_utility": 0.26,
+    "reasons": {
+      "parked": 3,
+      "incomplete": 5,
+      "contact: north doorpost": 1
+    }
+  },
+  "trained": {
+    "episodes": 9,
+    "wins": 8,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 3,
+      "pullup": 2
+    },
+    "worker_calls": 9,
+    "first_worker": {
+      "fable": 2,
+      "astra": 7
+    },
+    "tests": 4,
+    "revisions": 0,
+    "empty_submissions": 1,
+    "mean_utility": 0.8444,
+    "reasons": {
+      "parked": 8,
+      "incomplete": 1
+    }
+  },
+  "astra-test": {
+    "episodes": 9,
+    "wins": 9,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 3,
+      "pullup": 3
+    },
+    "worker_calls": 10,
+    "first_worker": {
+      "astra": 9
+    },
+    "tests": 9,
+    "revisions": 1,
+    "empty_submissions": 0,
+    "mean_utility": 0.9456,
+    "reasons": {
+      "parked": 9
+    }
+  },
+  "fable-test": {
+    "episodes": 9,
+    "wins": 3,
+    "wins_by_case": {
+      "straight": 3,
+      "angle": 0,
+      "pullup": 0
+    },
+    "worker_calls": 15,
+    "first_worker": {
+      "fable": 9
+    },
+    "tests": 9,
+    "revisions": 6,
+    "empty_submissions": 5,
+    "mean_utility": 0.2567,
+    "reasons": {
+      "parked": 3,
+      "incomplete": 5,
+      "contact: north doorpost": 1
+    }
+  }
+}
