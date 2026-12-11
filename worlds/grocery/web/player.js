@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+document.getElementById("directory").hidden = !location.pathname.endsWith("/grocery/");
 const form = byId("choice");
 const scenario = byId("scenario");
 const join = byId("join");

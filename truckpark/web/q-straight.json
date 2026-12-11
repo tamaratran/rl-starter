@@ -1,0 +1,76 @@
+{
+  "case": "straight",
+  "seed": 200000,
+  "actions": [
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -2,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -2,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -2,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -2,
+      "seconds": 2
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": -0.6,
+      "seconds": 1
+    },
+    {
+      "steer_deg": 0,
+      "speed_mps": 0,
+      "seconds": 2
+    }
+  ],
+  "task": {
+    "max_drives": 36
+  },
+  "verdict": {
+    "reason": "parked",
+    "calls": 12,
+    "elapsed": 16.28,
+    "success": true,
+    "score": 1
+  }
+}

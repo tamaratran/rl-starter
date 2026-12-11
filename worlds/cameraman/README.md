@@ -1,6 +1,16 @@
 # Cameraman
 
-Film the lead dancer through the six cuts in the [original video](https://x.com/jarvis_best/status/2129210828679512226). Open **Cameraman** in the environment directory. **Watch matched take** plays the original alongside a scripted reconstruction. To film your own, adjust pan, tilt and zoom, then choose **Record shot** six times. The player encodes your actions as a downloadable silent MP4.
+Film the lead dancer through the six cuts in the [original video](https://x.com/jarvis_best/status/2129210828679512226). **Watch matched take** plays the original alongside a scripted reconstruction. To film your own, adjust pan, tilt and zoom, then choose **Record shot** six times. The player encodes your actions as a downloadable silent MP4.
+
+[Open the standalone player](https://cameraman-studio--9cjxt41f.preview.devinapps.com/)
+
+![Cameraman episode replay](preview.gif)
+
+Launch from this folder with `uv` and open http://127.0.0.1:8173/.
+
+```sh
+uv run --frozen --extra players uvicorn worlds.cameraman.server:app --port 8173
+```
 
 ## Scene and score
 

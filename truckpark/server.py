@@ -131,7 +131,8 @@ def replays(case: str, seed: int):
         }[case]
     )
     model = json.loads(model_path.read_text()) if model_path.exists() else None
-    return {"reference": ref, "model": model}
+    learned = json.loads((WEB / "q-straight.json").read_text()) if case == "straight" else None
+    return {"reference": ref, "model": model, "learned": learned}
 
 
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

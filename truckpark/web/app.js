@@ -18,8 +18,7 @@ function sync() {
   $("reset").disabled = $("retry").disabled = ctx.busy;
   $("play").disabled = !ctx.catalog || ctx.busy || ctx.done;
   $("play").textContent = ctx.playing ? pauseLabel : ctx.replay && !ctx.done ? "▶ Resume" : "▶ Play";
-  $("source").textContent = ctx.replayKey === "model" ? $("driver").selectedOptions[0].text :
-                            ctx.replayKey === "reference" ? "Reference driver" : "Manual driver";
+  $("source").textContent = ctx.replayKey ? $("driver").selectedOptions[0].text : "Manual driver";
 }
 function displayValues() {
   $("steer-out").value = Number($("steer").value) + "°";
@@ -82,6 +81,7 @@ function setCatalog(catalog, driverKey) {
   const driver = $("driver");
   driver.replaceChildren();
   if (catalog.model) driver.add(new Option("Claude Sonnet 4.6","model"));
+  if (catalog.learned) driver.add(new Option("Q-learning (straight)","learned"));
   driver.add(new Option("Reference driver","reference"));
   if (catalog[driverKey]) driver.value = driverKey;
 }
