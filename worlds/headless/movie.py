@@ -20,6 +20,7 @@ from worlds.cameraman.scene import (
 from worlds.concert import MOVES as STEPS
 from worlds.pocket_cube.geometry import MOVES as TURNS
 from worlds.shop import Action, Task
+from worlds.spacewalk.movie import frames as eva_frames
 
 from . import replay_with_state, shots
 from .hotel import room_views
@@ -50,6 +51,9 @@ def action_text(name, action):
 
 def action_frames(name, env, step, action, obs, info):
     """Yield a camera frame, action label, progress and number of video ticks."""
+    if name == "spacewalk":
+        yield from eva_frames(env, step, action)
+        return
     if name == "hotel":
         progress = f"Reviewed {step}/{len(env.order)}   ·   Packed {sum(env.choices)}"
         rate = "Pantry included" if env.rate == "pantry-included" else "Standard stay"

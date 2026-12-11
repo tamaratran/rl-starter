@@ -4,7 +4,7 @@ Build several worlds and play them through one Gymnasium interface. Each world d
 
 ## Browse the environments
 
-Open an environment folder to see its animated preview and run it independently. [Watch the eight-environment video tour](media/environment-tour.mp4).
+Open an environment folder to see its animated preview and run it independently. [Watch the nine-environment video tour](media/environment-tour.mp4).
 
 | Environment folder | What happens in the preview |
 |---|---|
@@ -16,8 +16,19 @@ Open an environment folder to see its animated preview and run it independently.
 | [Pocket Cube](worlds/pocket_cube/) | Restore six faces and bring a starred corner home in ten turns. |
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
+| [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 
-## Generate winning episodes from code
+## Test every environment with a vision agent
+
+Set `ANTHROPIC_API_KEY` and run:
+
+```sh
+uv run --frozen --extra players --extra vision python -m worlds.vision_eval --output agent-runs
+```
+
+Each episode starts with a fresh model context. On every turn Claude sees the task, its prior controls and notes, and a PNG of the current observation. Shop and Marble render their structured observations as images. The model picks one tool call at a time. Each environment saves its starting and ending images, model calls, executed Gymnasium actions and independently replayed verdict. Use `--env spacewalk` for a single flight or `--seed` for a different start. [See the nine recorded agent tests and replay instructions](evals/vision/).
+
+## Replay the built-in policies
 
 Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the state for the MP4. Two spectator views share a widescreen frame with the policy, playback time and final score at its edges.
 
@@ -25,7 +36,7 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-Dockyard (straight approach), Concert, Pocket Cube and Hotel checkout use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
+Dockyard (straight approach), Concert, Pocket Cube, Hotel checkout and Spacewalk use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
 
 Each run writes one MP4 and one JSON action log per environment. Use a new output directory each time. Select one policy with `--env concert`, change its starting floor with `--seed`, or use `--no-video` for scores only. For example, replay a saved episode with:
 

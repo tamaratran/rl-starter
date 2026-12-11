@@ -15,6 +15,7 @@ from worlds.marble import marble_policy
 from worlds.pocket_cube import train as cubing
 from worlds.runner import run_episode
 from worlds.shop import Task, shop_policy
+from worlds.spacewalk import train as eva
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,7 @@ class Scenario:
 
 
 SCENARIOS = {
+    "spacewalk": Scenario("Whim/Spacewalk-v0", "Q-learning · EVA", 200000, {}),
     "hotel": Scenario("Whim/HotelCheckout-v0", "Q-learning · hotel checkout", 42, {}),
     "dockyard": Scenario(
         "Whim/Dockyard-v0",
@@ -84,6 +86,9 @@ def collect(name, seed=None):
         policy = {
             "shop": shop_policy,
             "marble": marble_policy,
+            "spacewalk": lambda frame: eva.choose(
+                eva.checkpoint(), eva.state(frame), rng
+            ),
             "grocery": grocery_policy,
             "hotel": lambda frame: packing.greedy(
                 packing.checkpoint()[packing.state(frame)], rng
