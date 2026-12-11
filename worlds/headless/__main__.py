@@ -4,6 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
+from worlds.train_policies import TRAINERS
+
 from . import REPLAY_SCENARIOS, SCENARIOS, collect, replay
 
 
@@ -21,7 +25,24 @@ def main():
     parser.add_argument(
         "--no-video", action="store_true", help="Save only actions and grades"
     )
+    parser.add_argument(
+        "--untrained",
+        action="store_true",
+        help="Use the same policy before reward updates",
+    )
+    parser.add_argument(
+        "--weights",
+        type=Path,
+        help="Use a locally trained Grocery, Shop, Marble or Cameraman checkpoint",
+    )
     args = parser.parse_args()
+    if args.weights and (args.env not in TRAINERS or args.untrained):
+        parser.error(
+            "--weights requires --env grocery, shop, marble or cameraman and a trained run"
+        )
+    parameters = np.load(args.weights, allow_pickle=False) if args.weights else None
+    if args.replay and args.untrained:
+        parser.error("A replay uses the actions in its log")
     if args.replay and args.seed is not None:
         parser.error("A replay uses the seed in its action log")
     if args.seed is not None and args.seed < 0:
@@ -30,7 +51,8 @@ def main():
         traces = [json.loads(args.replay.read_text())]
     else:
         traces = (
-            collect(name, args.seed) for name in ([args.env] if args.env else SCENARIOS)
+            collect(name, args.seed, untrained=args.untrained, parameters=parameters)
+            for name in ([args.env] if args.env else SCENARIOS)
         )
     args.output.mkdir(parents=True, exist_ok=False)
     all_won = True

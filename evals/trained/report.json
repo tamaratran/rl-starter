@@ -1,0 +1,162 @@
+{
+  "first_seed": 810000,
+  "seeds_per_variant": 25,
+  "results": [
+    {
+      "environment": "spacewalk",
+      "options": {},
+      "episodes": 25,
+      "before": 0,
+      "after": 25
+    },
+    {
+      "environment": "hotel",
+      "options": {
+        "rate": "standard"
+      },
+      "episodes": 25,
+      "before": 1,
+      "after": 25
+    },
+    {
+      "environment": "hotel",
+      "options": {
+        "rate": "pantry-included"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 25
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "straight"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 25
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "angle"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 0
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "pullup"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 0
+    },
+    {
+      "environment": "grocery",
+      "options": {
+        "case": "cash-cart"
+      },
+      "episodes": 25,
+      "before": 1,
+      "after": 25
+    },
+    {
+      "environment": "grocery",
+      "options": {
+        "case": "card-basket"
+      },
+      "episodes": 25,
+      "before": 1,
+      "after": 25
+    },
+    {
+      "environment": "cameraman",
+      "options": {
+        "case": "studio"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 25
+    },
+    {
+      "environment": "cameraman",
+      "options": {
+        "case": "reverse-marks"
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 25
+    },
+    {
+      "environment": "concert",
+      "options": {},
+      "episodes": 25,
+      "before": 0,
+      "after": 20
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 0
+      },
+      "episodes": 25,
+      "before": 3,
+      "after": 25
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 1
+      },
+      "episodes": 25,
+      "before": 4,
+      "after": 25
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 2
+      },
+      "episodes": 25,
+      "before": 13,
+      "after": 25
+    },
+    {
+      "environment": "marble",
+      "options": {},
+      "episodes": 25,
+      "before": 4,
+      "after": 25
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 1
+      },
+      "episodes": 25,
+      "before": 3,
+      "after": 25
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 2
+      },
+      "episodes": 25,
+      "before": 1,
+      "after": 25
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 3
+      },
+      "episodes": 25,
+      "before": 0,
+      "after": 20
+    }
+  ]
+}

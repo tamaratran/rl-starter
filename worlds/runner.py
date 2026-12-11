@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 import gymnasium as gym
+import numpy as np
 
 
 @dataclass(frozen=True)
@@ -25,4 +26,26 @@ def run_episode(env: gym.Env, policy: Callable, *, seed=None, options=None) -> E
         total += float(reward)
         steps += 1
         if terminated or truncated:
-            return Episode(steps, total, terminated, truncated, info.get("objectives", {}))
+            return Episode(
+                steps, total, terminated, truncated, info.get("objectives", {})
+            )
+
+
+def native(value):
+    if isinstance(value, dict):
+        return {k: native(v) for k, v in value.items()}
+    if isinstance(value, (np.ndarray, np.generic)):
+        return value.tolist()
+    return value
+
+
+def collect_actions(env, policy, *, seed, options):
+    actions = []
+
+    def record(obs):
+        action = policy(obs)
+        actions.append(native(action))
+        return action
+
+    run_episode(env, record, seed=seed, options=options)
+    return actions

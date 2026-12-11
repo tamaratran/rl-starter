@@ -1,0 +1,14 @@
+{
+  "training_episodes": 1659,
+  "training_rng_seed": 7,
+  "first_test_seed": 700000,
+  "test_seeds_per_case": 50,
+  "before": {
+    "studio": 0,
+    "reverse-marks": 0
+  },
+  "after": {
+    "studio": 50,
+    "reverse-marks": 50
+  }
+}

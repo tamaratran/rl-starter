@@ -11,3 +11,11 @@ Launch from this folder with `uv` and open http://127.0.0.1:8172/.
 ```sh
 uv run --frozen --extra players uvicorn worlds.grocery.server:app --port 8172
 ```
+
+## Reward-trained policy
+
+The preview shows a contextual bandit that learned which sign types to select and which wait rank to join. Each checkout supplies one terminal reward. [Training code](train.py) · [Results on fresh seeds](report.json)
+
+```sh
+uv run --frozen --extra players python -m worlds.headless --env grocery --output wins
+```

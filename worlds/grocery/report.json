@@ -1,0 +1,14 @@
+{
+  "training_episodes": 1200,
+  "training_rng_seed": 7,
+  "first_test_seed": 700000,
+  "test_seeds_per_case": 50,
+  "before": {
+    "cash-cart": 1,
+    "card-basket": 1
+  },
+  "after": {
+    "cash-cart": 50,
+    "card-basket": 50
+  }
+}
