@@ -7,3 +7,4 @@ register(id="Whim/Marble-v0", entry_point="worlds.marble:Marble", max_episode_st
 register(id="Whim/Dockyard-v0", entry_point="truckpark.env:DockyardEnv")
 register(id="Whim/GroceryCheckout-v0", entry_point="worlds.grocery:GroceryCheckout")
 register(id="Whim/Cameraman-v0", entry_point="worlds.cameraman:Cameraman")
+register(id="Whim/Concert-v0", entry_point="worlds.concert:Concert")

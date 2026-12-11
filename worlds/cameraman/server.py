@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from truckpark.tool import image_url
+from worlds.player_styles import router as player_styles
 
 from . import Cameraman
 from .scene import CUTS, FPS, SHOTS, render_camera
@@ -62,4 +63,5 @@ def movie(take: Take):
     )
 
 
+app.include_router(player_styles)
 app.mount("/", StaticFiles(directory=WEB, html=True))

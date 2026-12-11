@@ -1,4 +1,5 @@
 const el = id => document.getElementById(id);
+document.getElementById("directory").hidden = !location.pathname.endsWith("/cameraman/");
 const axes = ["pan", "tilt", "zoom"];
 const reference = el("reference"), movie = el("recording");
 const store = "whim.camera.v1";

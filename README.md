@@ -4,15 +4,16 @@ Build several worlds and play them through one Gymnasium interface. Each world d
 
 ## Browse the environments
 
-Run `uv run --extra players worlds-serve` and open http://127.0.0.1:8000. Each browser simulation has a direct link on the same server.
+Open an environment folder to see its animated preview and run it independently. [Watch the six-environment video tour](media/environment-tour.mp4).
 
-| Environment folder | Player | Objective |
-|---|---|---|
-| [Dockyard](truckpark/) | [/dockyard/](http://127.0.0.1:8000/dockyard/) | Reverse and park without a collision. |
-| [Grocery checkout](worlds/grocery/) | [/grocery/](http://127.0.0.1:8000/grocery/) | Identify all eligible lines and join the fastest. Play manually or replay the two recorded Claude decisions. |
-| [Cameraman](worlds/cameraman/) | [/cameraman/](http://127.0.0.1:8000/cameraman/) | Film six simulated dancers to match the framing in a reference video. Compare both videos and download your take. |
-| [Shop](worlds/shop/) | Command line | Compare, buy or cancel a kettle order. |
-| [Marble](worlds/marble/) | Command line | Settle a marble on the target. |
+| Environment folder | What happens in the preview |
+|---|---|
+| [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
+| [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
+| [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
+| [Concert](worlds/concert/) | Meet a friend in the crowd before time runs out. |
+| [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
+| [Marble](worlds/marble/) | Settle a marble on the target. |
 
 ## Run it
 

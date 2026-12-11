@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from truckpark.tool import image_url
+from worlds.player_styles import router as player_styles
 
 from . import LANES, GroceryCheckout, selection
 
@@ -47,4 +48,5 @@ def recordings():
     return json.loads((WEB / "recordings.json").read_text())
 
 
+app.include_router(player_styles)
 app.mount("/", StaticFiles(directory=WEB, html=True))
