@@ -55,11 +55,27 @@ async function view(next = actions, preview = false) {
 }
 function monitors(playing) {
   replay = playing;
+  el("progress").hidden = playing;
   el("camera").hidden = el("live").hidden = playing;
   el("playback").hidden = movie.hidden = !playing;
 }
+function syncPlayingTake() {
+  if (!replay || reference.paused || reference.seeking || movie.paused || movie.seeking) return;
+  if (reference.readyState < 2 || movie.readyState < 2) return;
+  // Follow the controls the operator is using. Default to the reference clock.
+  const [leader, follower] = document.activeElement === movie ? [movie, reference] : [reference, movie];
+  if (Math.abs(leader.currentTime - follower.currentTime) > 1 / 8) follower.currentTime = leader.currentTime;
+}
+reference.addEventListener("timeupdate", syncPlayingTake);
+movie.addEventListener("playing", syncPlayingTake);
+for (const [player, other] of [[reference, movie], [movie, reference]]) {
+  player.addEventListener("ratechange", () => {
+    if (replay && other.playbackRate !== player.playbackRate) other.playbackRate = player.playbackRate;
+  });
+}
 async function startBoth() {
   reference.pause(); movie.pause();
+  movie.playbackRate = reference.playbackRate;
   seek(reference, 0); seek(movie, 0);
   await Promise.all([reference.play(), movie.play()]).catch(() => {
     reference.pause(); movie.pause();
