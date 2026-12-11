@@ -1,0 +1,50 @@
+"""Stateless browser player; replay the seed and turns on each request."""
+
+from pathlib import Path
+from typing import Annotated, Literal
+
+import numpy as np
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from truckpark.tool import image_url
+from worlds.player_styles import router as player_styles
+
+from . import LIMIT, replay
+from .geometry import MOVES
+from .train import checkpoint, episode
+
+app = FastAPI(title="Pocket Cube")
+
+
+class Attempt(BaseModel):
+    seed: Annotated[int, Field(strict=True, ge=0, lt=2**32)]
+    depth: Literal[1, 2, 3] = 3
+    moves: list[Literal["U", "U'", "R", "R'", "F", "F'"]] = Field(
+        default_factory=list, max_length=LIMIT
+    )
+
+
+@app.post("/board")
+def board(attempt: Attempt):
+    try:
+        image, info = replay(
+            attempt.seed, attempt.depth, [MOVES.index(m) for m in attempt.moves]
+        )
+    except RuntimeError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"image": image_url(image), **info}
+
+
+@app.get("/policy")
+def policy(
+    seed: Annotated[int, Field(ge=0, lt=2**32)],
+    depth: Annotated[int, Field(ge=1, le=3)] = 3,
+):
+    actions, _ = episode(checkpoint(), seed, depth, np.random.default_rng(seed))
+    return {"moves": [MOVES[i] for i in actions]}
+
+
+app.include_router(player_styles)
+app.mount("/", StaticFiles(directory=Path(__file__).with_name("web"), html=True))

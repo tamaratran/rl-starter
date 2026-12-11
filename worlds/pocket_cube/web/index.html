@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Cube · Whimsical RL</title><link rel="stylesheet" href="./worlds.css"><link rel="stylesheet" href="./cube.css"></head>
+<body><main><header><h1>Pocket Cube</h1><label>Scramble length <select id="depth"><option value="1">1 turn</option><option value="2">2 turns</option><option value="3" selected>3 turns</option></select></label></header>
+<figure><img id="cube" width="480" height="340" alt="A 2-by-2 cube and unfolded map of its six faces"></figure>
+<p>Match each face to its label. Bring the star home to the lower-right sticker on top.</p>
+<fieldset id="controls"><legend>Turn a face</legend><div id="moves"></div>
+<small>Look at the face you want to turn. ↻ turns clockwise, ↺ counterclockwise.</small></fieldset>
+<p role="status" aria-live="polite" id="status">Loading cube…</p>
+<div class="toolbar"><button class="primary" id="agent">Watch trained agent</button><button id="retry">Retry</button><button id="new">New scramble</button></div>
+</main><script type="module" src="./player.js"></script></body></html>

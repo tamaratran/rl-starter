@@ -1,0 +1,71 @@
+"""Solve a 2×2 cube in its home orientation within ten quarter-turns."""
+
+from typing import ClassVar
+
+import gymnasium as gym
+import numpy as np
+from gymnasium import spaces
+
+from .geometry import HOME, MOVES, TURNS
+from .scene import HEIGHT, WIDTH, render
+
+LIMIT = 10
+
+
+class PocketCube(gym.Env):
+    metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
+
+    def __init__(self, render_mode=None):
+        self.render_mode = render_mode
+        self.action_space = spaces.Discrete(len(MOVES))
+        self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
+        self.done = True
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        depth = (options or {}).get("depth", 3)
+        if depth not in (1, 2, 3):
+            raise ValueError("Use a scramble depth of 1, 2 or 3.")
+        self.stickers = HOME.copy()
+        last = None
+        for _ in range(depth):
+            move = int(
+                self.np_random.choice([i for i in range(len(MOVES)) if i // 2 != last])
+            )
+            self.stickers = self.stickers[TURNS[move]]
+            last = move // 2
+        self.turns = 0
+        self.done = False
+        return self.render(), self.info()
+
+    def info(self):
+        solved = np.array_equal(self.stickers, HOME)
+        return {
+            "reason": "solved" if solved else "turn limit" if self.done else "turning",
+            "turns": self.turns,
+            "score": int(solved),
+        }
+
+    def step(self, action):
+        if self.done:
+            raise RuntimeError("Reset the puzzle before turning.")
+        if not self.action_space.contains(action):
+            raise ValueError("Unknown cube turn.")
+        self.stickers = self.stickers[TURNS[action]]
+        self.turns += 1
+        solved = np.array_equal(self.stickers, HOME)
+        timeout = not solved and self.turns >= LIMIT
+        self.done = solved or timeout
+        reward = 1.0 if solved else -0.02
+        return self.render(), reward, solved, timeout, self.info()
+
+    def render(self):
+        return render(self.stickers)
+
+
+def replay(seed, depth, actions):
+    env = PocketCube()
+    image, info = env.reset(seed=seed, options={"depth": depth})
+    for action in actions:
+        image, _, _, _, info = env.step(action)
+    return image, info
