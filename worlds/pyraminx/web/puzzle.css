@@ -1,0 +1,10 @@
+main { max-width: 850px; }
+figure { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #101318; border-radius: 6px; overflow: hidden; }
+figure img { width: 100%; height: auto; display: block; }
+figure + p { margin: 16px 0; }
+fieldset { margin: 0; padding: 0; border: 0; }
+fieldset label { margin-right: 12px; }
+legend { margin-bottom: 6px; font-weight: 600; }
+#moves { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+#moves span { display: inline-flex; gap: 2px; }
+#moves button { min-width: 45px; }

@@ -13,6 +13,7 @@ from worlds.grocery.policy import grocery_policy
 from worlds.hotel import train as packing
 from worlds.marble import marble_policy
 from worlds.pocket_cube import train as cubing
+from worlds.pyraminx import train as twisting
 from worlds.runner import run_episode
 from worlds.shop import Task, shop_policy
 from worlds.spacewalk import train as eva
@@ -52,6 +53,12 @@ SCENARIOS = {
         "Whim/Shop-v0", "Reference buying policy", 7, {"task": int(Task.BUY)}
     ),
     "marble": Scenario("Whim/Marble-v0", "Reference tilt controller", 19, {}),
+    "pyraminx": Scenario("Whim/Pyraminx-v0", "Q-learning", 200000, {"depth": 3}),
+}
+
+# The active suite uses Pyraminx. Historical cube trace IDs retain their physics.
+REPLAY_SCENARIOS = {
+    **SCENARIOS,
     "pocket-cube": Scenario("Whim/PocketCube-v0", "Q-learning", 200000, {"depth": 3}),
 }
 
@@ -65,7 +72,7 @@ def native(value):
 
 
 def collect(name, seed=None):
-    scenario = SCENARIOS[name]
+    scenario = REPLAY_SCENARIOS[name]
     seed = scenario.seed if seed is None else seed
     rng = np.random.default_rng(seed)
     if name == "dockyard":
@@ -77,9 +84,10 @@ def collect(name, seed=None):
     elif name == "concert":
         q = np.load(Path(walking.__file__).with_name("q.npy"), allow_pickle=False)
         actions, _ = walking.episode(q, seed, rng)
-    elif name == "pocket-cube":
-        actions, _ = cubing.episode(
-            cubing.checkpoint(), seed, scenario.options["depth"], rng
+    elif name in ("pyraminx", "pocket-cube"):
+        puzzle = twisting if name == "pyraminx" else cubing
+        actions, _ = puzzle.episode(
+            puzzle.checkpoint(), seed, scenario.options["depth"], rng
         )
     else:
         shots = iter(fit_take(seed)) if name == "cameraman" else None
@@ -126,7 +134,7 @@ def replay_with_state(trace, visit):
     """Visit the live state for synchronized spectator cameras during grading."""
     name = trace["environment"]
     budget = driving.LIMIT if name == "dockyard" else None
-    with gym.make(SCENARIOS[name].id, max_episode_steps=budget) as env:
+    with gym.make(REPLAY_SCENARIOS[name].id, max_episode_steps=budget) as env:
         obs, info = env.reset(seed=trace["seed"], options=trace["options"])
         if visit:
             visit(env.unwrapped, 0, None, obs, info)

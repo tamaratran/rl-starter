@@ -15,7 +15,8 @@ from worlds.cameraman import HIGH, LOW
 from worlds.concert import MOVES as CONCERT_MOVES
 from worlds.headless import SCENARIOS, native, replay
 from worlds.headless.shots import marble, shop
-from worlds.pocket_cube.geometry import MOVES as CUBE_MOVES
+from worlds.pyraminx import GOAL as PYRAMINX_GOAL
+from worlds.pyraminx.geometry import MOVES as TWISTS
 from worlds.shop import Action
 from worlds.spacewalk import ACTIONS
 from worlds.spacewalk import GOAL as EVA_GOAL
@@ -23,7 +24,7 @@ from worlds.spacewalk import GOAL as EVA_GOAL
 CONTROLS = {
     "spacewalk": ACTIONS,
     "concert": [f"{pace} {direction}" for direction, pace in CONCERT_MOVES],
-    "pocket-cube": CUBE_MOVES,
+    "pyraminx": TWISTS,
     "hotel": ("leave", "pack"),
     "shop": [a.name.lower() for a in Action],
     "marble": ("tilt left", "level", "tilt right"),
@@ -34,7 +35,7 @@ GOALS = {
     "cameraman": "Film six cuts. Match the lead dancer's position and size in the original (left) using the camera (right). Pan increases rightward across the stage, tilt increases downward, zoom increases magnification. Preview settings or record the current shot. Record all six before running out of calls.",
     "concert": "Move the teal person to the gold friend before time expires. Purple people cost three seconds to walk past and end your run if you hurry into them. An empty cell costs one second at a hurry or two walking.",
     "hotel": "Read your departure card. Pack every item you may take home for free at this rate. Leave everything else.",
-    "pocket-cube": "Restore every face to its labeled home color and the starred corner to the upper face's lower right. You have ten quarter-turns. Prime denotes counterclockwise looking at the face.",
+    "pyraminx": PYRAMINX_GOAL,
     "shop": "Order the cheapest kettle that arrives within two days, then finish.",
     "marble": "Park the marble in the green zone for five consecutive steps at low speed. Tilt right accelerates toward the top of the overhead view, tilt left toward the bottom. Level lets speed decay. Falling off either end fails.",
     "spacewalk": EVA_GOAL

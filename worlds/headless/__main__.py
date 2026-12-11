@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import SCENARIOS, collect, replay
+from . import REPLAY_SCENARIOS, SCENARIOS, collect, replay
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
     all_won = True
     for trace in traces:
         name = trace["environment"]
-        if name not in SCENARIOS:
+        if name not in REPLAY_SCENARIOS:
             parser.error("Unknown environment in trace")
         if args.no_video:
             grade = replay(trace)
