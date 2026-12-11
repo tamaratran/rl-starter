@@ -1,6 +1,7 @@
 """A one-decision grocery checkout task with a visual lane board."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import ClassVar
 
 import gymnasium as gym
@@ -27,6 +28,16 @@ class Lane:
 
 LANES = 5
 WIDTH, HEIGHT = 960, 430
+
+
+@lru_cache
+def label_font(size, bold):
+    try:
+        return ImageFont.truetype(
+            "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
+        )
+    except OSError:
+        return ImageFont.load_default(size=size)
 
 
 class GroceryCheckout(gym.Env):
@@ -98,13 +109,7 @@ class GroceryCheckout(gym.Env):
         ink, green, orange = "#193e31", "#285e48", "#b24d26"
 
         def label(x, y, text, size, color=ink, bold=False):
-            try:
-                font = ImageFont.truetype(
-                    "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
-                )
-            except OSError:
-                font = ImageFont.load_default(size=size)
-            draw.text((x, y), text, font=font, fill=color)
+            draw.text((x, y), text, font=label_font(size, bold), fill=color)
 
         draw.rectangle((0, 0, WIDTH, 75), fill=ink)
         label(25, 14, "Grocery checkout", 34, "white", True)

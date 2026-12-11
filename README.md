@@ -16,6 +16,24 @@ Open an environment folder to see its animated preview and run it independently.
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 
+## Generate winning episodes from code
+
+Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the frames for the MP4.
+
+```sh
+uv run --frozen --extra players python -m worlds.headless --output wins
+```
+
+Dockyard (straight approach), Concert and Pocket Cube use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
+
+Each run writes one MP4 and one JSON action log per environment. Use a new output directory each time. Select one policy with `--env concert`, change its starting floor with `--seed`, or use `--no-video` for scores only. For example, replay a saved episode with:
+
+```sh
+uv run --frozen --extra players python -m worlds.headless --replay wins/concert.json --output replay
+```
+
+The replay computes a fresh verdict from the actions. The command exits with status 1 if any episode scores zero, including incomplete episodes. Losing runs also retain their traces and visualizations.
+
 ## Run it
 
 Use Python 3.10+ and uv.

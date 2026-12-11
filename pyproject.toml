@@ -24,7 +24,7 @@ include = ["worlds*", "truckpark*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-truckpark = ["web/*"]
+truckpark = ["web/*", "q.npy"]
 worlds = ["web/*"]
 "worlds.grocery" = ["web/*"]
 "worlds.cameraman" = ["web/*", "frames.jpg", "poses.json"]
