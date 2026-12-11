@@ -110,12 +110,21 @@ def collect(name, seed=None):
 
 def replay(trace, visit=None):
     """Derive the verdict and optional visualization from seed, options and actions."""
+
+    def observe(env, step, action, obs, info):
+        visit(step, action, obs, info)
+
+    return replay_with_state(trace, observe if visit else None)
+
+
+def replay_with_state(trace, visit):
+    """Visit the live state for synchronized spectator cameras during grading."""
     name = trace["environment"]
     budget = driving.LIMIT if name == "dockyard" else None
     with gym.make(SCENARIOS[name].id, max_episode_steps=budget) as env:
         obs, info = env.reset(seed=trace["seed"], options=trace["options"])
         if visit:
-            visit(0, None, obs, info)
+            visit(env.unwrapped, 0, None, obs, info)
         terminated = truncated = False
         total = 0.0
         for i, action in enumerate(trace["actions"], 1):
@@ -126,7 +135,7 @@ def replay(trace, visit=None):
             obs, reward, terminated, truncated, info = env.step(action)
             total += float(reward)
             if visit:
-                visit(i, action, obs, info)
+                visit(env.unwrapped, i, action, obs, info)
         done = terminated or truncated
         checks = info.get("objectives", {})
         success = info.get(

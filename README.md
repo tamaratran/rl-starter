@@ -4,7 +4,7 @@ Build several worlds and play them through one Gymnasium interface. Each world d
 
 ## Browse the environments
 
-Open an environment folder to see its animated preview and run it independently. [Watch the six-environment video tour](media/environment-tour.mp4).
+Open an environment folder to see its animated preview and run it independently. [Watch the eight-environment video tour](media/environment-tour.mp4).
 
 | Environment folder | What happens in the preview |
 |---|---|
@@ -19,7 +19,7 @@ Open an environment folder to see its animated preview and run it independently.
 
 ## Generate winning episodes from code
 
-Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the frames for the MP4.
+Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the state for the MP4. Two spectator views share a widescreen frame with the policy, playback time and final score at its edges.
 
 ```sh
 uv run --frozen --extra players python -m worlds.headless --output wins
