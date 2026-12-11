@@ -1,0 +1,1018 @@
+[
+  {
+    "case": "straight",
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "8946e549928b0c3f50634795e165478effed8a8460058903c67a513d20a6df1a",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0ecb1d29dc8bf867016b1c4e95eec087d2a9834d7b7fbc5331",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 134,
+        "output_tokens_details": {
+          "reasoning_tokens": 59
+        },
+        "total_tokens": 1249
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 10
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.3,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "case": "straight",
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "8c53728e1c539196102c8493247cd514c0ff9dad7b8740d4f6a464fa6afb1c55",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVz8jxhJDs29Vo53ea",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 569,
+        "output_tokens_details": {
+          "thinking_tokens": 458
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.45,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "case": "straight",
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "674968e671ce29b91786f009a640cf930a3c77c6147f4a4a33dd2dd6011d8f9c",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_069ce09eebc51c75016b1c4e95ef0487d18f3cd871bbdbbcab",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 186,
+        "output_tokens_details": {
+          "reasoning_tokens": 109
+        },
+        "total_tokens": 1301
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 4
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.905,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.2,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "case": "straight",
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "79798fb599d159bf6c8baa2c370ee44edd56d8d36b21fcc9bc8f2f1b1ec161cb",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVz8FBCk9nV7XwEQh2",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 472,
+        "output_tokens_details": {
+          "thinking_tokens": 335
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 4
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.9,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "case": "angle",
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "773f545819b7aef2960bace77796484c2c9887101819213e2f7a3e2c2ad8977b",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_06c70673f90489ee016b1c4e95ebd087d0843d10a7cc322d1c",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2972,
+        "output_tokens_details": {
+          "reasoning_tokens": 2813
+        },
+        "total_tokens": 4087
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 32,
+            "speed": -1,
+            "seconds": 1.8,
+            "repeat": 1
+          },
+          {
+            "steer": 0.8,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 5
+          },
+          {
+            "steer": 0.8,
+            "speed": -1,
+            "seconds": 0.65,
+            "repeat": 1
+          },
+          {
+            "steer": 18,
+            "speed": -1,
+            "seconds": 0.75,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.98,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.6,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "case": "angle",
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "7fd3dd53de24b59bda5b5ce75d8091c3b2d126a8a28d4cbf009d44bc0f4d53eb",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVzBihhwKDAc7w1tx3",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "923dfed30ea8b288356fac78d9f3db1245b98d54da4c57520d38aec2ca97043f",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZPDtTzM94BJMi2iST",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 3323,
+        "output_tokens_details": {
+          "thinking_tokens": 3119
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 6.9,
+            "speed": 0,
+            "seconds": 0.3,
+            "repeat": 1
+          },
+          {
+            "steer": 6.9,
+            "speed": -1,
+            "seconds": 1.14,
+            "repeat": 2
+          },
+          {
+            "steer": 32,
+            "speed": -1,
+            "seconds": 0.9,
+            "repeat": 2
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.53,
+            "repeat": 8
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.2,
+            "repeat": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "angle",
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "38b69f270e1f2214aecd35393b80e88c39a79a7f6eceb54ba64f3e31fad72d9d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_01c661376a560c95016b1c4e9a5e6087d098e3fc39e8f66f95",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2117,
+        "output_tokens_details": {
+          "reasoning_tokens": 2004
+        },
+        "total_tokens": 3232
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 1.449,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.3,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "2d2dc10264f98fb78f58091c457537b516e177b94dcce9ba2df16d1a49cd6676",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_07dec64670dfa97a016b1c4ee14a3c87d18f88b4a95c790add",
+      "usage": {
+        "input_tokens": 1993,
+        "input_tokens_details": {
+          "cache_write_tokens": 1861,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1861
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 252,
+        "output_tokens_details": {
+          "reasoning_tokens": 139
+        },
+        "total_tokens": 2245
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 1.505,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.244,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "angle",
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c4408fe74aee659606a8e91a2755a69b2d5057a7e86eada3ed6e2215399b6d6d",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVWNTAyH9kixtEh4gts",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "446322d657386a167afd0137e4ed79b44b186eb3fbe498b8ade4d685e98fef42",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZmsAPkecWdm88Ux4E",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    }
+  },
+  {
+    "case": "pullup",
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "d980a3b5e5f951708acde9887dae157889e20a16ecbf5b80f5ff7ea3d9fde47d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_041d070ea4e42ead016b1c4e9c7c2087d0a7c1f4ab77e6c176",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2717,
+        "output_tokens_details": {
+          "reasoning_tokens": 2545
+        },
+        "total_tokens": 3832
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          },
+          {
+            "steer": 0.365,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0.365,
+            "speed": -1,
+            "seconds": 0.278,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.59,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "23b5b3a1716b24e3c200f351354720f536ce06e4113229b361ed4833ea8a25a6",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c74897ee4951d0b016b1c4ef8667c87d0b0da235411a758a6",
+      "usage": {
+        "input_tokens": 2331,
+        "input_tokens_details": {
+          "cache_write_tokens": 2199,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2199
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 505,
+        "output_tokens_details": {
+          "reasoning_tokens": 333
+        },
+        "total_tokens": 2836
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          },
+          {
+            "steer": 0.315,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0.315,
+            "speed": -1,
+            "seconds": 0.278,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.59,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "pullup",
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c86b4e69cef3c083b03c264e5d715e9ba1f0dec43b9b381c29211d004ed4c57c",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVWURLhpZ9WgSiRBMPm",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "c283383c8daab5d5c446a028b74161299d8f240fcca5a98aaf0511ad0ffd04e3",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZsdgTWjqBqVjMLKKK",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1952,
+        "output_tokens_details": {
+          "thinking_tokens": 1788
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1.0,
+            "seconds": 1,
+            "repeat": 5
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1,
+            "repeat": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "pullup",
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "e7b11767bb4c6bd8af16e5de527368cd87f6477c33b2d2e09bc3ec9813502996",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_064cde2838146867016b1c4ee9599487d2aea59488f215f778",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 3813,
+        "output_tokens_details": {
+          "reasoning_tokens": 3600
+        },
+        "total_tokens": 4928
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.6,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": -6,
+            "speed": -1,
+            "seconds": 1.15,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 5
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.015,
+            "repeat": 1
+          },
+          {
+            "steer": 6,
+            "speed": -1,
+            "seconds": 0.74664,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.56136,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "b79acfaa5d0f0a2414f286f79fd9fb2d5c924821c8cad2fafe712557fb44a024",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_06b9704ba3e9611e016b1c4f617d7487d182be5a9eb1e9e5fd",
+      "usage": {
+        "input_tokens": 2050,
+        "input_tokens_details": {
+          "cache_write_tokens": 1918,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1918
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1395,
+        "output_tokens_details": {
+          "reasoning_tokens": 1222
+        },
+        "total_tokens": 3445
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.6,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": -6,
+            "speed": -1,
+            "seconds": 1.15,
+            "repeat": 1
+          },
+          {
+            "steer": 6,
+            "speed": -1,
+            "seconds": 0.91,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 14
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.42,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "pullup",
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "821adb9f7a4b561ea72ab93db98a07f9983e2cc589142782323f3a137c74c57f",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVbVx1czvQb5hiTsFMn",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "8cf0eddd0ec8d00201323d41c515c59a57ac931613ca100e613c90817464eb72",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVenD9G43Tgvdnv6vAX",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 2903,
+        "output_tokens_details": {
+          "thinking_tokens": 2668
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 0,
+            "seconds": 0.7,
+            "repeat": 1
+          },
+          {
+            "steer": -32,
+            "speed": 1.5,
+            "seconds": 1.0,
+            "repeat": 3
+          },
+          {
+            "steer": 0,
+            "speed": 1.5,
+            "seconds": 1.0,
+            "repeat": 2
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1.5,
+            "seconds": 2.0,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2.0,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  }
+]

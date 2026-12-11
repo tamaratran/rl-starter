@@ -7,16 +7,13 @@ from pathlib import Path
 
 import torch
 from PIL import Image
-from safetensors import safe_open
 from safetensors.torch import save_file
-from transformers import AutoModelForVision2Seq, AutoProcessor
 
 from worlds.headless import replay
+from worlds.vlm_policy import MODEL, REVISION, ActionTokenPolicy
 
 from .env import DockyardEnv
 
-MODEL = "HuggingFaceTB/SmolVLM-256M-Instruct"
-REVISION = "d039ab0d4b9311b617e8ffec1d06c8464364aeb3"
 LETTERS = "ABC"
 BRAKE = (0, 0, 2)
 MOVES = ((BRAKE,), ((0, -1, 1), BRAKE), ((0, -1, 2), BRAKE))
@@ -52,58 +49,6 @@ def camera_view(frame):
 
 def fingerprint(view):
     return hashlib.sha256(view.tobytes()).hexdigest()
-
-
-class Driver:
-    def __init__(self, model_path=None):
-        source = model_path or MODEL
-        self.processor = AutoProcessor.from_pretrained(source, revision=REVISION)
-        self.model = AutoModelForVision2Seq.from_pretrained(
-            source, revision=REVISION, torch_dtype=torch.float32
-        ).eval()
-        self.model.requires_grad_(False)
-        token_ids = [
-            self.processor.tokenizer.encode(c, add_special_tokens=False)
-            for c in LETTERS
-        ]
-        if any(len(ids) != 1 for ids in token_ids):
-            raise ValueError("Each command must be represented by one output token")
-        self.ids = torch.tensor(token_ids).flatten()
-        self.head = self.model.get_output_embeddings().weight
-        self.original = self.head[self.ids].detach().clone()
-        self.processor.image_processor.do_image_splitting = False
-        self.processor.image_processor.max_image_size = {"longest_edge": 256}
-        self.processor.image_processor.size = {"longest_edge": 256}
-        self.processor.image_seq_len = 16
-        self.prompt = self.processor.apply_chat_template(
-            [
-                {
-                    "role": "user",
-                    "content": [{"type": "image"}, {"type": "text", "text": PROMPT}],
-                }
-            ],
-            add_generation_prompt=True,
-        )
-
-    @torch.no_grad()
-    def encode(self, image):
-        inputs = self.processor(text=self.prompt, images=[image], return_tensors="pt")
-        return self.model.model(**inputs, use_cache=False).last_hidden_state[0, -1]
-
-    @torch.no_grad()
-    def act(self, features):
-        return int(torch.mv(self.head[self.ids], features).argmax())
-
-    @torch.no_grad()
-    def restore(self, path):
-        with safe_open(path, framework="pt") as checkpoint:
-            meta = checkpoint.metadata() or {}
-            if meta.get("model") != MODEL or meta.get("revision") != REVISION:
-                raise ValueError("Checkpoint belongs to a different model revision")
-            rows = checkpoint.get_tensor("action_rows")
-        if rows.shape != self.original.shape or not rows.isfinite().all():
-            raise ValueError("Invalid action-token weights")
-        self.head.index_copy_(0, self.ids, rows)
 
 
 def finish(env, action):
@@ -193,7 +138,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
-    driver = Driver(args.model_path)
+    driver = ActionTokenPolicy(args.model_path, LETTERS, PROMPT)
     practice_seeds, test_seeds = range(8), range(910000, 910012)
     before = evaluate(driver, test_seeds, "SmolVLM base")
     training = {}
