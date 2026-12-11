@@ -1,7 +1,25 @@
+from pathlib import Path
+
 import pytest
 
+from truckpark.render import font as yard_font
+from worlds import fonts
+from worlds.grocery import label_font
 from worlds.headless import replay
+from worlds.headless.views import font as overlay_font
+from worlds.hotel.scene import font as hotel_font
 from worlds.orchestration.tasks import WorldTask, case_id, cases, task_for
+
+
+def test_offline_scenes_use_the_recorded_typefaces():
+    directory = Path(fonts.__file__).parent
+    assert Path(label_font(24, True).path) == directory / "DejaVuSans-Bold.ttf"
+    assert Path(hotel_font(28, True).path) == directory / "DejaVuSerif.ttf"
+    assert (
+        Path(yard_font(15).path)
+        == Path(overlay_font(15).path)
+        == directory / "DejaVuSans.ttf"
+    )
 
 
 def test_each_variant_resets_and_empty_plans_receive_no_credit():

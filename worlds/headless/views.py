@@ -1,23 +1,13 @@
 """Two adjacent camera feeds and small, legible edge overlays."""
 
-from functools import lru_cache
+from PIL import Image, ImageDraw, ImageOps
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from worlds.fonts import sans as font
 
 FRAME = (960, 540)
 DARK = "#242527"
 INK = "#f4f3ee"
 AMBER = "#ff9b58"
-
-
-@lru_cache
-def font(size, bold=False):
-    try:
-        return ImageFont.truetype(
-            "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
-        )
-    except OSError:
-        return ImageFont.load_default(size=size)
 
 
 def split_at(width):

@@ -26,6 +26,7 @@ namespaces = false
 [tool.setuptools.package-data]
 truckpark = ["web/*", "q.npy"]
 worlds = ["web/*"]
+"worlds.fonts" = ["*.ttf", "LICENSE"]
 "worlds.grocery" = ["web/*", "weights.npy"]
 "worlds.cameraman" = ["web/*", "weights.npy", "frames.jpg", "poses.json"]
 "worlds.concert" = ["web/*", "q.npy"]

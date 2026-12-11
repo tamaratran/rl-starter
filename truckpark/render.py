@@ -4,7 +4,9 @@ from functools import lru_cache
 from math import cos, radians, sin
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from worlds.fonts import sans as font
 
 from .physics import CAB_NOSE, REAR, point
 
@@ -15,15 +17,6 @@ WIDTH, HEIGHT = 58 * S, 32 * S
 def px(pt):
     x, y = pt
     return (round(x * S), round(HEIGHT - y * S))
-
-
-def font(size, bold=False):
-    try:
-        return ImageFont.truetype(
-            "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
-        )
-    except OSError:
-        return ImageFont.load_default(size=size)
 
 
 @lru_cache(maxsize=1)
