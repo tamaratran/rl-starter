@@ -86,7 +86,7 @@ class Spacewalk(gym.Env):
                 else:
                     self.repaired = True
                     reward = 1.5
-            if self.reason == "on EVA" and self.oxygen == 0:
+            if self.oxygen == 0:
                 self.reason = "out of oxygen"
                 reward = -2.0
         return self.render(), reward, self.reason != "on EVA", False, self.info()

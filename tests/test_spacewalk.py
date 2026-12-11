@@ -106,6 +106,20 @@ def test_repair_requires_a_stationary_latch_and_safe_return():
     assert replay(example)["score"] == 1
 
 
+@pytest.mark.parametrize("remaining,score", [(0, 0), (1, 1)])
+def test_replay_requires_oxygen_after_final_latch(remaining, score):
+    pytest.importorskip("shapely")
+    from worlds.headless import collect, replay
+
+    trace = collect("spacewalk")
+    idle_ticks = OXYGEN - len(trace["actions"]) - remaining
+    trace["actions"] = [ACTIONS.index("brake")] * idle_ticks + trace["actions"]
+    grade = replay(trace)
+    assert grade["info"]["repaired"] and grade["info"]["oxygen"] == remaining
+    assert grade["score"] == score
+    assert grade["reason"] == ("back inside" if score else "out of oxygen")
+
+
 def test_tool_images_and_terminal_grade_match_gym():
     pytest.importorskip("mcp")
     pytest.importorskip("shapely")

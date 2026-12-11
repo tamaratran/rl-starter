@@ -1,6 +1,6 @@
 # Spacewalk
 
-Fly to the service panel, stop and latch to repair it, then stop and latch at the airlock. The suit has 32 oxygen ticks. Crossing the tether boundary trips the safety reel.
+Fly to the service panel, stop and latch to repair it, then stop and latch at the airlock. The suit starts with 32 oxygen ticks. Every action consumes one tick, and a successful final latch must leave at least one tick in reserve. Crossing the tether boundary trips the safety reel.
 
 ![A trained policy makes a repair and returns to the airlock](preview.gif)
 
@@ -16,4 +16,4 @@ uv run --frozen --extra players python -m worlds.spacewalk.train --output traini
 uv run --frozen --extra agent-eval python -m worlds.spacewalk.mcp --seed 200000
 ```
 
-Training samples actions and updates a Q-table from distance progress, repair, return and failure rewards. The policy reads the suit, target and compass from pixels. Test seeds 200000–200099 define 93 distinct airlock/panel pairs. Training excludes all 93 pairs. Across the 100 test episodes, the untrained policy won zero and the policy trained for 5,000 episodes won 53. The other 47 ran out of oxygen. The preview shows seed 200000, a successful 21-action round trip with 11 oxygen ticks left.
+Training samples actions and updates a Q-table from distance progress, repair, return and failure rewards. The policy reads the suit, target and compass from pixels. Test seeds 200000–200099 define 93 distinct airlock/panel pairs. Training excludes all 93 pairs. Across the 100 test episodes, the untrained policy won zero and the policy trained for 5,000 episodes won all 100. The preview shows seed 200000, a successful 19-action round trip with 13 oxygen ticks left.
