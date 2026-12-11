@@ -12,6 +12,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
 | [Concert](worlds/concert/) | Meet a friend in the crowd before time runs out. |
+| [Pocket Cube](worlds/pocket_cube/) | Restore six faces and bring a starred corner home in ten turns. |
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 
