@@ -1,4 +1,4 @@
-"""Run one or all seven policies, or render an existing action log."""
+"""Run one or all policies, or render an existing action log."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ from . import SCENARIOS, collect, replay
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--env", choices=SCENARIOS, help="Default: run all seven")
+    mode.add_argument("--env", choices=SCENARIOS, help="Default: run all policies")
     mode.add_argument("--replay", type=Path, help="Regrade a saved JSON trace")
     parser.add_argument(
         "--output", required=True, type=Path, help="A new output directory"

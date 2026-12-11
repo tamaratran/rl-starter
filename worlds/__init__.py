@@ -9,3 +9,4 @@ register(id="Whim/GroceryCheckout-v0", entry_point="worlds.grocery:GroceryChecko
 register(id="Whim/Cameraman-v0", entry_point="worlds.cameraman:Cameraman")
 register(id="Whim/Concert-v0", entry_point="worlds.concert:Concert")
 register(id="Whim/PocketCube-v0", entry_point="worlds.pocket_cube:PocketCube")
+register(id="Whim/HotelCheckout-v0", entry_point="worlds.hotel:HotelCheckout")
