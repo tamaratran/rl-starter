@@ -10,6 +10,7 @@ Open an environment folder to see its animated preview and run it independently.
 |---|---|
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
+| [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
 | [Concert](worlds/concert/) | Meet a friend in the crowd before time runs out. |
 | [Pocket Cube](worlds/pocket_cube/) | Restore six faces and bring a starred corner home in ten turns. |
@@ -24,7 +25,7 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-Dockyard (straight approach), Concert and Pocket Cube use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
+Dockyard (straight approach), Concert, Pocket Cube and Hotel checkout use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
 
 Each run writes one MP4 and one JSON action log per environment. Use a new output directory each time. Select one policy with `--env concert`, change its starting floor with `--seed`, or use `--no-video` for scores only. For example, replay a saved episode with:
 

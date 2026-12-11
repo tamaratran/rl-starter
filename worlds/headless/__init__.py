@@ -10,6 +10,7 @@ from truckpark import train as driving
 from worlds.cameraman.fit import fit_take
 from worlds.concert import train as walking
 from worlds.grocery.policy import grocery_policy
+from worlds.hotel import train as packing
 from worlds.marble import marble_policy
 from worlds.pocket_cube import train as cubing
 from worlds.runner import run_episode
@@ -25,6 +26,7 @@ class Scenario:
 
 
 SCENARIOS = {
+    "hotel": Scenario("Whim/HotelCheckout-v0", "Q-learning · hotel checkout", 42, {}),
     "dockyard": Scenario(
         "Whim/Dockyard-v0",
         "Q-learning · straight approach",
@@ -83,6 +85,9 @@ def collect(name, seed=None):
             "shop": shop_policy,
             "marble": marble_policy,
             "grocery": grocery_policy,
+            "hotel": lambda frame: packing.greedy(
+                packing.checkpoint()[packing.state(frame)], rng
+            ),
             "cameraman": lambda _: next(shots),
         }[name]
         actions = []

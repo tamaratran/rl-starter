@@ -78,6 +78,8 @@ def action_text(name, action):
     if name == "concert":
         direction, pace = STEPS[action]
         return f"{pace.title()} {direction}"
+    if name == "hotel":
+        return ("Leave in room", "Pack")[action]
     if name == "pocket-cube":
         return "Turn " + TURNS[action]
     if name == "shop":
@@ -122,7 +124,9 @@ def action_frames(trace, step, action, obs, info):
         pic = Image.fromarray(obs)
     if name == "concert":
         caption += f"   ·   {info['remaining']} s left"
-    holds = {"shop": 12, "grocery": 12, "marble": 2}
+    if name == "hotel" and step:
+        caption += f"   ·   {info['item']}"
+    holds = {"shop": 12, "grocery": 12, "hotel": 16, "marble": 2}
     yield pic, caption, holds.get(name, 6) if step else 12
 
 
