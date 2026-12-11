@@ -83,8 +83,33 @@ def test_movie_decodes_and_reports_the_same_grade(tmp_path):
     frames = ffmpeg.read_frames(str(movie))
     try:
         metadata = next(frames)
-        assert metadata["size"] == (960, 640) and metadata["codec"] == "h264"
+        assert metadata["size"] == (960, 540) and metadata["codec"] == "h264"
         first = next(frames)
         assert any(frame != first for frame in frames)
     finally:
         frames.close()
+
+
+def test_hotel_spectator_sees_recorded_packing_mistakes():
+    pytest.importorskip("imageio_ffmpeg")
+    from worlds.headless import replay_with_state
+    from worlds.headless.movie import action_frames
+
+    trace = collect("hotel")
+    trace["actions"] = [1] * 6
+    visited = []
+
+    def visit(env, step, action, obs, info):
+        frames = list(action_frames("hotel", env, step, action, obs, info))
+        image, label, progress, _ = frames[-1]
+        assert image.size == (960, 540)
+        assert progress == f"Reviewed {step}/6   ·   Packed {step}"
+        if step:
+            assert label == f"Pack · {env.order[step - 1]}"
+            assert frames[0][0].tobytes() != image.tobytes()
+        visited.append(step)
+
+    grade = replay_with_state(trace, visit)
+    assert visited == list(range(7))
+    assert grade == replay(trace)
+    assert grade["score"] == 0 and "Bath towel" in grade["info"]["extra"]

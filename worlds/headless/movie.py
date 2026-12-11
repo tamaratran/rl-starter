@@ -1,149 +1,164 @@
 """Render a simulator replay directly into a silent H.264 recording."""
 
 import subprocess
-from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image
 
-from worlds.cameraman.scene import CUTS, FPS, original, render_camera
+from worlds.cameraman.scene import (
+    CUTS,
+    FPS,
+    original,
+    render_camera,
+)
+from worlds.cameraman.scene import (
+    WIDTH as CAMERA_WIDTH,
+)
 from worlds.concert import MOVES as STEPS
 from worlds.pocket_cube.geometry import MOVES as TURNS
-from worlds.shop import Action
+from worlds.shop import Action, Task
 
-from . import replay
-
-SIZE = (960, 640)
-
-
-@lru_cache
-def font(size):
-    return ImageFont.load_default(size=size)
-
-
-def shop_view(obs):
-    image = Image.new("RGB", (840, 260), "#171d22")
-    draw = ImageDraw.Draw(image)
-    for i, (price, days) in enumerate(zip(obs["prices"], obs["days"])):
-        x = 12 + 420 * i
-        draw.rounded_rectangle(
-            (x, 8, x + 390, 248),
-            12,
-            fill="#293239",
-            outline="#f1b973" if obs["selected"] == i else "#657178",
-            width=3,
-        )
-        draw.text((x + 18, 22), f"Offer {i + 1}", font=font(26), fill="white")
-        draw.text((x + 18, 68), f"${price}", font=font(44), fill="#fbcb89")
-        draw.text(
-            (x + 18, 140), f"Delivery in {days} days", font=font(24), fill="white"
-        )
-        if obs["order"] == i:
-            draw.text((x + 18, 188), "Ordered", font=font(24), fill="#a1e8b0")
-    return image
-
-
-def marble_view(obs):
-    position, speed, target, still = obs
-    image = Image.new("RGB", (840, 200), "#222b33")
-    draw = ImageDraw.Draw(image)
-
-    def x(value):
-        return int(420 + 380 * value)
-
-    draw.line((40, 114, 800, 114), fill="#959da0", width=3)
-    draw.rectangle((x(target - 0.05), 95, x(target + 0.05), 133), fill="#47846c")
-    draw.ellipse((x(position) - 14, 97, x(position) + 14, 125), fill="#ffc879")
-    draw.text(
-        (24, 24),
-        f"Velocity {speed:+.2f}    ·    Settled {int(still)}/5",
-        font=font(23),
-        fill="white",
-    )
-    return image
+from . import replay_with_state, shots
+from .hotel import room_views
+from .views import AMBER, INK, chip, paired, split_at
+from .views import FRAME as SIZE
 
 
 def action_text(name, action):
     if action is None:
-        return "Starting position"
+        return ""
     if name == "dockyard":
-        steer, speed, seconds = action
-        return f"Steer {steer:g}°   ·   {speed:g} m/s   ·   {seconds:g} s"
+        steer, speed, _ = action
+        return f"Steer {steer:g}°   ·   {speed:g} m/s"
     if name == "grocery":
-        lanes = ", ".join(str(x + 1) for x in np.flatnonzero(action["eligible"]))
-        return f"Eligible lanes {lanes}   ·   Join lane {action['join']}"
+        lanes = ", ".join(str(i + 1) for i in np.flatnonzero(action["eligible"]))
+        return f"Eligible {lanes}   ·   Join {action['join']}"
     if name == "concert":
         direction, pace = STEPS[action]
         return f"{pace.title()} {direction}"
-    if name == "hotel":
-        return ("Leave in room", "Pack")[action]
     if name == "pocket-cube":
         return "Turn " + TURNS[action]
     if name == "shop":
         return Action(action).name.replace("_", " ").capitalize()
     if name == "marble":
         return ("Tilt left", "Level", "Tilt right")[action]
-    pan, tilt, zoom = action
-    return f"Pan {pan:.2f}   ·   Tilt {tilt:.2f}   ·   Zoom {zoom:.2f}"
+    return ""
 
 
-def captioned_frame(trace, pic, caption):
-    title = trace["environment"].replace("-", " ").title()
-    canvas = Image.new("RGB", SIZE, "#15191c")
-    draw = ImageDraw.Draw(canvas)
-    draw.text((20, 12), title, font=font(32), fill="white")
-    draw.text((940, 22), trace["policy"], font=font(18), fill="#bdd3c8", anchor="ra")
-    scaled = ImageOps.contain(pic, (926, 470), method=Image.Resampling.LANCZOS)
-    canvas.paste(scaled, ((960 - scaled.width) // 2, 64 + (470 - scaled.height) // 2))
-    draw.line((20, 550, 940, 550), fill="#41484d")
-    draw.text((20, 575), caption, font=font(22), fill="#f4efe8")
-    return canvas.tobytes()
-
-
-def action_frames(trace, step, action, obs, info):
-    name = trace["environment"]
-    caption = f"{step:02d}   /   " + action_text(name, action)
-    if name == "cameraman" and step:
-        camera = np.asarray(action)
-        mirrored = trace["options"].get("case") == "reverse-marks"
-        for t in range(CUTS[step - 1], CUTS[step]):
-            pair = np.concatenate(
-                (original(t), render_camera(t, camera, mirrored)), axis=1
+def action_frames(name, env, step, action, obs, info):
+    """Yield a camera frame, action label, progress and number of video ticks."""
+    if name == "hotel":
+        progress = f"Reviewed {step}/{len(env.order)}   ·   Packed {sum(env.choices)}"
+        rate = "Pantry included" if env.rate == "pantry-included" else "Standard stay"
+        label = (
+            "Ready to pack"
+            if not step
+            else ("Pack" if action else "Leave") + " · " + info["item"]
+        )
+        for tick in range(8 if action else 1):
+            pic = room_views(
+                env.order, env.choices, SIZE, fraction=(tick + 1) / 8, moving=bool(step)
             )
-            yield Image.fromarray(pair), caption, 1
+            chip(pic, split_at(SIZE[0]) + 12, 52, rate, size=16)
+            holds = 12
+            if action:
+                holds = 6 if tick == 7 else 1
+            yield pic, label, progress, holds
+        return
+    if name == "cameraman":
+        if step:
+            for t in range(CUTS[step - 1], CUTS[step]):
+                yield (
+                    paired(original(t), render_camera(t, env.camera, env.mirrored)),
+                    "Reference  /  Camera",
+                    f"Shot {step}/{len(CUTS) - 1}",
+                    1,
+                )
+        else:
+            yield (
+                paired(
+                    Image.fromarray(obs[:, :CAMERA_WIDTH]),
+                    Image.fromarray(obs[:, CAMERA_WIDTH:]),
+                ),
+                "Reference  /  Camera",
+                "Ready",
+                12,
+            )
         return
 
-    if name == "shop":
-        pic = shop_view(obs)
-    elif name == "marble":
-        pic = marble_view(obs)
+    label = action_text(name, action)
+    progress = f"Step {step}"
+    holds = 6
+    if name == "dockyard":
+        pic = shots.dockyard(obs)
+        progress = f"Drive {step}   ·   {info['elapsed']:.1f} s sim"
+        label = label or "Yard  /  Receiving bay"
+    elif name == "concert":
+        pic = shots.concert(env)
+        label = label or "Teal to gold"
+        progress = f"{info['remaining']} s left"
+    elif name == "pocket-cube":
+        pic = shots.cube(env, obs)
+        progress = f"Turns {step}/10"
+        label = label or "Return the star home"
+        holds = 10
+    elif name == "grocery":
+        pic = shots.grocery(env)
+        progress = f"Joined lane {env.joined}" if step else "Choose a lane"
+        holds = 14
+    elif name == "shop":
+        pic = shots.shop(obs)
+        label = (
+            label
+            or {
+                Task.BUY: "Buy by day 2",
+                Task.COMPARE: "Quote the cheapest",
+                Task.CANCEL: "Cancel the order",
+            }[env.task]
+        )
+        holds = 12
     else:
-        pic = Image.fromarray(obs)
-    if name == "concert":
-        caption += f"   ·   {info['remaining']} s left"
-    if name == "hotel" and step:
-        caption += f"   ·   {info['item']}"
-    holds = {"shop": 12, "grocery": 12, "hotel": 16, "marble": 2}
-    yield pic, caption, holds.get(name, 6) if step else 12
+        pic = shots.marble(obs)
+        label = label or "Park in the green"
+        holds = 2
+    yield pic, label, progress, holds if step else 12
+
+
+def overlay(trace, pic, elapsed, label, progress, verdict=None):
+    image = pic.copy()
+    w, h = SIZE
+    name = trace["environment"].replace("-", " ").title()
+    chip(image, 12, 12, f"{name}  ·  {elapsed:.1f} s")
+    chip(image, split_at(w) + 12, 12, trace["policy"])
+    if label:
+        chip(image, 12, h - 44, label)
+    if verdict:
+        progress = f"{verdict['reason'].capitalize()}   ·   {verdict['score']}/1"
+    color = INK if verdict is None else "#a7dbb5" if verdict["score"] else AMBER
+    chip(image, w - 12, h - 44, progress, right=True, color=color)
+    return image.tobytes()
 
 
 def encode_replay(stream, trace):
+    ticks = 0
     last = None
 
-    def visit(step, action, obs, info):
-        nonlocal last
-        for pic, caption, repeats in action_frames(trace, step, action, obs, info):
-            last = pic
-            raw = captioned_frame(trace, pic, caption)
-            for _ in range(repeats):
-                stream.write(raw)
+    def visit(env, step, action, obs, info):
+        nonlocal ticks, last
+        for pic, label, progress, holds in action_frames(
+            trace["environment"], env, step, action, obs, info
+        ):
+            for _ in range(holds):
+                stream.write(overlay(trace, pic, ticks / FPS, label, progress))
+                ticks += 1
+            last = pic, label, progress
 
-    grade = replay(trace, visit)
-    verdict = f"{grade['score']}/1   ·   {grade['reason'].capitalize()}   ·   {grade['steps']} actions"
-    raw = captioned_frame(trace, last, verdict)
+    grade = replay_with_state(trace, visit)
+    pic, label, progress = last
+    raw = overlay(trace, pic, ticks / FPS, label, progress, grade)
     for _ in range(20):
         stream.write(raw)
     return grade
