@@ -19,6 +19,7 @@ from worlds.cameraman.scene import (
 )
 from worlds.concert import MOVES as STEPS
 from worlds.pocket_cube.geometry import MOVES as TURNS
+from worlds.pyraminx.movie import frames as pyraminx_frames
 from worlds.shop import Action, Task
 from worlds.spacewalk.movie import frames as eva_frames
 
@@ -51,6 +52,9 @@ def action_text(name, action):
 
 def action_frames(name, env, step, action, obs, info):
     """Yield a camera frame, action label, progress and number of video ticks."""
+    if name == "pyraminx":
+        yield from pyraminx_frames(env, step, action)
+        return
     if name == "spacewalk":
         yield from eva_frames(env, step, action)
         return

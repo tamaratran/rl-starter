@@ -1,6 +1,6 @@
 # Live vision-agent results
 
-Claude Sonnet 4.6 made one headless attempt per environment at seed 320731. It won four of nine. Each task started with a fresh context and allowed up to 64 model calls, subject to its simulator's own limits. One start per task is a smoke test. It gives no estimate of success across seeds.
+Claude Sonnet 4.6 made one headless attempt per environment at seed 320731, with the replacement Pyraminx tested at seed 200000. It won four of nine. Each task started with a fresh context and allowed up to 64 model calls, subject to its simulator's own limits. One start per task is a smoke test. It gives no estimate of success across seeds.
 
 | Environment and executed actions | Result | What happened |
 |---|---:|---|
@@ -11,10 +11,12 @@ Claude Sonnet 4.6 made one headless attempt per environment at seed 320731. It w
 | [Dockyard](dockyard.json) · 27 | 0/1 | Hit the back wall during the straight approach. |
 | [Cameraman](cameraman.json) · 6 | 0/1 | Previewed four framings, then used the same settings for every cut. The verifier rejected the framing. |
 | [Concert](concert.json) · 5 | 0/1 | Hurried upward five times and knocked someone down on the fifth move. |
-| [Pocket Cube](pocket-cube.json) · 10 | 0/1 | Used all ten turns without solving the three-turn scramble. |
+| [Pyraminx](pyraminx.json) · 10 | 0/1 | Used all ten layer twists without solving the three-twist scramble. |
 | [Spacewalk](spacewalk.json) · 32 | 0/1 | Exhausted its oxygen before repairing the panel. |
 
 On a [supplemental Marble attempt](marble-offset.json) at seed 320732, the marble started at −0.660 with the target at +0.263. The agent reached −0.074 at the 64-call limit. The simulator replay graded the unfinished trajectory 0/1. The table counts only the first attempt in each environment.
+
+The earlier [Pocket Cube attempt](pocket-cube.json) remains replayable under its original environment ID.
 
 ## Repeat the test
 

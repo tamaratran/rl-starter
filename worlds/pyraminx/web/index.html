@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pyraminx · Whimsical RL</title>
+  <link rel="stylesheet" href="./worlds.css"><link rel="stylesheet" href="./puzzle.css">
+</head>
+<body><main>
+  <header><h1>Pyraminx</h1>
+    <label>Scramble <select id="depth"><option value="1">1 twist</option><option value="2">2 twists</option><option value="3" selected>3 twists</option></select></label>
+  </header>
+  <figure><img id="net" width="360" height="322" alt="Unfolded map of all four faces"><img id="solid" width="360" height="322" alt="The same Pyraminx in three dimensions"></figure>
+  <p>Make each face one color. Look toward the center from the vertex you want to twist. The three B labels mark the same back vertex.</p>
+  <fieldset id="controls"><legend>Twist a vertex</legend>
+    <label><input type="radio" name="piece" value="layer" checked> Whole layer</label>
+    <label><input type="radio" name="piece" value="tip"> Tip only</label>
+    <div id="moves"></div>
+  </fieldset>
+  <p role="status" id="status" aria-live="polite">Loading puzzle…</p>
+  <div class="toolbar"><button class="primary" id="agent">Watch trained agent</button><button id="retry">Retry</button><button id="new">New scramble</button></div>
+</main><script type="module" src="./player.js"></script></body></html>

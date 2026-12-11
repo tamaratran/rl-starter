@@ -13,7 +13,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
 | [Concert](worlds/concert/) | Meet a friend in the crowd before time runs out. |
-| [Pocket Cube](worlds/pocket_cube/) | Restore six faces and bring a starred corner home in ten turns. |
+| [Pyraminx](worlds/pyraminx/) | Solve four triangular faces with 120° layer and tip twists. |
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
@@ -36,7 +36,7 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-Dockyard (straight approach), Concert, Pocket Cube, Hotel checkout and Spacewalk use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
+Dockyard (straight approach), Concert, Pyraminx, Hotel checkout and Spacewalk use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
 
 Each run writes one MP4 and one JSON action log per environment. Use a new output directory each time. Select one policy with `--env concert`, change its starting floor with `--seed`, or use `--no-video` for scores only. For example, replay a saved episode with:
 
