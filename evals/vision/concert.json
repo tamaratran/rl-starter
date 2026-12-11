@@ -1,0 +1,26 @@
+{
+  "environment": "concert",
+  "policy": "claude-sonnet-4-6",
+  "seed": 320731,
+  "options": {},
+  "actions": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "verdict": {
+    "score": 0,
+    "reason": "knockdown",
+    "steps": 5,
+    "total_reward": -1.08,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "reason": "knockdown",
+      "remaining": 4,
+      "score": 0
+    }
+  }
+}

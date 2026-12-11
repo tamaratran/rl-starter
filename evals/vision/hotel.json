@@ -1,0 +1,36 @@
+{
+  "environment": "hotel",
+  "policy": "claude-sonnet-4-6",
+  "seed": 320731,
+  "options": {},
+  "actions": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    0
+  ],
+  "verdict": {
+    "score": 1,
+    "reason": "checked out",
+    "steps": 6,
+    "total_reward": 6.0,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "item": "Hair dryer",
+      "rate": "pantry-included",
+      "packed": [
+        "Spring water",
+        "Salted almonds",
+        "Wrapped soap",
+        "Hotel postcard"
+      ],
+      "missed": [],
+      "extra": [],
+      "score": 1,
+      "reason": "checked out"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "environment": "pocket-cube",
+  "policy": "claude-sonnet-4-6",
+  "seed": 320731,
+  "options": {
+    "depth": 3
+  },
+  "actions": [
+    2,
+    0,
+    3,
+    1,
+    2,
+    0,
+    3,
+    1,
+    4,
+    2
+  ],
+  "verdict": {
+    "score": 0,
+    "reason": "turn limit",
+    "steps": 10,
+    "total_reward": -0.19999999999999998,
+    "terminated": false,
+    "truncated": true,
+    "info": {
+      "reason": "turn limit",
+      "turns": 10,
+      "score": 0
+    }
+  }
+}

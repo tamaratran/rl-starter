@@ -1,0 +1,36 @@
+{
+  "environment": "grocery",
+  "policy": "claude-sonnet-4-6",
+  "seed": 320731,
+  "options": {
+    "case": "cash-cart"
+  },
+  "actions": [
+    {
+      "eligible": [
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "join": 4
+    }
+  ],
+  "verdict": {
+    "score": 1,
+    "reason": "checkout complete",
+    "steps": 1,
+    "total_reward": 1.0,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "objectives": {
+        "all_eligible_identified": true,
+        "joined_eligible": true,
+        "fastest_eligible": true
+      },
+      "reason": "checkout complete"
+    }
+  }
+}

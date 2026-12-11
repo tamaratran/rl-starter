@@ -1,0 +1,27 @@
+{
+  "environment": "marble",
+  "policy": "claude-sonnet-4-6",
+  "seed": 320731,
+  "options": {},
+  "actions": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "verdict": {
+    "score": 1,
+    "reason": "objectives met",
+    "steps": 5,
+    "total_reward": 1.0,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "objectives": {
+        "parked": true,
+        "on_track": true
+      }
+    }
+  }
+}
