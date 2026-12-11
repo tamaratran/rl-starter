@@ -1,0 +1,16 @@
+{
+  "training_episodes": 12000,
+  "training_rng_seed": 7,
+  "first_test_seed": 700000,
+  "test_seeds_per_case": 50,
+  "before": {
+    "0": 0,
+    "1": 7,
+    "2": 15
+  },
+  "after": {
+    "0": 50,
+    "1": 50,
+    "2": 50
+  }
+}

@@ -36,7 +36,34 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-Dockyard (straight approach), Concert, Pyraminx, Hotel checkout and Spacewalk use trained Q-tables. Grocery reads the printed basket and lane signs from the image. Cameraman searches for six camera settings by filming practice takes and reading the simulator's framing-error feedback. Shop and Marble use their hand-written observation-based controllers.
+The nine default policies use saved parameters learned from simulator rewards. Dockyard learns speed and braking on straight approaches. Concert, Pyraminx, Hotel, Spacewalk and Shop use Q-learning. Grocery learns a one-step checkout decision. Marble fits a tilt-and-brake controller from episode returns. Cameraman learns six settings per named stage setup from framing feedback and the terminal bonus.
+
+### Train a policy and film it
+
+For example, Shop starts with equal action values. Selecting or quoting an offer pays zero immediately. Finishing with the correct outcome pays one. The learner visits its recorded transitions in reverse order, so later rewards can change the value of earlier selections. [Shop training loop](worlds/shop/train.py)
+
+```sh
+uv run --frozen --extra players python -m worlds.train_policies --env shop --output practice
+uv run --frozen --extra players python -m worlds.headless --env shop --seed 700000 --untrained --output before
+uv run --frozen --extra players python -m worlds.headless --env shop --seed 700000 --weights practice/shop/weights.npy --output after
+```
+
+The losing baseline command writes its movie and trace and exits with status 1. The final command plays the checkpoint produced by the first. Omit `--env` in the training command to train all four policies below with the same training RNG seed (7).
+
+| Policy | Parameters learned from practice | Wins before → after on fresh seeds |
+|---|---|---|
+| [Shop](worlds/shop/train.py) | Q-values for six actions on a rendered receipt | 22 → 150 of 150 across compare, buy and cancel |
+| [Grocery](worlds/grocery/train.py) | Action values for a subset of lane-sign types and a wait rank | 2 → 100 of 100 across two baskets |
+| [Marble](worlds/marble/train.py) | Three control weights, fitted by cross-entropy search on discounted parking reward | 4 → 50 of 50 |
+| [Cameraman](worlds/cameraman/train.py) | Pan, tilt and zoom for each cut, fitted by paired perturbations on practice takes | 0 → 100 of 100 across two fixed setups |
+
+The test range starts at seed 700000 with 50 seeds per variant. Grocery shuffles the same lane types. Cameraman takes the named setup and identifies the cut from the reference image. The seed changes the opening camera position. Both stage layouts and the choreography appear during training. Shop and Marble convert their public structured observations into small RGB images for these policies. The two-camera movies use spectator renderings.
+
+To evaluate all nine environments on a second set of seeds, run the benchmark. It saves every before/after action sequence and its independent replay grade, including losses. [Results by variant](evals/trained/report.json)
+
+```sh
+uv run --frozen --extra players python -m worlds.benchmark --output benchmark
+```
 
 Each run writes one MP4 and one JSON action log per environment. Use a new output directory each time. Select one policy with `--env concert`, change its starting floor with `--seed`, or use `--no-video` for scores only. For example, replay a saved episode with:
 

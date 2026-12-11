@@ -29,3 +29,11 @@ From the repository root with Claude Code and an Anthropic key:
 ```sh
 uv run --extra agent-eval python -m worlds.practice --plan evals/cameraman/practice.json --model claude-sonnet-4-6 --output-dir camera-practice
 ```
+
+## Reward-trained policy
+
+The preview shows a frozen policy that learned pan, tilt and zoom from per-cut framing penalties and the terminal bonus. Training and evaluation use the same six cuts and two named stage layouts. [Training code](train.py) · [Results on fresh seeds](report.json)
+
+```sh
+uv run --frozen --extra players python -m worlds.headless --env cameraman --output wins
+```
