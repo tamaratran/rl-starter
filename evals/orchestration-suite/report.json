@@ -1,0 +1,2098 @@
+{
+  "strategies": {
+    "astra": {
+      "episodes": 54,
+      "wins": 44,
+      "calls": 54,
+      "tests": 0,
+      "revisions": 0,
+      "mean_utility": 0.7748,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 8,
+        "contact: north doorpost": 1,
+        "checkout complete": 6,
+        "framing differed": 6,
+        "met friend": 2,
+        "knockdown": 1,
+        "objectives met": 12,
+        "solved": 7,
+        "incomplete": 2
+      },
+      "first_workers": {
+        "astra": 54
+      }
+    },
+    "fable": {
+      "episodes": 54,
+      "wins": 41,
+      "calls": 54,
+      "tests": 0,
+      "revisions": 0,
+      "mean_utility": 0.7193,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 3,
+        "incomplete": 7,
+        "checkout complete": 6,
+        "framing differed": 6,
+        "met friend": 3,
+        "objectives met": 12,
+        "solved": 8
+      },
+      "first_workers": {
+        "fable": 54
+      }
+    },
+    "astra-test": {
+      "episodes": 54,
+      "wins": 47,
+      "calls": 64,
+      "tests": 54,
+      "revisions": 10,
+      "mean_utility": 0.813,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 9,
+        "checkout complete": 6,
+        "framing differed": 6,
+        "met friend": 3,
+        "objectives met": 12,
+        "solved": 8,
+        "incomplete": 1
+      },
+      "first_workers": {
+        "astra": 54
+      }
+    },
+    "fable-test": {
+      "episodes": 54,
+      "wins": 43,
+      "calls": 67,
+      "tests": 54,
+      "revisions": 13,
+      "mean_utility": 0.7367,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 4,
+        "incomplete": 5,
+        "contact: north doorpost": 1,
+        "checkout complete": 6,
+        "framing differed": 5,
+        "met friend": 3,
+        "objectives met": 12,
+        "solved": 9
+      },
+      "first_workers": {
+        "fable": 54
+      }
+    },
+    "untrained": {
+      "episodes": 54,
+      "wins": 41,
+      "calls": 60,
+      "tests": 25,
+      "revisions": 6,
+      "mean_utility": 0.7102,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 4,
+        "incomplete": 6,
+        "contact: north doorpost": 1,
+        "checkout complete": 6,
+        "framing differed": 6,
+        "met friend": 3,
+        "objectives met": 12,
+        "solved": 7
+      },
+      "first_workers": {
+        "astra": 23,
+        "fable": 31
+      }
+    },
+    "dockyard-trained": {
+      "episodes": 54,
+      "wins": 48,
+      "calls": 63,
+      "tests": 51,
+      "revisions": 9,
+      "mean_utility": 0.8328,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 9,
+        "checkout complete": 6,
+        "framing differed": 5,
+        "incomplete": 1,
+        "met friend": 3,
+        "objectives met": 12,
+        "solved": 9
+      },
+      "first_workers": {
+        "astra": 24,
+        "fable": 30
+      }
+    },
+    "suite-trained": {
+      "episodes": 54,
+      "wins": 45,
+      "calls": 55,
+      "tests": 18,
+      "revisions": 1,
+      "mean_utility": 0.7893,
+      "reasons": {
+        "back inside": 3,
+        "checked out": 6,
+        "parked": 9,
+        "checkout complete": 6,
+        "framing differed": 6,
+        "met friend": 2,
+        "knockdown": 1,
+        "objectives met": 12,
+        "solved": 7,
+        "incomplete": 2
+      },
+      "first_workers": {
+        "fable": 24,
+        "astra": 30
+      }
+    }
+  },
+  "variants": [
+    {
+      "environment": "spacewalk",
+      "options": {},
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "back inside": 3
+          },
+          "first_workers": {
+            "fable": 1,
+            "astra": 2
+          }
+        }
+      }
+    },
+    {
+      "environment": "hotel",
+      "options": {
+        "rate": "standard"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "hotel",
+      "options": {
+        "rate": "pantry-included"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "checked out": 3
+          },
+          "first_workers": {
+            "fable": 2,
+            "astra": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "straight"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "fable": 2,
+            "astra": 1
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "fable": 2,
+            "astra": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "angle"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "incomplete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 1,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": 0.2433,
+          "reasons": {
+            "incomplete": 2,
+            "parked": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 1,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": 0.2433,
+          "reasons": {
+            "incomplete": 2,
+            "parked": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "dockyard",
+      "options": {
+        "case": "pullup"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 2,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.6267,
+          "reasons": {
+            "parked": 2,
+            "contact: north doorpost": 1
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "incomplete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "incomplete": 2,
+            "contact: north doorpost": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "incomplete": 2,
+            "contact: north doorpost": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "parked": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "grocery",
+      "options": {
+        "case": "cash-cart"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 1,
+            "astra": 2
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 2,
+            "fable": 1
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 1,
+          "revisions": 0,
+          "mean_utility": 0.9567,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "grocery",
+      "options": {
+        "case": "card-basket"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 1,
+            "fable": 2
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "checkout complete": 3
+          },
+          "first_workers": {
+            "astra": 1,
+            "fable": 2
+          }
+        }
+      }
+    },
+    {
+      "environment": "cameraman",
+      "options": {
+        "case": "studio"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 2,
+            "astra": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "cameraman",
+      "options": {
+        "case": "reverse-marks"
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 2,
+            "incomplete": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 6,
+          "tests": 3,
+          "revisions": 3,
+          "mean_utility": -0.09,
+          "reasons": {
+            "framing differed": 2,
+            "incomplete": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 0,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": -0.04,
+          "reasons": {
+            "framing differed": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "concert",
+      "options": {},
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 2,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.6267,
+          "reasons": {
+            "met friend": 2,
+            "knockdown": 1
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "met friend": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "met friend": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "met friend": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "met friend": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "met friend": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 2,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.6267,
+          "reasons": {
+            "met friend": 2,
+            "knockdown": 1
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 0
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 1,
+            "fable": 2
+          }
+        }
+      }
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 1
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 2,
+            "fable": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "shop",
+      "options": {
+        "task": 2
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 2,
+            "fable": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "marble",
+      "options": {},
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 2,
+            "fable": 1
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "objectives met": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 1
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 2
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.96,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 3,
+          "revisions": 0,
+          "mean_utility": 0.95,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 3,
+          "tests": 2,
+          "revisions": 0,
+          "mean_utility": 0.9533,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 2,
+            "astra": 1
+          }
+        }
+      }
+    },
+    {
+      "environment": "pyraminx",
+      "options": {
+        "depth": 3
+      },
+      "strategies": {
+        "astra": {
+          "episodes": 3,
+          "wins": 1,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.2933,
+          "reasons": {
+            "solved": 1,
+            "incomplete": 2
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable": {
+          "episodes": 3,
+          "wins": 2,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.6267,
+          "reasons": {
+            "solved": 2,
+            "incomplete": 1
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "astra-test": {
+          "episodes": 3,
+          "wins": 2,
+          "calls": 5,
+          "tests": 3,
+          "revisions": 2,
+          "mean_utility": 0.59,
+          "reasons": {
+            "solved": 2,
+            "incomplete": 1
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "fable-test": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "untrained": {
+          "episodes": 3,
+          "wins": 1,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.2933,
+          "reasons": {
+            "solved": 1,
+            "incomplete": 2
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        },
+        "dockyard-trained": {
+          "episodes": 3,
+          "wins": 3,
+          "calls": 4,
+          "tests": 3,
+          "revisions": 1,
+          "mean_utility": 0.9367,
+          "reasons": {
+            "solved": 3
+          },
+          "first_workers": {
+            "fable": 3
+          }
+        },
+        "suite-trained": {
+          "episodes": 3,
+          "wins": 1,
+          "calls": 3,
+          "tests": 0,
+          "revisions": 0,
+          "mean_utility": 0.2933,
+          "reasons": {
+            "solved": 1,
+            "incomplete": 2
+          },
+          "first_workers": {
+            "astra": 3
+          }
+        }
+      }
+    }
+  ]
+}

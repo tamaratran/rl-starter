@@ -6,7 +6,6 @@ from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
-from anthropic import Anthropic
 from PIL import Image
 
 from truckpark.tool import DRIVE_TOOL, GOAL, image_url
@@ -112,6 +111,8 @@ def save(path, data):
 
 
 def run(name, seed, model, directory, budget):
+    from anthropic import Anthropic
+
     client = Anthropic(timeout=90, max_retries=3)
     scenario = SCENARIOS[name]
     directory.mkdir(parents=True, exist_ok=False)

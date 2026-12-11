@@ -1,0 +1,4248 @@
+[
+  {
+    "environment": "spacewalk",
+    "options": {},
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "5cbcd0cd82795da4fa3aceea513040db22f523e5d3d698bd8d35119a127fbeef",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0760ea1bbdfdabb5016b1c546685e487d2acad34d647bd3627",
+      "usage": {
+        "input_tokens": 314,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 200,
+        "output_tokens_details": {
+          "reasoning_tokens": 133
+        },
+        "total_tokens": 514
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "left",
+          "up",
+          "coast",
+          "coast",
+          "coast",
+          "down",
+          "coast",
+          "brake",
+          "latch",
+          "right",
+          "down",
+          "coast",
+          "coast",
+          "coast",
+          "up",
+          "coast",
+          "brake",
+          "latch"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "spacewalk",
+    "options": {},
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "d5195b79e24c44ba2b30c1792f317b3bafaaf49e616f44c9ef4c338cf56db269",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_06fca5e9eabe7104016b1c546b2eac87d1958370406e2a6059",
+      "usage": {
+        "input_tokens": 314,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 227,
+        "output_tokens_details": {
+          "reasoning_tokens": 170
+        },
+        "total_tokens": 541
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "left",
+          "coast",
+          "coast",
+          "coast",
+          "down",
+          "brake",
+          "latch",
+          "right",
+          "coast",
+          "coast",
+          "coast",
+          "up",
+          "brake",
+          "latch"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "spacewalk",
+    "options": {},
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "b16b2459b72a011c3fcec0fd31a7bc76311eec62f800d1b662ab1b6bdb85e3d3",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDcqNH852qx6YjEk6h",
+      "usage": {
+        "input_tokens": 757,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 786,
+        "output_tokens_details": {
+          "thinking_tokens": 686
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "left",
+          "up",
+          "coast",
+          "coast",
+          "coast",
+          "down",
+          "coast",
+          "brake",
+          "latch",
+          "right",
+          "down",
+          "coast",
+          "coast",
+          "coast",
+          "up",
+          "coast",
+          "brake",
+          "latch"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "spacewalk",
+    "options": {},
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "1b7063f70e7e46d8eeb5ca0b267dac24cca35ad4bdbeb85cc928671d49d990a3",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEKvAHZy6R28TqpgF2",
+      "usage": {
+        "input_tokens": 757,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 515,
+        "output_tokens_details": {
+          "thinking_tokens": 413
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "left",
+          "coast",
+          "coast",
+          "coast",
+          "coast",
+          "brake",
+          "down",
+          "brake",
+          "latch",
+          "right",
+          "coast",
+          "coast",
+          "coast",
+          "coast",
+          "brake",
+          "up",
+          "brake",
+          "latch"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "standard"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "451f8d8a7ad95aaae605274d31b345eb671404023196618f73f26656ca0f6301",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0deb6574e23ac160016b1c5466931087d1a9518bb34715174a",
+      "usage": {
+        "input_tokens": 654,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 19
+        },
+        "total_tokens": 704
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "pack",
+          "pack",
+          "leave",
+          "leave",
+          "leave",
+          "leave"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "standard"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "6502e05a2e36fb349e79dfaed625654c6a83254e77e9cc581c6c94e68e0e3ecf",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c56bd52be152852016b1c5469813887d0953784ec71c852d7",
+      "usage": {
+        "input_tokens": 654,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 59,
+        "output_tokens_details": {
+          "reasoning_tokens": 28
+        },
+        "total_tokens": 713
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "leave",
+          "leave",
+          "leave",
+          "leave",
+          "pack",
+          "pack"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "standard"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c645c2bbc36b75464a7e66a1fb27b585f0257b11db0f77205ece00a0c12f02c6",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDdYHJSFcwV6Fxkg1P",
+      "usage": {
+        "input_tokens": 1080,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 264,
+        "output_tokens_details": {
+          "thinking_tokens": 194
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "pack",
+          "pack",
+          "leave",
+          "leave",
+          "leave",
+          "leave"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "standard"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "d434a42cba7f3c9db7f442d5682223a5f37811a6aa08d7d0fdb751d080dc2998",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDpMfKqNRepqMqQKaU",
+      "usage": {
+        "input_tokens": 1080,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 504,
+        "output_tokens_details": {
+          "thinking_tokens": 434
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "leave",
+          "leave",
+          "leave",
+          "leave",
+          "pack",
+          "pack"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "pantry-included"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "ac1ffca496c24fe05f7e182997d8d1a18e42b62bf3e92add5d88ff68fc3cb9bc",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_011dcc2d243287dd016b1c54668d5087d18ee0e7c17040df8c",
+      "usage": {
+        "input_tokens": 657,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 686
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "pack",
+          "pack",
+          "leave",
+          "pack",
+          "pack",
+          "leave"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "pantry-included"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "f6a6b6240b72514f33060d982eed17453cf4c0982b3c7c2fda2eb3e7fbf1baeb",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_02ff15cf4e1b1621016b1c5469317487d0880d7177ad53168e",
+      "usage": {
+        "input_tokens": 657,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 686
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "leave",
+          "leave",
+          "pack",
+          "pack",
+          "pack",
+          "pack"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "pantry-included"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "f381b3fc88d2a5d747757b0253c02c3a0e38f597a6544872040a38ce7b7732ea",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDdWJJo1BmZZ5d1fym",
+      "usage": {
+        "input_tokens": 1083,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 249,
+        "output_tokens_details": {
+          "thinking_tokens": 179
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "pack",
+          "pack",
+          "leave",
+          "pack",
+          "pack",
+          "leave"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "hotel",
+    "options": {
+      "rate": "pantry-included"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "255eb6a2e80e482ed9693b624ac1988a6884ed1ce105149c12f0686efa015800",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDph15dYGksb9YgBKD",
+      "usage": {
+        "input_tokens": 1083,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 209,
+        "output_tokens_details": {
+          "thinking_tokens": 139
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "leave",
+          "leave",
+          "pack",
+          "pack",
+          "pack",
+          "pack"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "8946e549928b0c3f50634795e165478effed8a8460058903c67a513d20a6df1a",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0ecb1d29dc8bf867016b1c4e95eec087d2a9834d7b7fbc5331",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 134,
+        "output_tokens_details": {
+          "reasoning_tokens": 59
+        },
+        "total_tokens": 1249
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 10
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.3,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "674968e671ce29b91786f009a640cf930a3c77c6147f4a4a33dd2dd6011d8f9c",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_069ce09eebc51c75016b1c4e95ef0487d18f3cd871bbdbbcab",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 186,
+        "output_tokens_details": {
+          "reasoning_tokens": 109
+        },
+        "total_tokens": 1301
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 4
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.905,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.2,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "8c53728e1c539196102c8493247cd514c0ff9dad7b8740d4f6a464fa6afb1c55",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVz8jxhJDs29Vo53ea",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 569,
+        "output_tokens_details": {
+          "thinking_tokens": 458
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.45,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "straight"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "79798fb599d159bf6c8baa2c370ee44edd56d8d36b21fcc9bc8f2f1b1ec161cb",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVz8FBCk9nV7XwEQh2",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 472,
+        "output_tokens_details": {
+          "thinking_tokens": 335
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 4
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.9,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "angle"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "773f545819b7aef2960bace77796484c2c9887101819213e2f7a3e2c2ad8977b",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_06c70673f90489ee016b1c4e95ebd087d0843d10a7cc322d1c",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2972,
+        "output_tokens_details": {
+          "reasoning_tokens": 2813
+        },
+        "total_tokens": 4087
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 32,
+            "speed": -1,
+            "seconds": 1.8,
+            "repeat": 1
+          },
+          {
+            "steer": 0.8,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 5
+          },
+          {
+            "steer": 0.8,
+            "speed": -1,
+            "seconds": 0.65,
+            "repeat": 1
+          },
+          {
+            "steer": 18,
+            "speed": -1,
+            "seconds": 0.75,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.98,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.6,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "angle"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "38b69f270e1f2214aecd35393b80e88c39a79a7f6eceb54ba64f3e31fad72d9d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_01c661376a560c95016b1c4e9a5e6087d098e3fc39e8f66f95",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2117,
+        "output_tokens_details": {
+          "reasoning_tokens": 2004
+        },
+        "total_tokens": 3232
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 1.449,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.3,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "2d2dc10264f98fb78f58091c457537b516e177b94dcce9ba2df16d1a49cd6676",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_07dec64670dfa97a016b1c4ee14a3c87d18f88b4a95c790add",
+      "usage": {
+        "input_tokens": 1993,
+        "input_tokens_details": {
+          "cache_write_tokens": 1861,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1861
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 252,
+        "output_tokens_details": {
+          "reasoning_tokens": 139
+        },
+        "total_tokens": 2245
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": 15,
+            "speed": -1,
+            "seconds": 1.505,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.244,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "angle"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "7fd3dd53de24b59bda5b5ce75d8091c3b2d126a8a28d4cbf009d44bc0f4d53eb",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVVzBihhwKDAc7w1tx3",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "923dfed30ea8b288356fac78d9f3db1245b98d54da4c57520d38aec2ca97043f",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZPDtTzM94BJMi2iST",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 3323,
+        "output_tokens_details": {
+          "thinking_tokens": 3119
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": 6.9,
+            "speed": 0,
+            "seconds": 0.3,
+            "repeat": 1
+          },
+          {
+            "steer": 6.9,
+            "speed": -1,
+            "seconds": 1.14,
+            "repeat": 2
+          },
+          {
+            "steer": 32,
+            "speed": -1,
+            "seconds": 0.9,
+            "repeat": 2
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 1.53,
+            "repeat": 8
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.2,
+            "repeat": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "angle"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c4408fe74aee659606a8e91a2755a69b2d5057a7e86eada3ed6e2215399b6d6d",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVWNTAyH9kixtEh4gts",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "446322d657386a167afd0137e4ed79b44b186eb3fbe498b8ade4d685e98fef42",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZmsAPkecWdm88Ux4E",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "pullup"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "d980a3b5e5f951708acde9887dae157889e20a16ecbf5b80f5ff7ea3d9fde47d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_041d070ea4e42ead016b1c4e9c7c2087d0a7c1f4ab77e6c176",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2717,
+        "output_tokens_details": {
+          "reasoning_tokens": 2545
+        },
+        "total_tokens": 3832
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          },
+          {
+            "steer": 0.365,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0.365,
+            "speed": -1,
+            "seconds": 0.278,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.59,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "23b5b3a1716b24e3c200f351354720f536ce06e4113229b361ed4833ea8a25a6",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c74897ee4951d0b016b1c4ef8667c87d0b0da235411a758a6",
+      "usage": {
+        "input_tokens": 2331,
+        "input_tokens_details": {
+          "cache_write_tokens": 2199,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2199
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 505,
+        "output_tokens_details": {
+          "reasoning_tokens": 333
+        },
+        "total_tokens": 2836
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          },
+          {
+            "steer": 0.315,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0.315,
+            "speed": -1,
+            "seconds": 0.278,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.59,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "pullup"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "e7b11767bb4c6bd8af16e5de527368cd87f6477c33b2d2e09bc3ec9813502996",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_064cde2838146867016b1c4ee9599487d2aea59488f215f778",
+      "usage": {
+        "input_tokens": 1115,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 3813,
+        "output_tokens_details": {
+          "reasoning_tokens": 3600
+        },
+        "total_tokens": 4928
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.6,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": -6,
+            "speed": -1,
+            "seconds": 1.15,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 5
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.015,
+            "repeat": 1
+          },
+          {
+            "steer": 6,
+            "speed": -1,
+            "seconds": 0.74664,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 8
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 1.56136,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "b79acfaa5d0f0a2414f286f79fd9fb2d5c924821c8cad2fafe712557fb44a024",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_06b9704ba3e9611e016b1c4f617d7487d182be5a9eb1e9e5fd",
+      "usage": {
+        "input_tokens": 2050,
+        "input_tokens_details": {
+          "cache_write_tokens": 1918,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1918
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1395,
+        "output_tokens_details": {
+          "reasoning_tokens": 1222
+        },
+        "total_tokens": 3445
+      },
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 2,
+            "repeat": 2
+          },
+          {
+            "steer": -32,
+            "speed": 1,
+            "seconds": 0.6,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": -6,
+            "speed": -1,
+            "seconds": 1.15,
+            "repeat": 1
+          },
+          {
+            "steer": 6,
+            "speed": -1,
+            "seconds": 0.91,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 2,
+            "repeat": 14
+          },
+          {
+            "steer": 0,
+            "speed": -1,
+            "seconds": 0.42,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "pullup"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c86b4e69cef3c083b03c264e5d715e9ba1f0dec43b9b381c29211d004ed4c57c",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVWURLhpZ9WgSiRBMPm",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "c283383c8daab5d5c446a028b74161299d8f240fcca5a98aaf0511ad0ffd04e3",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVZsdgTWjqBqVjMLKKK",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1952,
+        "output_tokens_details": {
+          "thinking_tokens": 1788
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 1.0,
+            "seconds": 1,
+            "repeat": 5
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -2,
+            "seconds": 2,
+            "repeat": 7
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1,
+            "repeat": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "dockyard",
+    "options": {
+      "case": "pullup"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "821adb9f7a4b561ea72ab93db98a07f9983e2cc589142782323f3a137c74c57f",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVbVx1czvQb5hiTsFMn",
+      "usage": {
+        "input_tokens": 1779,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    },
+    "revision": {
+      "request_hash": "8cf0eddd0ec8d00201323d41c515c59a57ac931613ca100e613c90817464eb72",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvVenD9G43Tgvdnv6vAX",
+      "usage": {
+        "input_tokens": 1855,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 2903,
+        "output_tokens_details": {
+          "thinking_tokens": 2668
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "steer": -32,
+            "speed": 0,
+            "seconds": 0.7,
+            "repeat": 1
+          },
+          {
+            "steer": -32,
+            "speed": 1.5,
+            "seconds": 1.0,
+            "repeat": 3
+          },
+          {
+            "steer": 0,
+            "speed": 1.5,
+            "seconds": 1.0,
+            "repeat": 2
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 1.5,
+            "repeat": 1
+          },
+          {
+            "steer": 0,
+            "speed": -1.5,
+            "seconds": 2.0,
+            "repeat": 11
+          },
+          {
+            "steer": 0,
+            "speed": 0,
+            "seconds": 2.0,
+            "repeat": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "cash-cart"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "d29af45f5c47d3cfa330a6f6e4032e8e0232d2d369bad5682c06924879b2ecf7",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0e58212756b6d615016b1c546728cc87d0aec57c7c92b5b843",
+      "usage": {
+        "input_tokens": 654,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 682
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              4,
+              5
+            ],
+            "join": 4
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "cash-cart"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "883389fc5c9f612060dec420ebe0b63396d31c9d2cb363da85f08307ccc79010",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_026206ef15efb090016b1c54692cd887d0b492f7ba7a4594d5",
+      "usage": {
+        "input_tokens": 654,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 682
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              2,
+              5
+            ],
+            "join": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "cash-cart"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c12a5db827155f7f45bbb4f5f1bc4b4e72798a69a76995d5680c63514739572f",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDiXAxCdjw6QZ8skWB",
+      "usage": {
+        "input_tokens": 1172,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              4,
+              5
+            ],
+            "join": 4
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "cash-cart"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "ea5cc2abfef696e9d3703843e7757c69b9cdef42fcaf7593442b37cc2d75cd19",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDnkB1wcunnwUuvr9F",
+      "usage": {
+        "input_tokens": 1172,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              2,
+              5
+            ],
+            "join": 2
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "card-basket"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "441187842744338f5ec514d0d4e1e1f7366f6670ef7b5f9d63295ab50d588e9e",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c2a7db5efaf788e016b1c54674cb887d0ae407d79ad07cbbd",
+      "usage": {
+        "input_tokens": 655,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 32,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 687
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "join": 4
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "card-basket"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "0dbf391d1b7f4322054dd898db96392ead069e7dede906e8a95f7b9c70380c73",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0d6d5a010cf6d1b4016b1c546908d487d29f3e06afb7f1f299",
+      "usage": {
+        "input_tokens": 655,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 32,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 687
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "join": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "card-basket"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "0c3031fb90640b80d7ac633384331905e3dcbbf589a1ffb72b47a9f9d050c4fc",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDjAsEd6PCeNKYjuvS",
+      "usage": {
+        "input_tokens": 1171,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 75,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "join": 4
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "grocery",
+    "options": {
+      "case": "card-basket"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "a32a5941d2200eecf41e2a108021148390dbdc574b426f56a2000b893ab266b4",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDoESiP6z5NHBS6wR2",
+      "usage": {
+        "input_tokens": 1171,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 71,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "eligible": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "join": 1
+          }
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "studio"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "411dec611d78618ad3ca80ac52218b686d09255d57268186ba3625441d429d86",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0b5da3309f48c337016b1c5469502887d2bfe9054d449dc300",
+      "usage": {
+        "input_tokens": 1138,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 638,
+        "output_tokens_details": {
+          "reasoning_tokens": 516
+        },
+        "total_tokens": 1776
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 0,
+            "tilt": -0.025,
+            "zoom": 0.99
+          },
+          {
+            "pan": 1,
+            "tilt": 0.025,
+            "zoom": 1.01
+          },
+          {
+            "pan": 2,
+            "tilt": -0.015,
+            "zoom": 1.02
+          },
+          {
+            "pan": 3,
+            "tilt": 0.015,
+            "zoom": 1
+          },
+          {
+            "pan": 4,
+            "tilt": 0.035,
+            "zoom": 0.93
+          },
+          {
+            "pan": 5,
+            "tilt": 0.06,
+            "zoom": 0.79
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "60a511f8e09816dc7868622b314364065367f12e7e0b779ca1beb59eb1bb5a84",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_074ee49a94148fe2016b1c5480a4e087d0b076ad06fce92324",
+      "usage": {
+        "input_tokens": 1574,
+        "input_tokens_details": {
+          "cache_write_tokens": 1442,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1442
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 378,
+        "output_tokens_details": {
+          "reasoning_tokens": 256
+        },
+        "total_tokens": 1952
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 1,
+            "tilt": -0.025,
+            "zoom": 0.99
+          },
+          {
+            "pan": 3,
+            "tilt": 0.025,
+            "zoom": 1.01
+          },
+          {
+            "pan": 2,
+            "tilt": -0.015,
+            "zoom": 1.02
+          },
+          {
+            "pan": 0,
+            "tilt": 0.015,
+            "zoom": 1
+          },
+          {
+            "pan": 4,
+            "tilt": 0.035,
+            "zoom": 0.93
+          },
+          {
+            "pan": 5,
+            "tilt": 0.06,
+            "zoom": 0.79
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "studio"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "926f54897cb4983b39eb0468765b2a6c41a4cf6acba979c4353fb3e01b41e758",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0465aeb25ed2424d016b1c548b9b5087d08f6c45595c6a66f7",
+      "usage": {
+        "input_tokens": 1137,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 499,
+        "output_tokens_details": {
+          "reasoning_tokens": 365
+        },
+        "total_tokens": 1636
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 0.05,
+            "tilt": 0.11,
+            "zoom": 1.1
+          },
+          {
+            "pan": 1.12,
+            "tilt": 0.045,
+            "zoom": 1.16
+          },
+          {
+            "pan": 2.1,
+            "tilt": 0.055,
+            "zoom": 1.08
+          },
+          {
+            "pan": 3.08,
+            "tilt": 0.065,
+            "zoom": 1.14
+          },
+          {
+            "pan": 4.02,
+            "tilt": 0.035,
+            "zoom": 1.08
+          },
+          {
+            "pan": 5.11,
+            "tilt": 0.005,
+            "zoom": 0.9
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "1f1a31fd7af342833d14d4c094b3b104e71f7982cb4bbcd7f62f3ad930ceea2e",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_04f0cc026735ab3a016b1c549ba4e087d28fea0b8b23e86870",
+      "usage": {
+        "input_tokens": 1588,
+        "input_tokens_details": {
+          "cache_write_tokens": 1456,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1456
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 427,
+        "output_tokens_details": {
+          "reasoning_tokens": 293
+        },
+        "total_tokens": 2015
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 1.05,
+            "tilt": 0.11,
+            "zoom": 1.1
+          },
+          {
+            "pan": 3.12,
+            "tilt": 0.045,
+            "zoom": 1.16
+          },
+          {
+            "pan": 2.1,
+            "tilt": 0.055,
+            "zoom": 1.08
+          },
+          {
+            "pan": 0.08,
+            "tilt": 0.065,
+            "zoom": 1.14
+          },
+          {
+            "pan": 4.02,
+            "tilt": 0.035,
+            "zoom": 1.08
+          },
+          {
+            "pan": 5.11,
+            "tilt": 0.005,
+            "zoom": 0.9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "studio"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c8c0a7e70abd7b8ec68192efb3dedc27beca7e120a267739a54b12094170e206",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDtyyJt2VmzgbLUvrh",
+      "usage": {
+        "input_tokens": 1710,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1494,
+        "output_tokens_details": {
+          "thinking_tokens": 1280
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 0.0,
+            "tilt": 0.15,
+            "zoom": 0.9
+          },
+          {
+            "pan": 1.06,
+            "tilt": 0.06,
+            "zoom": 0.95
+          },
+          {
+            "pan": 2.03,
+            "tilt": 0.08,
+            "zoom": 0.88
+          },
+          {
+            "pan": 3.02,
+            "tilt": 0.08,
+            "zoom": 0.95
+          },
+          {
+            "pan": 4.0,
+            "tilt": 0.05,
+            "zoom": 0.9
+          },
+          {
+            "pan": 5.03,
+            "tilt": 0.03,
+            "zoom": 0.69
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "4e2d97a80b91ae502f0c0c3763719bf36e31f6c8c490efb6611a60b0891b6ae7",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXF3LnPfwmTaAxcXX1i",
+      "usage": {
+        "input_tokens": 2358,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "thinking_tokens": 4096
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "max_tokens",
+      "proposal": {}
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "studio"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "9e1bb8c62a34f72ed20be86507dfd621ce5d3960dbedb52020d6798c53bab99e",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXJPSMFiJKeT7XqoP5a",
+      "usage": {
+        "input_tokens": 1709,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1305,
+        "output_tokens_details": {
+          "thinking_tokens": 1091
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 0.02,
+            "tilt": 0.1,
+            "zoom": 1.06
+          },
+          {
+            "pan": 0.99,
+            "tilt": 0.045,
+            "zoom": 1.14
+          },
+          {
+            "pan": 1.99,
+            "tilt": 0.06,
+            "zoom": 1.04
+          },
+          {
+            "pan": 3.0,
+            "tilt": 0.06,
+            "zoom": 1.14
+          },
+          {
+            "pan": 4.01,
+            "tilt": 0.04,
+            "zoom": 1.07
+          },
+          {
+            "pan": 5.0,
+            "tilt": 0.0,
+            "zoom": 0.91
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "ba5c7bdc75ea9989015c1a6428dc5e6bfcc35f6387c5d4d8fdebd42994793d89",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXKWmQcbTUwEj4oYA1c",
+      "usage": {
+        "input_tokens": 2354,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1015,
+        "output_tokens_details": {
+          "thinking_tokens": 801
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 1.0,
+            "tilt": 0.1,
+            "zoom": 1.06
+          },
+          {
+            "pan": 3.0,
+            "tilt": 0.045,
+            "zoom": 1.14
+          },
+          {
+            "pan": 1.99,
+            "tilt": 0.06,
+            "zoom": 1.04
+          },
+          {
+            "pan": 0.0,
+            "tilt": 0.06,
+            "zoom": 1.14
+          },
+          {
+            "pan": 4.01,
+            "tilt": 0.04,
+            "zoom": 1.07
+          },
+          {
+            "pan": 5.0,
+            "tilt": 0.0,
+            "zoom": 0.91
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "reverse-marks"
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "fe806d92b2121298e8c510038dfa2bd7c588896d74cd40ffebcdc783288947b9",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_09b79d951c1b99fb016b1c546aea9487d0b92932b82eb8ff7a",
+      "usage": {
+        "input_tokens": 1140,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 523,
+        "output_tokens_details": {
+          "reasoning_tokens": 389
+        },
+        "total_tokens": 1663
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 5.04,
+            "tilt": 0.12,
+            "zoom": 1.09
+          },
+          {
+            "pan": 4.04,
+            "tilt": 0.065,
+            "zoom": 1.18
+          },
+          {
+            "pan": 3.06,
+            "tilt": 0.055,
+            "zoom": 1.08
+          },
+          {
+            "pan": 2.02,
+            "tilt": 0.075,
+            "zoom": 1.17
+          },
+          {
+            "pan": 1.02,
+            "tilt": 0.035,
+            "zoom": 1.08
+          },
+          {
+            "pan": 0.06,
+            "tilt": 0.005,
+            "zoom": 0.9
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "dde49c532425815749519794786d01455c469174d8221bc5f81c1e568e679a6a",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_02035527618ca349016b1c547c7cec87d2925209357bddf42d",
+      "usage": {
+        "input_tokens": 1589,
+        "input_tokens_details": {
+          "cache_write_tokens": 1457,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1457
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 425,
+        "output_tokens_details": {
+          "reasoning_tokens": 291
+        },
+        "total_tokens": 2014
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 4.04,
+            "tilt": 0.12,
+            "zoom": 1.09
+          },
+          {
+            "pan": 2.04,
+            "tilt": 0.065,
+            "zoom": 1.18
+          },
+          {
+            "pan": 3.06,
+            "tilt": 0.055,
+            "zoom": 1.08
+          },
+          {
+            "pan": 5.02,
+            "tilt": 0.075,
+            "zoom": 1.17
+          },
+          {
+            "pan": 1.02,
+            "tilt": 0.035,
+            "zoom": 1.08
+          },
+          {
+            "pan": 0.06,
+            "tilt": 0.005,
+            "zoom": 0.9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "reverse-marks"
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "15e09a634168947983c33fb475e1bf022f3a49639f8c153df61651a914acb0d6",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_00f0111b31b0c39a016b1c548aba2487d1b10692f90b574edc",
+      "usage": {
+        "input_tokens": 1139,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 481,
+        "output_tokens_details": {
+          "reasoning_tokens": 359
+        },
+        "total_tokens": 1620
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 5,
+            "tilt": 0.09,
+            "zoom": 0.98
+          },
+          {
+            "pan": 4,
+            "tilt": 0.02,
+            "zoom": 1.04
+          },
+          {
+            "pan": 3,
+            "tilt": 0.06,
+            "zoom": 1.15
+          },
+          {
+            "pan": 2,
+            "tilt": 0.04,
+            "zoom": 1.01
+          },
+          {
+            "pan": 1,
+            "tilt": 0.02,
+            "zoom": 0.95
+          },
+          {
+            "pan": 0,
+            "tilt": 0.01,
+            "zoom": 0.81
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "c3d3b99615bac1cc723df9875a6fc63fbf412242db375388f8cb023ecf498627",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0f4ff720f35164b1016b1c549c173087d09925b568c361498d",
+      "usage": {
+        "input_tokens": 1576,
+        "input_tokens_details": {
+          "cache_write_tokens": 1444,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1444
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 406,
+        "output_tokens_details": {
+          "reasoning_tokens": 284
+        },
+        "total_tokens": 1982
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 4,
+            "tilt": 0.09,
+            "zoom": 0.98
+          },
+          {
+            "pan": 2,
+            "tilt": 0.02,
+            "zoom": 1.04
+          },
+          {
+            "pan": 3,
+            "tilt": 0.06,
+            "zoom": 0.98
+          },
+          {
+            "pan": 5,
+            "tilt": 0.04,
+            "zoom": 1.01
+          },
+          {
+            "pan": 1,
+            "tilt": 0.02,
+            "zoom": 0.95
+          },
+          {
+            "pan": 0,
+            "tilt": 0.01,
+            "zoom": 0.81
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "reverse-marks"
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "2b1f98914d9bd147ca8dda3a409308e1df5c54101e5638e2182b09bfbd4de1cf",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXDzhm8CV6jrYMaGvS2",
+      "usage": {
+        "input_tokens": 1714,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1304,
+        "output_tokens_details": {
+          "thinking_tokens": 1090
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 5.0,
+            "tilt": 0.13,
+            "zoom": 1.05
+          },
+          {
+            "pan": 4.05,
+            "tilt": 0.055,
+            "zoom": 1.2
+          },
+          {
+            "pan": 3.03,
+            "tilt": 0.15,
+            "zoom": 1.4
+          },
+          {
+            "pan": 2.02,
+            "tilt": 0.065,
+            "zoom": 1.15
+          },
+          {
+            "pan": 1.0,
+            "tilt": 0.05,
+            "zoom": 1.1
+          },
+          {
+            "pan": 0.02,
+            "tilt": 0.01,
+            "zoom": 0.95
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "510ceae2bd6bec8777939cfef43a3663c23020e1be74826d218369b3a6d53c5a",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXF5iQqQMsQpFtScGm7",
+      "usage": {
+        "input_tokens": 2359,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1388,
+        "output_tokens_details": {
+          "thinking_tokens": 1174
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 4.5,
+            "tilt": 0.13,
+            "zoom": 1.05
+          },
+          {
+            "pan": 5.2,
+            "tilt": 0.055,
+            "zoom": 1.2
+          },
+          {
+            "pan": 3.03,
+            "tilt": 0.1,
+            "zoom": 1.3
+          },
+          {
+            "pan": 3.8,
+            "tilt": 0.065,
+            "zoom": 1.15
+          },
+          {
+            "pan": 1.0,
+            "tilt": 0.05,
+            "zoom": 1.1
+          },
+          {
+            "pan": 0.02,
+            "tilt": 0.01,
+            "zoom": 0.95
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "cameraman",
+    "options": {
+      "case": "reverse-marks"
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "931ba7e75ab1a522559344821d61b499dc5fd020126868298d637887ef0f3676",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXG8PB5D2WrVYEvv11r",
+      "usage": {
+        "input_tokens": 1713,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1029,
+        "output_tokens_details": {
+          "thinking_tokens": 829
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 5,
+            "tilt": 0.1,
+            "zoom": 0.86
+          },
+          {
+            "pan": 4,
+            "tilt": 0.05,
+            "zoom": 0.95
+          },
+          {
+            "pan": 3,
+            "tilt": 0.05,
+            "zoom": 0.9
+          },
+          {
+            "pan": 2,
+            "tilt": 0.05,
+            "zoom": 0.96
+          },
+          {
+            "pan": 1,
+            "tilt": 0.03,
+            "zoom": 0.9
+          },
+          {
+            "pan": 0,
+            "tilt": 0,
+            "zoom": 0.78
+          }
+        ]
+      }
+    },
+    "revision": {
+      "request_hash": "49bd3690eaf2a6470ec6a4d0a863a6351d53b3df1d3ddfc6a0068df4c702e2cc",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXGz6dSS4GGQP4B7fPA",
+      "usage": {
+        "input_tokens": 2346,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1045,
+        "output_tokens_details": {
+          "thinking_tokens": 845
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          {
+            "pan": 4,
+            "tilt": 0.1,
+            "zoom": 0.86
+          },
+          {
+            "pan": 2,
+            "tilt": 0.05,
+            "zoom": 0.95
+          },
+          {
+            "pan": 3,
+            "tilt": 0.05,
+            "zoom": 0.9
+          },
+          {
+            "pan": 5,
+            "tilt": 0.05,
+            "zoom": 0.96
+          },
+          {
+            "pan": 1,
+            "tilt": 0.03,
+            "zoom": 0.9
+          },
+          {
+            "pan": 0,
+            "tilt": 0,
+            "zoom": 0.78
+          }
+        ]
+      }
+    }
+  },
+  {
+    "environment": "concert",
+    "options": {},
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "580ae5fb2c30e2b1af660387f7d106178f3e4f83a55bbee2b3610ecd9c31b5df",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_067421f54721030f016b1c546b04dc87d29072d46fe9db3342",
+      "usage": {
+        "input_tokens": 508,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 136,
+        "output_tokens_details": {
+          "reasoning_tokens": 93
+        },
+        "total_tokens": 644
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry right"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "concert",
+    "options": {},
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "e29240acd8f7caea8ac954f3b53052884d637a08f6d55e3692b4521362301c6c",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_08f63bf5fe565d08016b1c546ffa9487d0bf838ced275bac5a",
+      "usage": {
+        "input_tokens": 508,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 165,
+        "output_tokens_details": {
+          "reasoning_tokens": 118
+        },
+        "total_tokens": 673
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry left",
+          "hurry left"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "concert",
+    "options": {},
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "14a2019bca0e5fa09d4e2337ab8d2cf885785908d00a12692aa21e3e740efcdf",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXE2NxxnYnSp2jYSXRW",
+      "usage": {
+        "input_tokens": 930,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 385,
+        "output_tokens_details": {
+          "thinking_tokens": 303
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry right"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "concert",
+    "options": {},
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "c079e570a32ba066bbee0eac5790da9c5916dc54a24d2719375260ea4be48451",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXELV8nJpfs8qX6F7dn",
+      "usage": {
+        "input_tokens": 930,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 409,
+        "output_tokens_details": {
+          "thinking_tokens": 322
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry up",
+          "hurry left",
+          "hurry left"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 0
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "cde012dcbe9a0d1699a613a98083e10b5c6f02a7517939a8ba79f4d9f53852a7",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_02c47381c1b5eb19016b1c546caf3887d289b6ccd827da4e93",
+      "usage": {
+        "input_tokens": 735,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 25,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 760
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "select_first",
+          "quote_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 0
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "c8187777e5a914300e03d8b760080643cc20467973926c64a62c8c0a312a5210",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_050d853cda008a56016b1c546f66a887d0b95bdb117b808256",
+      "usage": {
+        "input_tokens": 735,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 25,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 760
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "select_first",
+          "quote_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 0
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "e1bfaf31833ac83e672a8bec25c1077f3c1a0598d6f119ca2df684251e7bcb09",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEG5US5FjctGecNprz",
+      "usage": {
+        "input_tokens": 1209,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 64,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_first",
+          "quote_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 0
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "1dfd913fd7236335549324509f7aab6ad52bed3c43c5e2be66035a65d69ce2b4",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEKeY55YqmnqBa9i7P",
+      "usage": {
+        "input_tokens": 1209,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 64,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_first",
+          "quote_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 1
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "548f1404609e10ceacefca0ccf4dfdd4bdb7794f46ab41ca6a689ad879276e8e",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c3a08b221fa2e4e016b1c5470092087d0bc7a2db496d424d1",
+      "usage": {
+        "input_tokens": 737,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 765
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "select_second",
+          "quote_selected",
+          "order_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 1
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "306e4c0da62784c735ed8a696338c918f4d3aa046fb839860a0311d98e3b0bd2",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c3bc396d4650e62016b1c5472af6087d082cab920654d8f97",
+      "usage": {
+        "input_tokens": 737,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 765
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "select_second",
+          "quote_selected",
+          "order_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 1
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "27cbb13d19d827fa84ac7421581fa2fe19f4aa1212c7cae1e1397c7389f6fa19",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEPTyZnQ2HUbVnycz8",
+      "usage": {
+        "input_tokens": 1211,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_second",
+          "order_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 1
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "49a7baa38c5c1cd9cac95b79ee17bb8d37b0070aa3b9f513cfb8936c2c7f1979",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEUgFxda4hkVt6LUVg",
+      "usage": {
+        "input_tokens": 1211,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_second",
+          "order_selected",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 2
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "fa2e15f1831580aa826e9844eddf90310783e0d241eb924bb0a42e7d75e0853d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_04a613c64d617cc0016b1c5473065487d2a8ca162b332eec2c",
+      "usage": {
+        "input_tokens": 732,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 22,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 754
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "cancel_order",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 2
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "2a83721a4afce5eaf4163cd02e1da6c27c7568b88c5993691542c57e2524015d",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_01a24bbc00b4ae16016b1c547572c087d0afcdf031a0e90d9b",
+      "usage": {
+        "input_tokens": 732,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 22,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 754
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "cancel_order",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 2
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "ba77f2bf19eeb4a49b3f3f5f43e1f8f97853347549595dc1a159e15a05ea1b5b",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEdLuPC4nJ1bmHC4V4",
+      "usage": {
+        "input_tokens": 1204,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 135,
+        "output_tokens_details": {
+          "thinking_tokens": 68
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_first",
+          "cancel_order",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "shop",
+    "options": {
+      "task": 2
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "d254499889f615f9e4f88df296ea5d081d9f13627e52e081b56bf028201e196b",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEntszYgV9R3274R9o",
+      "usage": {
+        "input_tokens": 1204,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 66,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "select_second",
+          "cancel_order",
+          "finish"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "marble",
+    "options": {},
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "b4852f75d6a1ddf1b4e27cc708c7ecdb962034799f6ae445daaf8877f1ae062b",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_072989a554b56032016b1c5473e03487d09f103e3c525cd93c",
+      "usage": {
+        "input_tokens": 850,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 301,
+        "output_tokens_details": {
+          "reasoning_tokens": 224
+        },
+        "total_tokens": 1151
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "tilt left",
+          "tilt left",
+          "tilt left",
+          "tilt left",
+          "tilt left",
+          "tilt left",
+          "tilt left",
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "marble",
+    "options": {},
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "af835b0496eafd2bfd50c6c8662c9e01c4ef7f52c5666ab894fafe1110924c90",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0c38a07991b247e1016b1c547fbedc87d09a1066ba5c1661ab",
+      "usage": {
+        "input_tokens": 851,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 303,
+        "output_tokens_details": {
+          "reasoning_tokens": 208
+        },
+        "total_tokens": 1154
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "marble",
+    "options": {},
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "cec7b540a1104d23f032c45a6aec9f4788f3707912e1bd8f08db0537f0b73e3d",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEiTUkTqs9BBqaSBuj",
+      "usage": {
+        "input_tokens": 1353,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 563,
+        "output_tokens_details": {
+          "thinking_tokens": 401
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "tilt left",
+          "tilt left",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "marble",
+    "options": {},
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "a6841db5ecba5457bc2676537b7ba8b630d24e4924dc3b9e9ec5bf5d66ccdabc",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXF8FTjSxcDp4X2TVCM",
+      "usage": {
+        "input_tokens": 1355,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1658,
+        "output_tokens_details": {
+          "thinking_tokens": 1526
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "tilt right",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level",
+          "level"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 1
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "0477dde4b5b05c6eafb73c78934bc5bde0cf8462ec7701f0187c41398ea4bb3c",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_0ee218683e4c0f08016b1c5475702887d0b1b03a2781daf85a",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 587,
+        "output_tokens_details": {
+          "reasoning_tokens": 566
+        },
+        "total_tokens": 1394
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "R"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 1
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "a749e275e0b5bca571a3b97ef6ec2c0d58f06bc52f7fcb087b5c8ba650275664",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_09216f1e8eb3a8ab016b1c5488085487d0ad9ee30b273ba671",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 273,
+        "output_tokens_details": {
+          "reasoning_tokens": 251
+        },
+        "total_tokens": 1080
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "R'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 1
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "958ec766feeb858ee5c4c25ff042c95dd827af34eb00f761e3dffcd9f1ef0238",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXEsK3G1yx3Tfj4qyoT",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 934,
+        "output_tokens_details": {
+          "thinking_tokens": 880
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "R"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 1
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "9c2e6408743ac5f39aec4f6ffefb020ed24c1c2bbb93ec68d2e9b118ff63c63e",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXFix2YubHekGdKDTWW",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1054,
+        "output_tokens_details": {
+          "thinking_tokens": 999
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "R'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 2
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "a7fa082907d44ac9a0bb40801a8b71ed87ea6571786bb5d688f3742a3df644f0",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_04a7709792b1222e016b1c5476ddcc87d083bb790c56f67666",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 858,
+        "output_tokens_details": {
+          "reasoning_tokens": 834
+        },
+        "total_tokens": 1665
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "R",
+          "b'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 2
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "b428e1e388c3305a7e2d91f62eced0aebe58bc2d5821de4228b11b3b30c4c8af",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_080d9014c6768c98016b1c54934e6087d09d8b686b77ee3f6e",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1187,
+        "output_tokens_details": {
+          "reasoning_tokens": 1163
+        },
+        "total_tokens": 1994
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "U",
+          "R'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 2
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "28ff5426cd9f0458dcc00b7b77c14b66c2a9df8d0fc2e4a7981158bad5480188",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXExFwcUzBJio27cQJJ",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1881,
+        "output_tokens_details": {
+          "thinking_tokens": 1823
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "R",
+          "b'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 2
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "11e04b84edc771c7dd00c0f5260406bb8ded43c7e6b217f430c968e79cdb7649",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXGSpSsvjD1QoTpcZey",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 3966,
+        "output_tokens_details": {
+          "thinking_tokens": 3908
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "U",
+          "R'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 3
+    },
+    "seed": 14001,
+    "worker": "astra",
+    "first": {
+      "request_hash": "feabc1832809afcaf8ed5b94033c56b13605cde95468355f48dc3eaf30611b0b",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_09ff4b3e29dc46c1016b1c548b174087d0a472960553d5a3b9",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1014,
+        "output_tokens_details": {
+          "reasoning_tokens": 987
+        },
+        "total_tokens": 1821
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "R",
+          "u'",
+          "b'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 3
+    },
+    "seed": 14002,
+    "worker": "astra",
+    "first": {
+      "request_hash": "b265e9c94074bc7a67964c2594a9773d39d53ec7ee0d10b4f96b0df5a1f94202",
+      "model": "gpt-6-astra",
+      "requested_model": "gpt-6-astra",
+      "request_id": "resp_08b51deafc2be536016b1c54a54fd487d0aa0f2656bd9d2a3d",
+      "usage": {
+        "input_tokens": 807,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1502,
+        "output_tokens_details": {
+          "reasoning_tokens": 1476
+        },
+        "total_tokens": 2309
+      },
+      "completion_status": "completed",
+      "proposal": {
+        "moves": [
+          "U",
+          "R'",
+          "l"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 3
+    },
+    "seed": 14001,
+    "worker": "fable",
+    "first": {
+      "request_hash": "7b5b9213dfe7e65b108c901c9379c0aa89b19b928b597a7504614e182619881c",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXGbqRUvSwojvypYrUd",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 3587,
+        "output_tokens_details": {
+          "thinking_tokens": 3525
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "R",
+          "u'",
+          "b'"
+        ]
+      }
+    },
+    "revision": null
+  },
+  {
+    "environment": "pyraminx",
+    "options": {
+      "depth": 3
+    },
+    "seed": 14002,
+    "worker": "fable",
+    "first": {
+      "request_hash": "8b5025f52a918e56a580974ef995bbc6d6d404927e5ceae48bb20bf5b6408e49",
+      "model": "claude-fable-5-2",
+      "requested_model": "claude-fable-5-2",
+      "request_id": "msg_011ChvXKG8bAfdvm5Agtt7DT",
+      "usage": {
+        "input_tokens": 1229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 3567,
+        "output_tokens_details": {
+          "thinking_tokens": 3506
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "completion_status": "tool_use",
+      "proposal": {
+        "moves": [
+          "U",
+          "R'",
+          "l"
+        ]
+      }
+    },
+    "revision": null
+  }
+]
