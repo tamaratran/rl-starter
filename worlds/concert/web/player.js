@@ -9,11 +9,12 @@ function lock() {
   for (const button of el("moves").children) button.disabled = busy || playing || done;
   el("policy").disabled = el("seed").disabled = el("reset").disabled = busy || playing;
 }
-async function floor(next) {
+async function floor(next, seed = activeSeed) {
   const res = await fetch("./floor", {method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({seed:activeSeed, actions:next})});
+    body:JSON.stringify({seed, actions:next})});
   if (!res.ok) throw Error("Could not load this floor. Check the seed and try again.");
   const state = await res.json();
+  activeSeed = seed;
   actions = next;
   el("floor").src = state.image;
   done = state.reason !== "walking";
@@ -25,18 +26,19 @@ async function act(fn) {
   try { await fn(); } catch (err) { el("status").textContent = err.message; }
   finally { busy = playing = false; lock(); }
 }
-function reset() {
-  if (!el("seed").reportValidity()) return;
-  activeSeed = el("seed").valueAsNumber;
-  return floor([]);
+function onValidFloor(fn) {
+  const input = el("seed");
+  if (!input.reportValidity()) return;
+  const seed = input.valueAsNumber;
+  return act(() => fn(seed));
 }
-el("reset").onclick = el("seed").onchange = () => act(reset);
+const reset = () => onValidFloor(seed => floor([], seed));
+el("reset").onclick = el("seed").onchange = reset;
 el("moves").onclick = event => {
   if (event.target.tagName === "BUTTON") act(() => floor([...actions, 2 * Number(event.target.value) + Number(el("pace").value)]));
 };
-el("policy").onclick = () => act(async () => {
-  if (!el("seed").reportValidity()) return;
-  await reset();
+el("policy").onclick = () => onValidFloor(async seed => {
+  await floor([], seed);
   const res = await fetch("./policy?seed=" + activeSeed);
   if (!res.ok) throw Error("Could not run the trained policy.");
   playing = true; lock();
@@ -45,4 +47,4 @@ el("policy").onclick = () => act(async () => {
     await floor([...actions, move]);
   }
 });
-await act(reset);
+await reset();
