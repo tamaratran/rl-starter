@@ -1,5 +1,7 @@
 """Exercise the real Gym interface, reward boundaries and frozen policy replay."""
 
+import asyncio
+
 import numpy as np
 import pytest
 
@@ -8,6 +10,38 @@ from gymnasium.utils.env_checker import check_env
 
 from worlds.concert import MOVES, Concert, replay
 from worlds.concert.train import SHAPE, episode, evaluate
+
+
+def test_mcp_matches_the_registered_gym_floor():
+    pytest.importorskip("mcp")
+    import gymnasium as gym
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    from truckpark.tool import image_url
+    from worlds.concert.mcp import create_server
+
+    async def run():
+        server = create_server(200000)
+        assert {tool.name for tool in await server.list_tools()} == {"observe", "move"}
+        with gym.make("Whim/Concert-v0") as env:
+            frame, _ = env.reset(seed=200000)
+            observed = await server.call_tool("observe", {})
+            assert len(observed) == 1
+            assert observed[0].data == image_url(frame).split(",", 1)[1]
+            args = {"direction": "down", "pace": "walk"}
+            while True:
+                frame, _, done, _, info = env.step(MOVES.index(("down", "walk")))
+                moved = await server.call_tool("move", args)
+                assert moved[0].data == image_url(frame).split(",", 1)[1]
+                if done:
+                    assert info["reason"] == "out of time"
+                    assert info["reason"] in moved[1].text
+                    break
+                assert len(moved) == 1
+            with pytest.raises(ToolError):
+                await server.call_tool("move", args)
+
+    asyncio.run(run())
 
 
 def test_concert_contract_and_contact():
@@ -54,10 +88,11 @@ def test_training_changes_table_and_evaluation_is_frozen():
 def test_independent_origins_and_bundled_checkpoint():
     pytest.importorskip("fastapi")
     from fastapi.testclient import TestClient
+
+    from truckpark.server import app as dockyard
+    from worlds.cameraman.server import app as cameraman
     from worlds.concert.server import app as concert
     from worlds.grocery.server import app as grocery
-    from worlds.cameraman.server import app as cameraman
-    from truckpark.server import app as dockyard
 
     for app, title in [
         (concert, "Concert"),
