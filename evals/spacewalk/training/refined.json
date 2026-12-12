@@ -1,0 +1,90 @@
+{
+  "model": "claude-sonnet-4-6",
+  "rules": [
+    {
+      "when": "+++0",
+      "control": "coast"
+    },
+    {
+      "when": "+-+0",
+      "control": "up"
+    },
+    {
+      "when": "-0-0",
+      "control": "coast"
+    },
+    {
+      "when": "***-",
+      "control": "brake"
+    },
+    {
+      "when": "***+",
+      "control": "brake"
+    },
+    {
+      "when": "--00",
+      "control": "up"
+    },
+    {
+      "when": "-+00",
+      "control": "down"
+    },
+    {
+      "when": "-000",
+      "control": "left"
+    },
+    {
+      "when": "+000",
+      "control": "right"
+    },
+    {
+      "when": "0-00",
+      "control": "up"
+    },
+    {
+      "when": "0+00",
+      "control": "down"
+    },
+    {
+      "when": "+-00",
+      "control": "right"
+    },
+    {
+      "when": "++00",
+      "control": "right"
+    },
+    {
+      "when": "-*-0",
+      "control": "brake"
+    },
+    {
+      "when": "-*+0",
+      "control": "brake"
+    },
+    {
+      "when": "+*-0",
+      "control": "brake"
+    },
+    {
+      "when": "+*+0",
+      "control": "brake"
+    },
+    {
+      "when": "0*-0",
+      "control": "brake"
+    },
+    {
+      "when": "0*+0",
+      "control": "brake"
+    },
+    {
+      "when": "0000",
+      "control": "latch"
+    },
+    {
+      "when": "****",
+      "control": "coast"
+    }
+  ],
+  "pilot_note": "Read the four signs in order. Execute the control of the FIRST matching rule. * matches any sign. Earlier rules override later rules."
+}

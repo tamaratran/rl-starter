@@ -18,6 +18,8 @@ Open an environment folder to see its animated preview and run it independently.
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 
+Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
+
 ## Test every environment with a vision agent
 
 Set `ANTHROPIC_API_KEY` and run:
