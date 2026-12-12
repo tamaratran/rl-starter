@@ -3,7 +3,9 @@
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from worlds.fonts import typeface
 
 WIDTH, HEIGHT = 900, 460
 ITEMS = {
@@ -25,14 +27,8 @@ PAPER = "#fbf5e8"
 GOLD = "#b69056"
 
 
-@lru_cache
 def font(size, serif=False):
-    try:
-        return ImageFont.truetype(
-            "DejaVuSerif.ttf" if serif else "DejaVuSans.ttf", size
-        )
-    except OSError:
-        return ImageFont.load_default(size=size)
+    return typeface("DejaVuSerif.ttf" if serif else "DejaVuSans.ttf", size)
 
 
 @lru_cache

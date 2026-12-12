@@ -34,6 +34,8 @@ Each episode starts with a fresh model context. On every turn Claude sees the ta
 
 Dockyard also has a [trainable controller and frozen API worker experiment](evals/orchestration/). The controller can assign Astra or Fable, test the proposed maneuver in a simulator copy, and request a revision. The same parking verifier grades all policies.
 
+The [suite experiment](evals/orchestration-suite/) trains that controller on all nine environments. It compares seven strategies on 54 matched starts with independent simulator grades and a separate replay video for each of the 18 variants.
+
 Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the state for the MP4. Two spectator views share a widescreen frame with the policy, playback time and final score at its edges.
 
 ```sh

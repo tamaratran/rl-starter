@@ -1,13 +1,14 @@
 """A one-decision grocery checkout task with a visual lane board."""
 
 from dataclasses import dataclass
-from functools import lru_cache
 from typing import ClassVar
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from worlds.fonts import sans as label_font
 
 
 @dataclass(frozen=True)
@@ -28,16 +29,6 @@ class Lane:
 
 LANES = 5
 WIDTH, HEIGHT = 960, 430
-
-
-@lru_cache
-def label_font(size, bold):
-    try:
-        return ImageFont.truetype(
-            "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
-        )
-    except OSError:
-        return ImageFont.load_default(size=size)
 
 
 class GroceryCheckout(gym.Env):

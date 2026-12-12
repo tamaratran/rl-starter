@@ -9,7 +9,7 @@ from safetensors.torch import save_file
 
 from worlds.vlm_policy import MODEL, REVISION, ActionTokenPolicy
 
-from .dockyard import execute, scene
+from . import dockyard
 from .practice import CASES, TRAIN_SEEDS
 from .protocol import CALL_COST, TASK, TEST_COST, WORKERS, question
 
@@ -19,31 +19,43 @@ def training_tree(driver, records):
     expected = {(c, s, w) for c in CASES for s in TRAIN_SEEDS for w in WORKERS}
     if set(lookup) != expected or len(records) != len(expected):
         raise ValueError("Expected exactly the prescribed practice split")
+    return encode_contexts(
+        driver,
+        (
+            (dockyard, case, seed, {w: lookup[case, seed, w] for w in WORKERS})
+            for case in CASES
+            for seed in TRAIN_SEEDS
+        ),
+    )
+
+
+def encode_contexts(driver, contexts):
     features, roots = [], []
-    for case in CASES:
-        for seed in TRAIN_SEEDS:
-            image, _ = scene(case, seed)
+    for task, case, seed, workers in contexts:
+        image, _ = task.scene(case, seed)
 
-            def node(instruction, image=image):
-                features.append(driver.encode(image, instruction))
-                return len(features) - 1
+        def node(instruction, image=image):
+            features.append(driver.encode(image, instruction))
+            return len(features) - 1
 
-            root = node(question("spawn"))
-            branches = []
-            for worker in WORKERS:
-                record = lookup[case, seed, worker]
-                initial = record["first"]
-                trace, _ = execute(case, seed, initial["proposal"])
-                grade = trace["verdict"]
-                draft = node(question("draft", worker, initial))
-                failed, revised = None, None
-                if not grade["score"]:
-                    failed = node(question("failed", worker, initial, grade["reason"]))
-                    revised = execute(case, seed, record["revision"]["proposal"])[0][
-                        "verdict"
-                    ]["score"]
-                branches.append((draft, grade["score"], failed, revised))
-            roots.append((root, branches))
+        root = node(question("spawn", task=task))
+        branches = []
+        for worker in WORKERS:
+            record = workers[worker]
+            initial = record["first"]
+            trace, _ = task.execute(case, seed, initial["proposal"])
+            grade = trace["verdict"]
+            draft = node(question("draft", worker, initial, task=task))
+            failed, revised = None, None
+            if not grade["score"]:
+                failed = node(
+                    question("failed", worker, initial, grade["reason"], task=task)
+                )
+                revised = task.execute(case, seed, record["revision"]["proposal"])[0][
+                    "verdict"
+                ]["score"]
+            branches.append((draft, grade["score"], failed, revised))
+        roots.append((root, branches))
     return torch.stack(features), roots
 
 
@@ -62,15 +74,7 @@ def objective(prob_b, roots):
     return torch.stack(values).mean()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--practice", type=Path, required=True)
-    parser.add_argument("--model-path", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    torch.set_num_threads(2)
-    driver = ActionTokenPolicy(args.model_path, "AB", TASK)
-    features, roots = training_tree(driver, json.loads(args.practice.read_text()))
+def fit(driver, features, roots, output):
     rows = driver.original.clone().requires_grad_()
     regularized = features @ features.T + 0.02 * torch.eye(len(features))
     curve = []
@@ -87,18 +91,26 @@ def main():
                 rows.add_(update, alpha=len(roots) * 4)
     save_file(
         {"action_rows": rows.detach()},
-        args.output,
+        output,
         metadata={"model": MODEL, "revision": REVISION, "tokens": "AB"},
     )
-    print(
-        json.dumps(
-            {
-                "practice_expected_utility_every_50_updates": curve,
-                "parameters": rows.numel(),
-                "delta_l2": float((driver.original - rows.detach()).norm()),
-            }
-        )
-    )
+    return {
+        "practice_expected_utility_every_50_updates": curve,
+        "parameters": rows.numel(),
+        "delta_l2": float((driver.original - rows.detach()).norm()),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--practice", type=Path, required=True)
+    parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    driver = ActionTokenPolicy(args.model_path, "AB", TASK)
+    features, roots = training_tree(driver, json.loads(args.practice.read_text()))
+    print(json.dumps(fit(driver, features, roots, args.output)))
 
 
 if __name__ == "__main__":

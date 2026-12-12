@@ -129,5 +129,11 @@ def ask(worker, prompt, image, schema, cache_dir=None, *, recorded=None):
     cache_dir.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(f".{uuid4().hex}.tmp")
     temp.write_text(json.dumps(result) + "\n")
-    temp.replace(path)
+    try:
+        os.link(temp, path)
+    except FileExistsError:
+        # Concurrent identical requests must use the same sampled response.
+        return json.loads(path.read_text())
+    finally:
+        temp.unlink()
     return result
