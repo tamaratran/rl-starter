@@ -1,0 +1,200 @@
+{
+  "environment": "spacewalk",
+  "policy": "claude-sonnet-4-6",
+  "seed": 880000,
+  "options": {},
+  "actions": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    5,
+    6,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    5,
+    6
+  ],
+  "goal": "Repair the amber-marked panel, then latch to the airlock before oxygen runs out. Counter thrust or brake to stop before latching. A coast keeps the current velocity. Stay inside the tether envelope. The pale circle is you, the amber outline is the active target, and the top-right compass indicates drift. Each thrust changes velocity on one axis by one grid cell per tick. The bottom rows repeat the signs of target offset and drift, horizontal then vertical. Positive is right or down. Zero means aligned or stationary on that axis.",
+  "tool": {
+    "name": "act",
+    "description": "Choose the next control. Write an optional short memory for your next decision.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "control": {
+          "type": "string",
+          "enum": [
+            "coast",
+            "left",
+            "right",
+            "up",
+            "down",
+            "brake",
+            "latch"
+          ]
+        },
+        "memory": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "control"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "call_limit": 64,
+  "calls": [
+    {
+      "response_id": "msg_011ChuFjJTHiUqXmBg8fn8Wu",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjQUSMRXY1JZbh6Wpo",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right. Still need to close horizontal gap to repair panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjXc4YMxZaceijW4yV",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right. Still closing horizontal gap."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjc2ii88AvE9AFgLNi",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right. Still closing horizontal gap to reach repair panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjgVrUjtkmg3FrhYyF",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right. Still closing horizontal gap to reach repair panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjkyEJ3YEvedkgtxBA",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "right",
+        "memory": "Target offset: X=+, Y=0. Drift: X=0, Y=0. Pattern is \"+000\" \u2192 control: right. Still closing horizontal gap to reach repair panel."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjqPPbF8yABZMNK7FZ",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "brake",
+        "memory": "Target offset: X=0, Y=0. Drift: X=+, Y=0. Pattern is \"00+0\" \u2192 matches \"0*+0\" \u2192 control: brake. Need to cancel rightward drift before latching."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFjx3jQcoYwfmNtbquq",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "latch",
+        "memory": "Target offset: X=0, Y=0. Drift: X=0, Y=0. Pattern is \"0000\" \u2192 control: latch."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFk2vfujjPqs2U7D3JB",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Need to move left to reach airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFk8ZzsvJX3JDXqKG88",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Moving left toward airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkDQxMnEZUC6c69PVX",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Still moving left toward airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkJ9DbG664a5AqXjZi",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Still moving left toward airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkNrjQqcdFgz6GaqJw",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Still moving left toward airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkTM73kJwFUvph3DKv",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "left",
+        "memory": "Target offset: X=-, Y=0. Drift: X=0, Y=0. Pattern is \"-000\" \u2192 control: left. Still moving left toward airlock target."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkXcqVfj1ELQTDnntf",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "brake",
+        "memory": "Target offset: X=0, Y=0. Drift: X=-, Y=0. Pattern is \"00-0\" \u2192 matches \"0*-0\" \u2192 control: brake. Need to cancel leftward drift before latching."
+      }
+    },
+    {
+      "response_id": "msg_011ChuFkeNtP4kr6aRsApCHa",
+      "model": "claude-sonnet-4-6",
+      "input": {
+        "control": "latch",
+        "memory": "Target offset: X=0, Y=0. Drift: X=0, Y=0. Pattern is \"0000\" \u2192 control: latch. Aligned and stationary, latch to airlock."
+      }
+    }
+  ],
+  "practice_note": "Read the four signs in order. Execute the control of the FIRST matching rule. * matches any sign. Earlier rules override later rules.\nThe four characters of a pattern are, in order, the sign of horizontal target offset (right is +), vertical target offset (down is +), horizontal drift, vertical drift. Use -, 0, + or wildcard *. The first matching rule selects one control for one tick. The amber target switches to the airlock after repair. The interpreter reads only RGB.\n[{\"when\": \"+++0\", \"control\": \"coast\"}, {\"when\": \"+-+0\", \"control\": \"up\"}, {\"when\": \"-0-0\", \"control\": \"coast\"}, {\"when\": \"***-\", \"control\": \"brake\"}, {\"when\": \"***+\", \"control\": \"brake\"}, {\"when\": \"--00\", \"control\": \"up\"}, {\"when\": \"-+00\", \"control\": \"down\"}, {\"when\": \"-000\", \"control\": \"left\"}, {\"when\": \"+000\", \"control\": \"right\"}, {\"when\": \"0-00\", \"control\": \"up\"}, {\"when\": \"0+00\", \"control\": \"down\"}, {\"when\": \"+-00\", \"control\": \"right\"}, {\"when\": \"++00\", \"control\": \"right\"}, {\"when\": \"-*-0\", \"control\": \"brake\"}, {\"when\": \"-*+0\", \"control\": \"brake\"}, {\"when\": \"+*-0\", \"control\": \"brake\"}, {\"when\": \"+*+0\", \"control\": \"brake\"}, {\"when\": \"0*-0\", \"control\": \"brake\"}, {\"when\": \"0*+0\", \"control\": \"brake\"}, {\"when\": \"0000\", \"control\": \"latch\"}, {\"when\": \"****\", \"control\": \"coast\"}]",
+  "instruments": true,
+  "verdict": {
+    "score": 1,
+    "reason": "back inside",
+    "steps": 16,
+    "total_reward": 5.959999999999999,
+    "terminated": true,
+    "truncated": false,
+    "info": {
+      "reason": "back inside",
+      "oxygen": 16,
+      "repaired": true,
+      "score": 1
+    }
+  }
+}

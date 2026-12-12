@@ -1,0 +1,2406 @@
+[
+  {
+    "rules": [
+      {
+        "when": "--00",
+        "control": "brake"
+      },
+      {
+        "when": "---0",
+        "control": "left"
+      },
+      {
+        "when": "0--0",
+        "control": "brake"
+      },
+      {
+        "when": "0-00",
+        "control": "brake"
+      },
+      {
+        "when": "+--0",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "right"
+      },
+      {
+        "when": "+-+0",
+        "control": "right"
+      },
+      {
+        "when": "0-+0",
+        "control": "brake"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "wins": 0,
+    "mean_return": -3.385,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "left"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "--*0",
+        "control": "brake"
+      },
+      {
+        "when": "-+*0",
+        "control": "brake"
+      },
+      {
+        "when": "+**0",
+        "control": "brake"
+      },
+      {
+        "when": "-**0",
+        "control": "brake"
+      },
+      {
+        "when": "0**0",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "PILOTING NOTE (4-char pattern: H-offset, V-offset, H-drift, V-drift; +/-/0/*)\n1. ANY drift (***: non-zero drift) \u2192 BRAKE first, always.\n2. Zero drift, offset present \u2192 thrust toward target: left/right/up/down.\n3. Zero offset, zero drift (0000) \u2192 LATCH.\n4. Default \u2192 COAST.\nSEQUENCE: Brake to stop \u2192 thrust toward amber target \u2192 brake \u2192 latch \u2192 repeat for airlock.",
+    "response_id": "msg_011ChuFSVMehWHKUbqDdcjqP",
+    "wins": 1,
+    "mean_return": -0.8642,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "brake",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "--*0",
+        "control": "brake"
+      },
+      {
+        "when": "-+*0",
+        "control": "brake"
+      },
+      {
+        "when": "+**0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "down"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "+-00",
+        "control": "right"
+      },
+      {
+        "when": "-+00",
+        "control": "down"
+      },
+      {
+        "when": "++00",
+        "control": "right"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT DISPLAY PILOTING GUIDE \u2014 4-char pattern: [H-offset][V-offset][H-drift][V-drift] (+/-/0/*)\nPRIORITY ORDER (first match wins):\n1. ANY vertical drift (***- or ***+) \u2192 BRAKE immediately.\n2. ANY horizontal drift with vertical offset (--*0, -+*0, +**0, -*+0, 0*+0, 0*-0) \u2192 BRAKE.\n3. Zero drift, move toward amber/airlock target:\n   \u2022 H=-, V=- (up-left) \u2192 UP first  |  H=-, V=+ (down-left) \u2192 DOWN\n   \u2022 H=0, V=- \u2192 UP                  |  H=0, V=+ \u2192 DOWN\n   \u2022 H=-, V=0 \u2192 LEFT                |  H=+, V=0 \u2192 RIGHT\n   \u2022 H=+, V=- \u2192 RIGHT               |  H=+, V=+ \u2192 RIGHT\n4. 0000 (on target, no drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nSEQUENCE: Brake all drift \u2192 thrust one axis toward target \u2192 brake \u2192 repeat \u2192 latch when 0000.",
+    "response_id": "msg_011ChuFSzFifXMWUtiVDfUN9",
+    "wins": 0,
+    "mean_return": -3.55,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "brake",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "down"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "+-00",
+        "control": "right"
+      },
+      {
+        "when": "++00",
+        "control": "right"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT DISPLAY PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (+/-/0/*)\nPRIORITY (first match wins):\n1. ANY vertical drift (***- or ***+) \u2192 BRAKE immediately.\n2. Zero drift, diagonal offset: --00\u2192UP | -+00\u2192DOWN | +-00\u2192RIGHT | ++00\u2192RIGHT.\n3. Zero drift, single-axis offset: -000\u2192LEFT | +000\u2192RIGHT | 0-00\u2192UP | 0+00\u2192DOWN.\n4. Any remaining horizontal drift (*-0 or *+0 columns) \u2192 BRAKE.\n5. 0000 (on target, zero drift) \u2192 LATCH.\n6. Default \u2192 COAST.\nSEQUENCE: Brake all drift \u2192 thrust one axis toward amber target (panel first, then airlock) \u2192 brake any induced drift \u2192 latch when 0000. Never coast with drift. Prioritize reaching target fast to save O2.",
+    "response_id": "msg_011ChuFTg66YiRnsMamF4bVb",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "0++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0+00",
+          "down",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "down"
+      },
+      {
+        "when": "+-00",
+        "control": "right"
+      },
+      {
+        "when": "++00",
+        "control": "down"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT DISPLAY PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (+/-/0/*)\nPRIORITY (first match wins):\n1. ANY vertical drift (***- or ***+) \u2192 BRAKE immediately.\n2. ANY horizontal drift with any offset (*\u00b1\u00b10) \u2192 BRAKE.\n3. Zero drift, move toward target (panel first, then airlock):\n   \u2022 --00 \u2192 UP   | -+00 \u2192 DOWN  | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 RIGHT | ++00 \u2192 DOWN  | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP   | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY INSIGHT from trials: For diagonal offsets (++), fix vertical axis (DOWN) first, not horizontal \u2014 avoids thrashing. Brake all drift before every thrust. Each thrust costs one tick; brake costs one tick. Reach amber panel \u2192 latch \u2192 reach airlock \u2192 latch. Save O2 by moving efficiently.",
+    "response_id": "msg_011ChuFUDRkaNnSk36owFHjw",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "down",
+          0.13
+        ],
+        [
+          "+00+",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "left"
+      },
+      {
+        "when": "-+00",
+        "control": "left"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "up"
+      },
+      {
+        "when": "++00",
+        "control": "right"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (+right/-left, +down/-up, +/-/0)\nPRIORITY (first match wins):\n1. ANY vertical drift (***+ or ***-) \u2192 BRAKE immediately.\n2. ANY horizontal drift with any offset (*\u00b1\u00b10) \u2192 BRAKE.\n3. Zero drift, thrust toward amber target (panel first, then airlock):\n   \u2022 --00 \u2192 LEFT (fix H first)  | -+00 \u2192 LEFT  | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 UP (fix V first)    | ++00 \u2192 RIGHT  | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP                  | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY: Always brake ALL drift before thrusting. Fix one axis per thrust tick. For +- diagonal, fix vertical (UP) first to avoid O2 waste. Panel \u2192 latch \u2192 airlock \u2192 latch. Every tick counts \u2014 move efficiently!",
+    "response_id": "msg_011ChuFUr59cbpYDcjQ4ncf5",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "---0",
+          "brake",
+          -0.05
+        ],
+        [
+          "--00",
+          "left",
+          0.13
+        ],
+        [
+          "0--0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0-00",
+          "up",
+          0.13
+        ],
+        [
+          "000-",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "0++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0+00",
+          "down",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "left"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "up"
+      },
+      {
+        "when": "++00",
+        "control": "right"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (H: +right/-left | V: +down/-up)\nPRIORITY (first match wins):\n1. ANY vertical drift (***+ or ***-) \u2192 BRAKE immediately.\n2. ANY horizontal drift with any offset (*\u00b1\u00b10) \u2192 BRAKE.\n3. Zero drift, thrust toward amber target (panel first, then airlock):\n   \u2022 --00 \u2192 UP (fix V first)   | -+00 \u2192 LEFT (fix H first) | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 UP (fix V first)   | ++00 \u2192 RIGHT               | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP                 | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY: Brake ALL drift before every thrust. For diagonal offsets, fix vertical axis first (--/+- \u2192 UP) EXCEPT -+ \u2192 fix H (LEFT) first. Panel \u2192 latch \u2192 airlock \u2192 latch. Every tick costs O2 \u2014 move efficiently!",
+    "response_id": "msg_011ChuFVQv62YFPCuKmJxzq3",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "0++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0+00",
+          "down",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "up"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "up"
+      },
+      {
+        "when": "++00",
+        "control": "down"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (H: +right/-left | V: +down/-up)\nPRIORITY (first match wins):\n1. ANY vertical drift (***+ or ***-) \u2192 BRAKE immediately.\n2. ANY horizontal drift with any offset (*\u00b1\u00b10) \u2192 BRAKE.\n3. Zero drift, thrust toward amber target (panel first, then airlock):\n   \u2022 --00 \u2192 UP (fix V first)   | -+00 \u2192 UP (fix V first) | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 UP (fix V first)   | ++00 \u2192 DOWN              | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP                 | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY: Brake ALL drift before every thrust. Fix vertical axis first for all diagonal cases EXCEPT ++ (down). Panel \u2192 latch \u2192 airlock \u2192 latch. Every tick costs O2 \u2014 move efficiently!",
+    "response_id": "msg_011ChuFVvutCssRhcHa5dkuL",
+    "wins": 3,
+    "mean_return": 0.3917,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "down",
+          0.13
+        ],
+        [
+          "+00+",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "left"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "right"
+      },
+      {
+        "when": "++00",
+        "control": "right"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (H: +right/-left | V: +down/-up)\nPRIORITY (first match wins):\n1. ANY vertical drift (***+ or ***-) \u2192 BRAKE immediately.\n2. ANY horizontal drift (*\u00b1\u00b10) \u2192 BRAKE immediately.\n3. Zero drift, thrust toward amber target (panel first, then airlock):\n   \u2022 --00 \u2192 UP (fix V first)    | -+00 \u2192 LEFT (fix H first) | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 RIGHT (fix H first) | ++00 \u2192 RIGHT               | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP                  | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY: Brake ALL drift before every thrust. For --: fix V (UP) first. For -+: fix H (LEFT) first. For ++ and +-: fix H (RIGHT) first. Panel \u2192 latch \u2192 airlock \u2192 latch. Every tick costs O2 \u2014 move efficiently!",
+    "response_id": "msg_011ChuFWPmQyDHD9dFzHHVDT",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "+++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "++00",
+          "right",
+          0.13
+        ],
+        [
+          "0++0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0+00",
+          "down",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  },
+  {
+    "rules": [
+      {
+        "when": "***-",
+        "control": "brake"
+      },
+      {
+        "when": "***+",
+        "control": "brake"
+      },
+      {
+        "when": "-*-0",
+        "control": "brake"
+      },
+      {
+        "when": "-*+0",
+        "control": "brake"
+      },
+      {
+        "when": "+*-0",
+        "control": "brake"
+      },
+      {
+        "when": "+*+0",
+        "control": "brake"
+      },
+      {
+        "when": "0*-0",
+        "control": "brake"
+      },
+      {
+        "when": "0*+0",
+        "control": "brake"
+      },
+      {
+        "when": "--00",
+        "control": "up"
+      },
+      {
+        "when": "-+00",
+        "control": "left"
+      },
+      {
+        "when": "-000",
+        "control": "left"
+      },
+      {
+        "when": "+-00",
+        "control": "up"
+      },
+      {
+        "when": "++00",
+        "control": "down"
+      },
+      {
+        "when": "+000",
+        "control": "right"
+      },
+      {
+        "when": "0-00",
+        "control": "up"
+      },
+      {
+        "when": "0+00",
+        "control": "down"
+      },
+      {
+        "when": "0000",
+        "control": "latch"
+      },
+      {
+        "when": "****",
+        "control": "coast"
+      }
+    ],
+    "pilot_note": "SUIT PILOTING GUIDE \u2014 Pattern: [H-offset][V-offset][H-drift][V-drift] (H: +right/-left | V: +down/-up)\nPRIORITY (first match wins):\n1. ANY vertical drift (***+ or ***-) \u2192 BRAKE immediately.\n2. ANY horizontal drift with any offset (*\u00b1\u00b10) \u2192 BRAKE immediately.\n3. Zero drift, thrust toward amber target (panel first, then airlock):\n   \u2022 --00 \u2192 UP (fix V first)    | -+00 \u2192 LEFT (fix H first) | -000 \u2192 LEFT\n   \u2022 +-00 \u2192 UP (fix V first)    | ++00 \u2192 DOWN (fix V first)  | +000 \u2192 RIGHT\n   \u2022 0-00 \u2192 UP                  | 0+00 \u2192 DOWN\n4. 0000 (on target, zero drift) \u2192 LATCH.\n5. Default \u2192 COAST.\nKEY: Brake ALL drift before every thrust. Diagonal axis priority: -- fix V(UP), -+ fix H(LEFT), +- fix V(UP), ++ fix V(DOWN). Panel \u2192 latch \u2192 airlock \u2192 latch. Every tick costs O2 \u2014 move efficiently!",
+    "response_id": "msg_011ChuFWtihZ6c5VgB1Tyyse",
+    "wins": 7,
+    "mean_return": 3.5433,
+    "failure_example": {
+      "steps": [
+        [
+          "--00",
+          "up",
+          0.13
+        ],
+        [
+          "-00-",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "-0-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "-000",
+          "left",
+          0.13
+        ],
+        [
+          "00-0",
+          "brake",
+          -0.05
+        ],
+        [
+          "0000",
+          "latch",
+          1.5
+        ],
+        [
+          "++00",
+          "down",
+          0.13
+        ],
+        [
+          "+00+",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          0.13
+        ],
+        [
+          "+0+0",
+          "brake",
+          -0.05
+        ],
+        [
+          "+000",
+          "right",
+          -2.0
+        ]
+      ],
+      "outcome": "out of oxygen"
+    }
+  }
+]

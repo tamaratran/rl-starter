@@ -6,7 +6,7 @@ from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from truckpark.tool import DRIVE_TOOL, GOAL, image_url
 from truckpark.train import LIMIT as DRIVE_LIMIT
@@ -93,7 +93,30 @@ def action_from_call(name, args):
     return np.array([args[k] for k in ("pan", "tilt", "zoom")])
 
 
-def visual(name, obs):
+def visual(name, obs, *, instruments=False):
+    if instruments:
+        if name != "spacewalk":
+            raise ValueError("Flight instruments require a Spacewalk image")
+        from worlds.spacewalk.policy_search import key
+
+        # Read the same markers as the rule policy. No simulator state or action hint.
+        signals = key(obs)
+        img = Image.fromarray(obs)
+        panel = Image.new("RGB", (img.width, img.height + 50), "#0e1724")
+        panel.paste(img)
+        draw = ImageDraw.Draw(panel)
+        draw.text(
+            (5, img.height), f"TARGET X,Y   {signals[0]}   {signals[1]}", fill="white"
+        )
+        draw.text(
+            (5, img.height + 15),
+            f"DRIFT X,Y      {signals[2]}   {signals[3]}",
+            fill="white",
+        )
+        draw.text((5, img.height + 30), f"SIGNAL     {signals}", fill="#ffd387")
+        return panel.resize(
+            (panel.width * 3, panel.height * 3), Image.Resampling.NEAREST
+        )
     if name == "shop":
         return shop(obs)
     if name == "marble":
@@ -110,7 +133,7 @@ def save(path, data):
     staged.replace(path)
 
 
-def run(name, seed, model, directory, budget):
+def run(name, seed, model, directory, budget, *, practice_note="", instruments=False):
     from anthropic import Anthropic
 
     client = Anthropic(timeout=90, max_retries=3)
@@ -128,19 +151,32 @@ def run(name, seed, model, directory, budget):
         "call_limit": budget,
         "calls": log,
     }
+    if practice_note:
+        trace["practice_note"] = practice_note
+    if instruments:
+        if name != "spacewalk":
+            raise ValueError("Flight instruments require Spacewalk")
+        trace["instruments"] = True
+        trace["goal"] += (
+            " The bottom rows repeat the signs of target offset and drift, horizontal then vertical. Positive is right or down. Zero means aligned or stationary on that axis."
+        )
     with gym.make(
         scenario.id, max_episode_steps=DRIVE_LIMIT if name == "dockyard" else None
     ) as env:
         obs, _ = env.reset(seed=seed, options=scenario.options)
-        frame = visual(name, obs)
+        frame = visual(name, obs, instruments=instruments)
         frame.save(directory / "initial.png")
         try:
             for turn in range(budget):
                 history = [event["input"] for event in log]
                 prompt = (
-                    f"{GOALS[name]}\nCall {turn + 1} of {budget}. Choose from the current image. "
+                    f"{trace['goal']}\nCall {turn + 1} of {budget}. Choose from the current image. "
                     f"Your previous calls in order: {json.dumps(history)}"
                 )
+                if practice_note:
+                    prompt += (
+                        "\nFlight instructions learned in practice:\n" + practice_note
+                    )
                 if log and "error" in log[-1]:
                     prompt += "\nPrevious call rejected: " + log[-1]["error"]
                 response = client.messages.create(
@@ -198,7 +234,7 @@ def run(name, seed, model, directory, budget):
                 else:
                     obs, _, terminated, truncated, _ = env.step(action)
                     trace["actions"].append(native(action))
-                    frame = visual(name, obs)
+                    frame = visual(name, obs, instruments=instruments)
                     if terminated or truncated:
                         break
                 save(directory / "trace.json", trace)
@@ -224,13 +260,47 @@ def main():
     parser.add_argument("--model", default="claude-sonnet-4-6")
     parser.add_argument("--calls", type=int, default=64)
     parser.add_argument(
+        "--spacewalk-instruments",
+        action="store_true",
+        help="Label target and drift signs decoded from the suit image",
+    )
+    parser.add_argument(
+        "--spacewalk-policy",
+        type=Path,
+        help="Give the Spacewalk pilot the frozen rules and note from policy search",
+    )
+    parser.add_argument(
         "--output", type=Path, required=True, help="New attempt directory"
     )
     args = parser.parse_args()
     if args.calls < 1:
         parser.error("Use at least one call")
+    note = ""
+    if (
+        args.spacewalk_policy or args.spacewalk_instruments
+    ) and args.env != "spacewalk":
+        parser.error("Spacewalk options require --env spacewalk")
+    if args.spacewalk_policy:
+        from worlds.spacewalk.policy_search import FEATURES, check
+
+        policy = json.loads(args.spacewalk_policy.read_text())
+        note = (
+            policy["pilot_note"]
+            + "\n"
+            + FEATURES
+            + "\n"
+            + json.dumps(check(policy["rules"]))
+        )
     if args.env:
-        run(args.env, args.seed, args.model, args.output, args.calls)
+        run(
+            args.env,
+            args.seed,
+            args.model,
+            args.output,
+            args.calls,
+            practice_note=note,
+            instruments=args.spacewalk_instruments,
+        )
     else:
         args.output.mkdir(parents=True, exist_ok=False)
         for name in SCENARIOS:
