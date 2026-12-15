@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing sound recorder</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --accent: #2f6fed; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 8px 0; }
+  .muted { opacity: .7; font-size: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
+  .prompt { font: 18px/1.7 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .prompt .done { opacity: .35; }
+  .prompt .next { background: var(--accent); color: #fff; border-radius: 3px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 110px; font: 18px/1.6 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border-radius: 8px; border: 1px solid var(--line); }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  button[disabled] { opacity: .4; cursor: default; }
+  button.plain { background: none; color: inherit; border: 1px solid var(--line); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #meter { height: 8px; width: 160px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  #level { height: 100%; width: 0; background: #2aa55b; }
+  #status { font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Typing sound recorder</h1>
+<p class="muted">Records your microphone and the keys typed in the box below, so a model can later try to recover the keys from sound alone. Keys typed anywhere else are not captured. Use a physical keyboard, keep the room quiet, and don't type anything private.</p>
+
+<div class="card" id="intro">
+  <p>There are three parts, about three minutes in total:</p>
+  <p>1. <b>Calibration</b>: each letter several times, in a set order.<br>2. <b>Sentences</b>: ordinary English.<br>3. <b>Random letters</b>: no real words.</p>
+  <p class="muted">Type at a normal pace. If you mistype, keep going; every key press is logged as it happened. Backspace is fine.</p>
+  <div class="row"><button id="begin">Allow microphone and start</button><span id="introError" class="muted"></span></div>
+</div>
+
+<div class="card" id="stage" hidden>
+  <div class="row" style="justify-content: space-between">
+    <span id="status"></span>
+    <span class="row"><span class="muted" id="clock">0:00</span><span id="meter"><span id="level" style="display:block"></span></span></span>
+  </div>
+  <p class="prompt" id="prompt"></p>
+  <textarea id="box" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the text above here"></textarea>
+  <div class="row" style="margin-top: 12px"><button id="next">Next part</button><button id="stop" class="plain">Stop and save now</button></div>
+</div>
+
+<div class="card" id="done" hidden>
+  <p id="result"></p>
+  <button id="again" class="plain">Record another take</button>
+</div>
+
+<script>
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+const SENTENCES = [
+  "the quick brown fox jumps over the lazy dog",
+  "pack my box with five dozen liquor jugs",
+  "we walked along the river until the bridge came into view",
+  "she left a note on the kitchen table before going to work",
+  "a quiet morning is the best time to finish a long book",
+  "how vexingly quick daft zebras jump",
+];
+
+function shuffled(items, random) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function parts() {
+  const calibration = [0, 1, 2, 3].map(() => shuffled(LETTERS, Math.random).join(" ")).join(" ");
+  const sentences = shuffled(SENTENCES, Math.random).slice(0, 4).join(" ");
+  const random = Array.from({ length: 18 }, () =>
+    Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * 26)]).join("")).join(" ");
+  return [
+    { name: "calibration", title: "Part 1 of 3 · Calibration", text: calibration },
+    { name: "sentences", title: "Part 2 of 3 · Sentences", text: sentences },
+    { name: "random", title: "Part 3 of 3 · Random letters", text: random },
+  ];
+}
+
+const $ = id => document.getElementById(id);
+let plan, index, events, recorder, chunks, startedAt, stream, ticker, audioContext, take;
+
+const now = () => +(performance.now() - startedAt).toFixed(1);
+
+function showPart() {
+  const part = plan[index];
+  $("status").textContent = part.title;
+  $("box").value = "";
+  $("next").textContent = index === plan.length - 1 ? "Finish and save" : "Next part";
+  events.push({ t: now(), type: "part", part: part.name });
+  paint();
+  $("box").focus();
+}
+
+function paint() {
+  const text = plan[index].text, typed = $("box").value.length;
+  const prompt = $("prompt");
+  prompt.textContent = "";
+  const done = document.createElement("span"); done.className = "done"; done.textContent = text.slice(0, typed);
+  const next = document.createElement("span"); next.className = "next"; next.textContent = text.slice(typed, typed + 1);
+  prompt.append(done, next, text.slice(typed + 1));
+}
+
+function logKey(event) {
+  if (event.repeat) return;
+  events.push({ t: now(), type: event.type, key: event.key, code: event.code, part: plan[index].name });
+}
+
+async function begin() {
+  $("introError").textContent = "";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
+    });
+  } catch (error) {
+    $("introError").textContent = "Microphone unavailable: " + error.message + ". Open this page in its own browser tab and allow the microphone.";
+    return;
+  }
+  take = (await (await fetch("takes", { method: "POST" })).json()).take;
+  plan = parts(); index = 0; events = []; chunks = [];
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t));
+  recorder = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 192000 } : {});
+  recorder.ondataavailable = event => event.data.size && chunks.push(event.data);
+  recorder.onstart = () => {
+    startedAt = performance.now();
+    $("intro").hidden = true; $("stage").hidden = false;
+    showPart();
+    ticker = setInterval(() => {
+      const seconds = Math.floor(now() / 1000);
+      $("clock").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    }, 250);
+  };
+  recorder.onstop = save;
+  recorder.start(1000);
+
+  audioContext = new AudioContext();
+  const analyser = audioContext.createAnalyser();
+  audioContext.createMediaStreamSource(stream).connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  (function meter() {
+    if (!stream) return;
+    analyser.getFloatTimeDomainData(samples);
+    const peak = samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    $("level").style.width = Math.min(100, peak * 300) + "%";
+    requestAnimationFrame(meter);
+  })();
+}
+
+function finish() {
+  events.push({ t: now(), type: "end" });
+  clearInterval(ticker);
+  recorder.stop();
+}
+
+async function save() {
+  $("stage").hidden = true; $("done").hidden = false;
+  $("result").textContent = "Saving…";
+  stream.getTracks().forEach(track => track.stop()); stream = null;
+  audioContext.close();
+  const type = recorder.mimeType || "audio/webm";
+  const extension = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+  const audio = new Blob(chunks, { type });
+  const log = {
+    take, mimeType: type, userAgent: navigator.userAgent,
+    track: recorder.stream.getAudioTracks()[0]?.getSettings?.() ?? {},
+    parts: plan.map(({ name, text }) => ({ name, text })), events,
+  };
+  try {
+    const sent = await Promise.all([
+      fetch(`takes/${take}/audio/audio.${extension}`, { method: "POST", body: audio }),
+      fetch(`takes/${take}/keys/keys.json`, { method: "POST", body: JSON.stringify(log) }),
+    ]);
+    if (!sent.every(response => response.ok)) throw new Error("upload rejected");
+    const presses = events.filter(event => event.type === "keydown").length;
+    $("result").textContent = `Saved take ${take}: ${presses} key presses, ${(audio.size / 1e6).toFixed(1)} MB of audio. You can close this page.`;
+  } catch (error) {
+    $("result").textContent = "Upload failed (" + error.message + "). Keep this page open and tell Devin.";
+  }
+}
+
+$("begin").onclick = begin;
+$("box").addEventListener("keydown", logKey);
+$("box").addEventListener("keyup", logKey);
+$("box").addEventListener("input", paint);
+$("box").addEventListener("paste", event => event.preventDefault());
+$("next").onclick = () => { if (index < plan.length - 1) { index++; showPart(); } else finish(); };
+$("stop").onclick = finish;
+$("again").onclick = () => { $("done").hidden = true; $("intro").hidden = false; };
+</script>
+</body>
+</html>
