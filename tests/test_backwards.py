@@ -42,6 +42,17 @@ class BackwardsTest(unittest.TestCase):
         self.assertFalse(self.play(loop[::-1], task="even-sum")["success"])
         self.assertEqual(self.play("x = 1"[::-1], task="even-sum")["stage"], "load")
 
+    def test_tuples_printing_and_constant_answers_do_not_slip_through(self):
+        rows = "def solve(rows):\n    return list(zip(*rows))\n"
+        self.assertFalse(self.play(rows[::-1], task="transpose")["success"])
+        chatty = "def solve(values):\n    print('x', end='')\n    return sum(v for v in values if v % 2 == 0)\n"
+        self.assertTrue(self.play(chatty[::-1], task="even-sum")["success"])
+        yes = "def solve(text):\n    return True\n"
+        for seed in range(5):
+            self.env.reset(seed=seed, options={"task": "palindrome"})
+            *_, info = self.env.step(yes[::-1])
+            self.assertFalse(info["success"])
+
     def test_same_seed_gives_the_same_hidden_inputs(self):
         self.env.reset(seed=11, options={"task": "caesar"})
         first = self.env.inputs

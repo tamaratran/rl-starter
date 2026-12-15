@@ -7,27 +7,42 @@ import sys
 import tempfile
 
 HARNESS = """
-import json, sys
+import json, os, sys
+report, sys.stdout = sys.stdout, open(os.devnull, "w")
+def kind(value):
+    if isinstance(value, (list, tuple)):
+        return [type(value).__name__, [kind(v) for v in value]]
+    return type(value).__name__
+def finish(result):
+    report.write(json.dumps(result))
+    report.flush()
+    os._exit(0)
 job = json.load(sys.stdin)
 try:
     scope = {}
     exec(compile(job["source"], "submission.py", "exec"), scope)
     solve = scope["solve"]
 except SyntaxError:
-    print(json.dumps({"stage": "syntax"})); raise SystemExit
+    finish({"stage": "syntax"})
 except BaseException:
-    print(json.dumps({"stage": "load"})); raise SystemExit
+    finish({"stage": "load"})
 answers = []
 for args in job["inputs"]:
     try:
-        answers.append({"value": solve(*args)})
+        value = solve(*args)
+        json.dumps(value)
+        answers.append({"value": value, "kind": kind(value)})
     except BaseException as exc:
         answers.append({"error": type(exc).__name__})
-try:
-    print(json.dumps({"stage": "ran", "answers": answers}))
-except (TypeError, ValueError):
-    print(json.dumps({"stage": "ran", "answers": [{"error": "unprintable"}] * len(answers)}))
+finish({"stage": "ran", "answers": answers})
 """
+
+
+def kind(value):
+    """The nested container and scalar types, which JSON alone would blur."""
+    if isinstance(value, (list, tuple)):
+        return [type(value).__name__, [kind(v) for v in value]]
+    return type(value).__name__
 
 
 def limits():
@@ -55,6 +70,6 @@ def run(source, inputs):
         except subprocess.TimeoutExpired:
             return {"stage": "timeout"}
     try:
-        return json.loads(done.stdout.strip().splitlines()[-1])
-    except (IndexError, json.JSONDecodeError):
+        return json.loads(done.stdout)
+    except json.JSONDecodeError:
         return {"stage": "crash"}

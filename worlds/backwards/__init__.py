@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-from .judge import run
+from .judge import kind, run
 from .tasks import EXERCISES
 
 MODES = ("reversed", "forward")
@@ -80,9 +80,7 @@ class Backwards(gym.Env):
         expected = [self.exercise.reference(*args) for args in self.inputs]
         answers = result.get("answers", [])
         passed = sum(
-            "value" in answer
-            and answer["value"] == want
-            and type(answer["value"]) is type(want)
+            answer.get("value") == want and answer.get("kind") == kind(want)
             for answer, want in zip(answers, expected)
         )
         success = result["stage"] == "ran" and passed == len(expected)
