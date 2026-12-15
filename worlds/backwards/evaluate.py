@@ -11,7 +11,7 @@ from PIL import Image
 import worlds  # noqa: F401
 from worlds.orchestration.worker import MODELS, ask
 
-from . import MODES
+from . import LIMIT, MODES
 from .tasks import EXERCISES
 
 SCHEMA = {
@@ -32,8 +32,9 @@ def attempt(job, cache=None, recorded=None):
         worker, prompt, Image.fromarray(image), SCHEMA, cache, recorded=recorded
     )
     program = reply["proposal"].get("program")
-    program = program if isinstance(program, str) else ""
-    *_, verdict = env.step(program[:4000])
+    # An overlong or missing program is graded as an empty submission and saved as such.
+    program = program if isinstance(program, str) and len(program) <= LIMIT else ""
+    *_, verdict = env.step(program)
     return {
         "worker": worker,
         "task": task,
