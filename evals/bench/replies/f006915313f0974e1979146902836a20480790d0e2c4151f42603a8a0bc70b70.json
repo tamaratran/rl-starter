@@ -1,0 +1,1 @@
+{"request_hash": "f006915313f0974e1979146902836a20480790d0e2c4151f42603a8a0bc70b70", "model": "anthropic:claude-haiku-5-5", "proposal": {"program": "def solve(values):\n    return sum(v for v in values if v % 2 == 0)\n"}, "input_tokens": 1027, "output_tokens": 76, "cost": 0.00014069999999999998, "seconds": 0.85}

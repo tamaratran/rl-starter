@@ -1,0 +1,1 @@
+{"request_hash": "1b40268ca258b9cd49ca69714f0236d5d99160c0e3b36c3d90f2ebb9041bda48", "model": "anthropic:claude-fable-5-2", "proposal": {"program": "def solve(values):\n    return sum(v for v in values if v % 2 == 0)\n"}, "input_tokens": 1027, "output_tokens": 124, "cost": 0.013176, "seconds": 1.97}
