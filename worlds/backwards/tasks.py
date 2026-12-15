@@ -134,8 +134,10 @@ def brackets(rng):
 
 
 def mirrored(rng):
+    """A palindrome on about half of the draws, otherwise an unrelated second half."""
     half = "".join(words(rng, 1, "abc", 4))
-    return half + str(rng.choice([" ", "!", "x"])) + half[::-1].upper()
+    back = half[::-1] if rng.random() < 0.5 else "".join(words(rng, 1, "abc", 4))
+    return half + str(rng.choice([" ", "!", "x"])) + back.upper()
 
 
 def matrix(rng):
