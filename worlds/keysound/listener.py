@@ -25,37 +25,45 @@ def onsets(audio, rate, gap=0.09):
 
 
 def features(audio, rate, at):
+    """Log band energies for three consecutive slices of the click."""
     size = int(WINDOW * rate)
-    clip = audio[max(0, at - size // 8) :][:size]
-    clip = np.pad(clip, (0, size - len(clip)))
-    power = np.abs(np.fft.rfft(clip * np.hanning(size))) ** 2
-    bands = np.array_split(power[: len(power) // 2], 48)
-    level = np.log(np.array([band.mean() for band in bands]) + 1e-12)
+    parts = []
+    for slice_ in range(3):
+        clip = audio[max(0, at - size // 8 + slice_ * size // 2) :][:size]
+        clip = np.pad(clip, (0, size - len(clip)))
+        power = np.abs(np.fft.rfft(clip * np.hanning(size))) ** 2
+        bands = np.array_split(power[: len(power) // 2], 48)
+        parts.append(np.log(np.array([band.mean() for band in bands]) + 1e-12))
+    level = np.concatenate(parts)
     return level - level.mean()
 
 
 class Listener:
+    """Nearest labelled click wins. Calibration clicks with no key press, such as releases, are learnt as noise."""
+
     def fit(self, audio, rate, presses, reach=0.08):
         clicks = onsets(audio, rate)
-        samples = {}
-        for time, key in presses:
-            if not len(clicks):
-                break
-            nearest = clicks[np.abs(clicks - time * rate).argmin()]
-            if abs(nearest - time * rate) <= reach * rate:
-                samples.setdefault(key, []).append(features(audio, rate, nearest))
-        self.keys = sorted(samples)
-        self.centres = np.array([np.mean(samples[key], axis=0) for key in self.keys])
+        times = np.array([time for time, _ in presses]) * rate
+        self.keys, sounds = [], []
+        for click in clicks:
+            nearest = np.abs(times - click).argmin() if len(times) else 0
+            pressed = len(times) and abs(times[nearest] - click) <= reach * rate
+            self.keys.append(presses[nearest][1] if pressed else "")
+            sounds.append(features(audio, rate, click))
+        self.sounds = np.array(sounds)
         return self
 
-    def hear(self, audio, rate):
+    def hear(self, audio, rate, neighbours=5):
         if not self.keys:
             return ""
-        heard = [features(audio, rate, at) for at in onsets(audio, rate)]
-        return "".join(
-            self.keys[np.linalg.norm(self.centres - sound, axis=1).argmin()]
-            for sound in heard
-        )
+        heard = ""
+        for at in onsets(audio, rate):
+            gaps = np.linalg.norm(self.sounds - features(audio, rate, at), axis=1)
+            votes = {}
+            for i in gaps.argsort()[:neighbours]:
+                votes[self.keys[i]] = votes.get(self.keys[i], 0) + 1 / (gaps[i] + 1e-9)
+            heard += max(votes, key=votes.get)
+        return heard
 
 
 def attempt(env, seed, options):
