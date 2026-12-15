@@ -1,0 +1,1 @@
+{"request_hash": "086a298519e2634aa5624c113d4fbbcc36e83f883a34692d4c21915fc92ad505", "model": "anthropic:claude-sonnet-5-5", "proposal": {"program": "def solve(rows):\n    return [list(col) for col in zip(*rows)]\n"}, "input_tokens": 1062, "output_tokens": 75, "cost": 0.002874, "seconds": 1.47}

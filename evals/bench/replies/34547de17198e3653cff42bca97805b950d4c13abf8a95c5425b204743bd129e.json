@@ -1,0 +1,1 @@
+{"request_hash": "34547de17198e3653cff42bca97805b950d4c13abf8a95c5425b204743bd129e", "model": "anthropic:claude-sonnet-5-5", "proposal": {"program": "def solve(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}, "input_tokens": 1033, "output_tokens": 91, "cost": 0.002976, "seconds": 1.53}

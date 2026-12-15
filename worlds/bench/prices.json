@@ -1,0 +1,6 @@
+{
+  "anthropic:claude-fable-5-2": [8, 40],
+  "anthropic:claude-opus-5-5": [4, 20],
+  "anthropic:claude-sonnet-5-5": [2, 10],
+  "anthropic:claude-haiku-5-5": [0.1, 0.5]
+}

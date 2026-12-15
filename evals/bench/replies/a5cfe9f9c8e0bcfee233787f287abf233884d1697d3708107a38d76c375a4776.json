@@ -1,0 +1,1 @@
+{"request_hash": "a5cfe9f9c8e0bcfee233787f287abf233884d1697d3708107a38d76c375a4776", "model": "anthropic:claude-fable-5-2", "proposal": {"moves": ["hurry up", "hurry right", "hurry right", "hurry right", "hurry right", "hurry up", "hurry up", "hurry up", "hurry up"]}, "input_tokens": 928, "output_tokens": 653, "cost": 0.033544, "seconds": 6.06}

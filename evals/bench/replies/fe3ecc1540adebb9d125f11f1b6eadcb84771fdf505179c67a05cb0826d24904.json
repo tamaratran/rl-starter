@@ -1,0 +1,1 @@
+{"request_hash": "fe3ecc1540adebb9d125f11f1b6eadcb84771fdf505179c67a05cb0826d24904", "model": "anthropic:claude-fable-5-2", "proposal": {"moves": ["left", "down", "coast", "coast", "right", "brake", "latch", "right", "up", "coast", "coast", "left", "brake", "latch"]}, "input_tokens": 755, "output_tokens": 923, "cost": 0.04296, "seconds": 10.2}

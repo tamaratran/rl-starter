@@ -1,0 +1,46 @@
+# Model benchmark
+
+Every model plays the same 78 attempts once. The simulator grades each one, and the results here are regraded from the saved replies whenever the run command is repeated.
+
+![Score against cost per attempt](pareto.svg)
+
+## What an attempt is
+
+1. The environment is reset with a fixed seed and rendered to one PNG.
+2. The model receives the PNG, the objective and the legal controls, and returns one plan through a structured tool call. It gets one reply of up to 16,384 tokens and no retries or feedback.
+3. A fresh simulator executes the plan and returns win or loss. A missing or malformed plan is a loss.
+
+| Attempts | Source |
+|---|---|
+| 54 | Nine environments, 18 task variants, seeds 970101 to 970103 |
+| 24 | Backwards: 12 exercises, each written forward and reversed |
+
+Keysound is not included because its observation is audio.
+
+## How the numbers are computed
+
+- **Score** is the win rate within each of the ten environments, then the plain average of those ten rates. An environment with six attempts counts as much as one with 24.
+- **Cost** is input and output tokens at the list prices in [prices.json](../../worlds/bench/prices.json), averaged over the 78 attempts.
+- **Frontier** marks a model when no other model has both a score at least as high and a cost at least as low.
+
+## Limits
+
+- Three seeds per variant is a small sample; differences of a few points between models are within noise.
+- One planning call from one image is a narrow harness. Models that act step by step with feedback can score differently; the `command:` provider exists to test that.
+- Some replies still ran out of the 16,384-token limit before submitting a plan and count as losses: 9 for Sonnet 5.5, 6 each for Fable 5.2 and Haiku 5.5, 1 for Opus 5.5.
+- Cameraman was not solved by any model in this setup.
+
+## Files
+
+- `<model>.jsonl`: one graded attempt per line with actions, verdict, tokens and cost.
+- `replies/`: the saved model replies, keyed by the exact request.
+- `results.json`, `results.md`, `pareto.svg`: written by `python -m worlds.bench.site`.
+
+## Reproduce
+
+```sh
+uv run --frozen --extra bench python -m worlds.bench.run anthropic:claude-haiku-5-5 anthropic:claude-sonnet-5-5 anthropic:claude-opus-5-5 anthropic:claude-fable-5-2
+uv run --frozen --extra bench python -m worlds.bench.site
+```
+
+With the saved replies present, the first command needs no API key.

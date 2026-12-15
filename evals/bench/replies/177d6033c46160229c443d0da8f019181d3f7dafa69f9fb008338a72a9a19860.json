@@ -1,0 +1,1 @@
+{"request_hash": "177d6033c46160229c443d0da8f019181d3f7dafa69f9fb008338a72a9a19860", "model": "anthropic:claude-sonnet-5-5", "proposal": {"program": "import bisect\n\ndef solve(values, target):\n    return bisect.bisect_left(values, target)\n"}, "input_tokens": 1051, "output_tokens": 79, "cost": 0.002892, "seconds": 1.56}

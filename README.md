@@ -1,6 +1,66 @@
 # Whimsical RL
 
-Build several worlds and play them through one Gymnasium interface. Each world defines what the player can observe and do. Each task defines what earns a reward.
+Eleven small simulated worlds behind one Gymnasium interface, with a benchmark that any model or agent harness can play. The simulator grades every attempt from its own state, so scores do not depend on who chose the actions.
+
+![Score against cost per attempt](evals/bench/pareto.svg)
+
+<!-- results -->
+| Model | Score | Wins | Cost per attempt | On the frontier |
+|---|---:|---:|---:|:---:|
+| Claude Fable 5.2 | 80.6% | 64/78 | $0.111 | yes |
+| Claude Opus 5.5 | 80.0% | 65/78 | $0.036 | yes |
+| Claude Sonnet 5.5 | 66.4% | 53/78 | $0.033 | yes |
+| Claude Haiku 5.5 | 58.8% | 45/78 | $0.0019 | yes |
+<!-- /results -->
+
+Score is the win rate averaged over ten environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 78 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
+
+**Website.** `index.html` at the repository root shows the chart, the per-environment results and a preview of every environment. Open it locally with `python -m http.server` from the repository root, or publish it with GitHub Pages from the `main` branch root.
+
+## Quick start
+
+Use Python 3.10+ and [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone https://github.com/tamaratran/rl-starter && cd rl-starter
+uv run python -m worlds Whim/Marble-v0 --seed 7                      # play one episode
+uv run --frozen --extra bench python -m worlds.bench.run --help     # benchmark a model
+uv run --frozen --all-extras --with pytest pytest -q                # run the tests
+```
+
+## Run any model or harness
+
+The benchmark gives a model one PNG and one prompt and expects one JSON plan. Name the model as `provider:name`:
+
+| Provider | Example | Needs |
+|---|---|---|
+| Anthropic | `anthropic:claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| OpenAI | `openai:gpt-6-astra` | `OPENAI_API_KEY` |
+| Any OpenAI-compatible server (vLLM, Ollama, OpenRouter, Gemini) | `chat:my-model` | `BENCH_CHAT_URL`, optional `BENCH_CHAT_KEY` |
+| Any program | `"command:python examples/harness.py"` | nothing |
+
+```sh
+uv run --frozen --extra bench python -m worlds.bench.run anthropic:claude-haiku-5-5 anthropic:claude-opus-5-5
+uv run --frozen --extra bench python -m worlds.bench.run chat:my-model --env dockyard --env shop
+uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the table, chart and website
+```
+
+**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
+
+**Results are files.** Each run writes `evals/bench/<model>.jsonl` with one graded attempt per line: actions, verdict, tokens and cost. Replies are saved by exact request, so rerunning the same command regrades every attempt in a fresh simulator without an API key. Add a model's list price to [worlds/bench/prices.json](worlds/bench/prices.json) to place it on the chart.
+
+**Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
+
+```python
+import gymnasium as gym
+import worlds
+
+env = gym.make("Whim/Dockyard-v0")
+image, info = env.reset(seed=7, options={"case": "angle"})
+image, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
+
+For agents that act step by step through tools, see [Evaluate an agent through MCP](#evaluate-an-agent-through-mcp). For a trainable controller that routes work to frozen models, see the [suite experiment](evals/orchestration-suite/).
 
 ## Browse the environments
 

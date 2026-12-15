@@ -1,0 +1,1 @@
+{"request_hash": "795499f0f1e3e7598138ad0ef66b5374096af18afeee019e3c4684aa639af61f", "model": "anthropic:claude-haiku-5-5", "proposal": {"program": "def solve(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}, "input_tokens": 1033, "output_tokens": 91, "cost": 0.0001488, "seconds": 0.82}
