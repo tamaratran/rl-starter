@@ -1,13 +1,11 @@
-"""Render a saved reversed submission being written, flipped and graded as an animated preview."""
+"""Render a saved reversed submission being written and flipped, with its saved grade, as an animated preview."""
 
 import argparse
 import json
 from pathlib import Path
 
-import gymnasium as gym
 from PIL import Image, ImageDraw
 
-import worlds  # noqa: F401
 from worlds.fonts import typeface
 
 W, H, FPS = 720, 420, 12
@@ -71,7 +69,7 @@ def frame(title, submitted, written, flipped, verdicts):
         done = sum(verdicts)
         draw.text(
             (W - 24, 389),
-            f"{done} of {len(verdicts)} hidden inputs correct",
+            f"{done} of {len(verdicts)} test inputs correct",
             font=typeface("DejaVuSans-Bold.ttf", 14),
             fill=INK,
             anchor="rm",
@@ -89,12 +87,7 @@ def main():
     args = parser.parse_args()
     runs = [json.loads(line) for line in args.runs.read_text().splitlines()]
     run = next(r for r in runs if r["task"] == args.task and r["mode"] == "reversed")
-    env = gym.make("Whim/Backwards-v0").unwrapped
-    env.reset(seed=0, options={"task": args.task, "mode": "reversed"})
-    *_, verdict = env.step(run["program"])
-    verdicts = [True] * verdict["passed"] + [False] * (
-        verdict["tests"] - verdict["passed"]
-    )
+    verdicts = [True] * run["passed"] + [False] * (run["tests"] - run["passed"])
     text, title = run["program"], f"{args.task} · written by {run['worker'].title()}"
     frames = [frame(title, text, n, 0, []) for n in range(0, len(text), 3)]
     frames += [frame(title, text, len(text), 0, [])] * (FPS // 2)
