@@ -638,6 +638,10 @@ async function playReference() {
     return;
   }
   if (!state.replay || state.done) return;
+  if (state.calls > 0 && state.replayIndex === 0) {
+    await resetEpisode();
+    if (!state.id || !state.replay) return;
+  }
   state.playing = true;
   syncUi();
   while (state.playing && !state.done && state.replayIndex < state.replay.actions.length) {
@@ -655,11 +659,14 @@ async function playReference() {
 $("steer").addEventListener("input", showValues);
 $("speed").addEventListener("input", showValues);
 $("brake").addEventListener("click", () => { $("speed").value = "0"; showValues(); });
-$("send").addEventListener("click", () => sendDrive({
-  steer_deg: Number($("steer").value),
-  speed_mps: Number($("speed").value),
-  seconds: Number($("duration").value),
-}));
+$("send").addEventListener("click", () => {
+  state.replayIndex = 0;
+  sendDrive({
+    steer_deg: Number($("steer").value),
+    speed_mps: Number($("speed").value),
+    seconds: Number($("duration").value),
+  });
+});
 $("play").addEventListener("click", playReference);
 $("reset").addEventListener("click", resetEpisode);
 $("retry").addEventListener("click", resetEpisode);
