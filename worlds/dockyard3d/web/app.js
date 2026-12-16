@@ -490,7 +490,7 @@ function syncUi() {
   $("case").disabled = state.busy || state.playing;
   $("seed").disabled = state.busy || state.playing;
   $("reset").disabled = $("retry").disabled = state.busy;
-  $("play").disabled = !state.replay || state.busy || state.done;
+  $("play").disabled = !state.replay || state.done || (state.busy && !state.playing);
   $("play").textContent = state.playing ? "Ⅱ Pause" : "▶ Play reference";
   $("view-toggle").textContent = state.showObs ? "View: Gym Obs" : "View: 3D Live";
   $("cab-canvas").hidden = state.showObs;
