@@ -158,9 +158,9 @@ def build_dataset(
     if not raw_hands:
         raise ValueError("Manifest must contain at least one hand")
 
-    # Validate all entries and prepare frames before writing anything to output_dir.
+    # Validate all manifest metadata upfront before touching disk.
     seen_ids: set[str] = set()
-    prepared: list[tuple[str, Image.Image, Image.Image, dict]] = []
+    validated: list[tuple[str, dict, list]] = []
     for item in raw_hands:
         hand_id = _validate_hand_id(item["id"])
         if hand_id in seen_ids:
@@ -180,44 +180,62 @@ def build_dataset(
             raise ValueError(
                 f"Hand {hand_id!r} must define non-empty card_masks to hide hole cards"
             )
-
-        if "source_image" in item:
-            pre_frame = Image.open(base_dir / item["source_image"]).convert("RGB")
-            post_frame = (
-                Image.open(base_dir / item["reveal_image"]).convert("RGB")
-                if "reveal_image" in item
-                else pre_frame.copy()
-            )
-        else:
-            video = base_dir / item["video"]
-            pre_frame = extract_frame(video, float(item["showdown_time"]))
-            post_frame = extract_frame(video, float(item["reveal_time"]))
-
-        masked = mask_frame(pre_frame, masks, mode=mode)
-        entry = {
-            k: v
-            for k, v in item.items()
-            if k not in {"video", "source_image", "reveal_image", "card_masks"}
-        }
-        entry["masked_image"] = f"masked/{hand_id}.png"
-        entry["revealed_image"] = f"revealed/{hand_id}.png"
-        prepared.append((hand_id, masked, post_frame, entry))
+        validated.append((hand_id, item, masks))
 
     out = Path(output_dir).resolve()
-    (out / "masked").mkdir(parents=True, exist_ok=True)
-    (out / "revealed").mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
-    hands_out = []
-    for hand_id, masked, post_frame, entry in prepared:
-        masked_path = (out / entry["masked_image"]).resolve()
-        revealed_path = (out / entry["revealed_image"]).resolve()
-        if not masked_path.is_relative_to(out) or not revealed_path.is_relative_to(out):
-            raise ValueError(f"Hand id {hand_id!r} escapes output directory")
-        masked.save(masked_path)
-        post_frame.save(revealed_path)
-        hands_out.append(entry)
+    # Stage frames one hand at a time on disk so memory stays O(1) and failures
+    # never corrupt an existing output directory.
+    with tempfile.TemporaryDirectory(dir=out.parent, prefix=f".{out.name}.tmp-") as tmp:
+        stage = Path(tmp)
+        (stage / "masked").mkdir()
+        (stage / "revealed").mkdir()
+        hands_out = []
 
-    (out / "hands.json").write_text(json.dumps({"hands": hands_out}, indent=2))
+        for hand_id, item, masks in validated:
+            if "source_image" in item:
+                pre_frame = Image.open(base_dir / item["source_image"]).convert("RGB")
+                post_frame = (
+                    Image.open(base_dir / item["reveal_image"]).convert("RGB")
+                    if "reveal_image" in item
+                    else pre_frame.copy()
+                )
+            else:
+                video = base_dir / item["video"]
+                pre_frame = extract_frame(video, float(item["showdown_time"]))
+                post_frame = extract_frame(video, float(item["reveal_time"]))
+
+            masked = mask_frame(pre_frame, masks, mode=mode)
+            masked_rel = f"masked/{hand_id}.png"
+            revealed_rel = f"revealed/{hand_id}.png"
+            masked_stage = (stage / masked_rel).resolve()
+            revealed_stage = (stage / revealed_rel).resolve()
+            if not masked_stage.is_relative_to(
+                stage
+            ) or not revealed_stage.is_relative_to(stage):
+                raise ValueError(f"Hand id {hand_id!r} escapes output directory")
+            masked.save(masked_stage)
+            post_frame.save(revealed_stage)
+
+            entry = {
+                k: v
+                for k, v in item.items()
+                if k not in {"video", "source_image", "reveal_image", "card_masks"}
+            }
+            entry["masked_image"] = masked_rel
+            entry["revealed_image"] = revealed_rel
+            hands_out.append(entry)
+
+        (stage / "hands.json").write_text(json.dumps({"hands": hands_out}, indent=2))
+
+        (out / "masked").mkdir(parents=True, exist_ok=True)
+        (out / "revealed").mkdir(parents=True, exist_ok=True)
+        for sub in ("masked", "revealed"):
+            for src in (stage / sub).iterdir():
+                src.replace(out / sub / src.name)
+        (stage / "hands.json").replace(out / "hands.json")
+
     return out
 
 
