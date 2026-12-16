@@ -228,12 +228,18 @@ def _render_media_frame(
     path: Path | None = hand.revealed_image if reveal else hand.masked_image
     if path is None or not path.exists():
         raise FileNotFoundError(f"Missing broadcast frame for hand {hand.id!r}: {path}")
-    raw = Image.open(path).convert("RGB")
-    fitted = ImageOps.pad(raw, (WIDTH, HEIGHT), color=BG)
-    draw = ImageDraw.Draw(fitted)
+    header_h = 40
+    footer_h = 42 if (reveal and predicted is not None) else 0
+    viewport_h = HEIGHT - header_h - footer_h
 
-    # Broadcast top bar overlay
-    draw.rectangle((0, 0, WIDTH, 40), fill=(12, 16, 22))
+    raw = Image.open(path).convert("RGB")
+    fitted = ImageOps.pad(raw, (WIDTH, viewport_h), color=BG)
+    canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    canvas.paste(fitted, (0, header_h))
+    draw = ImageDraw.Draw(canvas)
+
+    # Broadcast top bar
+    draw.rectangle((0, 0, WIDTH, header_h), fill=(12, 16, 22))
     draw.ellipse((14, 14, 24, 24), fill=RED)
     draw.text(
         (32, 20),
@@ -252,24 +258,24 @@ def _render_media_frame(
         anchor="rm",
     )
 
-    if reveal and predicted is not None:
+    if footer_h and predicted is not None:
         correct = predicted == hand.winner
         banner_bg = (22, 68, 46) if correct else (78, 28, 32)
         banner_fg = GREEN if correct else RED
-        draw.rectangle((0, HEIGHT - 42, WIDTH, HEIGHT), fill=banner_bg)
+        draw.rectangle((0, HEIGHT - footer_h, WIDTH, HEIGHT), fill=banner_bg)
         verdict = "CORRECT (+1.0)" if correct else "WRONG (0.0)"
         text = (
             f"PREDICTED: {hand.players[predicted].name}   ·   "
             f"WINNER: {hand.players[hand.winner].name}   ·   {verdict}"
         )
         draw.text(
-            (WIDTH // 2, HEIGHT - 21),
+            (WIDTH // 2, HEIGHT - footer_h // 2),
             text,
             font=_font(14, bold=True),
             fill=banner_fg,
             anchor="mm",
         )
-    return np.asarray(fitted, dtype=np.uint8)
+    return np.asarray(canvas, dtype=np.uint8)
 
 
 def render_hand(
