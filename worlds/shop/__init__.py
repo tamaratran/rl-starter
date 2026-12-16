@@ -39,6 +39,7 @@ class Shop(gym.Env):
             "quote": spaces.Discrete(3),
             "order_changed": spaces.Discrete(2),
         })
+        self.finished = True
 
     def observe(self):
         return {
@@ -66,6 +67,7 @@ class Shop(gym.Env):
         if self.task == Task.CANCEL:
             self.order = int(self.np_random.integers(2))
         self.order_changed = False
+        self.finished = False
         return self.observe(), {}
 
     def grade(self):
@@ -85,6 +87,8 @@ class Shop(gym.Env):
         }
 
     def step(self, action):
+        if self.finished:
+            raise RuntimeError("Reset the shop before acting")
         action = Action(action)
         if action in (Action.SELECT_FIRST, Action.SELECT_SECOND):
             self.selected = int(action)
@@ -97,10 +101,10 @@ class Shop(gym.Env):
             self.order = EMPTY
             self.order_changed = True
 
-        finished = action == Action.FINISH
-        objectives = self.grade() if finished else {}
-        reward = float(finished and all(objectives.values()))
-        return self.observe(), reward, finished, False, {"objectives": objectives}
+        self.finished = action == Action.FINISH
+        objectives = self.grade() if self.finished else {}
+        reward = float(self.finished and all(objectives.values()))
+        return self.observe(), reward, self.finished, False, {"objectives": objectives}
 
 
 def shop_policy(obs):

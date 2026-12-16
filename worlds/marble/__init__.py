@@ -13,6 +13,7 @@ class Marble(gym.Env):
             np.array([-1.0, -2.0, -0.4, 0.0], dtype=np.float32),
             np.array([1.0, 2.0, 0.4, 5.0], dtype=np.float32),
         )
+        self.done = True
 
     def observe(self):
         return np.array([self.position, self.speed, self.target, self.still_steps],
@@ -24,9 +25,12 @@ class Marble(gym.Env):
         self.target = self.np_random.uniform(-0.4, 0.4)
         self.speed = 0.0
         self.still_steps = 0
+        self.done = False
         return self.observe(), {}
 
     def step(self, action):
+        if self.done:
+            raise RuntimeError("Reset the track before tilting")
         if not self.action_space.contains(action):
             raise ValueError(f"Unknown tilt action: {action}")
         self.speed = 0.94 * self.speed + (int(action) - 1) * 0.1
@@ -36,9 +40,9 @@ class Marble(gym.Env):
         slow = abs(self.speed) < 0.09
         self.still_steps = min(5, self.still_steps + 1) if near and slow else 0
         parked = self.still_steps == 5
-        done = parked or fell
-        return self.observe(), float(parked), done, False, {
-            "objectives": {"parked": parked, "on_track": not fell} if done else {}
+        self.done = parked or fell
+        return self.observe(), float(parked), self.done, False, {
+            "objectives": {"parked": parked, "on_track": not fell} if self.done else {}
         }
 
 
