@@ -502,7 +502,17 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
     root = Path(folder)
     manifest = json.loads((root / "hands.json").read_text())
     loaded: list[Hand] = []
+    seen_ids: set[str] = set()
     for item in manifest["hands"]:
+        hand_id = item["id"]
+        if hand_id in seen_ids:
+            raise ValueError(f"Duplicate hand id in dataset {root}: {hand_id!r}")
+        seen_ids.add(hand_id)
+        raw_players = item["players"]
+        if len(raw_players) != 2:
+            raise ValueError(
+                f"Dataset hand {hand_id!r} must have exactly 2 players, got {len(raw_players)}"
+            )
         players = tuple(
             Player(
                 name=p["name"],
@@ -514,10 +524,15 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
                     p.get("color", (76, 138, 210) if i == 0 else (196, 86, 82))
                 ),
             )
-            for i, p in enumerate(item["players"])
+            for i, p in enumerate(raw_players)
         )
         board = tuple(item.get("board", ()))
-        winner = int(item["winner"])
+        raw_winner = item["winner"]
+        if isinstance(raw_winner, bool) or raw_winner not in (0, 1):
+            raise ValueError(
+                f"Dataset hand {hand_id!r}: winner must be 0 or 1, got {raw_winner!r}"
+            )
+        winner = int(raw_winner)
         hand_ranks = tuple(item.get("hand_ranks", ("", "")))
         if len(board) == 5 and all(
             len(p.hole_cards) == 2 and p.hole_cards[0] for p in players
