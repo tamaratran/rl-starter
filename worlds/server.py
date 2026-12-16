@@ -8,10 +8,12 @@ from fastapi.staticfiles import StaticFiles
 from truckpark.server import app as dockyard
 
 from .cameraman.server import app as cameraman
+from .dockyard3d.server import app as dockyard3d
 from .grocery.server import app as grocery
 
 app = FastAPI(title="Whimsical RL")
 app.mount("/dockyard", dockyard)
+app.mount("/dockyard3d", dockyard3d)
 app.mount("/grocery", grocery)
 app.mount("/cameraman", cameraman)
 app.mount("/", StaticFiles(directory=Path(__file__).with_name("web"), html=True))

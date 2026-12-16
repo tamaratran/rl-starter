@@ -69,6 +69,7 @@ Open an environment folder to see its animated preview and run it independently.
 | Environment folder | What happens in the preview |
 |---|---|
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
+| [Dockyard 3D](worlds/dockyard3d/) | Reverse a tractor-trailer into the receiving bay from the driver's seat using the side mirrors. |
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
