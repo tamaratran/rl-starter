@@ -25,8 +25,10 @@ PAPER, INK, MUTED, RIGHT, WRONG = (
 def heard(take, keys):
     """The clip, its rate, and each click as (seconds, heard key, true key or None)."""
     audio, rate, presses = load(take)
-    truth = presses["sentences"][:keys]
+    truth, later = presses["sentences"][:keys], presses["sentences"][keys:]
     start, stop = truth[0][0] - LEAD, truth[-1][0] + TAIL
+    if later:
+        stop = min(stop, later[0][0] - 0.05)
     clip = audio[int(start * rate) : int(stop * rate)]
     labelled = presses["calibration"]
     first = labelled[0][0] - LEAD
