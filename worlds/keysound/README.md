@@ -2,7 +2,7 @@
 
 Hear a stretch of typing and name every key pressed. The observation is the microphone audio. The reward is one minus the character error rate against the hidden key log, and 90% wins. `info["calibration"]` holds labelled clicks from the same keyboard.
 
-![Spectrogram of twelve key presses](preview.png)
+![The reference listener names each key as it hears it](preview.gif)
 
 Record your own take in the browser. The page logs keys only inside its own text box.
 

@@ -235,7 +235,8 @@ def page(models, svg):
         body += f"<tr><th>{html.escape(m['name'])}{star}</th><td><b>{m['score']:.1%}</b></td><td>{money(m['cost'])}</td>{cells}</tr>"
     cards = ""
     for name, (title, folder, blurb) in WORLDS.items():
-        preview = next((ROOT / folder).glob("preview.*")).relative_to(ROOT)
+        pictures = (p for p in (ROOT / folder).glob("preview.*") if p.suffix != ".py")
+        preview = next(pictures).relative_to(ROOT)
         top = max(models, key=lambda m: m["environments"].get(name, -1))
         cards += (
             f'<a class="card" href="{REPO}{folder}"><img loading="lazy" src="{preview}" alt="{title} preview">'
