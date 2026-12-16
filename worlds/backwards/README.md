@@ -2,7 +2,7 @@
 
 Write a working Python function last character first. The task appears as an image and as text. The submission is reversed once and run on nine inputs in a separate process; eight of them are hidden and drawn from the episode seed. Every input must match the reference answer to win. `mode="forward"` grades the same task written normally, for comparison.
 
-![Graded Backwards episode](preview.png)
+![A reversed submission is written, flipped and graded](preview.gif)
 
 ```python
 env = gym.make("Whim/Backwards-v0")
