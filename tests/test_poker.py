@@ -158,6 +158,101 @@ class PokerEnvTest(unittest.TestCase):
             self.assertFalse(np.array_equal(obs, reveal))
             self.assertEqual(verdict["winner_name"], "Alice")
 
+    def test_ingest_and_dataset_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            img = Image.new("RGB", (320, 180), (10, 10, 10))
+            # Draw a distinctive bright blue bar at the very bottom edge (simulating bottom RFID cards)
+            ImageDraw.Draw(img).rectangle((20, 160, 120, 180), fill=(0, 180, 255))
+            img.save(root / "frame.png")
+
+            # Reject empty or out-of-bounds card_masks
+            with self.assertRaises(ValueError):
+                mask_frame(img, [])
+            with self.assertRaises(ValueError):
+                mask_frame(img, [(400, 400, 500, 500)])
+
+            # Reject path-traversal hand ID
+            bad_id = {
+                "hands": [
+                    {
+                        "id": "../../escape",
+                        "source_image": "frame.png",
+                        "card_masks": [[0, 0, 50, 50]],
+                        "players": [{"name": "A"}, {"name": "B"}],
+                        "winner": 0,
+                    }
+                ]
+            }
+            (root / "bad_id.json").write_text(json.dumps(bad_id))
+            with self.assertRaises(ValueError):
+                build_dataset(root / "bad_id.json", root / "out_bad_id")
+
+            # Reject duplicate hand IDs in build_dataset
+            dup = {
+                "hands": [
+                    {
+                        "id": "same-id",
+                        "source_image": "frame.png",
+                        "card_masks": [[0, 0, 50, 50]],
+                        "players": [{"name": "A"}, {"name": "B"}],
+                        "winner": 0,
+                    },
+                    {
+                        "id": "same-id",
+                        "source_image": "frame.png",
+                        "card_masks": [[0, 0, 50, 50]],
+                        "players": [{"name": "A"}, {"name": "B"}],
+                        "winner": 1,
+                    },
+                ]
+            }
+            (root / "dup.json").write_text(json.dumps(dup))
+            with self.assertRaises(ValueError):
+                build_dataset(root / "dup.json", root / "out_dup")
+
+            # Reject invalid winner values in load_dataset
+            for bad_winner in (-1, 2, True):
+                ds = root / f"bad_winner_{bad_winner}"
+                ds.mkdir()
+                (ds / "hands.json").write_text(
+                    json.dumps(
+                        {
+                            "hands": [
+                                {
+                                    "id": "h1",
+                                    "players": [{"name": "A"}, {"name": "B"}],
+                                    "winner": bad_winner,
+                                }
+                            ]
+                        }
+                    )
+                )
+                with self.assertRaises(ValueError):
+                    load_dataset(ds)
+
+            # Bottom-edge revealed media pixels stay visible above the verdict banner
+            good = {
+                "hands": [
+                    {
+                        "id": "bottom-cards",
+                        "source_image": "frame.png",
+                        "reveal_image": "frame.png",
+                        "card_masks": [[20, 160, 120, 180]],
+                        "players": [{"name": "A"}, {"name": "B"}],
+                        "winner": 0,
+                    }
+                ]
+            }
+            (root / "good.json").write_text(json.dumps(good))
+            out_dir = build_dataset(root / "good.json", root / "out_good")
+            env = PokerShowdown(dataset=out_dir)
+            env.reset(seed=0)
+            reveal, _, _, _, _ = env.step(0)
+            # Viewport ends at HEIGHT - 42 = 498; bright blue bottom strip must survive inside viewport
+            viewport = reveal[40 : HEIGHT - 42]
+            self.assertGreater(int(viewport[:, :, 2].max()), 220)
+
     def test_offline_evaluator_runs_all_hands(self):
         runs = evaluate_hands(policy="player0", seed=0)
         self.assertEqual(len(runs), 12)
