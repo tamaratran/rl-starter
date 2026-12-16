@@ -1,0 +1,556 @@
+"""Curated televised poker broadcast showdown hands and custom dataset loader."""
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from .eval_cards import showdown_winner
+
+
+@dataclass(frozen=True)
+class Player:
+    name: str
+    position: str
+    stack: str
+    hole_cards: tuple[str, str]
+    status: str
+    color: tuple[int, int, int] = (76, 138, 210)
+
+
+@dataclass(frozen=True)
+class Hand:
+    id: str
+    title: str
+    event: str
+    stakes: str
+    pot: str
+    board: tuple[str, str, str, str, str]
+    players: tuple[Player, Player]
+    actions: dict[str, str]
+    commentary: str
+    explanation: str
+    winner: int
+    hand_ranks: tuple[str, str] = ("", "")
+    masked_image: Path | None = None
+    revealed_image: Path | None = None
+    source_url: str | None = None
+
+
+def _make_hand(
+    *,
+    id: str,
+    title: str,
+    event: str,
+    stakes: str,
+    pot: str,
+    board: tuple[str, str, str, str, str],
+    players: tuple[Player, Player],
+    actions: dict[str, str],
+    commentary: str,
+    explanation: str,
+    expected_winner: int,
+) -> Hand:
+    winner, ranks = showdown_winner(
+        [players[0].hole_cards, players[1].hole_cards], board
+    )
+    if winner != expected_winner:
+        raise ValueError(
+            f"Hand {id!r}: expected winner {expected_winner}, evaluator found {winner} ({ranks})"
+        )
+    return Hand(
+        id=id,
+        title=title,
+        event=event,
+        stakes=stakes,
+        pot=pot,
+        board=board,
+        players=players,
+        actions=actions,
+        commentary=commentary,
+        explanation=explanation,
+        winner=winner,
+        hand_ranks=(ranks[0], ranks[1]),
+    )
+
+
+HANDS: tuple[Hand, ...] = (
+    _make_hand(
+        id="triton-river-checkraise",
+        title="River check-raise trap",
+        event="Triton High Roller · Monte Carlo",
+        stakes="50k / 100k (100k BBA)",
+        pot="2,450,000",
+        board=("Ks", "9d", "4s", "4c", "2h"),
+        players=(
+            Player(
+                name="M. Chen",
+                position="BB",
+                stack="ALL-IN",
+                hole_cards=("9h", "9c"),
+                status="CHECK-RAISED ALL-IN",
+                color=(56, 132, 204),
+            ),
+            Player(
+                name="L. Vance",
+                position="BTN",
+                stack="1,820,000",
+                hole_cards=("Kh", "Qd"),
+                status="CALLED RIVER",
+                color=(196, 86, 82),
+            ),
+        ),
+        actions={
+            "Preflop": "Vance raises 220k on BTN · Chen defends BB",
+            "Flop": "Chen checks · Vance bets 180k · Chen calls",
+            "Turn": "Board pairs 4c · Chen checks · Vance bets 420k · Chen calls",
+            "River": "Chen checks · Vance bets 580k · Chen jams 890k · Vance tanks, calls",
+        },
+        commentary="Booth: 'Chen snap-jammed the river check-raise on a paired board. Vance sighed and tossed in one calling chip.'",
+        explanation="Chen slow-played pocket nines (Full House, Nines full of Fours) across two streets before check-raising all-in on a brick river; Vance's top pair good kicker couldn't beat a full house.",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="hcl-missed-flush-triple",
+        title="Triple-barrel into hero call",
+        event="High Stakes Live · Los Angeles",
+        stakes="$100 / $200 ($200 BBA)",
+        pot="$148,400",
+        board=("Jh", "8h", "3d", "5c", "2s"),
+        players=(
+            Player(
+                name="D. Kowalski",
+                position="CO",
+                stack="$84,200",
+                hole_cards=("Ah", "Th"),
+                status="BET $52,000",
+                color=(196, 132, 54),
+            ),
+            Player(
+                name="S. Patel",
+                position="BB",
+                stack="$112,600",
+                hole_cards=("Jc", "9c"),
+                status="HERO CALLED",
+                color=(62, 158, 118),
+            ),
+        ),
+        actions={
+            "Preflop": "Kowalski opens $600 from CO · Patel 3-bets $2,400 · Kowalski calls",
+            "Flop": "Patel checks · Kowalski bets $3,200 · Patel calls",
+            "Turn": "Patel checks · Kowalski fires $16,500 · Patel calls",
+            "River": "Front-door hearts brick · Kowalski overbets $52,000 · Patel calls after 70s",
+        },
+        commentary="Booth: 'Every draw missed on the 2s river. Kowalski stared straight down at the felt after sliding in the overbet.'",
+        explanation="Kowalski fired three barrels with the missed nut flush draw (Ah Th) on a bricked runout; Patel picked off the bluff with top pair (Jc 9c).",
+        expected_winner=1,
+    ),
+    _make_hand(
+        id="wsop-set-over-overpair",
+        title="Slow-played set vs overpair",
+        event="WSOP Main Event · Feature Table",
+        stakes="25k / 50k (50k BBA)",
+        pot="3,100,000",
+        board=("Ts", "7d", "3c", "6h", "2d"),
+        players=(
+            Player(
+                name="R. Alvarez",
+                position="UTG",
+                stack="ALL-IN",
+                hole_cards=("Ad", "Ac"),
+                status="SHOVED TURN",
+                color=(180, 74, 98),
+            ),
+            Player(
+                name="E. Lindholm",
+                position="CO",
+                stack="4,400,000",
+                hole_cards=("7s", "7c"),
+                status="SNAP-CALLED",
+                color=(72, 134, 198),
+            ),
+        ),
+        actions={
+            "Preflop": "Alvarez opens 110k UTG · Lindholm flat-calls CO in position",
+            "Flop": "Alvarez c-bets 160k · Lindholm raises to 480k · Alvarez calls",
+            "Turn": "Alvarez leads 960k all-in · Lindholm snap-calls before chips settle",
+            "River": "2d bricks out · Both players stand for the reveal",
+        },
+        commentary="Booth: 'Lindholm didn't even pause for a full second against the turn jam—instant call with chips flying forward.'",
+        explanation="Lindholm flopped middle set (7s 7c) and snap-called Alvarez's turn shove with pocket Aces.",
+        expected_winner=1,
+    ),
+    _make_hand(
+        id="ept-nut-flush-value",
+        title="Thin river value on four-liner",
+        event="EPT Barcelona · Final Table",
+        stakes="40k / 80k (80k BBA)",
+        pot="1,920,000",
+        board=("Qs", "8s", "5d", "3s", "Ks"),
+        players=(
+            Player(
+                name="N. Moreau",
+                position="SB",
+                stack="2,650,000",
+                hole_cards=("As", "Jd"),
+                status="BET 620,000",
+                color=(88, 124, 206),
+            ),
+            Player(
+                name="T. Sato",
+                position="BB",
+                stack="1,480,000",
+                hole_cards=("Js", "9d"),
+                status="CALLED RIVER",
+                color=(188, 118, 62),
+            ),
+        ),
+        actions={
+            "Preflop": "Moreau limps SB · Sato checks BB",
+            "Flop": "Moreau bets 100k · Sato calls",
+            "Turn": "Third spade hits · Moreau bets 240k · Sato calls",
+            "River": "Fourth spade Ks · Moreau bets 620k (2/3 pot) · Sato sighs and calls",
+        },
+        commentary="Booth: 'Four spades on board and Moreau still sizes up big on the river. Sato grimaces and says: I guess I have to pay you.'",
+        explanation="Moreau held the Ace of spades for the nut flush and sized for max value on the four-spade river; Sato could only cry-call with the Jack-high flush.",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="hsp-rivered-boat-cooler",
+        title="Rivered full house vs straight",
+        event="High Stakes Poker · Cash Game",
+        stakes="$200 / $400 ($400 BBA)",
+        pot="$316,000",
+        board=("Jd", "9c", "8s", "7h", "8d"),
+        players=(
+            Player(
+                name="K. Okafor",
+                position="HJ",
+                stack="$190,000",
+                hole_cards=("Td", "Tc"),
+                status="CALLED RAISE",
+                color=(176, 92, 74),
+            ),
+            Player(
+                name="B. Mercer",
+                position="BTN",
+                stack="ALL-IN",
+                hole_cards=("Jh", "Js"),
+                status="RAISED ALL-IN",
+                color=(66, 152, 132),
+            ),
+        ),
+        actions={
+            "Preflop": "Okafor opens $1,200 · Mercer 3-bets $4,200 · Okafor calls",
+            "Flop": "Okafor checks · Mercer c-bets $5,500 · Okafor calls",
+            "Turn": "7h completes straights · Okafor leads $18,000 · Mercer calls",
+            "River": "8d pairs the board · Okafor bets $42,000 · Mercer jams $129,000 · Okafor calls",
+        },
+        commentary="Booth: 'Mercer only called the turn lead, then immediately raised all-in the moment the 8d paired the board.'",
+        explanation="Mercer's top set of Jacks was behind Okafor's turn straight until the 8d river filled Mercer up (Jacks full of Eights).",
+        expected_winner=1,
+    ),
+    _make_hand(
+        id="stream-preflop-cooler",
+        title="Four-bet jam into snap-call",
+        event="Lodge Live · High Stakes",
+        stakes="$50 / $100 ($100 BBA)",
+        pot="$124,000",
+        board=("Qc", "8d", "4h", "6s", "3c"),
+        players=(
+            Player(
+                name="A. Novak",
+                position="CO",
+                stack="ALL-IN",
+                hole_cards=("Kc", "Kd"),
+                status="SNAP-CALLED",
+                color=(78, 146, 204),
+            ),
+            Player(
+                name="J. Brooks",
+                position="BTN",
+                stack="ALL-IN",
+                hole_cards=("Ah", "Qs"),
+                status="4-BET JAMMED",
+                color=(198, 102, 72),
+            ),
+        ),
+        actions={
+            "Preflop": "Novak opens $300 · Brooks 3-bets $1,100 · Novak 4-bets $3,800 · Brooks jams $62k · Novak snap-calls",
+            "Flop": "Qc 8d 4h · Brooks gets a small smile seeing the Queen",
+            "Turn": "6s · Novak stays calm",
+            "River": "3c · Dealer taps the table for showdown",
+        },
+        commentary="Booth: 'Novak snap-called a 620-big-blind 5-bet jam preflop without even asking for a count.'",
+        explanation="Novak woke up with Pocket Kings and held cleanly against Brooks's Ace-Queen offsuit even after Brooks flopped top pair.",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="triton-hero-bluffcatch",
+        title="Min-click river bluff picked off",
+        event="Triton Poker · Jeju",
+        stakes="100k / 200k (200k BBA)",
+        pot="4,200,000",
+        board=("Ac", "Ks", "6d", "3h", "9s"),
+        players=(
+            Player(
+                name="H. Park",
+                position="UTG",
+                stack="3,100,000",
+                hole_cards=("Kd", "Qd"),
+                status="CALLED RIVER",
+                color=(68, 156, 128),
+            ),
+            Player(
+                name="V. Rossi",
+                position="BB",
+                stack="1,950,000",
+                hole_cards=("7s", "5s"),
+                status="OVERBET RIVER",
+                color=(192, 82, 88),
+            ),
+        ),
+        actions={
+            "Preflop": "Park opens 420k UTG · Rossi defends BB",
+            "Flop": "Rossi checks · Park c-bets 250k · Rossi calls",
+            "Turn": "Both players check back the 3h",
+            "River": "9s · Rossi leads huge 1.4M overbet · Park thinks 45s and calls",
+        },
+        commentary="Booth: 'Rossi checked twice on A-K-6-3, then bombed 150% pot on a blank 9s. Park checked his cards once and tossed in the call.'",
+        explanation="Rossi tried to steal a checked-down pot with 7-high after missing a backdoor gutshot/spade draw; Park's second pair (Kd Qd) was plenty good.",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="wsop-backdoor-flush",
+        title="Turn check-raise into river shove",
+        event="WSOP High Roller · Las Vegas",
+        stakes="20k / 40k (40k BBA)",
+        pot="2,680,000",
+        board=("Kd", "Tc", "5c", "2c", "7d"),
+        players=(
+            Player(
+                name="C. Ortiz",
+                position="BTN",
+                stack="1,400,000",
+                hole_cards=("Ks", "Jh"),
+                status="CALLED ALL-IN",
+                color=(188, 126, 62),
+            ),
+            Player(
+                name="M. Gallagher",
+                position="SB",
+                stack="ALL-IN",
+                hole_cards=("Ac", "8c"),
+                status="SHOVED RIVER",
+                color=(72, 130, 206),
+            ),
+        ),
+        actions={
+            "Preflop": "Ortiz raises 90k BTN · Gallagher calls SB",
+            "Flop": "Gallagher checks · Ortiz bets 75k · Gallagher calls",
+            "Turn": "2c completes club flush · Ortiz bets 210k · Gallagher check-raises to 680k · Ortiz calls",
+            "River": "7d · Gallagher immediately moves all-in for 550k · Ortiz tanks and calls",
+        },
+        commentary="Booth: 'The club came on the turn and Gallagher woke up with a check-raise, then jammed the river right away.'",
+        explanation="Gallagher turned the Ace-high club flush (Ac 8c), check-raised for value, and got paid off by Ortiz's top pair (Ks Jh).",
+        expected_winner=1,
+    ),
+    _make_hand(
+        id="hsp-wheel-straight-trap",
+        title="Limped pot river overbet",
+        event="Poker After Dark · Cash",
+        stakes="$100 / $200 ($200 BBA)",
+        pot="$96,400",
+        board=("5h", "4d", "3c", "Qs", "8h"),
+        players=(
+            Player(
+                name="G. Bellamy",
+                position="SB",
+                stack="$142,000",
+                hole_cards=("6c", "2s"),
+                status="BET $38,000",
+                color=(76, 150, 120),
+            ),
+            Player(
+                name="P. Cho",
+                position="BB",
+                stack="$88,000",
+                hole_cards=("Qh", "5d"),
+                status="CALLED RIVER",
+                color=(190, 96, 84),
+            ),
+        ),
+        actions={
+            "Preflop": "Bellamy completes SB · Cho checks BB",
+            "Flop": "Bellamy checks · Cho bets $400 · Bellamy raises $1,800 · Cho calls",
+            "Turn": "Qs · Bellamy bets $6,200 · Cho raises $16,000 · Bellamy calls",
+            "River": "8h · Bellamy leads $38,000 into $36k · Cho mutters and calls",
+        },
+        commentary="Booth: 'Bellamy raised the low connected flop, called the turn raise, and then donk-overbet the river—that line screams a flopped straight.'",
+        explanation="Bellamy flopped the Six-high straight (6c 2s) in a blind-vs-blind limped pot and extracted maximum value from Cho's turned top two pair (Qh 5d).",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="hcl-turned-two-pair-river-bluff",
+        title="Missed straight draw river jam",
+        event="Hustler Live · Million Dollar Game",
+        stakes="$500 / $1,000 ($1,000 BBA)",
+        pot="$642,000",
+        board=("Qd", "Js", "6c", "4h", "2d"),
+        players=(
+            Player(
+                name="F. Delgado",
+                position="CO",
+                stack="ALL-IN",
+                hole_cards=("Th", "9h"),
+                status="SHOVED RIVER",
+                color=(194, 88, 92),
+            ),
+            Player(
+                name="W. Becker",
+                position="BB",
+                stack="$410,000",
+                hole_cards=("Qc", "6d"),
+                status="CALLED ALL-IN",
+                color=(72, 140, 204),
+            ),
+        ),
+        actions={
+            "Preflop": "Delgado raises $3,000 CO · Becker calls BB",
+            "Flop": "Becker checks · Delgado bets $5,000 · Becker calls",
+            "Turn": "4h · Becker checks · Delgado bets $22,000 · Becker calls",
+            "River": "2d · Delgado jams $290,000 (5x pot) · Becker snap-calls",
+        },
+        commentary="Booth: 'Delgado fired a massive 5x pot river shove on a dry Q-J-6-4-2 runout and Becker practically beat him into the pot.'",
+        explanation="Becker flopped top and bottom two pair (Qc 6d) and let Delgado blast off with a bricked open-ended straight draw (Th 9h).",
+        expected_winner=1,
+    ),
+    _make_hand(
+        id="ept-top-two-vs-river-block",
+        title="River raise for thin value",
+        event="EPT Monte Carlo · High Roller",
+        stakes="15k / 30k (30k BBA)",
+        pot="1,340,000",
+        board=("Ah", "9s", "5h", "2c", "Kd"),
+        players=(
+            Player(
+                name="I. Volkov",
+                position="BTN",
+                stack="1,880,000",
+                hole_cards=("Ad", "Kc"),
+                status="RAISED RIVER",
+                color=(70, 148, 128),
+            ),
+            Player(
+                name="O. Grant",
+                position="BB",
+                stack="910,000",
+                hole_cards=("As", "Td"),
+                status="CALLED RAISE",
+                color=(184, 118, 66),
+            ),
+        ),
+        actions={
+            "Preflop": "Volkov opens 65k BTN · Grant calls BB",
+            "Flop": "Grant checks · Volkov bets 45k · Grant calls",
+            "Turn": "2c · Both players check",
+            "River": "Kd · Grant leads 160k · Volkov raises to 560k · Grant tanks and calls",
+        },
+        commentary="Booth: 'Grant led the Kd river expecting to get called by a weaker Ace, and Volkov immediately put in a big raise.'",
+        explanation="Volkov rivered top two pair (Ad Kc) on the King of diamonds and raised Grant's river value bet with Ace-Ten.",
+        expected_winner=0,
+    ),
+    _make_hand(
+        id="triton-nut-straight-river",
+        title="Rivered broadway vs flopped two pair",
+        event="Triton Poker · London",
+        stakes="50k / 100k (100k BBA)",
+        pot="2,980,000",
+        board=("Kc", "Qd", "4s", "Jd", "Ts"),
+        players=(
+            Player(
+                name="Y. Tanaka",
+                position="HJ",
+                stack="1,600,000",
+                hole_cards=("Kh", "Qh"),
+                status="CALLED ALL-IN",
+                color=(192, 96, 78),
+            ),
+            Player(
+                name="D. Sterling",
+                position="BTN",
+                stack="ALL-IN",
+                hole_cards=("As", "9s"),
+                status="SHOVED RIVER",
+                color=(78, 134, 206),
+            ),
+        ),
+        actions={
+            "Preflop": "Tanaka opens 220k HJ · Sterling calls BTN",
+            "Flop": "Tanaka bets 260k · Sterling floats in position",
+            "Turn": "Jd · Tanaka bets 480k · Sterling calls",
+            "River": "Ts puts four to a straight · Tanaka checks · Sterling jams 530k · Tanaka calls",
+        },
+        commentary="Booth: 'The Ten of spades brings a four-liner to the Ace. Tanaka slows down with a check and Sterling wastes zero time shoving.'",
+        explanation="Sterling peeled flop and turn with an Ace and rivered the Ace-high Broadway straight (As 9s) on the Ten, beating Tanaka's flopped top two pair.",
+        expected_winner=1,
+    ),
+)
+
+
+def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
+    """Load a custom broadcast dataset created by `worlds.poker.ingest`."""
+    root = Path(folder)
+    manifest = json.loads((root / "hands.json").read_text())
+    loaded: list[Hand] = []
+    for item in manifest["hands"]:
+        players = tuple(
+            Player(
+                name=p["name"],
+                position=p.get("position", f"SEAT {i + 1}"),
+                stack=p.get("stack", ""),
+                hole_cards=tuple(p.get("hole_cards", ("", ""))),
+                status=p.get("status", "AT SHOWDOWN"),
+                color=tuple(
+                    p.get("color", (76, 138, 210) if i == 0 else (196, 86, 82))
+                ),
+            )
+            for i, p in enumerate(item["players"])
+        )
+        board = tuple(item.get("board", ()))
+        winner = int(item["winner"])
+        hand_ranks = tuple(item.get("hand_ranks", ("", "")))
+        if len(board) == 5 and all(
+            len(p.hole_cards) == 2 and p.hole_cards[0] for p in players
+        ):
+            eval_winner, ranks = showdown_winner(
+                [players[0].hole_cards, players[1].hole_cards], board
+            )
+            if eval_winner != winner:
+                raise ValueError(
+                    f"Dataset hand {item['id']!r}: manifest winner {winner} != evaluator {eval_winner}"
+                )
+            hand_ranks = (ranks[0], ranks[1])
+        masked = root / item["masked_image"] if item.get("masked_image") else None
+        revealed = root / item["revealed_image"] if item.get("revealed_image") else None
+        loaded.append(
+            Hand(
+                id=item["id"],
+                title=item.get("title", item["id"]),
+                event=item.get("event", "Poker Broadcast"),
+                stakes=item.get("stakes", ""),
+                pot=item.get("pot", ""),
+                board=board,
+                players=(players[0], players[1]),
+                actions=item.get("actions", {}),
+                commentary=item.get("commentary", ""),
+                explanation=item.get("explanation", ""),
+                winner=winner,
+                hand_ranks=(hand_ranks[0], hand_ranks[1]),
+                masked_image=masked,
+                revealed_image=revealed,
+                source_url=item.get("source_url"),
+            )
+        )
+    if not loaded:
+        raise ValueError(f"No hands found in dataset {root}")
+    return tuple(loaded)

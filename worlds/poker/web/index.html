@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poker Showdown · Whimsical RL</title><link rel="stylesheet" href="./worlds.css">
+<style>
+.stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0e1218}
+.stage img{width:100%;display:block;height:auto}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.choices button{min-width:190px}
+.score{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem}
+.explain{margin-top:8px;color:var(--muted);font-size:.92rem;line-height:1.5}
+.ok{color:#44c27c}.miss{color:#e25c4c}
+</style></head>
+<body><main>
+<nav id="directory" hidden><a href="../">← Environments</a></nav>
+<header>
+  <h1>Poker Showdown</h1>
+  <div class="toolbar">
+    <select id="hand" aria-label="Broadcast hand"></select>
+    <span class="score" id="score">Score: 0 / 0</span>
+  </div>
+</header>
+<div class="stage"><img id="frame" alt="Poker broadcast frame with hole cards hidden right before showdown."></div>
+<div class="controls">
+  <div class="choices">
+    <button class="primary" id="pick0" type="button">Predict Player 0</button>
+    <button class="primary" id="pick1" type="button">Predict Player 1</button>
+  </div>
+  <div class="choices">
+    <button id="next" type="button">Next hand →</button>
+    <button id="reset-hand" type="button" hidden>Hide cards</button>
+  </div>
+</div>
+<p id="verdict" role="status"></p>
+<p class="explain" id="explain"></p>
+<p class="quiet">Shortcuts: press <code>1</code> or <code>2</code> to predict the winner, <code>N</code> for the next hand.</p>
+</main><script type="module" src="./player.js"></script></body></html>
