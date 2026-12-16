@@ -88,6 +88,7 @@ class Keysound(gym.Env):
             -1, 1, (max_seconds * rate,), dtype=np.float32
         )
         self.action_space = spaces.Text(min_length=0, max_length=4096, charset=KEYS)
+        self.guess = ""  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)

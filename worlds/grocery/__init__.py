@@ -43,6 +43,7 @@ class GroceryCheckout(gym.Env):
                 "join": spaces.Discrete(LANES, start=1),
             }
         )
+        self.joined = 0  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)

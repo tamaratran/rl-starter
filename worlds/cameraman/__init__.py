@@ -21,6 +21,7 @@ class Cameraman(gym.Env):
         self.render_mode = render_mode
         self.action_space = spaces.Box(np.array(LOW), np.array(HIGH), dtype=np.float64)
         self.observation_space = spaces.Box(0, 255, (HEIGHT, 2 * WIDTH, 3), np.uint8)
+        self.actions = [None] * SHOTS  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)

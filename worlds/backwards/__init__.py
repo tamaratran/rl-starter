@@ -43,6 +43,7 @@ class Backwards(gym.Env):
         self.render_mode = render_mode
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.action_space = spaces.Text(min_length=0, max_length=LIMIT, charset=CHARSET)
+        self.verdict = {}  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
