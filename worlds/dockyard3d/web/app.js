@@ -696,7 +696,7 @@ window.addEventListener("pointerup", () => { dragging = false; });
 
 // Keyboard controls.
 window.addEventListener("keydown", (e) => {
-  if (e.target && ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.target && e.target.closest("input, select, textarea, button, a")) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
     $("steer").value = String(Math.min(32, Number($("steer").value) + 4));
     showValues(); e.preventDefault();
