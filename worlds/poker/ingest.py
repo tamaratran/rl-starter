@@ -8,6 +8,7 @@ writes a dataset directory consumable by ``gym.make("Whim/PokerShowdown-v0", dat
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -18,6 +19,15 @@ from PIL import Image, ImageDraw, ImageFilter
 from worlds.fonts import typeface
 
 Box = tuple[int, int, int, int]
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+
+
+def _validate_hand_id(hand_id: str) -> str:
+    if not isinstance(hand_id, str) or not SAFE_ID.fullmatch(hand_id):
+        raise ValueError(
+            f"Invalid hand id {hand_id!r}: use letters, digits, '_' or '-' only"
+        )
+    return hand_id
 
 
 def mask_frame(
@@ -37,6 +47,7 @@ def mask_frame(
     out = image.convert("RGB").copy()
     draw = ImageDraw.Draw(out)
     width, height = out.size
+    applied = 0
 
     for raw in boxes:
         x1, y1, x2, y2 = (int(v) for v in raw)
@@ -44,6 +55,7 @@ def mask_frame(
         x2, y2 = min(width, x2), min(height, y2)
         if x2 <= x1 or y2 <= y1:
             continue
+        applied += 1
         if mode == "blur":
             region = out.crop((x1, y1, x2, y2)).filter(
                 ImageFilter.GaussianBlur(radius=24)
@@ -66,6 +78,8 @@ def mask_frame(
                 fill=(239, 188, 92),
                 anchor="mm",
             )
+    if applied == 0:
+        raise ValueError("At least one card_masks box must overlap the broadcast frame")
     return out
 
 
@@ -140,13 +154,24 @@ def build_dataset(
     base_dir = manifest_file.parent
     raw = json.loads(manifest_file.read_text())
 
-    out = Path(output_dir)
+    out = Path(output_dir).resolve()
     (out / "masked").mkdir(parents=True, exist_ok=True)
     (out / "revealed").mkdir(parents=True, exist_ok=True)
 
     hands_out = []
+    seen_ids: set[str] = set()
     for item in raw["hands"]:
-        hand_id = item["id"]
+        hand_id = _validate_hand_id(item["id"])
+        if hand_id in seen_ids:
+            raise ValueError(f"Duplicate hand id in manifest: {hand_id!r}")
+        seen_ids.add(hand_id)
+
+        masks = item.get("card_masks")
+        if not masks:
+            raise ValueError(
+                f"Hand {hand_id!r} must define non-empty card_masks to hide hole cards"
+            )
+
         if "source_image" in item:
             pre_frame = Image.open(base_dir / item["source_image"]).convert("RGB")
             post_frame = (
@@ -159,11 +184,15 @@ def build_dataset(
             pre_frame = extract_frame(video, float(item["showdown_time"]))
             post_frame = extract_frame(video, float(item["reveal_time"]))
 
-        masked = mask_frame(pre_frame, item.get("card_masks", []), mode=mode)
+        masked = mask_frame(pre_frame, masks, mode=mode)
         masked_rel = f"masked/{hand_id}.png"
         revealed_rel = f"revealed/{hand_id}.png"
-        masked.save(out / masked_rel)
-        post_frame.save(out / revealed_rel)
+        masked_path = (out / masked_rel).resolve()
+        revealed_path = (out / revealed_rel).resolve()
+        if not masked_path.is_relative_to(out) or not revealed_path.is_relative_to(out):
+            raise ValueError(f"Hand id {hand_id!r} escapes output directory")
+        masked.save(masked_path)
+        post_frame.save(revealed_path)
 
         entry = {
             k: v
