@@ -76,7 +76,7 @@ def _make_hand(
 HANDS: tuple[Hand, ...] = (
     _make_hand(
         id="triton-river-checkraise",
-        title="River check-raise trap",
+        title="Paired-board river check-raise",
         event="Triton High Roller · Monte Carlo",
         stakes="50k / 100k (100k BBA)",
         pot="2,450,000",
@@ -111,7 +111,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="hcl-missed-flush-triple",
-        title="Triple-barrel into hero call",
+        title="River overbet on missed hearts",
         event="High Stakes Live · Los Angeles",
         stakes="$100 / $200 ($200 BBA)",
         pot="$148,400",
@@ -130,7 +130,7 @@ HANDS: tuple[Hand, ...] = (
                 position="BB",
                 stack="$112,600",
                 hole_cards=("Jc", "9c"),
-                status="HERO CALLED",
+                status="CALLED RIVER",
                 color=(62, 158, 118),
             ),
         ),
@@ -146,7 +146,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="wsop-set-over-overpair",
-        title="Slow-played set vs overpair",
+        title="Turn all-in on ten-high board",
         event="WSOP Main Event · Feature Table",
         stakes="25k / 50k (50k BBA)",
         pot="3,100,000",
@@ -181,7 +181,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="ept-nut-flush-value",
-        title="Thin river value on four-liner",
+        title="Four-spade river bet and call",
         event="EPT Barcelona · Final Table",
         stakes="40k / 80k (80k BBA)",
         pot="1,920,000",
@@ -216,7 +216,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="hsp-rivered-boat-cooler",
-        title="Rivered full house vs straight",
+        title="Paired-river all-in raise",
         event="High Stakes Poker · Cash Game",
         stakes="$200 / $400 ($400 BBA)",
         pot="$316,000",
@@ -251,7 +251,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="stream-preflop-cooler",
-        title="Four-bet jam into snap-call",
+        title="620bb preflop all-in",
         event="Lodge Live · High Stakes",
         stakes="$50 / $100 ($100 BBA)",
         pot="$124,000",
@@ -286,7 +286,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="triton-hero-bluffcatch",
-        title="Min-click river bluff picked off",
+        title="Checked turn, river overbet",
         event="Triton Poker · Jeju",
         stakes="100k / 200k (200k BBA)",
         pot="4,200,000",
@@ -356,7 +356,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="hsp-wheel-straight-trap",
-        title="Limped pot river overbet",
+        title="Blind-vs-blind river overbet",
         event="Poker After Dark · Cash",
         stakes="$100 / $200 ($200 BBA)",
         pot="$96,400",
@@ -391,7 +391,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="hcl-turned-two-pair-river-bluff",
-        title="Missed straight draw river jam",
+        title="5x-pot river jam on Q-J-6",
         event="Hustler Live · Million Dollar Game",
         stakes="$500 / $1,000 ($1,000 BBA)",
         pot="$642,000",
@@ -426,7 +426,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="ept-top-two-vs-river-block",
-        title="River raise for thin value",
+        title="River raise on Ace-King board",
         event="EPT Monte Carlo · High Roller",
         stakes="15k / 30k (30k BBA)",
         pot="1,340,000",
@@ -461,7 +461,7 @@ HANDS: tuple[Hand, ...] = (
     ),
     _make_hand(
         id="triton-nut-straight-river",
-        title="Rivered broadway vs flopped two pair",
+        title="Four-to-a-straight river jam",
         event="Triton Poker · London",
         stakes="50k / 100k (100k BBA)",
         pot="2,980,000",
