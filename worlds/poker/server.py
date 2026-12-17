@@ -1,64 +1,190 @@
-"""Stateless browser player for masked poker showdown hands."""
+"""Standalone FastAPI web player for Whim/PokerShowdown-v0.
 
+Streams real masked pre-showdown broadcast MP4 clips (with RFID hole cards,
+equity bars, outs, and audio removed) and switches to the unmasked showdown
+reveal clip on prediction, while tracking a chronological Table History across
+consecutive hands of the same match.
+
+Run with:
+    uv run --all-extras uvicorn worlds.poker.server:app --port 8000
+"""
+
+import base64
+import io
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-
-from truckpark.tool import image_url
-from worlds.player_styles import router as player_styles
+from PIL import Image
+from pydantic import BaseModel
 
 from . import PokerShowdown
+from .hands import HANDS, Hand, load_dataset
+from .render import render_hand
 
-WEB = Path(__file__).with_name("web")
-app = FastAPI()
+WEB_DIR = Path(__file__).parent / "web"
+
+app = FastAPI(title="Poker Showdown — Real Broadcast Player")
+
+
+def _load_hands() -> tuple[Hand, ...]:
+    dataset = os.environ.get("POKER_DATASET")
+    return load_dataset(dataset) if dataset else HANDS
+
+
+def _to_data_url(frame) -> str:
+    buf = io.BytesIO()
+    Image.fromarray(frame).save(buf, format="JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _find_hand(hands: tuple[Hand, ...], hand_id: str) -> Hand:
+    for h in hands:
+        if h.id == hand_id:
+            return h
+    raise HTTPException(status_code=404, detail=f"Unknown hand_id: {hand_id}")
 
 
 class Prediction(BaseModel):
     hand_id: str
-    guess: int | None = Field(default=None, ge=0, le=1)
+    guess: int | None = None
+
+
+@app.get("/media/{kind}/{hand_id}")
+def get_media(kind: str, hand_id: str):
+    """Serve masked or revealed broadcast video/image files with Range support."""
+    hands = _load_hands()
+    hand = _find_hand(hands, hand_id)
+    mapping = {
+        "masked_video": (hand.masked_video, "video/mp4"),
+        "revealed_video": (hand.revealed_video, "video/mp4"),
+        "masked_image": (hand.masked_image, "image/jpeg"),
+        "revealed_image": (hand.revealed_image, "image/jpeg"),
+    }
+    if kind not in mapping:
+        raise HTTPException(status_code=404, detail=f"Unknown media kind: {kind}")
+    path, media_type = mapping[kind]
+    if path is None or not path.exists():
+        raise HTTPException(status_code=404, detail=f"Media not available: {kind}")
+    return FileResponse(path, media_type=media_type)
 
 
 @app.get("/hands")
 def list_hands():
-    env = PokerShowdown()
-    return [
-        {
-            "id": h.id,
-            "title": h.title,
-            "event": h.event,
-            "stakes": h.stakes,
-            "pot": h.pot,
-            "players": [
-                {"seat": i, "name": p.name, "position": p.position}
-                for i, p in enumerate(h.players)
-            ],
-        }
-        for h in env.hands
-    ]
+    """Return spoiler-free chronological hand list for the current match."""
+    hands = _load_hands()
+    first = hands[0]
+    return {
+        "session_id": first.session_id,
+        "session_title": first.session_title or first.event,
+        "source_url": first.source_url,
+        "hands": [
+            {
+                "index": idx,
+                "id": h.id,
+                "title": h.title,
+                "event": h.event,
+                "stakes": h.stakes,
+                "pot": h.pot,
+                "board": list(h.board),
+                "players": [
+                    {
+                        "index": i,
+                        "name": p.name,
+                        "position": p.position,
+                        "stack": p.stack,
+                        "status": p.status,
+                    }
+                    for i, p in enumerate(h.players)
+                ],
+                "has_video": bool(h.masked_video and h.masked_video.exists()),
+            }
+            for idx, h in enumerate(hands)
+        ],
+    }
 
 
 @app.post("/hand")
 def play_hand(req: Prediction):
-    env = PokerShowdown()
-    try:
-        frame, info = env.reset(seed=0, options={"hand": req.hand_id})
-    except ValueError as exc:
-        raise HTTPException(404, str(exc)) from exc
+    """Fetch a masked hand or grade a prediction and reveal the showdown."""
+    hands = _load_hands()
+    hand = _find_hand(hands, req.hand_id)
 
     if req.guess is None:
-        return {"image": image_url(frame), "revealed": False, **info}
+        has_video = bool(hand.masked_video and hand.masked_video.exists())
+        return {
+            "hand_id": hand.id,
+            "title": hand.title,
+            "event": hand.event,
+            "stakes": hand.stakes,
+            "pot": hand.pot,
+            "board": list(hand.board),
+            "actions": dict(hand.actions),
+            "commentary": hand.commentary,
+            "source_url": hand.source_url,
+            "players": [
+                {
+                    "index": i,
+                    "name": p.name,
+                    "position": p.position,
+                    "stack": p.stack,
+                    "status": p.status,
+                }
+                for i, p in enumerate(hand.players)
+            ],
+            "video_url": f"/media/masked_video/{hand.id}" if has_video else None,
+            "image": (
+                f"/media/masked_image/{hand.id}"
+                if hand.masked_image and hand.masked_image.exists()
+                else _to_data_url(render_hand(hand, reveal=False))
+            ),
+            "revealed": False,
+        }
 
-    reveal_frame, reward, _, _, verdict = env.step(req.guess)
+    if req.guess not in (0, 1):
+        raise HTTPException(status_code=400, detail="guess must be 0 or 1")
+
+    env = PokerShowdown(hands=hands)
+    env.reset(options={"hand_id": hand.id})
+    obs, reward, _term, _trunc, info = env.step(req.guess)
+    env.close()
+
+    has_reveal_video = bool(hand.revealed_video and hand.revealed_video.exists())
     return {
-        "image": image_url(reveal_frame),
+        "hand_id": hand.id,
+        "title": hand.title,
+        "pot": hand.pot,
+        "board": list(hand.board),
+        "players": [
+            {
+                "index": i,
+                "name": p.name,
+                "position": p.position,
+                "stack": p.stack,
+                "hole_cards": list(p.hole_cards),
+            }
+            for i, p in enumerate(hand.players)
+        ],
+        "video_url": (f"/media/revealed_video/{hand.id}" if has_reveal_video else None),
+        "image": (
+            f"/media/revealed_image/{hand.id}"
+            if hand.revealed_image and hand.revealed_image.exists()
+            else _to_data_url(obs)
+        ),
         "revealed": True,
-        "players": info["players"],
-        "score": int(reward),
-        **verdict,
+        "reward": reward,
+        "correct": info["correct"],
+        "predicted": info["predicted"],
+        "predicted_name": info["predicted_name"],
+        "winner": info["winner"],
+        "winner_name": info["winner_name"],
+        "hole_cards": info["hole_cards"],
+        "hand_ranks": info["hand_ranks"],
+        "explanation": info["explanation"],
+        "source_url": hand.source_url,
     }
 
 
-app.include_router(player_styles)
-app.mount("/", StaticFiles(directory=WEB, html=True))
+app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

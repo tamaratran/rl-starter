@@ -1,83 +1,117 @@
-"""Evaluate a baseline policy or vision model on masked poker showdown hands."""
+"""Evaluate offline baselines or multi-turn vision models on Whim/PokerShowdown-v0.
+
+When evaluating a vision model (``--policy anthropic``), all consecutive hands
+from the same match are played in **one continuous multi-turn conversation**:
+
+1. The model sees Hand ``t``'s masked 2x2 real-broadcast keyframe storyboard
+   (players' faces, expressions, body language, board, and betting action) with
+   hole cards and equity redacted.
+2. It predicts Player 0 or Player 1 via the forced ``predict_winner`` tool.
+3. After ``env.step(action)``, the real unmasked showdown reveal image, actual
+   hole cards, and outcome are appended to the same conversation so the model
+   can refine its behavioral profile of each player before Hand ``t+1``.
+"""
 
 import argparse
 import base64
 import io
-import json
+import os
+import random
 from pathlib import Path
 
-import gymnasium as gym
 import numpy as np
 from PIL import Image
 
-import worlds  # noqa: F401
+from . import PokerShowdown
+
+PREDICT_TOOL = {
+    "name": "predict_winner",
+    "description": "Predict which player wins the poker showdown before hole cards are revealed.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "winner": {
+                "type": "integer",
+                "enum": [0, 1],
+                "description": "0 for Player 0 (left), 1 for Player 1 (right).",
+            },
+            "reasoning": {
+                "type": "string",
+                "description": "Concise read citing facial expressions, body language, betting line, and prior hands.",
+            },
+            "profile_notes": {
+                "type": "string",
+                "description": "Updated behavioral profile notes on each player's tells and tendencies so far.",
+            },
+        },
+        "required": ["winner", "reasoning"],
+    },
+}
+
+SYSTEM_PROMPT = (
+    "You are a high-stakes live poker broadcast analyst watching consecutive hands "
+    "from the same heads-up match. Hole cards, win probabilities, and outs are "
+    "redacted until showdown. Use both the betting line / board texture AND the "
+    "players' faces, eye contact, posture, hand gestures, and body language — plus "
+    "your running profile of how each player acted in earlier revealed hands — to "
+    "predict who wins each showdown. Always respond via the `predict_winner` tool."
+)
 
 
-def _encode_png(frame: np.ndarray) -> str:
+def _encode_jpeg_array(frame: np.ndarray) -> str:
     buf = io.BytesIO()
-    Image.fromarray(frame).save(buf, format="PNG")
+    Image.fromarray(frame).save(buf, format="JPEG", quality=88)
     return base64.standard_b64encode(buf.getvalue()).decode("ascii")
 
 
-def predict_anthropic(model: str, frame: np.ndarray, prompt: str) -> tuple[int, str]:
-    """Ask an Anthropic vision model to predict the showdown winner from a masked frame."""
-    import anthropic
+def _encode_jpeg_path(path: str | Path) -> str:
+    buf = io.BytesIO()
+    Image.open(path).convert("RGB").save(buf, format="JPEG", quality=88)
+    return base64.standard_b64encode(buf.getvalue()).decode("ascii")
 
-    client = anthropic.Anthropic()
-    tool = {
-        "name": "predict_winner",
-        "description": "Predict which player wins the poker showdown before cards are revealed.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "winner": {
-                    "type": "integer",
-                    "enum": [0, 1],
-                    "description": "0 for Player 0 (left HUD), 1 for Player 1 (right HUD).",
-                },
-                "reasoning": {
-                    "type": "string",
-                    "description": "Concise poker reasoning based on board, betting line, and tells.",
-                },
-            },
-            "required": ["winner", "reasoning"],
-            "additionalProperties": False,
-        },
-    }
-    response = client.messages.create(
-        model=model,
-        max_tokens=512,
-        tools=[tool],
-        tool_choice={"type": "tool", "name": "predict_winner"},
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "image",
-                        "source": {
-                            "type": "base64",
-                            "media_type": "image/png",
-                            "data": _encode_png(frame),
-                        },
-                    },
-                    {
-                        "type": "text",
-                        "text": prompt
-                        + "\nCall predict_winner with winner (0 or 1) and a brief reasoning.",
-                    },
-                ],
-            }
-        ],
+
+def _hand_prompt(info: dict) -> str:
+    p0, p1 = info["players"]
+    streets = "\n".join(f"  - {k}: {v}" for k, v in info["actions"].items())
+    return (
+        f"Hand {info['hand_index'] + 1} of {info['num_hands']}: {info['title']}\n"
+        f"Event: {info['event']} ({info['stakes']}) | Pot: {info['pot']}\n"
+        f"Player 0 (Left): {p0['name']} ({p0['position']}, stack {p0['stack']}, {p0['status']})\n"
+        f"Player 1 (Right): {p1['name']} ({p1['position']}, stack {p1['stack']}, {p1['status']})\n"
+        f"Public Board: {' '.join(info['board'])}\n"
+        f"Action:\n{streets}\n"
+        f"Context: {info['commentary']}\n\n"
+        "Inspect the 2x2 masked broadcast storyboard (faces, expressions, posture, "
+        "betting progression) and predict who wins the showdown (0 or 1)."
     )
-    for block in response.content:
-        if (
-            getattr(block, "type", None) == "tool_use"
-            and block.name == "predict_winner"
-        ):
-            data = block.input
-            return int(data["winner"]), str(data.get("reasoning", ""))
-    raise RuntimeError("Model did not invoke predict_winner")
+
+
+def _reveal_feedback(reveal: dict) -> list[dict]:
+    p0_cards = " ".join(reveal["hole_cards"][0])
+    p1_cards = " ".join(reveal["hole_cards"][1])
+    verdict = "CORRECT" if reveal["correct"] else "WRONG"
+    text = (
+        f"Showdown Reveal for Hand {reveal['hand_index'] + 1} ({reveal['title']}): {verdict}.\n"
+        f"Winner: Player {reveal['winner']} ({reveal['winner_name']})\n"
+        f"Actual Hole Cards: Player 0 = [{p0_cards}] ({reveal['hand_ranks'][0]}), "
+        f"Player 1 = [{p1_cards}] ({reveal['hand_ranks'][1]})\n"
+        f"Summary: {reveal['explanation']}\n"
+        "Update your mental profile of each player's tells and tendencies before the next hand."
+    )
+    blocks: list[dict] = []
+    if reveal.get("revealed_image") and Path(reveal["revealed_image"]).exists():
+        blocks.append(
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": "image/jpeg",
+                    "data": _encode_jpeg_path(reveal["revealed_image"]),
+                },
+            }
+        )
+    blocks.append({"type": "text", "text": text})
+    return blocks
 
 
 def evaluate_hands(
@@ -87,85 +121,141 @@ def evaluate_hands(
     model: str | None = None,
     seed: int = 0,
 ) -> list[dict]:
-    """Run a policy or vision model over every hand in the environment and grade deterministically."""
-    kwargs = {"dataset": dataset} if dataset is not None else {}
-    env = gym.make("Whim/PokerShowdown-v0", **kwargs).unwrapped
-    rng = np.random.default_rng(seed)
-    results = []
+    """Run a full consecutive-hand session and return per-hand results."""
+    env = PokerShowdown(dataset=dataset)
+    rng = random.Random(seed)
+    obs, info = env.reset(seed=seed)
 
-    for hand in env.hands:
-        obs, info = env.reset(seed=seed, options={"hand": hand.id})
-        if model is not None:
-            provider, _, name = model.partition(":")
-            if provider != "anthropic" or not name:
-                raise ValueError(
-                    "Model must be formatted as 'anthropic:<model-name>', e.g. anthropic:claude-sonnet-4-6"
-                )
-            guess, reasoning = predict_anthropic(name, obs, info["prompt"])
-        elif policy == "player0":
-            guess, reasoning = 0, "always Player 0"
-        elif policy == "player1":
-            guess, reasoning = 1, "always Player 1"
-        elif policy == "random":
-            guess, reasoning = int(rng.integers(2)), "uniform random baseline"
+    client = None
+    messages: list[dict] = []
+    if policy == "anthropic":
+        import anthropic
+
+        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        if not api_key:
+            raise RuntimeError("ANTHROPIC_API_KEY is required for --policy anthropic")
+        client = anthropic.Anthropic(api_key=api_key)
+        model = model or "claude-sonnet-4-6"
+
+    results: list[dict] = []
+    terminated = False
+    while not terminated:
+        hand_id = info["hand_id"]
+        hand_index = info["hand_index"]
+        reasoning = ""
+        profile_notes = ""
+
+        if policy == "random":
+            pred = rng.randint(0, 1)
+            reasoning = "random baseline"
+        elif policy == "always0":
+            pred = 0
+            reasoning = "always pick Player 0"
+        elif policy == "always1":
+            pred = 1
+            reasoning = "always pick Player 1"
+        elif policy == "anthropic":
+            assert client is not None and model is not None
+            messages.append(
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": "image/jpeg",
+                                "data": _encode_jpeg_array(obs),
+                            },
+                        },
+                        {"type": "text", "text": _hand_prompt(info)},
+                    ],
+                }
+            )
+            resp = client.messages.create(
+                model=model,
+                max_tokens=512,
+                system=SYSTEM_PROMPT,
+                tools=[PREDICT_TOOL],
+                tool_choice={"type": "tool", "name": "predict_winner"},
+                messages=messages,
+            )
+            tool_use = next(b for b in resp.content if b.type == "tool_use")
+            pred = int(tool_use.input["winner"])
+            reasoning = str(tool_use.input.get("reasoning", ""))
+            profile_notes = str(tool_use.input.get("profile_notes", ""))
+            messages.append({"role": "assistant", "content": resp.content})
         else:
             raise ValueError(f"Unknown policy: {policy!r}")
 
-        _, reward, _, _, verdict = env.step(guess)
+        obs, reward, terminated, _truncated, info = env.step(pred)
+        reveal = info["last_reveal"]
+
+        if policy == "anthropic":
+            # Feed the true unmasked showdown reveal back into the SAME conversation
+            # so the model builds a player profile across consecutive hands.
+            tool_id = messages[-1]["content"][-1].id
+            for block in messages[-1]["content"]:
+                if getattr(block, "type", None) == "tool_use":
+                    tool_id = block.id
+                    break
+            messages.append(
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": tool_id,
+                            "content": _reveal_feedback(reveal),
+                        }
+                    ],
+                }
+            )
+
         results.append(
             {
-                "hand_id": hand.id,
-                "title": hand.title,
-                "predicted": guess,
-                "predicted_name": verdict["predicted_name"],
-                "winner": verdict["winner"],
-                "winner_name": verdict["winner_name"],
-                "score": int(reward),
-                "success": verdict["success"],
+                "hand_index": hand_index,
+                "hand_id": hand_id,
+                "predicted": pred,
+                "winner": reveal["winner"],
+                "correct": reveal["correct"],
+                "reward": reward,
                 "reasoning": reasoning,
-                "hand_ranks": verdict["hand_ranks"],
+                "profile_notes": profile_notes,
             }
         )
+
+    env.close()
     return results
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--dataset", type=Path, default=None, help="Optional custom dataset folder"
-    )
-    parser.add_argument(
         "--policy",
-        choices=("random", "player0", "player1"),
+        choices=("random", "always0", "always1", "anthropic"),
         default="random",
-        help="Offline baseline policy when --model is not given",
     )
-    parser.add_argument(
-        "--model",
-        default=None,
-        help="Vision model to evaluate, e.g. anthropic:claude-sonnet-4-6",
-    )
+    parser.add_argument("--model", default=None, help="Model ID for --policy anthropic")
+    parser.add_argument("--dataset", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument(
-        "--output", type=Path, default=None, help="Optional JSONL output path"
-    )
     args = parser.parse_args()
 
-    runs = evaluate_hands(
-        dataset=args.dataset, policy=args.policy, model=args.model, seed=args.seed
+    results = evaluate_hands(
+        dataset=args.dataset,
+        policy=args.policy,
+        model=args.model,
+        seed=args.seed,
     )
-    if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text("".join(json.dumps(r) + "\n" for r in runs))
-
-    wins = sum(r["score"] for r in runs)
-    label = args.model or f"policy:{args.policy}"
-    print(f"{label} · {wins}/{len(runs)} ({100 * wins / len(runs):.1f}%)")
-    for r in runs:
-        mark = "OK  " if r["success"] else "MISS"
+    correct = sum(1 for r in results if r["correct"])
+    total = len(results)
+    for r in results:
+        mark = "OK  " if r["correct"] else "MISS"
         print(
-            f"  [{mark}] {r['hand_id']:30} predicted {r['predicted_name']:14} winner {r['winner_name']}"
+            f"[{mark}] Hand {r['hand_index'] + 1} {r['hand_id']:28s} "
+            f"pred={r['predicted']} winner={r['winner']}  {r['reasoning']}"
         )
+    print(f"\nSession score: {correct}/{total} ({100 * correct / total:.1f}%)")
 
 
 if __name__ == "__main__":

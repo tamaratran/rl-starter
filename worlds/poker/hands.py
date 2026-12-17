@@ -33,6 +33,10 @@ class Hand:
     hand_ranks: tuple[str, str] = ("", "")
     masked_image: Path | None = None
     revealed_image: Path | None = None
+    masked_video: Path | None = None
+    revealed_video: Path | None = None
+    session_id: str | None = None
+    session_title: str | None = None
     source_url: str | None = None
 
 
@@ -73,7 +77,7 @@ def _make_hand(
     )
 
 
-HANDS: tuple[Hand, ...] = (
+SYNTHETIC_HANDS: tuple[Hand, ...] = (
     _make_hand(
         id="triton-river-checkraise",
         title="Paired-board river check-raise",
@@ -547,6 +551,10 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
             hand_ranks = (ranks[0], ranks[1])
         masked = root / item["masked_image"] if item.get("masked_image") else None
         revealed = root / item["revealed_image"] if item.get("revealed_image") else None
+        masked_video = root / item["masked_video"] if item.get("masked_video") else None
+        revealed_video = (
+            root / item["revealed_video"] if item.get("revealed_video") else None
+        )
         loaded.append(
             Hand(
                 id=item["id"],
@@ -563,9 +571,22 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
                 hand_ranks=(hand_ranks[0], hand_ranks[1]),
                 masked_image=masked,
                 revealed_image=revealed,
-                source_url=item.get("source_url"),
+                masked_video=masked_video,
+                revealed_video=revealed_video,
+                session_id=item.get("session_id") or manifest.get("session_id"),
+                session_title=item.get("session_title")
+                or manifest.get("session_title"),
+                source_url=item.get("source_url") or manifest.get("source_url"),
             )
         )
     if not loaded:
         raise ValueError(f"No hands found in dataset {root}")
     return tuple(loaded)
+
+
+BUILTIN_DATASET_DIR = Path(__file__).parent / "assets" / "hsd3"
+HANDS: tuple[Hand, ...] = (
+    load_dataset(BUILTIN_DATASET_DIR)
+    if (BUILTIN_DATASET_DIR / "hands.json").exists()
+    else SYNTHETIC_HANDS
+)

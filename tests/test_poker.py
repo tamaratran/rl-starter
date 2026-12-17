@@ -12,8 +12,8 @@ import worlds  # noqa: F401
 from worlds.poker import HEIGHT, WIDTH, PokerShowdown
 from worlds.poker.eval_cards import evaluate_hand, parse_card, showdown_winner
 from worlds.poker.evaluate import evaluate_hands
-from worlds.poker.hands import HANDS, load_dataset
-from worlds.poker.ingest import build_dataset, mask_frame
+from worlds.poker.hands import HANDS, SYNTHETIC_HANDS, load_dataset
+from worlds.poker.ingest import build_dataset, build_storyboard, mask_frame
 from worlds.poker.server import app
 
 
@@ -45,52 +45,104 @@ class PokerEvaluatorTest(unittest.TestCase):
                 [("As", "Ks"), ("As", "Qd")], ("2c", "3d", "4h", "5s", "9c")
             )
 
-    def test_every_builtin_hand_is_valid_and_balanced(self):
-        self.assertEqual(len(HANDS), 12)
+    def test_real_broadcast_match_is_valid_balanced_and_same_table(self):
+        self.assertEqual(len(HANDS), 4)
         winners = [h.winner for h in HANDS]
-        self.assertEqual(winners.count(0), 6)
-        self.assertEqual(winners.count(1), 6)
+        self.assertEqual(winners.count(0), 2)
+        self.assertEqual(winners.count(1), 2)
+        session_ids = {h.session_id for h in HANDS}
+        self.assertEqual(len(session_ids), 1)
+        player_pairs = {(h.players[0].name, h.players[1].name) for h in HANDS}
+        self.assertEqual(player_pairs, {("Phil Hellmuth", "Daniel Negreanu")})
         for hand in HANDS:
+            self.assertIsNotNone(hand.masked_video)
+            self.assertIsNotNone(hand.revealed_video)
+            self.assertTrue(hand.masked_video.exists())
+            self.assertTrue(hand.revealed_video.exists())
+            self.assertTrue(hand.masked_image.exists())
+            self.assertTrue(hand.revealed_image.exists())
             w, ranks = showdown_winner(
                 [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
             )
             self.assertEqual(w, hand.winner)
             self.assertEqual(tuple(ranks), hand.hand_ranks)
 
+    def test_synthetic_fallback_hands_remain_valid(self):
+        self.assertEqual(len(SYNTHETIC_HANDS), 12)
+        for hand in SYNTHETIC_HANDS:
+            w, _ = showdown_winner(
+                [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
+            )
+            self.assertEqual(w, hand.winner)
+
 
 class PokerEnvTest(unittest.TestCase):
-    def test_reset_hides_spoilers_and_step_grades_deterministically(self):
+    def test_multi_hand_session_reveals_and_builds_history_without_spoilers(self):
         env = gym.make("Whim/PokerShowdown-v0")
-        obs, info = env.reset(seed=0, options={"hand": "triton-river-checkraise"})
+        obs, info = env.reset(seed=0)
         self.assertEqual(obs.shape, (HEIGHT, WIDTH, 3))
         self.assertEqual(obs.dtype, np.uint8)
+        self.assertEqual(info["hand_index"], 0)
+        self.assertEqual(info["num_hands"], len(HANDS))
+        self.assertEqual(info["history"], [])
         self.assertNotIn("winner", info)
         self.assertNotIn("hole_cards", info)
-        self.assertEqual(len(info["players"]), 2)
+        self.assertTrue(info["masked_video"])
         for player in info["players"]:
             self.assertNotIn("hole_cards", player)
 
-        reveal, reward, terminated, truncated, verdict = env.step(0)
+        prev_obs = obs
+        for idx, hand in enumerate(HANDS):
+            next_obs, reward, terminated, truncated, step_info = env.step(hand.winner)
+            self.assertFalse(truncated)
+            self.assertEqual(reward, 1.0)
+            self.assertEqual(len(step_info["history"]), idx + 1)
+            last = step_info["last_reveal"]
+            self.assertEqual(last["hand_id"], hand.id)
+            self.assertEqual(last["winner"], hand.winner)
+            self.assertTrue(last["correct"])
+            self.assertEqual(
+                last["hole_cards"],
+                [list(hand.players[0].hole_cards), list(hand.players[1].hole_cards)],
+            )
+            self.assertFalse(np.array_equal(prev_obs, next_obs))
+            prev_obs = next_obs
+
+            if idx < len(HANDS) - 1:
+                self.assertFalse(terminated)
+                self.assertEqual(step_info["hand_index"], idx + 1)
+                self.assertEqual(step_info["hand_id"], HANDS[idx + 1].id)
+                # Upcoming hand must never leak its winner or hole cards
+                self.assertNotIn("winner", step_info)
+                self.assertNotIn("hole_cards", step_info)
+            else:
+                self.assertTrue(terminated)
+                self.assertEqual(step_info["score"], len(HANDS))
+                self.assertEqual(step_info["accuracy"], 1.0)
+                self.assertTrue(step_info["success"])
+
+    def test_single_hand_option_and_wrong_prediction(self):
+        env = PokerShowdown()
+        hand = HANDS[0]
+        obs, info = env.reset(seed=0, options={"hand_id": hand.id})
+        self.assertEqual(info["num_hands"], 1)
+        self.assertEqual(info["hand_id"], hand.id)
+
+        wrong = 1 - hand.winner
+        reveal, reward, terminated, truncated, verdict = env.step(wrong)
         self.assertTrue(terminated)
         self.assertFalse(truncated)
-        self.assertEqual(reward, 1.0)
-        self.assertTrue(verdict["success"])
-        self.assertEqual(verdict["winner"], 0)
-        self.assertEqual(verdict["hole_cards"], [["9h", "9c"], ["Kh", "Qd"]])
+        self.assertEqual(reward, 0.0)
+        self.assertFalse(verdict["correct"])
+        self.assertFalse(verdict["success"])
+        self.assertEqual(verdict["winner"], hand.winner)
         self.assertFalse(np.array_equal(obs, reveal))
-
-        # Wrong prediction scores 0.0
-        env.reset(seed=0, options={"hand": "triton-river-checkraise"})
-        _, wrong_reward, _, _, wrong_verdict = env.step(1)
-        self.assertEqual(wrong_reward, 0.0)
-        self.assertFalse(wrong_verdict["success"])
-        self.assertEqual(wrong_verdict["winner"], 0)
 
     def test_rejects_invalid_actions_and_out_of_order_steps(self):
         env = PokerShowdown()
         with self.assertRaises(RuntimeError):
             env.step(0)
-        env.reset(seed=1)
+        env.reset(seed=1, options={"single_hand": True})
         with self.assertRaises(ValueError):
             env.step(2)
         with self.assertRaises(ValueError):
@@ -99,10 +151,9 @@ class PokerEnvTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             env.step(0)
 
-    def test_broadcast_masking_and_custom_dataset_loading(self):
+    def test_broadcast_masking_storyboard_and_custom_dataset_loading(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            # Draw a synthetic broadcast frame with bright green "RFID card" regions
             raw = Image.new("RGB", (640, 360), (20, 24, 30))
             draw = ImageDraw.Draw(raw)
             card_box_0 = (40, 240, 160, 330)
@@ -112,11 +163,17 @@ class PokerEnvTest(unittest.TestCase):
             raw.save(root / "showdown.png")
 
             masked = mask_frame(raw, [card_box_0, card_box_1], mode="redact")
-            # Confirm original neon card pixels are completely overwritten
             crop0 = np.asarray(masked.crop((45, 245, 155, 325)))
             self.assertLess(int(crop0[:, :, 1].max()), 200)
 
+            sb = build_storyboard(
+                [masked, masked, masked, masked],
+                labels=["T-15s", "T-10s", "T-5s", "PRE-SHOWDOWN"],
+            )
+            self.assertEqual(sb.size, (WIDTH, HEIGHT))
+
             manifest = {
+                "session_id": "custom-match",
                 "hands": [
                     {
                         "id": "clip-01",
@@ -140,12 +197,13 @@ class PokerEnvTest(unittest.TestCase):
                         "board": ["2c", "7d", "9h", "Js", "4c"],
                         "winner": 0,
                     }
-                ]
+                ],
             }
             (root / "manifest.json").write_text(json.dumps(manifest))
             out_dir = build_dataset(root / "manifest.json", root / "dataset")
             loaded = load_dataset(out_dir)
             self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0].session_id, "custom-match")
             self.assertTrue(loaded[0].masked_image.exists())
 
             env = gym.make("Whim/PokerShowdown-v0", dataset=out_dir)
@@ -162,17 +220,14 @@ class PokerEnvTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             img = Image.new("RGB", (320, 180), (10, 10, 10))
-            # Draw a distinctive bright blue bar at the very bottom edge (simulating bottom RFID cards)
             ImageDraw.Draw(img).rectangle((20, 160, 120, 180), fill=(0, 180, 255))
             img.save(root / "frame.png")
 
-            # Reject empty or out-of-bounds card_masks
             with self.assertRaises(ValueError):
                 mask_frame(img, [])
             with self.assertRaises(ValueError):
                 mask_frame(img, [(400, 400, 500, 500)])
 
-            # Reject path-traversal hand ID
             bad_id = {
                 "hands": [
                     {
@@ -188,7 +243,6 @@ class PokerEnvTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_dataset(root / "bad_id.json", root / "out_bad_id")
 
-            # Reject duplicate hand IDs in build_dataset
             dup = {
                 "hands": [
                     {
@@ -211,7 +265,6 @@ class PokerEnvTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_dataset(root / "dup.json", root / "out_dup")
 
-            # Reject invalid winner values in load_dataset
             for bad_winner in (-1, 2, True):
                 ds = root / f"bad_winner_{bad_winner}"
                 ds.mkdir()
@@ -231,7 +284,6 @@ class PokerEnvTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load_dataset(ds)
 
-            # Bottom-edge revealed media pixels stay visible above the verdict banner
             good = {
                 "hands": [
                     {
@@ -249,24 +301,26 @@ class PokerEnvTest(unittest.TestCase):
             env = PokerShowdown(dataset=out_dir)
             env.reset(seed=0)
             reveal, _, _, _, _ = env.step(0)
-            # Viewport ends at HEIGHT - 42 = 498; bright blue bottom strip must survive inside viewport
             viewport = reveal[40 : HEIGHT - 42]
             self.assertGreater(int(viewport[:, :, 2].max()), 220)
 
-    def test_offline_evaluator_runs_all_hands(self):
-        runs = evaluate_hands(policy="player0", seed=0)
-        self.assertEqual(len(runs), 12)
-        self.assertEqual(sum(r["score"] for r in runs), 6)
+    def test_offline_evaluator_runs_full_consecutive_session(self):
+        runs = evaluate_hands(policy="always0", seed=0)
+        self.assertEqual(len(runs), len(HANDS))
+        self.assertEqual([r["hand_index"] for r in runs], list(range(len(HANDS))))
+        self.assertEqual(sum(1 for r in runs if r["correct"]), 2)
 
-    def test_web_player_api(self):
+    def test_web_player_api_serves_real_videos_and_hides_spoilers(self):
         client = TestClient(app)
         self.assertEqual(client.get("/").status_code, 200)
-        self.assertEqual(client.get("/worlds.css").status_code, 200)
 
         hands_res = client.get("/hands")
         self.assertEqual(hands_res.status_code, 200)
-        hands = hands_res.json()
-        self.assertEqual(len(hands), 12)
+        payload = hands_res.json()
+        self.assertIn("session_title", payload)
+        hands = payload["hands"]
+        self.assertEqual(len(hands), 4)
+        self.assertTrue(hands[0]["has_video"])
         self.assertNotIn("winner", hands[0])
 
         hand_id = hands[0]["id"]
@@ -274,18 +328,31 @@ class PokerEnvTest(unittest.TestCase):
         self.assertEqual(masked.status_code, 200)
         body = masked.json()
         self.assertFalse(body["revealed"])
-        self.assertTrue(body["image"].startswith("data:image/png;base64,"))
+        self.assertEqual(body["video_url"], f"/media/masked_video/{hand_id}")
+        self.assertEqual(body["image"], f"/media/masked_image/{hand_id}")
         self.assertNotIn("winner", body)
+
+        vid = client.get(body["video_url"])
+        self.assertEqual(vid.status_code, 200)
+        self.assertEqual(vid.headers["content-type"], "video/mp4")
+        self.assertGreater(len(vid.content), 10_000)
 
         revealed = client.post("/hand", json={"hand_id": hand_id, "guess": 0})
         self.assertEqual(revealed.status_code, 200)
         rbody = revealed.json()
         self.assertTrue(rbody["revealed"])
+        self.assertEqual(rbody["video_url"], f"/media/revealed_video/{hand_id}")
         self.assertIn("winner", rbody)
         self.assertEqual(len(rbody["hole_cards"]), 2)
 
-        missing = client.post("/hand", json={"hand_id": "nonexistent", "guess": None})
-        self.assertEqual(missing.status_code, 404)
+        rvid = client.get(rbody["video_url"])
+        self.assertEqual(rvid.status_code, 200)
+        self.assertEqual(rvid.headers["content-type"], "video/mp4")
+
+        self.assertEqual(
+            client.post("/hand", json={"hand_id": "nonexistent"}).status_code, 404
+        )
+        self.assertEqual(client.get(f"/media/unknown_kind/{hand_id}").status_code, 404)
 
 
 if __name__ == "__main__":

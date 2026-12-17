@@ -1,81 +1,39 @@
-"""Generate an animated preview GIF showing masked showdown prediction and reveal."""
+"""Generate preview.gif from real masked and revealed poker broadcast hands."""
 
-import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from worlds.fonts import typeface
-
-from . import PokerShowdown
-
-SCALE_W, SCALE_H = 720, 405
+from .hands import HANDS
+from .render import render_hand
 
 
-def _banner(frame: Image.Image, text: str) -> Image.Image:
-    out = frame.copy()
-    draw = ImageDraw.Draw(out)
-    w, h = out.size
-    box = (w // 2 - 220, h // 2 - 24, w // 2 + 220, h // 2 + 24)
-    draw.rounded_rectangle(
-        box, radius=10, fill=(14, 18, 26), outline=(239, 188, 92), width=2
-    )
-    draw.text(
-        (w // 2, h // 2),
-        text,
-        font=typeface("DejaVuSans-Bold.ttf", 18),
-        fill=(239, 188, 92),
-        anchor="mm",
-    )
-    return out
-
-
-def build_preview(output: Path) -> Path:
-    env = PokerShowdown()
+def generate_preview(out_path: Path | None = None) -> Path:
+    dest = out_path or (Path(__file__).parent / "preview.gif")
     frames: list[Image.Image] = []
     durations: list[int] = []
 
-    showcase = [
-        ("triton-river-checkraise", 0),
-        ("hcl-missed-flush-triple", 1),
-    ]
-    for hand_id, guess in showcase:
-        masked_arr, info = env.reset(seed=0, options={"hand": hand_id})
-        masked = Image.fromarray(masked_arr).resize(
-            (SCALE_W, SCALE_H), Image.Resampling.LANCZOS
+    for hand in HANDS:
+        masked = Image.fromarray(render_hand(hand, reveal=False)).resize(
+            (640, 360), Image.Resampling.LANCZOS
         )
-        pick_name = info["players"][guess]["name"]
-        locked = _banner(masked, f"PREDICTION LOCKED: {pick_name}")
+        revealed = Image.fromarray(
+            render_hand(hand, reveal=True, predicted=hand.winner)
+        ).resize((640, 360), Image.Resampling.LANCZOS)
+        frames.extend([masked, revealed])
+        durations.extend([1800, 1800])
 
-        revealed_arr, _, _, _, _ = env.step(guess)
-        revealed = Image.fromarray(revealed_arr).resize(
-            (SCALE_W, SCALE_H), Image.Resampling.LANCZOS
-        )
-
-        frames.extend([masked, locked, revealed])
-        durations.extend([2200, 1100, 2600])
-
-    quantized = [f.quantize(colors=96, dither=Image.Dither.NONE) for f in frames]
-    quantized[0].save(
-        output,
+    frames[0].save(
+        dest,
         save_all=True,
-        append_images=quantized[1:],
+        append_images=frames[1:],
         duration=durations,
         loop=0,
         optimize=True,
     )
-    return output
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--output", type=Path, default=Path(__file__).with_name("preview.gif")
-    )
-    args = parser.parse_args()
-    out = build_preview(args.output)
-    print(f"{out}: {out.stat().st_size // 1024} KB")
+    return dest
 
 
 if __name__ == "__main__":
-    main()
+    path = generate_preview()
+    print(f"Wrote {path} ({path.stat().st_size // 1024} KB)")

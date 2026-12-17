@@ -1,55 +1,73 @@
-# Poker Showdown
+# Poker Showdown (`Whim/PokerShowdown-v0`)
 
-Watch a televised No-Limit Hold'em poker hand frozen right before showdown with both players' hole cards and win percentages hidden, and predict who wins the hand before the cards are revealed.
+![Poker Showdown preview](preview.gif)
 
-![Masked showdown prediction and reveal](preview.gif)
+Watch real televised poker broadcast clips right up to showdown with all RFID hole cards, win-equity bars, outs graphics, and commentator audio removed — keeping players' **faces, expressions, body language, chip movement, and public board/betting action** intact. Predict who wins each hand before cards are flipped, see the real showdown reveal, and carry that read into the next hand of the **same match**.
 
-## Play in the browser
+## Built-in Match
 
-Launch the standalone player from the repository root and open http://127.0.0.1:8175/.
+The default dataset (`worlds/poker/assets/hsd3/`) contains **4 consecutive decisive showdowns** in chronological order from PokerGO *High Stakes Duel II — Round 3* ($400,000 Heads-Up Match: **Phil Hellmuth** vs **Daniel Negreanu**, balanced 2–2):
 
-```sh
-uv run --frozen --extra players uvicorn worlds.poker.server:app --port 8175
-```
+1. **Hand 1 — Turn All-In Showdown** (`3♣ 3♠ 2♠ 5♣ T♥`, pot `325,200`)
+2. **Hand 2 — River Raise & Call** (`3♠ 4♦ 9♥ 2♥ 3♥`, pot `38,000`)
+3. **Hand 3 — Flop All-In Face-Off** (`9♠ 5♣ Q♠ K♠ 5♥`, pot `182,000`)
+4. **Hand 4 — Match-Deciding Turn All-In** (`2♦ 7♠ 9♦ 8♥ 3♠`, pot `368,000`)
 
-Press `1` or `2` to predict the winning player, then inspect the unmasked hole cards, evaluated 5-card hand ranks, and showdown breakdown.
+## Multi-Hand Profiling Environment
 
-## Use as a Gymnasium environment
+`Whim/PokerShowdown-v0` runs all consecutive hands of a match as **one multi-step episode**:
+
+- **Observation (`960×540×3` `uint8` RGB)**: A 2×2 chronological masked keyframe storyboard sampled from the current hand's pre-showdown clip (`T-Xs` → `PRE-SHOWDOWN`), showing both players' faces, body language, public board, stacks, and betting line with hole cards and equity redacted. The full masked MP4 path is also exposed in `info["masked_video"]`.
+- **Action (`Discrete(2)`)**: `0` = Left player (Phil Hellmuth), `1` = Right player (Daniel Negreanu).
+- **Reveal-then-advance `step(action)`**:
+  - Deterministically grades the prediction (`1.0` if correct, `0.0` otherwise) against exact 7-card Hold'em evaluation (`eval_cards.py`).
+  - Returns hand `t`'s unmasked showdown reveal (actual hole cards, hand ranks, reveal frame/MP4, winner) in `info["last_reveal"]` and appends it to `info["history"]`.
+  - Advances to hand `t+1` and returns its masked observation until the match ends, allowing agents to build a player profile across consecutive hands.
 
 ```python
 import gymnasium as gym
-import worlds
+import worlds  # registers Whim/* environments
 
 env = gym.make("Whim/PokerShowdown-v0")
-obs, info = env.reset(seed=0)  # 960x540 RGB frame, hole cards hidden
-reveal, reward, done, _, verdict = env.step(
-    0
-)  # 1.0 if Player 0 wins at showdown, else 0.0
+obs, info = env.reset(seed=0)
+terminated = False
+while not terminated:
+    action = 0  # or your vision model / policy
+    obs, reward, terminated, truncated, info = env.step(action)
+    last = info["last_reveal"]
+    print(
+        f"Hand {last['hand_index'] + 1}: winner={last['winner_name']} ({last['hole_cards']})"
+    )
 ```
 
-- **Observation**: `960x540x3` `uint8` RGB broadcast frame showing the board, pot, player positions/stacks, street-by-street betting action, and booth commentary with RFID hole cards and win percentages masked.
-- **Action**: `Discrete(2)` — `0` for Player 0 (left HUD) or `1` for Player 1 (right HUD).
-- **Grading**: deterministic 1-step episode verified by the exact 7-card Hold'em hand evaluator (`worlds/poker/eval_cards.py`). After `step()`, `obs` and `render()` unmask both hole-card hands and display the verdict.
-
-## Mask real poker stream broadcast videos
-
-Use `worlds.poker.ingest` to turn any real poker broadcast video (`.mp4`, `.mkv`, `.webm`) plus a timestamped manifest of RFID card bounding boxes into a masked dataset for `Whim/PokerShowdown-v0`:
+## Real-Video Web Player
 
 ```sh
-uv run --frozen --extra players python -m worlds.poker.ingest path/to/manifest.json datasets/poker-stream
+uv run --all-extras uvicorn worlds.poker.server:app --port 8000
 ```
 
-Each hand entry in `manifest.json` specifies `video`, `showdown_time`, `reveal_time`, `card_masks` (`[[x1, y1, x2, y2], ...]`), `players`, and `winner`. Load the generated dataset directly:
+Open `http://127.0.0.1:8000` to:
+- Watch the **silent masked pre-showdown MP4** (looping/seekable) with faces and body language front and center — or toggle **Agent 2×2 Obs** to inspect the exact storyboard frame the Gym agent sees.
+- Predict with `1` / `2` to switch to the **unmasked showdown reveal MP4** (with broadcast audio restored).
+- Track every previously revealed hand's cards and outcomes in the **Table History & Profile** sidebar across the match.
 
-```python
-env = gym.make("Whim/PokerShowdown-v0", dataset="datasets/poker-stream")
-```
-
-## Evaluate a vision model or baseline
-
-Run an offline baseline (`random`, `player0`, `player1`) or an Anthropic vision model (requires `ANTHROPIC_API_KEY`) across all masked hands:
+## Multi-Turn Vision Model Evaluation
 
 ```sh
-uv run --frozen --extra players python -m worlds.poker.evaluate --policy random
-uv run --frozen --extra players --extra vision python -m worlds.poker.evaluate --model anthropic:claude-sonnet-4-6 --output evals/poker/runs.jsonl
+# Offline baseline
+uv run --all-extras python -m worlds.poker.evaluate --policy random --seed 0
+
+# Multi-turn Anthropic vision model (single continuous conversation across all hands)
+ANTHROPIC_API_KEY=... uv run --all-extras python -m worlds.poker.evaluate --policy anthropic
 ```
+
+With `--policy anthropic`, the model plays the entire match in **one continuous conversation**: after predicting Hand `t` from its masked storyboard, the evaluator sends back the real unmasked showdown reveal image and true hole cards so the model updates its behavioral profile of each player before Hand `t+1`.
+
+## Ingesting Your Own Broadcast Session
+
+```sh
+uv run --all-extras python -m worlds.poker.ingest manifest.json ./my_match
+POKER_DATASET=./my_match uv run --all-extras uvicorn worlds.poker.server:app --port 8000
+```
+
+Each hand in `manifest.json` specifies `pre_start`, `pre_end`, `reveal_start`, `reveal_end`, and `card_masks` (`[x1, y1, x2, y2]` boxes for hole cards, equity bars, and outs). `ingest.py` redacts every frame of the pre-showdown clip with `ffmpeg drawbox`, strips commentator audio, generates the 2×2 masked storyboard, cuts the unmasked reveal clip, and writes `hands.json`.

@@ -1,100 +1,234 @@
-const byId = id => document.getElementById(id);
-byId("directory").hidden = !location.pathname.endsWith("/poker/");
+(() => {
+  const sessionSubtitle = document.getElementById("sessionSubtitle");
+  const handProgress = document.getElementById("handProgress");
+  const scorePill = document.getElementById("scorePill");
+  const handTitle = document.getElementById("handTitle");
+  const handMeta = document.getElementById("handMeta");
+  const handContext = document.getElementById("handContext");
+  const clipPlayer = document.getElementById("clipPlayer");
+  const stillViewer = document.getElementById("stillViewer");
+  const stageTag = document.getElementById("stageTag");
+  const modeVideoBtn = document.getElementById("modeVideo");
+  const modeBoardBtn = document.getElementById("modeBoard");
+  const pick0 = document.getElementById("pick0");
+  const pick1 = document.getElementById("pick1");
+  const verdictBox = document.getElementById("verdictBox");
+  const verdictLabel = document.getElementById("verdictLabel");
+  const verdictCards = document.getElementById("verdictCards");
+  const verdictText = document.getElementById("verdictText");
+  const nextBtn = document.getElementById("nextBtn");
+  const historyList = document.getElementById("historyList");
+  const histCount = document.getElementById("histCount");
+  const tallyName0 = document.getElementById("tallyName0");
+  const tallyName1 = document.getElementById("tallyName1");
+  const tallyWins0 = document.getElementById("tallyWins0");
+  const tallyWins1 = document.getElementById("tallyWins1");
 
-const select = byId("hand");
-const frame = byId("frame");
-const pick0 = byId("pick0");
-const pick1 = byId("pick1");
-const nextBtn = byId("next");
-const resetBtn = byId("reset-hand");
-const verdict = byId("verdict");
-const explain = byId("explain");
-const scoreEl = byId("score");
+  let hands = [];
+  let currentIdx = 0;
+  let currentData = null;
+  let viewMode = "video"; // "video" | "board"
+  let score = 0;
+  let played = 0;
+  let playerWins = [0, 0];
+  let history = [];
 
-let hands = [];
-let busy = false;
-let revealed = false;
-const graded = new Map();
+  function formatCards(cards) {
+    const suits = { s: "♠", h: "♥", d: "♦", c: "♣" };
+    return (cards || [])
+      .map((c) => (c.length === 2 ? c[0] + (suits[c[1]] || c[1]) : c))
+      .join(" ");
+  }
 
-function updateScore() {
-  const total = graded.size;
-  let wins = 0;
-  for (const ok of graded.values()) if (ok) wins++;
-  scoreEl.textContent = total ? `Score: ${wins} / ${total} (${Math.round(100 * wins / total)}%)` : "Score: 0 / 0";
-}
+  function updateViewMode() {
+    const hasVideo = Boolean(currentData && currentData.video_url);
+    const showVideo = viewMode === "video" && hasVideo;
+    clipPlayer.classList.toggle("hidden", !showVideo);
+    stillViewer.classList.toggle("hidden", showVideo);
+    modeVideoBtn.classList.toggle("active", showVideo);
+    modeBoardBtn.classList.toggle("active", !showVideo);
+    modeVideoBtn.disabled = !hasVideo;
+  }
 
-function setBusy(state) {
-  busy = state;
-  select.disabled = state;
-  nextBtn.disabled = state;
-  resetBtn.disabled = state;
-  pick0.disabled = state || revealed;
-  pick1.disabled = state || revealed;
-}
-
-async function loadHand(handId, guess = null) {
-  setBusy(true);
-  try {
-    const res = await fetch("./hand", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({hand_id: handId, guess}),
-    });
-    if (!res.ok) throw Error("Could not load this poker hand.");
-    const data = await res.json();
-    frame.src = data.image;
-    revealed = Boolean(data.revealed);
-    const [p0, p1] = data.players;
-    pick0.textContent = `1 · Predict ${p0.name} (${p0.position})`;
-    pick1.textContent = `2 · Predict ${p1.name} (${p1.position})`;
-    resetBtn.hidden = !revealed;
-
-    if (revealed) {
-      if (!graded.has(handId)) graded.set(handId, Boolean(data.success));
-      updateScore();
-      verdict.className = data.success ? "ok" : "miss";
-      verdict.textContent = `${data.success ? "Correct" : "Wrong"} · ${data.reason} · ${data.score}/1`;
-      explain.textContent = data.explanation || "";
+  function setMedia(data) {
+    stillViewer.src = data.image || "";
+    if (data.video_url) {
+      clipPlayer.src = data.video_url;
+      clipPlayer.muted = !data.revealed;
+      clipPlayer.loop = !data.revealed;
+      clipPlayer.load();
+      clipPlayer.play().catch(() => {});
     } else {
-      verdict.className = "";
-      verdict.textContent = "Hole cards hidden — predict who wins at showdown.";
-      explain.textContent = "";
+      clipPlayer.removeAttribute("src");
     }
-  } catch (err) {
-    verdict.className = "miss";
-    verdict.textContent = err.message;
-  } finally {
-    setBusy(false);
+    updateViewMode();
   }
-}
 
-pick0.onclick = () => !busy && !revealed && loadHand(select.value, 0);
-pick1.onclick = () => !busy && !revealed && loadHand(select.value, 1);
-resetBtn.onclick = () => !busy && loadHand(select.value, null);
-select.onchange = () => !busy && loadHand(select.value, null);
-nextBtn.onclick = () => {
-  if (busy || !hands.length) return;
-  const idx = (hands.findIndex(h => h.id === select.value) + 1) % hands.length;
-  select.value = hands[idx].id;
-  loadHand(select.value, null);
-};
-
-window.addEventListener("keydown", event => {
-  if (busy || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.key === "1" && !revealed) loadHand(select.value, 0);
-  else if (event.key === "2" && !revealed) loadHand(select.value, 1);
-  else if (event.key.toLowerCase() === "n") nextBtn.click();
-});
-
-try {
-  const res = await fetch("./hands");
-  if (!res.ok) throw Error("Could not load broadcast hands.");
-  hands = await res.json();
-  for (const h of hands) {
-    select.add(new Option(`${h.title} — ${h.event}`, h.id));
+  function renderHistory() {
+    histCount.textContent = `${history.length} revealed`;
+    tallyWins0.textContent = String(playerWins[0]);
+    tallyWins1.textContent = String(playerWins[1]);
+    if (history.length === 0) {
+      historyList.innerHTML = `<div class="hist-empty">
+        Watch Hand 1 closely (eyes, hands, posture, bet sizing). After you predict,
+        the real showdown cards and outcome will appear here so you can profile both
+        players for the rest of the match.
+      </div>`;
+      return;
+    }
+    historyList.innerHTML = history
+      .map(
+        (h) => `
+      <div class="hist-item ${h.correct ? "ok" : "bad"}">
+        <div class="hist-top">
+          <span>Hand ${h.handNum}: ${h.winner_name} won</span>
+          <span>${h.correct ? "✓ Right" : "✗ Missed"}</span>
+        </div>
+        <div class="hist-cards">
+          ${h.p0Name}: <b>${formatCards(h.hole_cards[0])}</b> (${h.hand_ranks[0]})<br/>
+          ${h.p1Name}: <b>${formatCards(h.hole_cards[1])}</b> (${h.hand_ranks[1]})
+        </div>
+      </div>`
+      )
+      .join("");
   }
-  if (hands.length) await loadHand(hands[0].id, null);
-} catch (err) {
-  verdict.className = "miss";
-  verdict.textContent = err.message;
-}
+
+  async function loadHand(idx) {
+    currentIdx = idx;
+    const item = hands[idx];
+    handProgress.textContent = `Hand ${idx + 1} / ${hands.length}`;
+    scorePill.textContent = `Score: ${score} / ${played}`;
+
+    const res = await fetch("/hand", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hand_id: item.id }),
+    });
+    const data = await res.json();
+    currentData = data;
+
+    handTitle.textContent = data.title;
+    handMeta.textContent = `${data.event} · Pot ${data.pot}`;
+    handContext.textContent = data.commentary || "";
+
+    const [p0, p1] = data.players;
+    tallyName0.textContent = p0.name;
+    tallyName1.textContent = p1.name;
+    pick0.textContent = `1 · ${p0.name} (${p0.position})`;
+    pick1.textContent = `2 · ${p1.name} (${p1.position})`;
+    pick0.disabled = false;
+    pick1.disabled = false;
+    pick0.className = "pick";
+    pick1.className = "pick";
+
+    stageTag.textContent = "CARDS HIDDEN · READ FACES & ACTION";
+    stageTag.classList.remove("revealed");
+    verdictBox.classList.remove("show");
+
+    setMedia(data);
+  }
+
+  async function submitGuess(guess) {
+    if (!currentData || currentData.revealed) return;
+    pick0.disabled = true;
+    pick1.disabled = true;
+
+    const res = await fetch("/hand", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hand_id: currentData.hand_id, guess }),
+    });
+    const data = await res.json();
+    currentData = data;
+
+    played += 1;
+    if (data.correct) score += 1;
+    playerWins[data.winner] += 1;
+    scorePill.textContent = `Score: ${score} / ${played}`;
+
+    const [p0, p1] = data.players;
+    history.push({
+      handNum: currentIdx + 1,
+      winner_name: data.winner_name,
+      correct: data.correct,
+      p0Name: p0.name,
+      p1Name: p1.name,
+      hole_cards: data.hole_cards,
+      hand_ranks: data.hand_ranks,
+    });
+    renderHistory();
+
+    const chosenBtn = guess === 0 ? pick0 : pick1;
+    const winnerBtn = data.winner === 0 ? pick0 : pick1;
+    chosenBtn.classList.add(data.correct ? "correct" : "wrong");
+    if (!data.correct) winnerBtn.classList.add("correct");
+
+    stageTag.textContent = `SHOWDOWN REVEALED · ${data.winner_name.toUpperCase()} WINS`;
+    stageTag.classList.add("revealed");
+
+    verdictLabel.textContent = data.correct
+      ? `✓ Correct! ${data.winner_name} wins the showdown.`
+      : `✗ Missed — ${data.winner_name} wins the showdown.`;
+    verdictLabel.className = `verdict-label ${data.correct ? "ok" : "bad"}`;
+
+    verdictCards.textContent =
+      `${p0.name}: ${formatCards(data.hole_cards[0])} (${data.hand_ranks[0]})  vs  ` +
+      `${p1.name}: ${formatCards(data.hole_cards[1])} (${data.hand_ranks[1]})`;
+    verdictText.textContent = data.explanation;
+
+    nextBtn.textContent =
+      currentIdx + 1 < hands.length ? "Next Hand →" : "Replay Match ↺";
+    verdictBox.classList.add("show");
+
+    setMedia(data);
+  }
+
+  function advance() {
+    if (!currentData || !currentData.revealed) return;
+    if (currentIdx + 1 < hands.length) {
+      loadHand(currentIdx + 1);
+    } else {
+      score = 0;
+      played = 0;
+      playerWins = [0, 0];
+      history = [];
+      renderHistory();
+      loadHand(0);
+    }
+  }
+
+  modeVideoBtn.addEventListener("click", () => {
+    viewMode = "video";
+    updateViewMode();
+  });
+  modeBoardBtn.addEventListener("click", () => {
+    viewMode = "board";
+    updateViewMode();
+  });
+  pick0.addEventListener("click", () => submitGuess(0));
+  pick1.addEventListener("click", () => submitGuess(1));
+  nextBtn.addEventListener("click", advance);
+
+  document.addEventListener("keydown", (e) => {
+    if (document.activeElement && document.activeElement.tagName === "TEXTAREA") {
+      return;
+    }
+    if (e.key === "1") submitGuess(0);
+    else if (e.key === "2") submitGuess(1);
+    else if (e.key === "n" || e.key === "N" || e.key === "Enter") advance();
+  });
+
+  async function init() {
+    const res = await fetch("/hands");
+    const payload = await res.json();
+    hands = payload.hands || [];
+    sessionSubtitle.textContent =
+      `${payload.session_title} · ${hands.length} consecutive showdown hands`;
+    renderHistory();
+    if (hands.length > 0) {
+      await loadHand(0);
+    }
+  }
+
+  init();
+})();
