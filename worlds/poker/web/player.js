@@ -113,14 +113,10 @@
 
   let loading = false;
 
-  async function loadHand(idx) {
+  async function loadHand(idx, { resetMatch = false } = {}) {
     if (loading) return;
     loading = true;
-    currentIdx = idx;
-    currentData = null;
     const item = hands[idx];
-    handProgress.textContent = `Hand ${idx + 1} / ${hands.length}`;
-    scorePill.textContent = `Score: ${score} / ${played}`;
 
     try {
       const res = await fetch("/hand", {
@@ -128,8 +124,22 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hand_id: item.id }),
       });
+      if (!res.ok) {
+        throw new Error(`Failed to load hand (${res.status})`);
+      }
       const data = await res.json();
+
+      if (resetMatch) {
+        score = 0;
+        played = 0;
+        playerWins = [0, 0];
+        history = [];
+        renderHistory();
+      }
+      currentIdx = idx;
       currentData = data;
+      handProgress.textContent = `Hand ${idx + 1} / ${hands.length}`;
+      scorePill.textContent = `Score: ${score} / ${played}`;
 
       handTitle.textContent = data.title;
       handMeta.textContent = `${data.event} · Pot ${data.pot}`;
@@ -212,16 +222,10 @@
 
   function advance() {
     if (loading || !currentData || !currentData.revealed) return;
-    currentData = null;
     if (currentIdx + 1 < hands.length) {
       loadHand(currentIdx + 1);
     } else {
-      score = 0;
-      played = 0;
-      playerWins = [0, 0];
-      history = [];
-      renderHistory();
-      loadHand(0);
+      loadHand(0, { resetMatch: true });
     }
   }
 
