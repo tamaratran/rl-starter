@@ -177,10 +177,17 @@ def evaluate_hands(
                 max_tokens=512,
                 system=SYSTEM_PROMPT,
                 tools=[PREDICT_TOOL],
-                tool_choice={"type": "tool", "name": "predict_winner"},
+                tool_choice={
+                    "type": "tool",
+                    "name": "predict_winner",
+                    "disable_parallel_tool_use": True,
+                },
                 messages=messages,
             )
-            tool_use = next(b for b in resp.content if b.type == "tool_use")
+            tool_uses = [
+                b for b in resp.content if getattr(b, "type", None) == "tool_use"
+            ]
+            tool_use = tool_uses[0]
             pred = int(tool_use.input["winner"])
             reasoning = str(tool_use.input.get("reasoning", ""))
             profile_notes = str(tool_use.input.get("profile_notes", ""))
@@ -193,24 +200,21 @@ def evaluate_hands(
 
         if policy == "anthropic":
             # Feed the true unmasked showdown reveal back into the SAME conversation
-            # so the model builds a player profile across consecutive hands.
-            tool_id = messages[-1]["content"][-1].id
-            for block in messages[-1]["content"]:
-                if getattr(block, "type", None) == "tool_use":
-                    tool_id = block.id
-                    break
-            messages.append(
+            # so the model builds a player profile across consecutive hands, replying
+            # to every tool_use block so Anthropic never rejects an unanswered ID.
+            tool_results = [
                 {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "tool_result",
-                            "tool_use_id": tool_id,
-                            "content": _reveal_feedback(reveal),
-                        }
-                    ],
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": (
+                        _reveal_feedback(reveal)
+                        if idx == 0
+                        else "Ignored extra tool call; only the first prediction is scored."
+                    ),
                 }
-            )
+                for idx, block in enumerate(tool_uses)
+            ]
+            messages.append({"role": "user", "content": tool_results})
 
         results.append(
             {
