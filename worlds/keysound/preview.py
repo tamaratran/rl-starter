@@ -129,7 +129,8 @@ def main():
         frame(sound, seconds, step / FPS, clicks, answer)
         for step in range(int(seconds * FPS) + 1)
     ]
-    frames += [frames[-1]] * FPS * 2
+    # Hold on the end of the clip, so a key after the last whole frame still shows.
+    frames += [frame(sound, seconds, seconds, clicks, answer)] * FPS * 2
     frames = [f.quantize(64, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(
         args.output,
