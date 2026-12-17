@@ -111,39 +111,48 @@
     }
   }
 
+  let loading = false;
+
   async function loadHand(idx) {
+    if (loading) return;
+    loading = true;
     currentIdx = idx;
+    currentData = null;
     const item = hands[idx];
     handProgress.textContent = `Hand ${idx + 1} / ${hands.length}`;
     scorePill.textContent = `Score: ${score} / ${played}`;
 
-    const res = await fetch("/hand", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hand_id: item.id }),
-    });
-    const data = await res.json();
-    currentData = data;
+    try {
+      const res = await fetch("/hand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hand_id: item.id }),
+      });
+      const data = await res.json();
+      currentData = data;
 
-    handTitle.textContent = data.title;
-    handMeta.textContent = `${data.event} · Pot ${data.pot}`;
-    handContext.textContent = data.commentary || "";
+      handTitle.textContent = data.title;
+      handMeta.textContent = `${data.event} · Pot ${data.pot}`;
+      handContext.textContent = data.commentary || "";
 
-    const [p0, p1] = data.players;
-    tallyName0.textContent = p0.name;
-    tallyName1.textContent = p1.name;
-    pick0.textContent = `1 · ${p0.name} (${p0.position})`;
-    pick1.textContent = `2 · ${p1.name} (${p1.position})`;
-    pick0.disabled = false;
-    pick1.disabled = false;
-    pick0.className = "pick";
-    pick1.className = "pick";
+      const [p0, p1] = data.players;
+      tallyName0.textContent = p0.name;
+      tallyName1.textContent = p1.name;
+      pick0.textContent = `1 · ${p0.name} (${p0.position})`;
+      pick1.textContent = `2 · ${p1.name} (${p1.position})`;
+      pick0.disabled = false;
+      pick1.disabled = false;
+      pick0.className = "pick";
+      pick1.className = "pick";
 
-    stageTag.textContent = "CARDS HIDDEN · READ FACES & ACTION";
-    stageTag.classList.remove("revealed");
-    verdictBox.classList.remove("show");
+      stageTag.textContent = "CARDS HIDDEN · READ FACES & ACTION";
+      stageTag.classList.remove("revealed");
+      verdictBox.classList.remove("show");
 
-    setMedia(data);
+      setMedia(data);
+    } finally {
+      loading = false;
+    }
   }
 
   async function submitGuess(guess) {
@@ -202,7 +211,8 @@
   }
 
   function advance() {
-    if (!currentData || !currentData.revealed) return;
+    if (loading || !currentData || !currentData.revealed) return;
+    currentData = null;
     if (currentIdx + 1 < hands.length) {
       loadHand(currentIdx + 1);
     } else {
@@ -228,12 +238,16 @@
   nextBtn.addEventListener("click", advance);
 
   document.addEventListener("keydown", (e) => {
-    if (document.activeElement && document.activeElement.tagName === "TEXTAREA") {
+    const active = document.activeElement;
+    if (active && active.tagName === "TEXTAREA") {
       return;
     }
     if (e.key === "1") submitGuess(0);
     else if (e.key === "2") submitGuess(1);
-    else if (e.key === "n" || e.key === "N" || e.key === "Enter") advance();
+    else if (e.key === "n" || e.key === "N") advance();
+    else if (e.key === "Enter" && !(active && active.tagName === "BUTTON")) {
+      advance();
+    }
   });
 
   async function init() {
