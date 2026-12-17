@@ -234,16 +234,21 @@ def main() -> None:
     parser.add_argument(
         "--policy",
         choices=("random", "always0", "always1", "anthropic"),
-        default="random",
+        default=None,
+        help="Policy to run (defaults to 'anthropic' when --model is set, else 'random')",
     )
     parser.add_argument("--model", default=None, help="Model ID for --policy anthropic")
     parser.add_argument("--dataset", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
+    policy = args.policy or ("anthropic" if args.model else "random")
+    if args.model and policy != "anthropic":
+        parser.error(f"--model cannot be used with --policy {policy}")
+
     results = evaluate_hands(
         dataset=args.dataset,
-        policy=args.policy,
+        policy=policy,
         model=args.model,
         seed=args.seed,
     )
