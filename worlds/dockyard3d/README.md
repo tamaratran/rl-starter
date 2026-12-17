@@ -12,9 +12,9 @@ Run from the repository root with `uv` and open http://127.0.0.1:8175/.
 uv run --frozen --extra players uvicorn worlds.dockyard3d.server:app --port 8175
 ```
 
-- Use **▶ Play reference** to watch the reference driver back an angled trailer into Bay 01 using the mirrors.
+- Select **Angled approach** and **▶ Play reference** to watch the driver back into Bay 01 using the mirrors.
 - Drive manually with the sliders or keyboard (`A`/`D` or `←`/`→` to steer, `W`/`S` or `↑`/`↓` for speed, `Space` to brake, `Enter` to send a drive call, `Q`/`E` or mouse drag on the windshield to glance left/right).
-- Toggle **View: 3D Live / Gym Obs** to compare the 60fps browser 3D cab view against the exact Python `Whim/Dockyard3D-v0` RGB observation.
+- Toggle **View: 3D Live / Gym Obs** to compare the WebGL 2 view against the exact Python `Whim/Dockyard3D-v0` RGB observation. Browsers without WebGL 2 show the Gym view after each drive call.
 
 ## Use with Gymnasium
 
@@ -29,5 +29,7 @@ obs, info = env.reset(seed=42, options={"case": "angle"})
 obs, reward, terminated, truncated, info = env.step([16, -1.7, 2.0])
 ```
 
-- **Windshield view**: Driver's-seat perspective over the orange tractor hood into the yard, with a rotating steering wheel and digital dash telemetry (`R/N/D`, speed, steering angle, elapsed time).
-- **Side mirrors**: Horizontally mirrored Left & Right West-Coast mirrors (`L MIRROR`, `R MIRROR`) plus wide-angle convex blind-spot spotters (`WIDE L`, `WIDE R`) showing the articulated white trailer, amber rear marker strips, yellow/black bay doorposts, green bay lines, and vertical/floor `REAR STOP` markers.
+- **Windshield view**: Look over the hood toward the yard. The wheel, steering gauge, speedometer and digital dash respond to the simulated vehicle.
+- **Side mirrors**: Use the upper mirrors to line up the trailer with the striped posts. The lower wide-angle mirrors show nearby obstacles as the cab swings. Stop when the trailer's rear corners reach the white stripe across the green guides.
+
+Both renderers project the same textured 3D surfaces through five cameras defined in `scene.py`. The four rear-facing views are flipped horizontally. The cab artwork frames the views; the trailer, markings, shadows and obstacles move with the simulated pose. Generated artwork and prepared WebP textures ship locally under `web/`. Gym uses Pillow and NumPy without a browser or GPU.

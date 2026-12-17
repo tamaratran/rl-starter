@@ -2,6 +2,7 @@
 
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from mimetypes import add_type
 from pathlib import Path
 from threading import Lock
 from time import monotonic
@@ -12,10 +13,11 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from truckpark.physics import CASES, reference
+from truckpark.physics import CASES, ENTRANCE, REAR, reference
 from truckpark.tool import image_url
 
 from . import Dockyard3DEnv
+from .scene import CAMERAS, NEAR, SURFACES
 
 WEB = Path(__file__).resolve().parent / "web"
 app = FastAPI(title="Dockyard 3D")
@@ -53,6 +55,17 @@ def _packet(frame, info, pose, trace=None):
         "pose": pose,
         "trace": trace if trace is not None else [pose],
         **info,
+    }
+
+
+@app.get("/api/scene")
+def scene():
+    return {
+        "cameras": CAMERAS,
+        "surfaces": SURFACES,
+        "near": NEAR,
+        "entrance": ENTRANCE,
+        "rear": REAR,
     }
 
 
@@ -137,6 +150,7 @@ def replays(case: str, seed: int):
     return {"reference": ref}
 
 
+add_type("image/webp", ".webp")
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
 
 

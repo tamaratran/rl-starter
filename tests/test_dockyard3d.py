@@ -116,3 +116,15 @@ def test_server_endpoints_and_trace():
     rep = client.get("/api/replays/angle/42").json()
     assert len(rep["reference"]["actions"]) > 0
     assert client.get("/api/episodes/missing").status_code == 404
+
+
+def test_player_serves_shared_scene_and_textures():
+    client = TestClient(app)
+    scene = client.get("/api/scene").json()
+    assert [camera["mirror"] for camera in scene["cameras"]] == [False] + [True] * 4
+    textures = {surface["texture"] for surface in scene["surfaces"]}
+    assert {"ground", "bay", "trailer", "side", "sky"} <= textures
+    for texture in textures | {"cab", "rim"}:
+        response = client.get(f"/{texture}.webp")
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "image/webp"

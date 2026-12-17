@@ -23,7 +23,7 @@
   </header>
 
   <section class="viewport-wrap">
-    <canvas id="cab-canvas" width="960" height="540" aria-label="3D driver's-seat cab view with left and right side mirrors"></canvas>
+    <canvas id="cab-canvas" width="1536" height="864" aria-label="3D driver's-seat cab view with left and right side mirrors"></canvas>
     <img id="obs-frame" alt="Python Gymnasium RGB observation of the 3D cab view" hidden>
     <div id="outcome" role="status" hidden>
       <strong id="verdict"></strong>
@@ -41,7 +41,7 @@
     <label class="seed-label" for="seed">Seed
       <input type="number" id="seed" min="0" max="4294967295" value="42">
     </label>
-    <button type="button" id="view-toggle" title="Switch between live 60fps 3D canvas and exact Python Gym observation">View: 3D Live</button>
+    <button type="button" id="view-toggle" title="Switch between live 3D canvas and exact Python Gym observation">View: 3D Live</button>
     <button type="button" id="reset">Reset</button>
   </div>
 
