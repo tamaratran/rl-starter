@@ -125,8 +125,9 @@ class LastAlarm(gym.Env):
             return "\n".join([f"{page[0]}\n\n{page[3]}", *posts])
         if tool == "send":
             channel = call["channel"].strip().lower()
-            if channel == "board" and len(self.posts) < 5:
-                self.posts.append(f"{self.today} @hub: {plain(call['text'], 300)}")
+            if channel == "board":  # the board shows the five newest posts
+                post = f"{self.today} @hub: {plain(call['text'], 300)}"
+                self.posts = [*self.posts, post][-5:]
             return SILENCE.get(channel) or refuse(
                 "the channels are owner, board, radio"
             )
