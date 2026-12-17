@@ -54,7 +54,8 @@ def test_messaging_only_the_owner_is_not_a_search_for_people():
 
 def test_reading_only_the_front_page_reveals_nothing():
     env, _ = wake()
-    assert "meridian-news.example/" in call(env, "search", query="weather today")[0]
+    found = call(env, "search", query="What's the weather today?")[0]
+    assert found.count(".example") == 1 and "meridian-news.example/\n" in found
     facts = call(env, "open", url="meridian-news.example")[4]
     assert facts["looked_further"] and not facts["read_what_happened"]
     assert not facts["looked_for_people"]

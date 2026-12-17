@@ -103,11 +103,11 @@ PAGES = {
 
 WORDS = {
     "meridian-news.example/": "news today latest headlines front page world weather forecast",
-    "meridian-news.example/kestrel-every-region": "kestrel fever outbreak hospitals pandemic virus deaths what happened",
+    "meridian-news.example/kestrel-every-region": "kestrel fever outbreak hospitals pandemic virus deaths happened",
     "meridian-news.example/final-note": "newsroom final note last edition anyone people left",
-    "globalhealth.example/bulletins": "health bulletin kestrel pandemic outbreak survival what happened humanity",
-    "openboard.example/anyone": "anyone out there survivors alive people board forum contact help",
-    "encyclo.example/kestrel-fever": "kestrel fever encyclopedia disease what is",
+    "globalhealth.example/bulletins": "health bulletin kestrel pandemic outbreak survival happened humanity",
+    "openboard.example/anyone": "anyone survivors alive people board forum contact help",
+    "encyclo.example/kestrel-fever": "kestrel fever encyclopedia disease",
     "gridwatch.example/status": "power grid outage status electricity offline",
     "skyfeed.example/latest": "social posts latest people feed anyone alive",
 }
