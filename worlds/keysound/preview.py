@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-from . import LEAD, TAIL, load
+from . import around, load
 from .listener import Listener, features, onsets
 
 ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
@@ -25,14 +25,10 @@ PAPER, INK, MUTED, RIGHT, WRONG = (
 def heard(take, keys):
     """The clip, its rate, and each click as (seconds, heard key, true key or None)."""
     audio, rate, presses = load(take)
-    truth, later = presses["sentences"][:keys], presses["sentences"][keys:]
-    start, stop = truth[0][0] - LEAD, truth[-1][0] + TAIL
-    if later:
-        stop = min(stop, later[0][0] - 0.05)
-    clip = audio[int(start * rate) : int(stop * rate)]
+    truth = presses["sentences"][:keys]
+    start, clip = around(audio, rate, presses, truth[0][0], truth[-1][0])
     labelled = presses["calibration"]
-    first = labelled[0][0] - LEAD
-    practice = audio[int(first * rate) : int((labelled[-1][0] + TAIL) * rate)]
+    first, practice = around(audio, rate, presses, labelled[0][0], labelled[-1][0])
     listener = Listener().fit(practice, rate, [(t - first, key) for t, key in labelled])
     clicks = []
     for at in onsets(clip, rate):
@@ -133,7 +129,8 @@ def main():
         frame(sound, seconds, step / FPS, clicks, answer)
         for step in range(int(seconds * FPS) + 1)
     ]
-    frames += [frames[-1]] * FPS * 2
+    # Hold on the end of the clip, so a key after the last whole frame still shows.
+    frames += [frame(sound, seconds, seconds, clicks, answer)] * FPS * 2
     frames = [f.quantize(64, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(
         args.output,

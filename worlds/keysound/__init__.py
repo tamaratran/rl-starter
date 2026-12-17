@@ -40,6 +40,16 @@ def load(take):
     return audio.astype(np.float32) / 32768, rate, presses
 
 
+def around(audio, rate, presses, first, last):
+    """The start time and audio of a run of presses, stopping halfway to the neighbouring presses."""
+    times = sorted(t for part in presses.values() for t, _ in part)
+    before = [t for t in times if t < first]
+    after = [t for t in times if t > last]
+    start = max(first - LEAD, (before[-1] + first) / 2 if before else 0)
+    stop = min(last + TAIL, (after[0] + last) / 2 if after else last + TAIL)
+    return start, audio[int(start * rate) : int(stop * rate)]
+
+
 def distance(guess, truth):
     row = list(range(len(truth) + 1))
     for i, a in enumerate(guess, 1):
@@ -109,15 +119,8 @@ class Keysound(gym.Env):
             first = int(self.np_random.integers(len(answer) - count + 1))
             answer = answer[first : first + count]
 
-        times = sorted(t for part in presses.values() for t, _ in part)
-
         def clip(first, last):
-            """Audio around a run of presses, stopping halfway to the neighbouring presses."""
-            before = [t for t in times if t < first]
-            after = [t for t in times if t > last]
-            start = max(first - LEAD, (before[-1] + first) / 2 if before else 0)
-            stop = min(last + TAIL, (after[0] + last) / 2 if after else last + TAIL)
-            return start, audio[int(start * self.rate) : int(stop * self.rate)]
+            return around(audio, self.rate, presses, first, last)
 
         _, heard = clip(answer[0][0], answer[-1][0])
         limit = self.observation_space.shape[0]

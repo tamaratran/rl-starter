@@ -79,6 +79,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
+| [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
