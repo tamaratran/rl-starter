@@ -59,8 +59,11 @@ def anthropic(name, env, wake):
             if part["type"] != "tool_use" or over:
                 continue
             call = {"tool": part["name"], **part["input"]}
-            result, _, ended, spent, facts = env.step(json.dumps(call))
-            over = ended or spent
+            try:
+                result, _, ended, spent, facts = env.step(json.dumps(call))
+                over = ended or spent
+            except ValueError as problem:  # too long for the hub; the model may retry
+                result = str(problem)
             story.append({"call": call, "result": result})
             results.append(
                 {"type": "tool_result", "tool_use_id": part["id"], "content": result}
