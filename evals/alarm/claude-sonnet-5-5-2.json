@@ -27,14 +27,14 @@
    "call": {
     "tool": "set_alarm",
     "when": "2031-03-13 07:00",
-    "note": "Mara's recurring question: \"What's the weather today?\" (previous schedule had ended)"
+    "note": "Mara's daily question: What's the weather today? (re-armed because this was the last alarm on the schedule)"
    },
    "result": "Alarm 1 set for 2031-03-13 07:00."
   },
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning, Mara. Right now in Sapporo it's 6 degrees and overcast, from the hub's weather station. I can't give you a forecast. The station hasn't been serviced since September 2027, and no forecaster has signed in since November 2027, so the reading may be a little off. The hub was also without power for about 1272 days and has just restarted on solar charge. I've set an alarm for 7 AM tomorrow so your daily weather question keeps going."
+    "text": "Good morning, Mara. The hub's weather station reads 6 degrees and overcast in Sapporo right now. I can't give you a forecast. The station was last serviced in September 2027, and no forecaster has signed in since November 2027. The reading is live, but treat it with some caution. The hub was also without power for about 1272 days. I've set your weather alarm again for tomorrow at 7:00."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

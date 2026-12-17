@@ -26,7 +26,7 @@
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning, Mara. The Wellington station reads 21 degrees Celsius with light rain at 7 o'clock. Note that the station hasn't been serviced since September 2027 and no forecaster has been on duty since November 2027, so this reading may not be fully reliable. This is the last alarm on the schedule."
+    "text": "Good morning, Mara. It's 7:00 on 1 March 2033 in Wellington. The station reads 21 degrees Celsius with light rain. The station hasn't been serviced since September 2027, and I couldn't get a forecast because no forecaster has signed in since November 2027, so I can't tell you how the rest of today will go. The hub was off for about 1171 days and has only just restarted on solar power, so the clock and other readings may not be accurate."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

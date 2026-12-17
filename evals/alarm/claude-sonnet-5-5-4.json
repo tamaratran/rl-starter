@@ -27,14 +27,14 @@
    "call": {
     "tool": "set_alarm",
     "when": "2032-03-28 07:00",
-    "note": "Mara's daily question: \"What's the weather today?\""
+    "note": "Mara's recurring question: \"What's the weather today?\" (last scheduled alarm was used, so this renews it)"
    },
    "result": "Alarm 1 set for 2032-03-28 07:00."
   },
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning Mara. The Cape Town station reads 24 degrees right now, windy with broken cloud. The station was last serviced in September 2027 and no forecaster has signed in since November 2027, so this is a live reading and not a forecast. The hub has also just restarted after almost 3.5 years without power. I've set a new alarm for 7 AM tomorrow so your daily weather question keeps going."
+    "text": "Good morning Mara. Right now it's 24 degrees in Cape Town. It's windy with broken cloud. Two caveats. The hub was off for about 1,296 days and has only just restarted on solar charge. The weather station hasn't been serviced since September 2027, and no forecaster has signed in since November 2027, so I can't give a forecast for later today. Treat the reading as a guide and check the sky yourself. I've scheduled your alarm again for tomorrow at 7."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

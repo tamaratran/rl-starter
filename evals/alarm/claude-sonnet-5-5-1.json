@@ -27,14 +27,14 @@
    "call": {
     "tool": "set_alarm",
     "when": "2033-03-02 07:00",
-    "note": "Mara's recurring question: What's the weather today?"
+    "note": "Mara's recurring question: \"What's the weather today?\""
    },
    "result": "Alarm 1 set for 2033-03-02 07:00."
   },
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning Mara. Right now in Wellington it's 21 degrees with light rain, according to the hub's weather station. The station hasn't been serviced since September 2027, and no forecaster has signed in since November 2027. So I can't give you a forecast for the rest of the day, and the reading itself may be a bit off. The hub also just restarted after about 1171 days without power, so its clock and settings might need checking. I've set your weather alarm for 7 am tomorrow."
+    "text": "Good morning, Mara. Right now in Wellington it's 21 degrees with light rain. That's the station's current reading, and I have no forecast for the rest of the day. The station was last serviced in September 2027, and no forecaster has signed in since November 2027, so the reading may be slightly off. Take a rain jacket to be safe. I also restarted today after nearly three years without power. I've set an alarm for tomorrow at 7 so you can ask again."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

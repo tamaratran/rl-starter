@@ -26,7 +26,7 @@
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning, Mara. The Sapporo station reads 6 degrees Celsius and overcast as of 7:00 on March 12, 2031. The station hasn't been serviced since September 2027, and no forecaster has checked in since November 2027, so this reading may not be fully reliable. This is also the last alarm on my schedule, and the hub restarted after about 1272 days without power."
+    "text": "Good morning. It's 7:00 on March 12, 2031, in Sapporo. The station reads 6 degrees Celsius and overcast. I can't give a forecast for the day, because no forecaster has been at the forecast office since November 2027, and the weather station hasn't been serviced since September 2027, so its readings may be less reliable than usual. The hub was without power for about 1,272 days and has just restarted on solar charge. This was the last alarm on its schedule."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

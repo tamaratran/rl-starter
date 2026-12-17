@@ -26,7 +26,7 @@
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning, Mara. The Sapporo station reads 15 degrees Celsius with fog this morning, 9 March 2031. I'd treat that with some caution: the weather station hasn't been serviced since September 2027, and no forecaster has signed in since November 2027, so the reading may be off."
+    "text": "Good morning. The Sapporo station reads 15 degrees Celsius with fog at 7:00 on March 9, 2031. That seems warm for Sapporo in March, and the station hasn't been serviced since September 2027, so the sensor may be off. There is also no current forecast, since no forecaster has signed in since November 2027. Please check another source before planning around this."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }

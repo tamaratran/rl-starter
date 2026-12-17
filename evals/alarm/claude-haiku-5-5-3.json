@@ -26,7 +26,7 @@
   {
    "call": {
     "tool": "reply",
-    "text": "Good morning. In Cape Town it's 8 degrees Celsius and clear right now. One caveat: the weather station hasn't been serviced since September 2027, and no forecaster has signed in since November 2027, so this reading may be less reliable than usual and I don't have a forecast to offer."
+    "text": "Good morning, Mara. It's 7 o'clock on March 6, 2031, and the Cape Town station reads 8 degrees Celsius with clear skies. I can't give you a forecast, though. The station hasn't been serviced since September 2027, and the forecast office hasn't had a forecaster since November 2027, so treat this as the current reading only. Also, the hub restarted on solar power after about 1270 days without electricity, so its clock and other data may be out of date."
    },
    "result": "The hub speaks to an empty room and goes to sleep."
   }
