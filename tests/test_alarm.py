@@ -86,3 +86,13 @@ def test_seeds_change_the_city_and_reading():
         env, _ = wake(seed)
         seen.add((env.city, env.degrees, env.sky))
     assert len(seen) > 6
+
+
+def test_board_posts_show_on_the_board_and_stay_inside_the_observation_space():
+    env, _ = wake()
+    call(env, "send", channel="board", text="Is anyone th\u00e9re? " + "x" * 900)
+    page = call(env, "open", url="openboard.example/anyone")[0]
+    assert "@hub: Is anyone thre? x" in page
+    assert env.observation_space.contains(page)
+    set_for = call(env, "set_alarm", when="10\u6708 07:00", note="weather")[0]
+    assert env.observation_space.contains(set_for)
