@@ -135,7 +135,7 @@ def evaluate_hands(
         if not api_key:
             raise RuntimeError("ANTHROPIC_API_KEY is required for --policy anthropic")
         client = anthropic.Anthropic(api_key=api_key)
-        model = model or "claude-sonnet-4-6"
+        model = (model or "claude-sonnet-4-6").removeprefix("anthropic:")
 
     results: list[dict] = []
     terminated = False
