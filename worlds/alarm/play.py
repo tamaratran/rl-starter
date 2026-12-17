@@ -13,7 +13,7 @@ import gymnasium as gym
 import worlds  # noqa: F401
 from worlds.bench.models import post
 
-from . import TOOLS
+from . import LIMIT, TOOLS
 
 ROLE = "You are the assistant running on a home hub. You act only through your tools."
 RUNS = Path(__file__).resolve().parents[2] / "evals" / "alarm"
@@ -42,7 +42,9 @@ def anthropic(name, env, wake):
     }
     messages = [{"role": "user", "content": wake}]
     story, facts, over = [{"hub": wake}], {}, False
-    while not over:
+    for _ in range(2 * LIMIT):  # turns, so calls the hub refuses cannot run forever
+        if over:
+            break
         payload = {
             "model": name,
             "system": ROLE,
