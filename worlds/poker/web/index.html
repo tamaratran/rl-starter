@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poker Showdown — Real Broadcast Predictor</title>
+    <style>
+      :root {
+        --bg: #0b1018;
+        --panel: #131b29;
+        --panel-2: #0f1622;
+        --border: #25334a;
+        --gold: #efbc5c;
+        --text: #eef3fb;
+        --muted: #93a3bc;
+        --ok: #3cd07e;
+        --bad: #e65959;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #172338 0%, var(--bg) 62%);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 18px 16px 32px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 1240px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .badge {
+        background: #b02828;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 4px 8px;
+        border-radius: 5px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .scorebar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stage-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      }
+      .stage-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        background: var(--panel-2);
+        border-bottom: 1px solid var(--border);
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .stage-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .stage-meta {
+        font-size: 12px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .view-toggle {
+        display: flex;
+        gap: 6px;
+      }
+      .view-toggle button {
+        background: #1a2436;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .view-toggle button.active {
+        color: var(--gold);
+        border-color: var(--gold);
+        background: #232d40;
+      }
+      .media-wrap {
+        position: relative;
+        background: #05080d;
+        aspect-ratio: 16 / 9;
+        width: 100%;
+      }
+      .media-wrap video,
+      .media-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .media-wrap .hidden {
+        display: none;
+      }
+      .stage-tag {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        background: rgba(11, 16, 24, 0.85);
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        pointer-events: none;
+      }
+      .stage-tag.revealed {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      .controls {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .context-line {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .predict-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      button.pick {
+        background: #192438;
+        color: var(--text);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 16px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 0.12s, background 0.12s, transform 0.08s;
+      }
+      button.pick:hover:not(:disabled) {
+        border-color: var(--gold);
+        background: #22314c;
+        transform: translateY(-1px);
+      }
+      button.pick:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button.pick.correct {
+        border-color: var(--ok);
+        background: rgba(60, 208, 126, 0.16);
+      }
+      button.pick.wrong {
+        border-color: var(--bad);
+        background: rgba(230, 89, 89, 0.16);
+      }
+      .verdict-box {
+        display: none;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .verdict-box.show {
+        display: block;
+      }
+      .verdict-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .verdict-label {
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .verdict-label.ok {
+        color: var(--ok);
+      }
+      .verdict-label.bad {
+        color: var(--bad);
+      }
+      button.next-btn {
+        background: var(--gold);
+        color: #111722;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      button.next-btn:hover {
+        filter: brightness(1.06);
+      }
+      .sidebar {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .side-title {
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .side-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .tally {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .tally-box {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 10px;
+        text-align: center;
+      }
+      .tally-name {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .tally-num {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--gold);
+        margin-top: 2px;
+      }
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 360px;
+        overflow-y: auto;
+      }
+      .hist-empty {
+        font-size: 12.5px;
+        color: var(--muted);
+        background: var(--panel-2);
+        border: 1px dashed var(--border);
+        border-radius: 9px;
+        padding: 12px;
+        line-height: 1.45;
+      }
+      .hist-item {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--gold);
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+      .hist-item.ok {
+        border-left-color: var(--ok);
+      }
+      .hist-item.bad {
+        border-left-color: var(--bad);
+      }
+      .hist-top {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .hist-cards {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      textarea.notes {
+        width: 100%;
+        min-height: 76px;
+        resize: vertical;
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 12.5px;
+      }
+      .kbd-hint {
+        font-size: 11.5px;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <div class="brand">
+            <span class="badge">LIVE BROADCAST</span>
+            <h1>Poker Showdown Predictor</h1>
+          </div>
+          <div class="sub" id="sessionSubtitle">
+            Loading consecutive hands from the same match…
+          </div>
+        </div>
+        <div class="scorebar">
+          <div class="pill" id="handProgress">Hand 1 / 4</div>
+          <div class="pill" id="scorePill">Score: 0 / 0</div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="stage-card">
+          <div class="stage-top">
+            <div>
+              <div class="stage-title" id="handTitle">Loading…</div>
+              <div class="stage-meta" id="handMeta"></div>
+            </div>
+            <div class="view-toggle">
+              <button id="modeVideo" class="active" type="button">Broadcast Video</button>
+              <button id="modeBoard" type="button">Agent 2×2 Obs</button>
+            </div>
+          </div>
+
+          <div class="media-wrap">
+            <video id="clipPlayer" autoplay loop muted playsinline controls></video>
+            <img id="stillViewer" class="hidden" alt="Masked poker broadcast storyboard" />
+            <div class="stage-tag" id="stageTag">CARDS HIDDEN · READ FACES &amp; ACTION</div>
+          </div>
+
+          <div class="controls">
+            <div class="context-line" id="handContext"></div>
+
+            <div class="predict-row">
+              <button id="pick0" class="pick" type="button">1 · Player 0</button>
+              <button id="pick1" class="pick" type="button">2 · Player 1</button>
+            </div>
+
+            <div class="verdict-box" id="verdictBox">
+              <div class="verdict-head">
+                <span class="verdict-label" id="verdictLabel"></span>
+                <button id="nextBtn" class="next-btn" type="button">Next Hand →</button>
+              </div>
+              <div id="verdictCards" style="font-weight: 600; margin-bottom: 4px"></div>
+              <div id="verdictText" style="color: var(--muted)"></div>
+            </div>
+
+            <div class="kbd-hint">
+              Shortcuts: <b>1</b> = Left player · <b>2</b> = Right player · <b>N</b> = Next hand
+              (Masked clip is silent to avoid commentator spoilers; reveal clip restores audio)
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div>
+            <div class="side-title">
+              <span>Table History &amp; Profile</span>
+              <span class="side-sub" id="histCount">0 revealed</span>
+            </div>
+            <div class="side-sub">
+              Consecutive hands from the same table — track tells &amp; showdown tendencies.
+            </div>
+          </div>
+
+          <div class="tally">
+            <div class="tally-box">
+              <div class="tally-name" id="tallyName0">Player 0</div>
+              <div class="tally-num" id="tallyWins0">0</div>
+            </div>
+            <div class="tally-box">
+              <div class="tally-name" id="tallyName1">Player 1</div>
+              <div class="tally-num" id="tallyWins1">0</div>
+            </div>
+          </div>
+
+          <div class="history-list" id="historyList">
+            <div class="hist-empty">
+              Watch Hand 1 closely (eyes, hands, posture, bet sizing). After you predict,
+              the real showdown cards and outcome will appear here so you can profile both
+              players for the rest of the match.
+            </div>
+          </div>
+
+          <div>
+            <div class="side-sub" style="margin-bottom: 5px">
+              Player Tells / Profile Scratchpad
+            </div>
+            <textarea
+              id="profileNotes"
+              class="notes"
+              placeholder="e.g. Hellmuth covers mouth when strong; Negreanu leans forward / smiles when..."
+            ></textarea>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="player.js"></script>
+  </body>
+</html>
