@@ -501,9 +501,20 @@ SYNTHETIC_HANDS: tuple[Hand, ...] = (
 )
 
 
+def _resolve_dataset_asset(root: Path, rel: str | None) -> Path | None:
+    """Resolve an asset path from hands.json and verify it stays inside ``root``."""
+    if not rel:
+        return None
+    base = root.resolve()
+    candidate = (base / rel).resolve()
+    if not candidate.is_relative_to(base):
+        raise ValueError(f"Asset path {rel!r} escapes dataset directory {base}")
+    return candidate
+
+
 def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
     """Load a custom broadcast dataset created by `worlds.poker.ingest`."""
-    root = Path(folder)
+    root = Path(folder).resolve()
     manifest = json.loads((root / "hands.json").read_text())
     loaded: list[Hand] = []
     seen_ids: set[str] = set()
@@ -549,12 +560,10 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
                     f"Dataset hand {item['id']!r}: manifest winner {winner} != evaluator {eval_winner}"
                 )
             hand_ranks = (ranks[0], ranks[1])
-        masked = root / item["masked_image"] if item.get("masked_image") else None
-        revealed = root / item["revealed_image"] if item.get("revealed_image") else None
-        masked_video = root / item["masked_video"] if item.get("masked_video") else None
-        revealed_video = (
-            root / item["revealed_video"] if item.get("revealed_video") else None
-        )
+        masked = _resolve_dataset_asset(root, item.get("masked_image"))
+        revealed = _resolve_dataset_asset(root, item.get("revealed_image"))
+        masked_video = _resolve_dataset_asset(root, item.get("masked_video"))
+        revealed_video = _resolve_dataset_asset(root, item.get("revealed_video"))
         loaded.append(
             Hand(
                 id=item["id"],

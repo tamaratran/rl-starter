@@ -284,12 +284,33 @@ class PokerEnvTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load_dataset(ds)
 
+            # Reject dataset asset paths escaping the dataset directory
+            esc = root / "escaping_media"
+            esc.mkdir()
+            (esc / "hands.json").write_text(
+                json.dumps(
+                    {
+                        "hands": [
+                            {
+                                "id": "h1",
+                                "players": [{"name": "A"}, {"name": "B"}],
+                                "winner": 0,
+                                "masked_video": "../../etc/passwd",
+                            }
+                        ]
+                    }
+                )
+            )
+            with self.assertRaises(ValueError):
+                load_dataset(esc)
+
             good = {
                 "hands": [
                     {
                         "id": "bottom-cards",
                         "source_image": "frame.png",
                         "reveal_image": "frame.png",
+                        "masked_video": "/etc/passwd",
                         "card_masks": [[20, 160, 120, 180]],
                         "players": [{"name": "A"}, {"name": "B"}],
                         "winner": 0,
@@ -298,6 +319,8 @@ class PokerEnvTest(unittest.TestCase):
             }
             (root / "good.json").write_text(json.dumps(good))
             out_dir = build_dataset(root / "good.json", root / "out_good")
+            loaded_good = load_dataset(out_dir)
+            self.assertIsNone(loaded_good[0].masked_video)
             env = PokerShowdown(dataset=out_dir)
             env.reset(seed=0)
             reveal, _, _, _, _ = env.step(0)

@@ -21,12 +21,17 @@ from PIL import Image
 from pydantic import BaseModel
 
 from . import PokerShowdown
-from .hands import HANDS, Hand, load_dataset
+from .hands import BUILTIN_DATASET_DIR, HANDS, Hand, load_dataset
 from .render import render_hand
 
 WEB_DIR = Path(__file__).parent / "web"
 
 app = FastAPI(title="Poker Showdown — Real Broadcast Player")
+
+
+def _dataset_root() -> Path:
+    dataset = os.environ.get("POKER_DATASET")
+    return Path(dataset).resolve() if dataset else BUILTIN_DATASET_DIR.resolve()
 
 
 def _load_hands() -> tuple[Hand, ...]:
@@ -68,7 +73,10 @@ def get_media(kind: str, hand_id: str):
     path, media_type = mapping[kind]
     if path is None or not path.exists():
         raise HTTPException(status_code=404, detail=f"Media not available: {kind}")
-    return FileResponse(path, media_type=media_type)
+    resolved = path.resolve()
+    if not resolved.is_relative_to(_dataset_root()):
+        raise HTTPException(status_code=403, detail="Media path outside dataset root")
+    return FileResponse(resolved, media_type=media_type)
 
 
 @app.get("/hands")
