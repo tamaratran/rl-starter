@@ -81,6 +81,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
+| [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
