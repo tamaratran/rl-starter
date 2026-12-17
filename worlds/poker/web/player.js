@@ -68,29 +68,47 @@
     histCount.textContent = `${history.length} revealed`;
     tallyWins0.textContent = String(playerWins[0]);
     tallyWins1.textContent = String(playerWins[1]);
+    historyList.replaceChildren();
     if (history.length === 0) {
-      historyList.innerHTML = `<div class="hist-empty">
-        Watch Hand 1 closely (eyes, hands, posture, bet sizing). After you predict,
-        the real showdown cards and outcome will appear here so you can profile both
-        players for the rest of the match.
-      </div>`;
+      const empty = document.createElement("div");
+      empty.className = "hist-empty";
+      empty.textContent =
+        "Watch Hand 1 closely (eyes, hands, posture, bet sizing). After you predict, " +
+        "the real showdown cards and outcome will appear here so you can profile both " +
+        "players for the rest of the match.";
+      historyList.appendChild(empty);
       return;
     }
-    historyList.innerHTML = history
-      .map(
-        (h) => `
-      <div class="hist-item ${h.correct ? "ok" : "bad"}">
-        <div class="hist-top">
-          <span>Hand ${h.handNum}: ${h.winner_name} won</span>
-          <span>${h.correct ? "✓ Right" : "✗ Missed"}</span>
-        </div>
-        <div class="hist-cards">
-          ${h.p0Name}: <b>${formatCards(h.hole_cards[0])}</b> (${h.hand_ranks[0]})<br/>
-          ${h.p1Name}: <b>${formatCards(h.hole_cards[1])}</b> (${h.hand_ranks[1]})
-        </div>
-      </div>`
-      )
-      .join("");
+    for (const h of history) {
+      const item = document.createElement("div");
+      item.className = `hist-item ${h.correct ? "ok" : "bad"}`;
+
+      const top = document.createElement("div");
+      top.className = "hist-top";
+      const left = document.createElement("span");
+      left.textContent = `Hand ${h.handNum}: ${h.winner_name} won`;
+      const right = document.createElement("span");
+      right.textContent = h.correct ? "✓ Right" : "✗ Missed";
+      top.append(left, right);
+
+      const cards = document.createElement("div");
+      cards.className = "hist-cards";
+      const line0 = document.createElement("div");
+      line0.append(`${h.p0Name}: `);
+      const b0 = document.createElement("b");
+      b0.textContent = formatCards(h.hole_cards[0]);
+      line0.append(b0, ` (${h.hand_ranks[0]})`);
+
+      const line1 = document.createElement("div");
+      line1.append(`${h.p1Name}: `);
+      const b1 = document.createElement("b");
+      b1.textContent = formatCards(h.hole_cards[1]);
+      line1.append(b1, ` (${h.hand_ranks[1]})`);
+
+      cards.append(line0, line1);
+      item.append(top, cards);
+      historyList.appendChild(item);
+    }
   }
 
   async function loadHand(idx) {
