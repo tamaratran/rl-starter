@@ -77,7 +77,9 @@ Open an environment folder to see its animated preview and run it independently.
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
 | [Dockyard 3D](worlds/dockyard3d/) | Reverse a tractor-trailer into the receiving bay from the driver's seat using the side mirrors. |
 | [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
-| [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube from two pictures of it. |
+| [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube, or a 21x21x21, from two pictures of it. |
+| [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
+| [Megaminx](worlds/megaminx/) | Solve a twelve-faced Megaminx from four photographs of it. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
 | [Labyrinth](worlds/labyrinth/) | Tilt a wooden board to roll a marble through a maze, past the holes, into the goal. |

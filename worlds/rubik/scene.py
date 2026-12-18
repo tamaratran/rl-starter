@@ -54,9 +54,15 @@ def table(side):
     return _table(side).copy()
 
 
-def shot(stickers, size, turn):
-    """One picture of the cube, 360 by 360 before shrinking."""
-    side = 360 * SS
+def frame(size):
+    """Width and height of the picture: doubled from five layers up to keep stickers legible."""
+    zoom = 1 if size <= 4 else 2
+    return WIDTH * zoom, HEIGHT * zoom
+
+
+def shot(stickers, size, turn, across=360):
+    """One square picture of the cube, `across` pixels wide after shrinking."""
+    side = across * SS
     image = table(side)
     eye = camera(38, 28)
     distance, focal, scale = 9.0, 9.0 * 0.5, 1 / size  # the cube is two units across
@@ -122,15 +128,21 @@ def shot(stickers, size, turn):
                     [project(p) for p in tile],
                     fill=tuple(int(v) for v in np.minimum(255, paint * glow)),
                 )
-    return image.resize((360, 360), Image.Resampling.LANCZOS)
+    return image.resize((across, across), Image.Resampling.LANCZOS)
 
 
 def render(stickers, size):
-    image = Image.new("RGB", (WIDTH, HEIGHT), "#17181a")
+    width, height = frame(size)
+    zoom = width // WIDTH
+    image = Image.new("RGB", (width, height), "#17181a")
     draw = ImageDraw.Draw(image)
     for i, (label, turn) in enumerate(VIEWS):
-        image.paste(shot(stickers, size, turn), (i * 360, 40))
+        image.paste(shot(stickers, size, turn, 360 * zoom), (i * 360 * zoom, 40 * zoom))
         draw.text(
-            (i * 360 + 180, 20), label, anchor="mm", font=sans(15), fill="#f4f3ee"
+            ((i * 360 + 180) * zoom, 20 * zoom),
+            label,
+            anchor="mm",
+            font=sans(15 * zoom),
+            fill="#f4f3ee",
         )
     return image

@@ -15,7 +15,7 @@ from worlds.dockyard3d.film import encode
 from worlds.headless.views import AMBER, INK, chip
 
 from . import Rubik
-from .scene import HEIGHT, WIDTH
+from .scene import frame as bounds
 
 FPS = 5
 
@@ -24,11 +24,14 @@ def pictures(row, name):
     """One labelled picture per turn, then the verdict held for two seconds."""
     env = Rubik(size=row["size"])
     frame, info = env.reset(seed=row["seed"], options={"depth": row["depth"]})
+    width, height = bounds(row["size"])
+    zoom = width // 720
 
     def shot(note, color=INK):
         image = Image.fromarray(frame)
-        chip(image, 12, HEIGHT - 42, name, size=15)
-        chip(image, WIDTH - 12, HEIGHT - 42, note, right=True, color=color, size=15)
+        low, size = height - 42 * zoom, 15 * zoom
+        chip(image, 12 * zoom, low, name, size=size)
+        chip(image, width - 12 * zoom, low, note, right=True, color=color, size=size)
         return image
 
     yield from [shot(f"Mixed by {row['depth']} turns")] * FPS
@@ -48,7 +51,7 @@ def pictures(row, name):
 
 def film(row, name, path):
     stream = (np.asarray(p).tobytes() for p in pictures(row, name))
-    return encode(stream, path, (WIDTH, HEIGHT), FPS)
+    return encode(stream, path, bounds(row["size"]), FPS)
 
 
 def preview(path, seed=0):
