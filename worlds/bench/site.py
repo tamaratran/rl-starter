@@ -123,13 +123,17 @@ def summarize(folder):
         )
     priced = [m for m in models if m["cost"] is not None]
     for model in models:
-        dominators = [
-            other
-            for other in priced
-            if other["score"] >= model["score"]
-            and other["cost"] <= model["cost"]
-            and (other["score"], other["cost"]) != (model["score"], model["cost"])
-        ]
+        dominators = (
+            [
+                other
+                for other in priced
+                if other["score"] >= model["score"]
+                and other["cost"] <= model["cost"]
+                and (other["score"], other["cost"]) != (model["score"], model["cost"])
+            ]
+            if model in priced
+            else []
+        )
         model["frontier"] = model in priced and not dominators
         if dominators:
             best_dom = max(dominators, key=lambda o: (o["score"], -o["cost"]))

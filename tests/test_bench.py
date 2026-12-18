@@ -42,6 +42,7 @@ class BenchTest(unittest.TestCase):
                 ("cheap", 0, 0.001),
                 ("waste", 0, 0.01),
                 ("best", 1, 0.1),
+                ("unpriced", 0, None),
             ):
                 row = {
                     "model": f"chat:{name}",
@@ -53,11 +54,21 @@ class BenchTest(unittest.TestCase):
             models = summarize(Path(folder))
         self.assertEqual(
             {m["model"]: m["frontier"] for m in models},
-            {"chat:best": True, "chat:cheap": True, "chat:waste": False},
+            {
+                "chat:best": True,
+                "chat:cheap": True,
+                "chat:waste": False,
+                "chat:unpriced": False,
+            },
         )
         self.assertEqual(
             {m["model"]: m["dominated_by"] for m in models},
-            {"chat:best": None, "chat:cheap": None, "chat:waste": "cheap"},
+            {
+                "chat:best": None,
+                "chat:cheap": None,
+                "chat:waste": "cheap",
+                "chat:unpriced": None,
+            },
         )
         svg = chart(models)
         self.assertIn("<polyline", svg)
