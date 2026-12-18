@@ -164,6 +164,15 @@ class BenchTest(unittest.TestCase):
             combined = summarize([core, extra], require_all_envs=True)
         self.assertEqual([m["model"] for m in combined], ["openai:gpt-6-astra"])
 
+    def test_a_harness_run_is_kept_apart_from_the_api_run_of_the_same_model(self):
+        from worlds.bench.site import short
+
+        line = "command:python -m worlds.bench.claude_code claude-opus-5-5"
+        self.assertEqual(short(line), "Claude Opus 5.5 via claude_code")
+        self.assertEqual(short("anthropic:claude-opus-5-5"), "Claude Opus 5.5")
+        self.assertEqual(short("command:/x/other.py claude-opus-5-5")[-9:], "via other")
+        self.assertEqual(short("command:python h.py"), "python h.py")
+
 
 if __name__ == "__main__":
     unittest.main()

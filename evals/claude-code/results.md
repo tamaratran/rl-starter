@@ -1,4 +1,4 @@
-| Environment | Variant | Claude Fable 5.2 | Claude Haiku 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 |
+| Environment | Variant | Claude Fable 5.2 via claude_code | Claude Haiku 5.5 via claude_code | Claude Opus 5.5 via claude_code | Claude Sonnet 5.5 via claude_code |
 |---|---|---:|---:|---:|---:|
 | cups | 3cups-6swaps | 100% of 6 | 83% of 6 | 100% of 6 | 50% of 6 |
 | cups | 5cups-12swaps | 100% of 6 | 50% of 6 | 50% of 6 | 17% of 6 |
