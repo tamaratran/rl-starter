@@ -209,3 +209,27 @@ def test_film_refuses_a_score_that_does_not_replay(tmp_path):
     assert film(won, "m", tmp_path / "a.mp4").stat().st_size > 1000
     none = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no move"}
     assert film(none, "m", tmp_path / "b.mp4").exists()
+
+
+def test_a_click_on_a_thing_takes_it_not_the_clutter_beside_it():
+    env = HotelRoom()
+    env.reset(seed=1)
+    laptop = next(i for i in env.items if i["kind"] == "laptop" and i["own"])
+    env.view = VIEWS.index(laptop["view"])
+    left, top, _, _ = bounds(laptop)
+    env.step((TAKE, round(left + 30), round(top + 10)))
+    assert [i for i in env.items if i["packed"]] == [laptop]
+
+
+def test_empty_suitcase_space_puts_nothing_back():
+    env = HotelRoom()
+    env.reset(seed=0)
+    for action in solve(env)[:-1]:
+        env.step(action)
+    packed = sum(bool(i["packed"]) for i in env.items)
+    env.step((TAKE, 62, ROOM + 60))
+    assert sum(bool(i["packed"]) for i in env.items) == packed - 1
+    env.step((TAKE, 62, ROOM + 60))
+    env.step((TAKE, 150, ROOM + 5))
+    env.step((TAKE, WIDTH - 40, ROOM + 60))
+    assert sum(bool(i["packed"]) for i in env.items) == packed - 1

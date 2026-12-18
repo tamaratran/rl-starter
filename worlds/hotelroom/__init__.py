@@ -122,21 +122,31 @@ class HotelRoom(gym.Env):
         """Take the thing under the click, or put a packed thing back in its place."""
         packed = [item for item in self.items if item["packed"]]
         if y >= ROOM:
-            for item in packed:
-                if abs(cell(item["packed"]) - x) <= 30:
-                    item["packed"] = 0
+            near = [i for i in packed if abs(cell(i["packed"]) - x) < 30]
+            if near and ROOM + 26 <= y <= ROOM + 98:
+                min(near, key=lambda i: abs(cell(i["packed"]) - x))["packed"] = 0
             return
-        under = []
-        for item in self.items:
+        thing = self.under(x, y)
+        spots = set(range(1, SPACE + 1)) - {item["packed"] for item in packed}
+        if thing and spots:
+            thing["packed"] = min(spots)
+
+    def under(self, x, y, wall=None):
+        """The thing drawn on top at a point of the wall, else the nearest within 8."""
+        near, on = [], []
+        wall = wall or VIEWS[self.view]
+        here = [i for i in self.items if i["view"] == wall and not i["packed"]]
+        for item in sorted(here, key=lambda i: (KINDS[i["kind"]][2] != "h", i["y"])):
             left, top, right, base = bounds(item)
-            seen = item["view"] == VIEWS[self.view] and not item["packed"]
-            if seen and left - 8 <= x <= right + 8 and top - 8 <= y <= base + 8:
-                under.append(
+            if left <= x <= right and top <= y <= base:
+                on.append(item)
+            if left - 8 <= x <= right + 8 and top - 8 <= y <= base + 8:
+                near.append(
                     (abs((left + right) / 2 - x) + abs((top + base) / 2 - y), item)
                 )
-        spots = set(range(1, SPACE + 1)) - {item["packed"] for item in packed}
-        if under and spots:
-            min(under, key=lambda pair: pair[0])[1]["packed"] = min(spots)
+        if on:
+            return on[-1]
+        return min(near, key=lambda pair: pair[0])[1] if near else None
 
     def step(self, action):
         if self.reason != "packing":
@@ -177,7 +187,18 @@ def solve(env):
         for item in env.items:
             if item["own"] and item["view"] == wall:
                 left, top, right, base = bounds(item)
-                actions.append((2, round((left + right) / 2), round((top + base) / 2)))
+                order = (4, 3, 5, 2, 6, 1, 7)
+                points = (
+                    (
+                        round(left + (right - left) * i / 8),
+                        round(top + (base - top) * j / 8),
+                    )
+                    for j in order
+                    for i in order
+                )
+                actions.append(
+                    (2, *next(p for p in points if env.under(*p, wall) is item))
+                )
         actions.append((1, 0, 0))
     return [*actions[:-1], (3, 0, 0)]
 
