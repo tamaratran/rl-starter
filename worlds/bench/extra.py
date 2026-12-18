@@ -9,6 +9,7 @@ carries the earlier hands and their reveals.
 
 import argparse
 import json
+import math
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -26,6 +27,7 @@ from truckpark.train import LIMIT
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.keysound import KEYS, spectrogram
+from worlds.labyrinth import LONG, SHORT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.store import MOVES as STORE_MOVES
@@ -261,6 +263,68 @@ def hotelroom(model, cache, seed):
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
 
+TILTS = 40
+BOARD_GOAL = (
+    "You are playing a wooden marble labyrinth. The picture shows the board from your seat: "
+    "the steel marble, the walls, the black holes, and the goal, which is the hole with the "
+    "green ring. You tilt the board and the marble rolls downhill. Each command holds one "
+    "tilt for some seconds: tilt_right from -1 (left side down, marble rolls left) to 1 "
+    "(right side down, marble rolls right), tilt_toward from -1 (far side down, marble "
+    "rolls away from you, up the picture) to 1 (near side down, marble rolls toward you, "
+    f"down the picture), and seconds from {SHORT} to {LONG}. The marble keeps its speed "
+    "between commands and bounces a little off walls. You win when the marble drops into "
+    "the goal; you lose if it drops into a black hole."
+)
+BOARD_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "tilt_right": {"type": "number"},
+        "tilt_toward": {"type": "number"},
+        "seconds": {"type": "number"},
+    },
+    "required": ["tilt_right", "tilt_toward", "seconds"],
+    "additionalProperties": False,
+}
+
+
+def labyrinth(model, cache, seed):
+    """Tilt from pictures alone: one command per call, each answered by the next picture."""
+    env = gym.make("Whim/Labyrinth-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        if len(sent) == TILTS:
+            reason = "ran out of commands"
+            break
+        prompt = (
+            f"{BOARD_GOAL}\nCommand {len(sent) + 1} of at most {TILTS}, with "
+            f"{info['seconds_left']} seconds left on the clock. Your commands so far, in "
+            f"order, as [tilt_right, tilt_toward, seconds]: {json.dumps(sent)}. Call "
+            "submit_plan with the next command."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), BOARD_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        plan = reply["proposal"]
+        parts = [plan.get(k) for k in ("tilt_right", "tilt_toward", "seconds")]
+        if not all(
+            isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(n)
+            for n in parts
+        ):
+            reason = "sent no command"
+            break
+        action = [
+            round(min(max(float(parts[0]), -1), 1), 3),
+            round(min(max(float(parts[1]), -1), 1), 3),
+            round(min(max(float(parts[2]), SHORT), LONG), 3),
+        ]
+        sent.append(action)
+        frame, _, done, _, info = env.step(action)
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
 STORE_GOAL = (
     "You are shopping on a web store. {brief} The picture is the page you are on now. "
     'Clicks: "open 1" to "open 6" open a listing on the results page, counted left to '
@@ -487,6 +551,8 @@ def jobs(take):
         yield "store", "24 listings", seed, partial(store, seed=seed)
     for seed in range(6):
         yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
+    for seed in range(6):
+        yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
     for size, depth in CUBES:
         for seed in range(3):
             yield (
