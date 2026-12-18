@@ -192,7 +192,8 @@ def perform(rng, page, pace, fps):
         at += 0.4 + float(rng.exponential(6.0))
     blinks = [(start, float(rng.uniform(0.14, 0.32))) for start in blinks]
     for time in np.arange(0, done, 1 / fps) + float(rng.uniform(0, 1 / fps)):
-        spot = next((s[2:] for s in spell if s[0] - 0.02 <= time < s[1]), None)
+        # A move between two words is over within a frame: the camera catches where it lands.
+        spot = next((s[2:] for s in spell if s[0] - 0.1 <= time < s[1]), None)
         shut = 0.0
         for start, long in blinks:
             phase = (time - start) / long

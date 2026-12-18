@@ -24,7 +24,7 @@ video, info = env.reset(
 
 `gym.make("Whim/EyeRead-v0", pages=10, lines=16, pace=0.2, zoom=1.6)` changes the number of candidate pages (2 to 12), the lines on a page (8 to 16), the seconds per fixation (0.18 to 0.4) and how close the camera is, in pixels per millimetre (1.2 to 2.4). `worlds.eyeread.VARIANTS` names the three settings the benchmark uses. `env.render()` after the answer shows the named page beside the page read, with the fixations drawn on it. `worlds.eyeread.replay(seed, candidate)` grades a saved answer on a fresh reading. A reset renders the whole clip and takes about ten seconds.
 
-`worlds.eyeread.solver.follow(video, pages)` is a reference watcher that uses the pictures alone. It finds the irises as two dark discs, places the head by the eyebrows, and takes how far the irises sit to one side in each frame. It reads each candidate's line ends from its picture, counts the sweeps back to the left, and names the page whose lines fit the path best. Across seeds 0 to 39 it names 35 of 40 pages among four, 30 of 40 among six and 31 of 40 among ten; the rest are pages too alike for one reading to separate.
+`worlds.eyeread.solver.follow(video, pages)` is a reference watcher that uses the pictures alone. It finds the irises as two dark discs, places the head by the eyebrows, and takes how far the irises sit to one side in each frame. It reads each candidate's line ends from its picture, counts the sweeps back to the left, and names the page whose lines fit the path best. Across seeds 0 to 39 it names 35 of 40 pages among four, 32 of 40 among six and 33 of 40 among ten; the rest are pages too alike for one reading to separate.
 
 Film a model's saved readings, or redraw the preview:
 
