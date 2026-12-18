@@ -43,7 +43,9 @@ def pictures(row, name):
         raise ValueError(
             f"The shop regraded as {info['success']}, saved as {row['score']}"
         )
-    verdict = f"Joined lane {info['joined']}: {row['reason']}"
+    verdict = row["reason"].capitalize()
+    if info["joined"]:
+        verdict = f"Joined lane {info['joined']}: {row['reason']}"
     end = shot(env.at, verdict, "#a7dbb5" if info["success"] else AMBER)
     yield from [end] * (FPS * 2)
 

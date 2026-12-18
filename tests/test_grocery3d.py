@@ -57,7 +57,7 @@ def test_reference_shopper_wins_and_replays(seed):
     actions = solve(env)
     frame, info = replay(seed, actions)
     assert info["success"] and info["reason"] == "fastest lane"
-    again, same = replay(seed, actions)
+    again, same = replay(seed, [Grocery3D.MOVES[a] for a in actions])
     assert same == info and np.array_equal(frame, again)
 
 
@@ -156,3 +156,15 @@ def test_film_refuses_a_score_that_does_not_replay(tmp_path):
     assert not (tmp_path / "a.mp4").exists()
     path = film(row | {"score": 1.0, "reason": "fastest lane"}, "m", tmp_path / "a.mp4")
     assert path.stat().st_size > 1000
+
+
+def test_film_of_a_shop_with_no_command_names_no_lane(tmp_path, monkeypatch):
+    import worlds.grocery3d.film as module
+
+    notes = []
+    monkeypatch.setattr(
+        module, "chip", lambda image, x, y, note, **_: notes.append(note)
+    )
+    row = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no command"}
+    assert film(row, "Test", tmp_path / "shop.mp4").exists()
+    assert notes[-1] == "Sent no command"
