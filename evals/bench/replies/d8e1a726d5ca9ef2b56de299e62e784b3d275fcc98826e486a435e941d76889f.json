@@ -1,0 +1,1 @@
+{"request_hash": "d8e1a726d5ca9ef2b56de299e62e784b3d275fcc98826e486a435e941d76889f", "model": "openai:gpt-6-astra", "proposal": {"program": "def solve(rows):\n    return [list(column) for column in zip(*rows)]\n"}, "input_tokens": 637, "output_tokens": 38, "cost": 0.00827, "seconds": 1.51}
