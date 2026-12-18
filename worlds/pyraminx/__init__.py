@@ -35,18 +35,21 @@ class Pyraminx(gym.Env):
         depth = (options or {}).get("depth", DEFAULT_DEPTH)
         if type(depth) is not int or not 1 <= depth <= MAX_DEPTH:
             raise ValueError(f"Use a scramble depth from 1 to {MAX_DEPTH}")
-        self.stickers = HOME.copy()
-        last = None
-        for i in range(depth):
-            # Start with a full layer. Exclude consecutive twists about the same axis.
-            choices = [
-                a
-                for a, move in enumerate(MOVES)
-                if move[0].upper() != last and (i > 0 or move[0].isupper())
-            ]
-            action = self.np_random.choice(choices)
-            self.stickers = self.stickers[TURNS[action]]
-            last = MOVES[action][0].upper()
+        while True:
+            self.stickers = HOME.copy()
+            last = None
+            for i in range(depth):
+                # Start with a full layer. Exclude consecutive twists about the same axis.
+                choices = [
+                    a
+                    for a, move in enumerate(MOVES)
+                    if move[0].upper() != last and (i > 0 or move[0].isupper())
+                ]
+                action = self.np_random.choice(choices)
+                self.stickers = self.stickers[TURNS[action]]
+                last = MOVES[action][0].upper()
+            if not np.all(self.stickers.reshape(4, 9) == self.stickers[::9, None]):
+                break
         self.turns = 0
         self.done = False
         return self.render(), self.info()

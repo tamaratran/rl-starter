@@ -28,14 +28,19 @@ class PocketCube(gym.Env):
         depth = (options or {}).get("depth", DEFAULT_DEPTH)
         if type(depth) is not int or not 1 <= depth <= MAX_DEPTH:
             raise ValueError(f"Use a scramble depth from 1 to {MAX_DEPTH}.")
-        self.stickers = HOME.copy()
-        last = None
-        for _ in range(depth):
-            move = int(
-                self.np_random.choice([i for i in range(len(MOVES)) if i // 2 != last])
-            )
-            self.stickers = self.stickers[TURNS[move]]
-            last = move // 2
+        while True:
+            self.stickers = HOME.copy()
+            last = None
+            for _ in range(depth):
+                move = int(
+                    self.np_random.choice(
+                        [i for i in range(len(MOVES)) if i // 2 != last]
+                    )
+                )
+                self.stickers = self.stickers[TURNS[move]]
+                last = move // 2
+            if not np.array_equal(self.stickers, HOME):
+                break
         self.turns = 0
         self.done = False
         return self.render(), self.info()

@@ -33,6 +33,8 @@ def test_deeper_scrambles_supported():
     env = Pyraminx()
     frame, info = env.reset(seed=7)
     assert frame.shape == env.observation_space.shape and info["score"] == 0
+    _, info_cancel = env.reset(seed=2647)
+    assert info_cancel["score"] == 0
     env.reset(seed=7, options={"depth": 8})
     with pytest.raises(ValueError):
         env.reset(seed=7, options={"depth": 9})
