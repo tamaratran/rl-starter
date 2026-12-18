@@ -40,9 +40,8 @@ def collect(folder):
             trace = {k: row[k] for k in keep} | {"policy": short(row["model"])}
             jobs.append((folder / "replays" / name, trace, row["score"]))
             cell = f"[{'won' if row['score'] else 'lost'}]({name})"
-            table.setdefault((row["environment"], row["variant"]), {})[
-                short(row["model"])
-            ] = cell
+            column = short(row["model"]), path.stem
+            table.setdefault((row["environment"], row["variant"]), {})[column] = cell
     return jobs, table
 
 
@@ -56,7 +55,7 @@ def index(table):
             "the first seed. Rebuild them with `python -m worlds.bench.replays`."
         ),
         "",
-        "| Environment | Variant | " + " | ".join(models) + " |",
+        "| Environment | Variant | " + " | ".join(name for name, _ in models) + " |",
         "|---|---|" + "---|" * len(models),
     ]
     for (name, variant), cells in table.items():
