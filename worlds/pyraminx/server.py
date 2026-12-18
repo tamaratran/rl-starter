@@ -1,7 +1,7 @@
 """Stateless browser player; replay the seed and turns on each request."""
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from truckpark.tool import image_url
 from worlds.player_styles import router as player_styles
 
-from . import LIMIT, replay
+from . import LIMIT, MAX_DEPTH, replay
 from .geometry import MOVES, Move
 from .movie import solid
 from .scene import read_stickers
@@ -22,7 +22,7 @@ app = FastAPI(title="Pyraminx")
 
 class Attempt(BaseModel):
     seed: Annotated[int, Field(strict=True, ge=0, lt=2**32)]
-    depth: Literal[1, 2, 3] = 3
+    depth: Annotated[int, Field(strict=True, ge=1, le=MAX_DEPTH)] = 3
     moves: list[Move] = Field(default_factory=list, max_length=LIMIT)
 
 
@@ -44,7 +44,7 @@ def board(attempt: Attempt):
 @app.get("/policy")
 def policy(
     seed: Annotated[int, Field(ge=0, lt=2**32)],
-    depth: Annotated[int, Field(ge=1, le=3)] = 3,
+    depth: Annotated[int, Field(ge=1, le=MAX_DEPTH)] = 3,
 ):
     actions, _ = episode(checkpoint(), seed, depth, np.random.default_rng(seed))
     return {"moves": [MOVES[i] for i in actions]}

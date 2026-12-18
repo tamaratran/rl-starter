@@ -9,7 +9,9 @@ from gymnasium import spaces
 from .geometry import HOME, MOVES, TURNS
 from .scene import HEIGHT, WIDTH, render
 
-LIMIT = 10
+LIMIT = 16
+MAX_DEPTH = 8
+DEFAULT_DEPTH = 5
 
 
 class PocketCube(gym.Env):
@@ -23,9 +25,9 @@ class PocketCube(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        depth = (options or {}).get("depth", 3)
-        if depth not in (1, 2, 3):
-            raise ValueError("Use a scramble depth of 1, 2 or 3.")
+        depth = (options or {}).get("depth", DEFAULT_DEPTH)
+        if type(depth) is not int or not 1 <= depth <= MAX_DEPTH:
+            raise ValueError(f"Use a scramble depth from 1 to {MAX_DEPTH}.")
         self.stickers = HOME.copy()
         last = None
         for _ in range(depth):
