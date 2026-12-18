@@ -18,7 +18,7 @@ video, info = env.reset(seed=1)  # (51, 300, 480, 3) uint8 frames at 10 per seco
 *_, verdict = env.step(place)  # {"success", "reason", "picked", "place"}
 ```
 
-`gym.make("Whim/Cups-v0", cups=3, swaps=6, pace=4)` changes the number of cups (2 to 5), the number of swaps, and the frames each slide takes (1 to 6; fewer is faster). `env.render()` after the answer shows the picked cup lifted, with the ball where it really is. `worlds.cups.replay(seed, place)` grades a saved answer on a fresh table.
+`gym.make("Whim/Cups-v0", cups=3, swaps=6, pace=4)` changes the number of cups (2 to 5), the number of swaps, and the frames each slide takes (1 to 6; fewer is faster). `env.render()` after the answer shows the picked cup lifted, and the ball's cup too if that is another one. `worlds.cups.replay(seed, place)` grades a saved answer on a fresh table.
 
 Film a model's saved tricks, or redraw the preview:
 

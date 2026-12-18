@@ -55,6 +55,7 @@ def test_right_place_wins_and_wrong_place_loses():
     env, _, _ = table(2)
     *_, verdict = env.step((env.place + 1) % env.cups)
     assert not verdict["success"] and verdict["reason"] == "lifted an empty cup"
+    assert yellow(env.render()) > 100
     assert verdict == replay(2, verdict["picked"])
 
 
@@ -96,3 +97,14 @@ def test_film_refuses_a_row_whose_score_disagrees():
     assert len(list(pictures(row, "x"))) > 40
     assert trick("3cups-6swaps") == {"cups": 3, "swaps": 6, "pace": 4}
     assert trick("5cups-30swaps")["pace"] == 2
+
+
+def test_a_decimal_answer_is_no_answer_in_the_benchmark(tmp_path, monkeypatch):
+    from worlds.bench import extra
+
+    reply = {"proposal": {"place": 1.0}}
+    monkeypatch.setattr(extra, "ask", lambda *a, **k: reply)
+    score, reason, _, saved = extra.cups(
+        "x:y", tmp_path, {"cups": 3, "swaps": 2, "pace": 2}, 0
+    )
+    assert (score, reason, saved) == (0.0, "named no place", {})

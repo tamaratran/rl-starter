@@ -100,7 +100,7 @@ def hand(draw, x, y, scale, side):
         )
 
 
-def table(spots, held=(), ball=None, lifted=None):
+def table(spots, held=(), ball=None, lifted=()):
     """One frame. `spots` are (x, depth) per cup, `held` maps a cup to the side of its hand."""
     image = Image.new("RGB", (WIDTH * FINE, HEIGHT * FINE), WALL)
     draw = ImageDraw.Draw(image)
@@ -115,12 +115,12 @@ def table(spots, held=(), ball=None, lifted=None):
     order = sorted(range(len(spots)), key=lambda c: spots[c][1])
     for c in order:
         x, depth = spots[c]
-        rise = 78 if c == lifted else 0
+        rise = 78 if c in lifted else 0
         cup(draw, x * FINE, (ROW + depth - rise) * FINE, size(depth) * FINE)
     for c in order:
         if c in held:
             x, depth = spots[c]
-            rise = 78 if c == lifted else 0
+            rise = 78 if c in lifted else 0
             hand(
                 draw, x * FINE, (ROW + depth - rise) * FINE, size(depth) * FINE, held[c]
             )
@@ -133,7 +133,7 @@ def shoot(order, beats, pace, target):
     xs = places(len(order))
     order = list(order)
     still = [(xs[order.index(c)], 0) for c in range(len(order))]
-    shown = table(still, {target: 1}, xs[order.index(target)], target)
+    shown = table(still, {target: 1}, xs[order.index(target)], {target})
     frames = [shown] * SHOWN + [table(still, {target: 1}), table(still)]
     for a, b, front in beats:
         for tick in range(pace):
@@ -206,12 +206,13 @@ class Cups(gym.Env):
         return self.video, float(success), True, False, dict(self.verdict)
 
     def render(self):
-        """The last frame; once a place is named, that cup is lifted and the ball is shown."""
+        """The last frame; once a place is named, that cup and the ball's cup are lifted."""
         if not self.verdict:
             return self.video[-1]
         xs = places(self.cups)
-        picked = self.verdict["picked"]
-        return table([(x, 0) for x in xs], {picked: 1}, xs[self.place], picked)
+        picked, right = self.verdict["picked"], self.place
+        held = {picked: 1, right: 1}
+        return table([(x, 0) for x in xs], held, xs[right], set(held))
 
 
 def replay(seed, place, **table):
