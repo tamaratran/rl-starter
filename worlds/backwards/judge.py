@@ -7,8 +7,15 @@ import sys
 import tempfile
 
 HARNESS = """
-import json, os, sys
+import json, os, resource, sys, threading, time
 report, sys.stdout = sys.stdout, open(os.devnull, "w")
+if sys.platform == "darwin":
+    def _watch_rss():
+        while True:
+            if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > (512 << 20):
+                os._exit(137)
+            time.sleep(0.01)
+    threading.Thread(target=_watch_rss, daemon=True).start()
 def kind(value):
     if isinstance(value, (list, tuple)):
         return [type(value).__name__, [kind(v) for v in value]]
