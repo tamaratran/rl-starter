@@ -61,6 +61,23 @@ def test_concert_contract_and_contact():
         env.step(0)
 
 
+def test_concert_crowd_shifts_deterministically_and_clusters_near_stage():
+    env1, env2 = Concert(), Concert()
+    env1.reset(seed=42)
+    env2.reset(seed=42)
+    initial = set(env1.crowd)
+    env1.step(MOVES.index(("up", "walk")))
+    env2.step(MOVES.index(("up", "walk")))
+    assert env1.crowd == env2.crowd
+    assert env1.crowd != initial
+    front, back = 0, 0
+    for seed in range(40):
+        env1.reset(seed=seed)
+        front += sum(1 for _, r in env1.crowd if r < 4)
+        back += sum(1 for _, r in env1.crowd if r >= 6)
+    assert front > back
+
+
 def test_deadline_at_and_after_arrival():
     env = Concert()
     for seconds, reason in [(1, "out of time"), (2, "met friend")]:
