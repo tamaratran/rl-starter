@@ -777,17 +777,29 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 """
 
 
+EXTRA_NAMES = {
+    "concert3d": "Concert 3D",
+    "dockyard3d": "Dockyard 3D",
+    "keysound": "Keysound",
+    "maze": "Maze",
+    "poker": "Poker",
+    "shuffle": "Shuffle",
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=ROOT / "evals/bench")
     args = parser.parse_args()
     models = summarize(args.results)
     svg = chart(models, title="Whimsical RL")
+    core_n = len(models[0]["environments"]) if models else len(WORLDS)
+    core_attempts = models[0]["attempts"] if models else 0
     suites = [
         (
             "core",
-            "Core 10",
-            "Ten one-image worlds (78 attempts per model). Hover any model for details.",
+            f"Core {core_n}",
+            f"{core_n} one-image worlds ({core_attempts} attempts per model). Hover any model for details.",
             svg,
         )
     ]
@@ -797,25 +809,34 @@ def main():
     ):
         extra_models = summarize(extra_dir, require_all_envs=True)
         all_models = summarize([args.results, extra_dir], require_all_envs=True)
-        extra_svg = chart(extra_models, title="Whimsical RL · Extra 5")
-        all_svg = chart(all_models, title="Whimsical RL · All 15")
-        (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
-        suites.extend(
-            [
-                (
-                    "extra",
-                    "Extra 5",
-                    "Five multi-turn or non-single-image worlds: Dockyard 3D, Maze, Shuffle, Keysound, Poker (47 attempts per model).",
-                    extra_svg,
-                ),
-                (
-                    "all",
-                    "All 15",
-                    "All 15 environments combined (125 attempts per model), macro-averaged equally across worlds.",
-                    all_svg,
-                ),
-            ]
-        )
+        if extra_models and all_models:
+            extra_envs = sorted(extra_models[0]["environments"])
+            extra_n = len(extra_envs)
+            extra_attempts = extra_models[0]["attempts"]
+            extra_names = ", ".join(
+                EXTRA_NAMES.get(env, env.title()) for env in extra_envs
+            )
+            all_n = len(all_models[0]["environments"])
+            all_attempts = all_models[0]["attempts"]
+            extra_svg = chart(extra_models, title=f"Whimsical RL · Extra {extra_n}")
+            all_svg = chart(all_models, title=f"Whimsical RL · All {all_n}")
+            (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
+            suites.extend(
+                [
+                    (
+                        "extra",
+                        f"Extra {extra_n}",
+                        f"{extra_n} multi-turn or non-single-image worlds: {extra_names} ({extra_attempts} attempts per model).",
+                        extra_svg,
+                    ),
+                    (
+                        "all",
+                        f"All {all_n}",
+                        f"All {all_n} environments combined ({all_attempts} attempts per model), macro-averaged equally across worlds.",
+                        all_svg,
+                    ),
+                ]
+            )
     (args.results / "results.json").write_text(json.dumps(models, indent=1) + "\n")
     (args.results / "pareto.svg").write_text(svg + "\n")
     (args.results / "results.md").write_text(table(models) + "\n")
