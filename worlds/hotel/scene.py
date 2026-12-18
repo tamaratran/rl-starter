@@ -11,10 +11,26 @@ WIDTH, HEIGHT = 900, 460
 ITEMS = {
     "Wrapped soap": "Guest gift",
     "Hotel postcard": "Guest gift",
+    "Paper slippers": "Guest gift",
+    "Mini sewing kit": "Guest gift",
     "Spring water": "Pantry",
     "Salted almonds": "Pantry",
+    "Artisan chocolate": "Pantry",
     "Bath towel": "Room property",
     "Hair dryer": "Room property",
+    "Waffle bathrobe": "Room property",
+}
+ITEM_LOCATIONS = {
+    "Wrapped soap": "Bathroom vanity · sealed single-use",
+    "Hotel postcard": "Writing desk · stamped stationery",
+    "Paper slippers": "Closet shelf · disposable pair",
+    "Mini sewing kit": "Bathroom drawer · single-use pouch",
+    "Spring water": "Minibar shelf · sealed glass bottle",
+    "Salted almonds": "Minibar shelf · sealed snack pouch",
+    "Artisan chocolate": "Minibar tray · foil-wrapped bar",
+    "Bath towel": "Bathroom rack · woven cotton linen",
+    "Hair dryer": "Bathroom vanity · corded appliance",
+    "Waffle bathrobe": "Closet hook · laundered heavy cotton",
 }
 TAG_COLORS = {
     "Guest gift": (54, 113, 93),
@@ -25,6 +41,7 @@ RATE_COLORS = {"standard": (109, 87, 73), "pantry-included": (47, 103, 113)}
 INK = "#283a32"
 PAPER = "#fbf5e8"
 GOLD = "#b69056"
+MUTED = "#6a6e66"
 
 
 def font(size, serif=False):
@@ -56,6 +73,23 @@ def illustration(item):
         d.rectangle((213, 47, 235, 74), fill="#a65c48")
         for y in (92, 102, 112):
             d.line((182, y, 231, y), fill=GOLD, width=2)
+    elif item == "Paper slippers":
+        for x0 in (74, 164):
+            d.rounded_rectangle(
+                (x0, 38, x0 + 62, 140), 26, fill="#f7f2e4", outline=INK, width=2
+            )
+            d.arc((x0 + 4, 52, x0 + 58, 102), 180, 360, fill="#c4b89d", width=3)
+            d.rounded_rectangle(
+                (x0 + 6, 62, x0 + 56, 94), 10, fill="#e7dec8", outline=INK, width=2
+            )
+    elif item == "Mini sewing kit":
+        d.rounded_rectangle(
+            (84, 50, 218, 138), 10, fill="#f3ebd8", outline=INK, width=2
+        )
+        for idx, col in enumerate(("#a64b4b", "#456b8a", "#3d4c41", "#d4a653")):
+            x = 100 + idx * 27
+            d.rectangle((x, 66, x + 16, 122), fill=col, outline=INK, width=1)
+        d.line((96, 58, 206, 58), fill=GOLD, width=2)
     elif item == "Spring water":
         d.rounded_rectangle(
             (119, 48, 183, 143), 15, fill="#a8ccce", outline=INK, width=3
@@ -74,6 +108,11 @@ def illustration(item):
         d.rectangle((96, 37, 206, 45), fill="#dab483")
         d.ellipse((112, 62, 193, 120), fill="#f1dcb4")
         d.text((152, 91), "ALMONDS", anchor="mm", font=font(13), fill=INK)
+    elif item == "Artisan chocolate":
+        d.rounded_rectangle((62, 56, 240, 134), 8, fill="#5a3629", outline=INK, width=3)
+        d.rectangle((65, 59, 108, 131), fill="#d7b675")
+        d.rectangle((116, 66, 228, 124), fill="#7b4a36", outline="#d7b675", width=2)
+        d.text((172, 95), "CACAO 72%", anchor="mm", font=font(14, True), fill=PAPER)
     elif item == "Bath towel":
         for x, y in ((62, 104), (72, 82), (67, 60)):
             d.rounded_rectangle(
@@ -95,6 +134,26 @@ def illustration(item):
             width=3,
         )
         d.arc((92, 110, 134, 155), 0, 155, fill=INK, width=3)
+    elif item == "Waffle bathrobe":
+        d.polygon(
+            [
+                (118, 30),
+                (184, 30),
+                (224, 62),
+                (206, 92),
+                (186, 78),
+                (194, 144),
+                (108, 144),
+                (116, 78),
+                (96, 92),
+                (78, 62),
+            ],
+            fill="#f7f2e4",
+            outline=INK,
+            width=2,
+        )
+        d.line((151, 32, 151, 144), fill="#b9ae95", width=2)
+        d.rectangle((112, 92, 190, 102), fill="#d7ccb3", outline=INK, width=1)
     else:  # The suitcase at checkout.
         d.rounded_rectangle((120, 40, 179, 72), 9, outline=INK, width=6)
         d.rounded_rectangle(
@@ -118,47 +177,54 @@ def render_room(rate, order, choices):
     d.text(
         (22, 264),
         item if not done else "Suitcase closed",
-        font=font(28, True),
+        font=font(26, True),
         fill=INK,
     )
     if not done:
-        tag = ITEMS[item]
-        d.rounded_rectangle((22, 311, 175, 340), 4, fill=TAG_COLORS[tag])
-        d.text((98, 325), tag, anchor="mm", font=font(16), fill="white")
+        # Show neutral room context rather than leaking the item's billing category.
+        d.text((22, 304), ITEM_LOCATIONS[item], font=font(14), fill=MUTED)
     d.line((350, 77, 350, 344), fill="#c7bdab")
     d.text((377, 74), "Departure card", font=font(28, True), fill=INK)
     rate_label = "Standard stay" if rate == "standard" else "Pantry included"
     d.rounded_rectangle((378, 119, 550, 148), 4, fill=RATE_COLORS[rate])
     d.text((464, 133), rate_label, anchor="mm", font=font(16), fill="white")
     rules = (
-        ("Guest gift", "Yours to take home."),
+        ("Guest gift", "Disposable amenities & stationery — free."),
         (
             "Pantry",
-            "Charged if taken." if rate == "standard" else "Yours to take home.",
+            "Minibar food/drinks — charged if taken."
+            if rate == "standard"
+            else "Minibar food/drinks — included free.",
         ),
-        ("Room property", "Leave in the room."),
+        ("Room property", "Linens, robes & appliances — leave in room."),
     )
     for row, (tag, rule) in enumerate(rules):
         y = 179 + row * 47
         d.ellipse((378, y + 5, 390, y + 17), fill=TAG_COLORS[tag])
-        d.text((401, y), tag, font=font(17), fill=INK)
-        d.text((565, y), rule, font=font(17), fill=INK)
+        d.text((401, y), tag, font=font(16, True), fill=INK)
+        d.text((532, y + 1), rule, font=font(14), fill=INK)
     d.text(
         (378, 318),
         "Pack everything you can take home for free.",
-        font=font(17, True),
-        fill=INK,
-    )
-    d.line((22, 359, 878, 359), fill=GOLD)
-    d.text(
-        (22, 368),
-        f"Packing record   {count} / {len(order)}",
         font=font(16, True),
         fill=INK,
     )
+    d.line((22, 352, 878, 352), fill=GOLD)
+    d.text(
+        (22, 358),
+        f"Packing record   {count} / {len(order)}",
+        font=font(14, True),
+        fill=INK,
+    )
+    cols = 5
+    col_w = 172
     for i, name in enumerate(order):
-        x = 22 + 144 * i
-        d.text((x, 400), name, font=font(15), fill=INK)
-        status = ("Packed" if choices[i] else "Left in room") if i < count else "—"
-        d.text((x, 424), status, font=font(14), fill="#49705b" if i < count else GOLD)
+        r, c = divmod(i, cols)
+        x = 22 + col_w * c
+        y = 382 + r * 38
+        d.text((x, y), name, font=font(13), fill=INK)
+        status = ("Packed" if choices[i] else "Left") if i < count else "—"
+        d.text(
+            (x, y + 16), status, font=font(12), fill="#49705b" if i < count else GOLD
+        )
     return np.asarray(image)

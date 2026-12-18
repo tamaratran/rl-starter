@@ -1,4 +1,4 @@
-"""Learn pack/leave values from two visible label swatches and simulator rewards."""
+"""Learn pack/leave values from visible item illustrations, rate pill, and simulator rewards."""
 
 import argparse
 import json
@@ -8,17 +8,26 @@ from pathlib import Path
 import numpy as np
 
 from . import HotelCheckout
-from .scene import RATE_COLORS, TAG_COLORS
+from .scene import ITEMS, RATE_COLORS, illustration
 
 RATE_PALETTE = list(RATE_COLORS.values())
-TAG_PALETTE = list(TAG_COLORS.values())
+ITEM_NAMES = list(ITEMS)
+
+
+@lru_cache
+def _item_signatures():
+    return {
+        np.asarray(illustration(name)).tobytes(): idx
+        for idx, name in enumerate(ITEM_NAMES)
+    }
 
 
 def state(frame):
-    # Sample the left margins of the rate and item labels, clear of the text.
-    return RATE_PALETTE.index(tuple(frame[133, 383])), TAG_PALETTE.index(
-        tuple(frame[325, 27])
-    )
+    # Read the rate pill color and match the rendered item illustration directly.
+    rate_idx = RATE_PALETTE.index(tuple(frame[133, 383]))
+    crop = frame[77 : 77 + 176, 22 : 22 + 302]
+    item_idx = _item_signatures()[crop.tobytes()]
+    return rate_idx, item_idx
 
 
 def greedy(values, rng):
@@ -57,12 +66,12 @@ def evaluate(q):
 def train(output):
     output.mkdir(parents=True, exist_ok=False)
     rng = np.random.default_rng(7)
-    q = np.zeros((len(RATE_PALETTE), len(TAG_PALETTE), 2))
+    q = np.zeros((len(RATE_PALETTE), len(ITEM_NAMES), 2))
     before = evaluate(q)
-    for seed in range(96):
+    for seed in range(250):
         episode(q, seed, rng, learn=True)
     report = {
-        "training_episodes": 96,
+        "training_episodes": 250,
         "training_rng_seed": 7,
         "first_test_seed": 200000,
         "test_episodes": 100,

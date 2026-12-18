@@ -79,39 +79,51 @@ def marble(obs):
 
 
 def shop(obs):
-    views = panels()
-    for i, view in enumerate(views):
-        cx, cy = view.width // 2, 226
-        d = ImageDraw.Draw(view)
-        color = ("#bcaf9a", "#a2b5b1")[i]
-        d.ellipse((cx - 79, cy + 55, cx + 88, cy + 68), fill="#1e1f21")
-        d.arc((cx + 15, cy - 53, cx + 92, cy + 22), 225, 105, fill=color, width=10)
-        d.polygon(
-            [
-                (cx - 46, cy - 18),
-                (cx - 97, cy - 55),
-                (cx - 84, cy - 13),
-                (cx - 45, cy + 20),
-            ],
-            fill=color,
-        )
-        d.rounded_rectangle((cx - 57, cy - 42, cx + 61, cy + 62), 18, fill=color)
-        d.rounded_rectangle((cx - 48, cy - 52, cx + 49, cy - 43), 4, fill="#d4c8b7")
-        d.rounded_rectangle((cx - 9, cy - 64, cx + 10, cy - 53), 4, fill="#706c66")
-        center(view, f"Offer {i + 1}", cx, 127)
-        center(view, f"${obs['prices'][i]}", cx, 344, 40)
-        center(view, f"{obs['days'][i]} days to deliver", cx, 391, 21)
-        states = [
-            label
-            for field, label in (
-                ("selected", "Selected"),
-                ("quote", "Quoted"),
-                ("order", "Ordered"),
+    left, right = panels()
+    n = len(obs["prices"])
+    for panel, indices in ((left, range(min(3, n))), (right, range(3, n))):
+        d = ImageDraw.Draw(panel)
+        rows = list(indices)
+        for idx_pos, i in enumerate(rows):
+            y = 104 + idx_pos * 124
+            in_stock = bool(obs["in_stock"][i]) if "in_stock" in obs else True
+            ship = int(obs["shipping"][i]) if "shipping" in obs else 0
+            selected = obs["selected"] == i
+            border = AMBER if selected else ("#6c7370" if in_stock else "#5a3d3d")
+            d.rounded_rectangle(
+                (26, y - 46, panel.width - 26, y + 54),
+                12,
+                fill="#292c2e" if in_stock else "#2b2324",
+                outline=border,
+                width=3 if selected else 1,
             )
-            if obs[field] == i
-        ]
-        center(view, "  ·  ".join(states), cx, 434, 19, AMBER)
-    return join(*views)
+            center(panel, f"Offer {i + 1}", 95, y - 22, 20)
+            center(panel, f"${obs['prices'][i]}", 95, y + 16, 30)
+            ship_text = f"+${ship} shipping" if ship else "Free shipping"
+            center(panel, ship_text, 255, y - 22, 18, "#d4c8b7")
+            stock_text = (
+                f"{obs['days'][i]} days · In stock" if in_stock else "OUT OF STOCK"
+            )
+            center(
+                panel,
+                stock_text,
+                255,
+                y + 6,
+                17,
+                "#a9c7b5" if in_stock else "#e27d72",
+            )
+            states = [
+                label
+                for field, label in (
+                    ("selected", "Selected"),
+                    ("quote", "Quoted"),
+                    ("order", "Ordered"),
+                )
+                if obs[field] == i
+            ]
+            if states:
+                center(panel, "  ·  ".join(states), 255, y + 34, 16, AMBER)
+    return join(left, right)
 
 
 def grocery(env):
@@ -138,7 +150,14 @@ def grocery(env):
             d.polygon(
                 [(177, y - 3), (204, y - 3), (201, y + 12), (180, y + 12)], fill=AMBER
             )
-        center(floor, "Closed" if not lane.open else f"{lane.wait} min", 350, y, 18)
+        if not lane.open:
+            status = "Closed"
+        elif env.joined is None:
+            status = f"{len(lane.queue)} in line"
+        else:
+            mins, secs = divmod(int(lane.wait), 60)
+            status = f"{mins}m {secs:02d}s" if mins else f"{secs}s"
+        center(floor, status, 350, y, 18)
         ds = ImageDraw.Draw(signs)
         ds.text((24, y - 20), f"{i}   {lane.name}", font=font(22, True), fill=INK)
         rule = f"Limit {lane.item_limit}" if lane.item_limit else "Any basket"

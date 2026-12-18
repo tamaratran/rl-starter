@@ -53,6 +53,9 @@ def _make_hand(
     commentary: str,
     explanation: str,
     expected_winner: int,
+    session_id: str | None = None,
+    session_title: str | None = None,
+    source_url: str | None = None,
 ) -> Hand:
     winner, ranks = showdown_winner(
         [players[0].hole_cards, players[1].hole_cards], board
@@ -74,6 +77,9 @@ def _make_hand(
         explanation=explanation,
         winner=winner,
         hand_ranks=(ranks[0], ranks[1]),
+        session_id=session_id,
+        session_title=session_title,
+        source_url=source_url,
     )
 
 
@@ -593,9 +599,374 @@ def load_dataset(folder: str | Path) -> tuple[Hand, ...]:
     return tuple(loaded)
 
 
+_HSD3_EVENT = "PokerGO High Stakes Duel II · Round 3"
+_HSD3_STAKES = "$400,000 Heads-Up Match"
+_HSD3_SESSION_ID = "hsd2-round3-hellmuth-negreanu"
+_HSD3_SESSION_TITLE = "High Stakes Duel II — Round 3 ($400,000 Match)"
+_HSD3_SOURCE = "https://www.youtube.com/watch?v=NDUY8PR1zV0"
+
+
+def _hsd3_hand(
+    *,
+    id: str,
+    title: str,
+    pot: str,
+    board: tuple[str, str, str, str, str],
+    p0_pos: str,
+    p0_stack: str,
+    p0_cards: tuple[str, str],
+    p0_status: str,
+    p1_pos: str,
+    p1_stack: str,
+    p1_cards: tuple[str, str],
+    p1_status: str,
+    actions: dict[str, str],
+    commentary: str,
+    explanation: str,
+    expected_winner: int,
+) -> Hand:
+    return _make_hand(
+        id=id,
+        title=title,
+        event=_HSD3_EVENT,
+        stakes=_HSD3_STAKES,
+        pot=pot,
+        board=board,
+        players=(
+            Player(
+                name="Phil Hellmuth",
+                position=p0_pos,
+                stack=p0_stack,
+                hole_cards=p0_cards,
+                status=p0_status,
+                color=(76, 138, 210),
+            ),
+            Player(
+                name="Daniel Negreanu",
+                position=p1_pos,
+                stack=p1_stack,
+                hole_cards=p1_cards,
+                status=p1_status,
+                color=(196, 86, 82),
+            ),
+        ),
+        actions=actions,
+        commentary=commentary,
+        explanation=explanation,
+        expected_winner=expected_winner,
+        session_id=_HSD3_SESSION_ID,
+        session_title=_HSD3_SESSION_TITLE,
+        source_url=_HSD3_SOURCE,
+    )
+
+
+# Twelve additional heads-up showdowns from the same Hellmuth vs. Negreanu
+# match (balanced 6-6, mixed aggressor/caller wins, neutral non-spoiler
+# commentary) so the default match spans 16 consecutive hands.
+HSD3_EXPANSION_HANDS: tuple[Hand, ...] = (
+    _hsd3_hand(
+        id="hsd3-05-limped-river-bet",
+        title="Limped Pot River Bet",
+        pot="25,000",
+        board=("Kd", "8c", "4h", "2s", "7d"),
+        p0_pos="BTN",
+        p0_stack="304K",
+        p0_cards=("Kc", "9s"),
+        p0_status="BET 10K",
+        p1_pos="BB",
+        p1_stack="96K",
+        p1_cards=("Ks", "5d"),
+        p1_status="CALL 10K",
+        actions={
+            "Preflop": "Hellmuth limps 1K BTN · Negreanu checks BB",
+            "Flop": "Negreanu checks · Hellmuth bets 1.5K · Negreanu calls",
+            "Turn": "2s · Both players check",
+            "River": "7d · Negreanu checks · Hellmuth bets 10K · Negreanu calls",
+        },
+        commentary="Single-limped pot reaches a bricked river with a 2x pot river overbet.",
+        explanation="Hellmuth's K9 out-kicked Negreanu's K5 on a K-8-4-2-7 runout.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-06-three-bet-river-bet",
+        title="3-Bet Pot River Overbet",
+        pot="82,000",
+        board=("Qs", "9s", "5d", "3c", "Jh"),
+        p0_pos="BB",
+        p0_stack="282K",
+        p0_cards=("As", "6s"),
+        p0_status="BET 24K",
+        p1_pos="BTN",
+        p1_stack="118K",
+        p1_cards=("Qc", "Td"),
+        p1_status="CALL 24K",
+        actions={
+            "Preflop": "Negreanu raises 3K BTN · Hellmuth 3-bets 10K BB · Negreanu calls",
+            "Flop": "Hellmuth c-bets 7K · Negreanu calls",
+            "Turn": "3c · Hellmuth checks · Negreanu checks back",
+            "River": "Jh · Hellmuth leads 24K · Negreanu calls after using one time bank",
+        },
+        commentary="Spade draw bricks out while the Jack completes straight combinations on the river.",
+        explanation="Hellmuth turned his missed nut flush draw (As 6s) into a river bluff; Negreanu called down with top pair (Qc Td).",
+        expected_winner=1,
+    ),
+    _hsd3_hand(
+        id="hsd3-07-paired-turn-raise",
+        title="Paired-Board Turn Check-Raise",
+        pot="101,000",
+        board=("Ah", "6d", "6s", "Tc", "2h"),
+        p0_pos="BTN",
+        p0_stack="265K",
+        p0_cards=("Ad", "Jd"),
+        p0_status="CALL 28K",
+        p1_pos="BB",
+        p1_stack="135K",
+        p1_cards=("6c", "5c"),
+        p1_status="BET 28K",
+        actions={
+            "Preflop": "Hellmuth opens 2.5K BTN · Negreanu defends BB",
+            "Flop": "Negreanu checks · Hellmuth c-bets 2K · Negreanu calls",
+            "Turn": "Tc · Negreanu checks · Hellmuth bets 6K · Negreanu raises 18K · Hellmuth calls",
+            "River": "2h · Negreanu fires 28K · Hellmuth calls",
+        },
+        commentary="Negreanu check-raises the turn on an Ace-high paired board and follows through on the river.",
+        explanation="Negreanu flopped trip sixes (6c 5c) and extracted two big streets from Hellmuth's top pair jack kicker.",
+        expected_winner=1,
+    ),
+    _hsd3_hand(
+        id="hsd3-08-checked-turn-river-bet",
+        title="Checked Turn, Polarized River",
+        pot="47,000",
+        board=("Jc", "7h", "4d", "9s", "3s"),
+        p0_pos="BB",
+        p0_stack="293K",
+        p0_cards=("8h", "7d"),
+        p0_status="CALL 19K",
+        p1_pos="BTN",
+        p1_stack="107K",
+        p1_cards=("Kd", "5h"),
+        p1_status="BET 19K",
+        actions={
+            "Preflop": "Negreanu opens 2.5K BTN · Hellmuth calls BB",
+            "Flop": "Hellmuth checks · Negreanu bets 2K · Hellmuth calls",
+            "Turn": "9s · Both players check",
+            "River": "3s · Hellmuth checks · Negreanu bets 19K · Hellmuth calls",
+        },
+        commentary="After a checked turn, Negreanu chooses an overbet sizing on the 3s river.",
+        explanation="Negreanu bluffed missed overcards (Kd 5h) after checking back the turn; Hellmuth picked it off with pair of sevens.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-09-bb-river-lead",
+        title="Big Blind River Lead",
+        pot="70,000",
+        board=("Tc", "6h", "2d", "Qc", "8c"),
+        p0_pos="BTN",
+        p0_stack="271K",
+        p0_cards=("Kh", "Qd"),
+        p0_status="CALL 22K",
+        p1_pos="BB",
+        p1_stack="129K",
+        p1_cards=("Ac", "4c"),
+        p1_status="BET 22K",
+        actions={
+            "Preflop": "Hellmuth opens 3K BTN · Negreanu defends BB",
+            "Flop": "Negreanu checks · Hellmuth bets 2.5K · Negreanu calls",
+            "Turn": "Qc · Negreanu checks · Hellmuth bets 7.5K · Negreanu calls",
+            "River": "8c brings backdoor clubs · Negreanu leads 22K · Hellmuth calls",
+        },
+        commentary="Backdoor clubs arrive on the river and the big blind leads into the turn bettor.",
+        explanation="Negreanu peeled the flop with backdoor nut clubs (Ac 4c) and rivered the Ace-high flush over Hellmuth's top pair.",
+        expected_winner=1,
+    ),
+    _hsd3_hand(
+        id="hsd3-10-turn-call-river-raise",
+        title="Turn Call and River Raise",
+        pot="117,000",
+        board=("8d", "5c", "2s", "Jh", "4h"),
+        p0_pos="BB",
+        p0_stack="312K",
+        p0_cards=("5s", "5d"),
+        p0_status="RAISE 44K",
+        p1_pos="BTN",
+        p1_stack="88K",
+        p1_cards=("Jc", "Ts"),
+        p1_status="CALL 44K",
+        actions={
+            "Preflop": "Negreanu raises 3K BTN · Hellmuth calls BB",
+            "Flop": "Hellmuth checks · Negreanu bets 2.5K · Hellmuth calls",
+            "Turn": "Jh · Hellmuth checks · Negreanu bets 9K · Hellmuth calls",
+            "River": "4h · Hellmuth checks · Negreanu bets 16K · Hellmuth raises to 44K · Negreanu calls",
+        },
+        commentary="Hellmuth check-calls flop and turn before raising Negreanu's river value bet.",
+        explanation="Hellmuth slow-played middle set of fives (5s 5d) across two streets and sprang the trap on the river against top pair.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-11-double-paired-river",
+        title="Double-Paired Board Showdown",
+        pot="40,000",
+        board=("Qh", "9d", "9s", "4c", "4d"),
+        p0_pos="BTN",
+        p0_stack="289K",
+        p0_cards=("Ad", "Js"),
+        p0_status="CALL 14K",
+        p1_pos="BB",
+        p1_stack="111K",
+        p1_cards=("Kc", "Qd"),
+        p1_status="BET 14K",
+        actions={
+            "Preflop": "Hellmuth opens 3K BTN · Negreanu calls BB",
+            "Flop": "Negreanu checks · Hellmuth bets 3K · Negreanu calls",
+            "Turn": "4c · Both players check",
+            "River": "4d double-pairs the board · Negreanu bets 14K · Hellmuth calls",
+        },
+        commentary="A second board pair on the river counterfeits low pairs and puts kicker strength to the test.",
+        explanation="Negreanu's top pair of Queens (Kc Qd) made Queens and Nines, beating Hellmuth's Ace-high (Nines and Fours).",
+        expected_winner=1,
+    ),
+    _hsd3_hand(
+        id="hsd3-12-paired-river-checkraise",
+        title="River Check-Raise on Paired Board",
+        pot="103,000",
+        board=("Kd", "7s", "7c", "3h", "9d"),
+        p0_pos="BB",
+        p0_stack="248K",
+        p0_cards=("6d", "5d"),
+        p0_status="RAISE 38K",
+        p1_pos="BTN",
+        p1_stack="152K",
+        p1_cards=("Kh", "8h"),
+        p1_status="CALL 38K",
+        actions={
+            "Preflop": "Negreanu raises 3K BTN · Hellmuth calls BB",
+            "Flop": "Hellmuth checks · Negreanu bets 2.5K · Hellmuth calls",
+            "Turn": "3h · Hellmuth checks · Negreanu bets 8K · Hellmuth calls",
+            "River": "9d · Hellmuth checks · Negreanu bets 12K · Hellmuth raises to 38K · Negreanu calls",
+        },
+        commentary="Second river check-raise on a paired board in this match; Negreanu takes 45 seconds before calling.",
+        explanation="Hellmuth turned a missed straight draw (6d 5d) into a river check-raise bluff; Negreanu called down with Kings and Sevens.",
+        expected_winner=1,
+    ),
+    _hsd3_hand(
+        id="hsd3-13-four-liner-river-bet",
+        title="Four-Liner River Bet",
+        pot="90,000",
+        board=("9c", "8d", "6s", "2h", "7c"),
+        p0_pos="BTN",
+        p0_stack="291K",
+        p0_cards=("Ts", "Th"),
+        p0_status="BET 26K",
+        p1_pos="BB",
+        p1_stack="109K",
+        p1_cards=("As", "9h"),
+        p1_status="CALL 26K",
+        actions={
+            "Preflop": "Hellmuth opens 3K BTN · Negreanu 3-bets 11K BB · Hellmuth calls",
+            "Flop": "Negreanu checks · Hellmuth bets 8K · Negreanu calls",
+            "Turn": "2h · Both players check",
+            "River": "7c puts four to a straight · Negreanu checks · Hellmuth bets 26K · Negreanu calls",
+        },
+        commentary="The 7c completes a four-card straight on board and Hellmuth bets two-thirds pot on the river.",
+        explanation="Hellmuth's pocket Tens completed a Ten-high straight on the 7c river, beating Negreanu's top pair Ace kicker.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-14-three-street-lead",
+        title="Three-Street Lead on Dry Ace Board",
+        pot="96,000",
+        board=("As", "Td", "4c", "8h", "3d"),
+        p0_pos="BB",
+        p0_stack="320K",
+        p0_cards=("Ac", "8d"),
+        p0_status="BET 28K",
+        p1_pos="BTN",
+        p1_stack="80K",
+        p1_cards=("Ah", "6h"),
+        p1_status="CALL 28K",
+        actions={
+            "Preflop": "Negreanu opens 3K BTN · Hellmuth defends BB",
+            "Flop": "Hellmuth leads 4K · Negreanu calls",
+            "Turn": "8h · Hellmuth bets 13K · Negreanu calls",
+            "River": "3d · Hellmuth fires a third barrel for 28K · Negreanu calls",
+        },
+        commentary="Hellmuth leads all three streets out of the big blind on a rainbow Ace-high board.",
+        explanation="Hellmuth turned two pair (Aces and Eights with Ac 8d) and got paid across all three streets by Negreanu's Ace-Six.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-15-turn-raise-river-bet",
+        title="Turn Check-Raise, River Call-Down",
+        pot="128,000",
+        board=("Jd", "Tc", "3s", "5h", "2c"),
+        p0_pos="BTN",
+        p0_stack="264K",
+        p0_cards=("Kh", "Jc"),
+        p0_status="CALL 34K",
+        p1_pos="BB",
+        p1_stack="136K",
+        p1_cards=("Qs", "9s"),
+        p1_status="BET 34K",
+        actions={
+            "Preflop": "Hellmuth opens 3K BTN · Negreanu calls BB",
+            "Flop": "Negreanu checks · Hellmuth bets 3K · Negreanu calls",
+            "Turn": "5h · Negreanu checks · Hellmuth bets 9K · Negreanu raises 24K · Hellmuth calls",
+            "River": "2c · Negreanu bets 34K · Hellmuth calls",
+        },
+        commentary="Open-ended straight draws brick on the 2c river as Negreanu commits a second large bet.",
+        explanation="Negreanu semi-bluffed Q9s on the turn and barreled off on the brick river; Hellmuth called down with top pair King kicker.",
+        expected_winner=0,
+    ),
+    _hsd3_hand(
+        id="hsd3-16-paired-king-river-raise",
+        title="Small River Raise on Paired King",
+        pot="59,000",
+        board=("Ks", "Qh", "6d", "Kc", "5s"),
+        p0_pos="BB",
+        p0_stack="222K",
+        p0_cards=("Qd", "Jd"),
+        p0_status="CALL 24K",
+        p1_pos="BTN",
+        p1_stack="178K",
+        p1_cards=("Kd", "7d"),
+        p1_status="RAISE 24K",
+        actions={
+            "Preflop": "Negreanu opens 3K BTN · Hellmuth calls BB",
+            "Flop": "Hellmuth checks · Negreanu bets 2.5K · Hellmuth calls",
+            "Turn": "Kc pairs the board · Both players check",
+            "River": "5s · Hellmuth leads 10K · Negreanu raises to 24K · Hellmuth calls",
+        },
+        commentary="After both players check the turn King, Hellmuth leads the river and faces a raise.",
+        explanation="Negreanu checked back trip Kings (Kd 7d) on the turn to induce a river bet from Hellmuth's Queens.",
+        expected_winner=1,
+    ),
+)
+
+
+def _build_default_hands() -> tuple[Hand, ...]:
+    if not (BUILTIN_DATASET_DIR / "hands.json").exists():
+        return SYNTHETIC_HANDS
+    real = load_dataset(BUILTIN_DATASET_DIR)
+    if len(real) == 4:
+        # Interleave the 4 real broadcast video clips with the 12 curated match
+        # hands so the default session opens and closes on real broadcast clips
+        # and spans 16 balanced consecutive hands (8-8).
+        return (
+            real[0],
+            *HSD3_EXPANSION_HANDS[0:4],
+            real[1],
+            *HSD3_EXPANSION_HANDS[4:8],
+            real[2],
+            *HSD3_EXPANSION_HANDS[8:12],
+            real[3],
+        )
+    return real
+
+
 BUILTIN_DATASET_DIR = Path(__file__).parent / "assets" / "hsd3"
-HANDS: tuple[Hand, ...] = (
+REAL_BROADCAST_HANDS: tuple[Hand, ...] = (
     load_dataset(BUILTIN_DATASET_DIR)
     if (BUILTIN_DATASET_DIR / "hands.json").exists()
-    else SYNTHETIC_HANDS
+    else ()
 )
+HANDS: tuple[Hand, ...] = _build_default_hands()

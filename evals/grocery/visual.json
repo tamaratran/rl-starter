@@ -1,6 +1,6 @@
 {
   "id": "grocery-checkout-v1",
-  "prompt": "Call observe to read your basket, payment method, and the five checkout signs. Which lines can you go in? Use checkout to submit the numbers of ALL open lanes that accept both your item count and payment method, and join the one with the shortest posted wait among them. You get one submission. Use only the grocery tools.",
+  "prompt": "Call observe to inspect your basket, payment method, and the five checkout lanes. Which lines can you go in? Estimate each open lane's wait from the shoppers in line, how full their carts or baskets are, whether there is a bagger, self-checkout speed, and any amber ASSIST light. Use checkout to submit the numbers of ALL open lanes that accept both your item count and payment method, and join the fastest eligible lane. You get one submission. Use only the grocery tools.",
   "case": "cash-cart",
   "seed": 42,
   "tools": ["observe", "checkout"],
