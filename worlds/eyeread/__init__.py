@@ -1,5 +1,7 @@
 """Tell which page of a book someone is reading from a webcam clip of their eyes."""
 
+from functools import lru_cache
+from pathlib import Path
 from typing import ClassVar
 
 import gymnasium as gym
@@ -7,94 +9,86 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image, ImageDraw
 
-from ..fonts import sans
+from ..fonts import sans, serif
+from . import camera
+from .camera import HEIGHT, WIDTH
 
-WIDTH, HEIGHT = 480, 300
-PAGE_W, MARGIN, COLUMN = 240, 20, 200  # a candidate page and its text column, pixels
-TOP, PITCH, FOOT = 22, 15, 26  # first line, line spacing and room for the page number
+PAGE_W, MARGIN, COLUMN = 320, 30, 260  # a candidate page and its text column, pixels
+TOP, PITCH, FOOT = 30, 16, 26  # first line, line spacing and room for the page number
 INDENT, TYPE = 14, 11
-SUPER = 3  # frames are drawn this many times larger, then reduced
-EYES, EYE_Y, BROW_Y = (
-    42,
-    112,
-    88,
-)  # half the distance between the eyes; rows on the face
-TRAVEL_X, TRAVEL_Y = (
-    13.0,
-    5.0,
-)  # how far an iris moves from centre to the edge of the page
-SWAY = 4.0  # pixels the head drifts
-WALL, SKIN, HAIR, BROW, WHITE, IRIS, PUPIL, LID, COVER, TITLE, PAPER, INK = (
-    (196, 188, 172),
-    (214, 166, 132),
-    (38, 30, 28),
-    (92, 58, 40),
-    (244, 240, 234),
-    (96, 62, 36),
-    (14, 12, 12),
-    (198, 148, 116),
-    (36, 52, 84),
-    (232, 214, 150),
-    (250, 247, 238),
-    (40, 38, 36),
-)
-VOCABULARY = (  # noqa: SIM905
-    "a an the of to in on at by and but or so if as it he she we they was were had has "
-    "is are be not no all one two each much more most some such than then when where "
-    "what which who whom this that these those there here from into over under after "
-    "before between through against without within toward little great small early "
-    "late house window garden letter morning evening winter summer river harbour "
-    "mountain kitchen village station captain doctor mother father brother sister "
-    "stranger neighbour question answer silence weather journey distance shoulder "
-    "remember consider discover continue imagine believe wondered returned listened "
-    "answered followed gathered happened finished promised understood certainly "
-    "suddenly quietly already perhaps although because however together nothing "
-    "something everything afternoon yesterday tomorrow impossible particular "
-    "extraordinary nevertheless circumstances conversation"
-).split()
+PAPER, INK = (250, 247, 238), (40, 38, 36)
+COLUMN_MM, PITCH_MM = 118.0, 7.2  # the printed column as the reader holds it
+TITLE, AUTHOR = ("PRIDE AND", "PREJUDICE"), "JANE AUSTEN"
 VARIANTS = {
-    "4pages": {"pages": 4, "lines": 10, "pace": 0.30, "noise": 0.010, "blink": 0.02},
-    "6pages": {"pages": 6, "lines": 12, "pace": 0.27, "noise": 0.018, "blink": 0.04},
-    "10pages-fast": {
-        "pages": 10,
-        "lines": 12,
-        "pace": 0.20,
-        "noise": 0.026,
-        "blink": 0.06,
-    },
+    "4pages": {"pages": 4, "lines": 14, "pace": 0.26, "zoom": 2.1},
+    "6pages": {"pages": 6, "lines": 14, "pace": 0.24, "zoom": 1.6},
+    "10pages-fast": {"pages": 10, "lines": 16, "pace": 0.2, "zoom": 1.6},
 }
 RULES = (
     "A webcam recorded someone reading one page of a book. You can see their face and the "
     "book's cover but never the page. The clip is not mirrored, so the reader's left is on "
-    "the right of the picture. They read the page once from its first line to its last, "
-    "with the fixations, skipped words, re-reads and blinks of ordinary reading, and their "
-    "head moves a little. The candidate pages are consecutive pages of that book. Submit "
-    "the printed number of the page they read."
+    "the right of the picture. They glance at the camera, read the page once from its first "
+    "line to its last, and look up again. It is ordinary reading: the eyes rest on most words "
+    "for about a quarter of a second, skip short ones, sometimes go back, and return to the "
+    "left for each new line; the reader blinks, and the head moves. The candidate pages are "
+    "consecutive pages of that book. Submit the printed number of the page they read."
 )
 
 
+@lru_cache
+def book():
+    """The whole text set justified in the column: per line, its words as (word, left, right)."""
+    face, lines = serif(TYPE), []
+    space = face.getlength(" ")
+    width = lru_cache(None)(face.getlength)
+    for paragraph in Path(__file__).with_name("book.txt").read_text().splitlines():
+        row, left = [], INDENT
+        for word in paragraph.split():
+            if (
+                row
+                and left + sum(map(width, row)) + space * len(row) + width(word)
+                > COLUMN
+            ):
+                lines.append(justify(row, left, width, None))
+                row, left = [], 0
+            row.append(word)
+        lines.append(justify(row, left, width, space))
+    return lines
+
+
+def justify(row, left, width, space):
+    """Place a line's words; full lines are spread to the right margin."""
+    if space is None:
+        space = (COLUMN - left - sum(map(width, row))) / max(len(row) - 1, 1)
+    placed = []
+    for word in row:
+        placed.append((word, left, left + width(word)))
+        left += width(word) + space
+    return placed
+
+
+def shape(page):
+    """What tells pages apart from a distance: each line's indent and where it ends."""
+    return [(round(line[0][1]), round(line[-1][2] / 26)) for line in page]
+
+
 def typeset(rng, pages, lines):
-    """Running text set ragged-right into pages: per line, its words and (left, right) in pixels."""
-    face, book, line, left = sans(TYPE), [], [], INDENT
-    while len(book) < pages * lines:
-        for count in range(int(rng.integers(10, 46)), 0, -1):  # one paragraph
-            word = str(rng.choice(VOCABULARY))
-            if not line:
-                word = word.capitalize() if left else word
-            trial = " ".join([*line, word])
-            if line and left + face.getlength(trial) > COLUMN:
-                right = left + face.getlength(" ".join(line))
-                book.append((" ".join(line), left, right))
-                line, left, trial = [], 0, word
-            line.append(word)
-            if count == 1:
-                text = " ".join(line) + "."
-                book.append((text, left, left + face.getlength(text)))
-                line, left = [], INDENT
-        if rng.random() < 0.18:  # a section break
-            book.append(("", 0, 0))
-    book = book[: pages * lines]
-    return [book[i * lines : (i + 1) * lines] for i in range(pages)]
+    """Consecutive pages from somewhere in the book, no two with nearly the same outline."""
+    text = book()
+    for _ in range(200):
+        first = int(rng.integers(0, (len(text) - pages * lines) // lines)) * lines
+        chosen = [
+            text[first + i * lines : first + (i + 1) * lines] for i in range(pages)
+        ]
+        shapes = [shape(page) for page in chosen]
+        apart = min(
+            sum(a != b for a, b in zip(one, other))
+            for i, one in enumerate(shapes)
+            for other in shapes[:i]
+        )
+        if apart >= 3:
+            break
+    return chosen, 1 + first // lines
 
 
 def page_height(lines):
@@ -102,150 +96,187 @@ def page_height(lines):
 
 
 def print_page(page, number):
-    """The page as the reader sees it, with its number at the foot."""
+    """The page as the reader sees it, with the running head and its number at the foot."""
     image = Image.new("RGB", (PAGE_W, page_height(len(page))), PAPER)
     draw = ImageDraw.Draw(image)
-    for row, (text, left, _) in enumerate(page):
-        draw.text((MARGIN + left, TOP + row * PITCH), text, INK, sans(TYPE))
+    draw.text(
+        (PAGE_W // 2, 13), " ".join(TITLE), (120, 116, 108), serif(8), anchor="mm"
+    )
+    for row, line in enumerate(page):
+        for word, left, _ in line:
+            draw.text((MARGIN + left, TOP + row * PITCH), word, INK, serif(TYPE))
     foot = page_height(len(page)) - FOOT // 2
-    draw.text((PAGE_W // 2, foot), str(number), INK, sans(12, True), anchor="mm")
+    draw.text((PAGE_W // 2, foot), str(number), INK, serif(11), anchor="mm")
     return np.asarray(image)
 
 
 def spans(page):
-    """Each printed line as (row, left, right) in fractions of the column and the page."""
+    """Each printed line as (down, left, right) in fractions of the page and the column."""
     return [
-        ((row + 0.5) / len(page), left / COLUMN, right / COLUMN)
-        for row, (text, left, right) in enumerate(page)
-        if text
+        ((row + 0.5) / len(page), line[0][1] / COLUMN, line[-1][2] / COLUMN)
+        for row, line in enumerate(page)
     ]
 
 
-def read(rng, lines, pace, hop=(0.13, 0.21), again=0.1):
-    """Fixations of one reading as (seconds, across, down); `rng` None reads evenly."""
+def read(rng, page, pace):
+    """The fixations of one reading as (seconds, across, down, kind), from reading research.
+
+    Most words get one fixation a little left of their middle; short words are often skipped,
+    long ones looked at twice; about one move in nine goes back; a new line is often reached
+    short, with a quick correction; the end of a sentence holds the eye longer.
+    """
+    char = serif(TYPE).getlength("n") / COLUMN
     stops = []
-    for down, left, right in lines:
-        at, last = left + 0.04, max(left + 0.04, right - 0.05)
-        while True:
-            at = min(at, last)
-            hold = pace if rng is None else max(0.1, rng.normal(pace, 0.25 * pace))
-            stops.append((hold, at, down))
-            if at >= last:
-                break
-            if rng is None:
-                at += sum(hop) / 2
-            elif at - left > 0.25 and rng.random() < again:
-                at -= rng.uniform(0.08, 0.2)
-            else:
-                at += rng.uniform(*hop)
+
+    def rest(word, down, where=None, kind="word", scale=1.0):
+        text, left, right = word
+        if where is None:
+            where = rng.normal(0.42, 0.14)
+        across = (left + np.clip(where, 0.05, 0.95) * (right - left)) / COLUMN
+        across += rng.normal(0, 0.8 * char)
+        hold = pace * rng.lognormal(-0.06, 0.34) * (1 + 0.035 * (len(text) - 5)) * scale
+        if text[-1] in ".?!”" or text[-2:-1] in ".?!":
+            hold *= 1.3
+        stops.append((float(np.clip(hold, 0.08, 0.9)), float(across), down, kind))
+
+    for row, line in enumerate(page):
+        down = (row + 0.5) / len(page)
+        at = 1 if len(line) > 2 and len(line[0][0]) <= 3 and rng.random() < 0.3 else 0
+        if row and rng.random() < 0.45:  # the return sweep falls short
+            short = (line[at][1] + rng.uniform(5, 9) * char * COLUMN) / COLUMN
+            stops.append((float(rng.uniform(0.11, 0.17)), float(short), down, "short"))
+        rest(line[at], down)
+        while at < len(line) - 1:
+            word = line[at][0]
+            if len(word) >= 8 and rng.random() < 0.28:
+                rest(line[at], down, rng.normal(0.78, 0.08), "again", 0.75)
+            if at >= 2 and rng.random() < 0.11:
+                back = at - int(rng.integers(1, 4))
+                rest(line[max(back, 0)], down, kind="back", scale=0.85)
+            at += 1
+            while at < len(line) - 1:
+                size = len(line[at][0].strip(",.;:?!“”‘’"))
+                if rng.random() < (0.62 if size <= 3 else 0.22 if size <= 5 else 0.05):
+                    at += 1
+                else:
+                    break
+            rest(line[at], down)
     return stops
 
 
-def sample(stops, fps):
-    """Where the eyes rest at each frame."""
-    ends = np.cumsum([hold for hold, _, _ in stops])
-    times = np.arange(0, ends[-1], 1 / fps)
-    index = np.minimum(np.searchsorted(ends, times, side="right"), len(stops) - 1)
-    return np.array([stops[i][1:] for i in index])
+def perform(rng, page, pace, fps):
+    """What each frame catches: where the gaze rests (None off the page) and how shut the eyes are."""
+    stops = read(rng, page, pace)
+    spell, moments, clock = (
+        [],
+        [],
+        float(rng.uniform(0.5, 0.9)),
+    )  # first a look at the camera
+    wander = rng.random() < 0.3 and int(rng.integers(len(stops) // 5, len(stops) - 5))
+    blinks = []
+    for count, (hold, across, down, kind) in enumerate(stops):
+        jump = 0.03 + 0.05 * (count > 0 and down != stops[count - 1][2])
+        if jump > 0.05 and rng.random() < 0.3:  # blinks gather at line ends
+            blinks.append(clock + rng.uniform(-0.05, 0.05))
+        clock += jump
+        if count and count == wander:  # a glance away from the page
+            clock += float(rng.uniform(0.5, 1.1))
+        spell.append((clock, clock + hold, across, down))
+        clock += hold
+    done = clock + float(rng.uniform(0.5, 0.9))
+    at = float(rng.exponential(6.0))
+    while at < done:
+        blinks.append(at)
+        at += 0.4 + float(rng.exponential(6.0))
+    blinks = [(start, float(rng.uniform(0.14, 0.32))) for start in blinks]
+    for time in np.arange(0, done, 1 / fps) + float(rng.uniform(0, 1 / fps)):
+        spot = next((s[2:] for s in spell if s[0] - 0.02 <= time < s[1]), None)
+        shut = 0.0
+        for start, long in blinks:
+            phase = (time - start) / long
+            if 0 < phase < 1:
+                shut = max(shut, min(1.0, 2.6 * min(phase / 0.35, (1 - phase) / 0.65)))
+        moments.append((spot, shut))
+    return moments, stops
 
 
-def webcam(gaze, shift, shut=False):
-    """One frame: the reader looking at `gaze` on the page with the head moved by `shift`."""
-    s = SUPER
-    image = Image.new("RGB", (WIDTH * s, HEIGHT * s), WALL)
-    draw = ImageDraw.Draw(image)
+def smooth(rng, count, size, slow):
+    """A slow wander: `count` values within about `size`."""
+    steps = np.arange(count)
+    total = np.zeros(count)
+    for wave in range(3):
+        period = slow * rng.uniform(0.6, 1.6) / (wave + 1)
+        total += np.sin(2 * np.pi * steps / period + rng.uniform(0, 6.28)) / (wave + 1)
+    return size * total / 1.8
 
-    def oval(cx, cy, rx, ry, fill):
-        box = ((cx - rx) * s, (cy - ry) * s, (cx + rx) * s, (cy + ry) * s)
-        draw.ellipse(box, fill=fill)
 
-    draw.rectangle((0, 0, 150 * s, HEIGHT * s), fill=(182, 172, 154))
-    draw.rectangle((330 * s, 40 * s, 440 * s, 150 * s), fill=(120, 140, 150))
-    x, y = WIDTH / 2 + shift[0], 125 + shift[1]
-    oval(x, y + 150, 150, 90, (70, 76, 66))  # shoulders
-    oval(x, y - 12, 118, 132, HAIR)
-    draw.rectangle(((x - 22) * s, (y + 80) * s, (x + 22) * s, (y + 140) * s), fill=LID)
-    oval(x, y, 86, 108, SKIN)
-    oval(x, y - 78, 80, 34, HAIR)
-    across = -TRAVEL_X * (2 * gaze[0] - 1)  # the camera faces the reader
-    down = TRAVEL_Y * (2 * gaze[1] - 1) + 2
-    for side in (-1, 1):
-        ex, ey = x + side * EYES, y - 125 + EYE_Y
-        brow = ((ex - 24) * s, (y - 125 + BROW_Y) * s, (ex + 24) * s)
-        draw.rectangle((*brow, (y - 125 + BROW_Y + 5) * s), fill=BROW)
-        if shut:
-            draw.line(
-                ((ex - 22) * s, (ey + 3) * s, (ex + 22) * s, (ey + 3) * s),
-                fill=BROW,
-                width=2 * s,
+def shoot(rng, page, pace, zoom, fps):
+    """Every frame of one reading, where the gaze truly rested in each, and the fixations."""
+    moments, stops = perform(rng, page, pace, fps)
+    person = camera.cast(rng, zoom)
+    back = camera.backdrop(person)
+    jacket = camera.jacket(person, TITLE, AUTHOR)
+    count = len(moments)
+    away = float(rng.uniform(270, 340))  # millimetres from the eyes to the page
+    below = np.radians(rng.uniform(19, 27))  # the page sits under the camera
+    aside = np.radians(rng.uniform(-3, 3))
+    tall = len(page) * PITCH_MM
+    aim = np.zeros((count, 2))  # where the gaze points, right and down from the camera
+    for index, (spot, _) in enumerate(moments):
+        if spot is not None:
+            aim[index] = (
+                aside + np.arctan((spot[0] - 0.5) * COLUMN_MM / away),
+                below + np.arctan((spot[1] - 0.5) * tall / away),
             )
-            continue
-        eye = Image.new("RGB", image.size, WHITE)
-        pen = ImageDraw.Draw(eye)
-        ix, iy = ex + across, ey + down
-        pen.ellipse(((ix - 9) * s, (iy - 9) * s, (ix + 9) * s, (iy + 9) * s), fill=IRIS)
-        pen.ellipse(
-            ((ix - 4) * s, (iy - 4) * s, (ix + 4) * s, (iy + 4) * s), fill=PUPIL
+            aim[index] += rng.normal(0, np.radians(0.15), 2)
+        elif 0 < index < count - 1 and moments[index - 1][0] is not None:
+            aim[index] = (
+                np.radians(rng.uniform(-14, 14)),
+                np.radians(rng.uniform(-6, 8)),
+            )
+    # The head does part of the work, late, and never keeps still.
+    share = (float(rng.uniform(0.05, 0.2)), float(rng.uniform(0.3, 0.5)))
+    head = np.zeros((count, 2))
+    follow = aim[0] * share
+    for index in range(count):
+        follow = follow + 0.45 * (aim[index] * share - follow)
+        head[index] = follow
+    head += np.stack(
+        [smooth(rng, count, np.radians(1.2), 40) for _ in range(2)], axis=1
+    )
+    head[:, 1] += 0.25 * below
+    slide = np.stack([smooth(rng, count, size, 60) for size in (5.0, 3.0)], axis=1)
+    if rng.random() < 0.35:  # the reader shifts in the chair once
+        when, far = (
+            int(rng.integers(count // 4, 3 * count // 4)),
+            rng.uniform(-10, 10, 2),
         )
-        # The upper lid follows the gaze down and always hides the same slice of the iris.
-        pen.rectangle(((ex - 30) * s, 0, (ex + 30) * s, (iy - 5) * s), fill=LID)
-        mask = Image.new("L", image.size, 0)
-        ImageDraw.Draw(mask).ellipse(
-            ((ex - 24) * s, (ey - 12) * s, (ex + 24) * s, (ey + 12) * s), fill=255
-        )
-        image.paste(eye, mask=mask)
-    draw.polygon(
-        [
-            ((x - 3) * s, (y + 2) * s),
-            ((x - 12) * s, (y + 38) * s),
-            ((x + 6) * s, (y + 38) * s),
-        ],
-        fill=LID,
-    )
-    draw.arc(
-        ((x - 26) * s, (y + 40) * s, (x + 26) * s, (y + 72) * s), 20, 160, BROW, 2 * s
-    )
-    # The open book, held up with its cover to the camera.
-    top = 232 * s
-    draw.polygon(
-        [
-            (96 * s, top + 18 * s),
-            (238 * s, top),
-            (238 * s, HEIGHT * s),
-            (96 * s, HEIGHT * s),
-        ],
-        fill=COVER,
-    )
-    draw.polygon(
-        [
-            (242 * s, top),
-            (384 * s, top + 18 * s),
-            (384 * s, HEIGHT * s),
-            (242 * s, HEIGHT * s),
-        ],
-        fill=COVER,
-    )
-    draw.rectangle((238 * s, top, 242 * s, HEIGHT * s), fill=PUPIL)
-    draw.text((312 * s, 268 * s), "WHIMSICAL", TITLE, sans(15 * s, True), anchor="mm")
-    draw.text((312 * s, 286 * s), "TALES", TITLE, sans(15 * s, True), anchor="mm")
-    for hx in (104, 376):
-        oval(hx, 278, 17, 26, SKIN)
-    return np.asarray(image.resize((WIDTH, HEIGHT), Image.Resampling.BOX))
-
-
-def shoot(rng, page, pace, noise, blink, fps):
-    """Every frame of one reading, and where the eyes truly rested in each."""
-    gaze = sample(read(rng, spans(page), pace), fps)
-    gaze = gaze + rng.normal(0, noise, gaze.shape) * (1, 0.5)
-    phase, drift = rng.uniform(0, 2 * np.pi, 2), rng.uniform(-1, 1, 2)
+        slide += far * np.clip((np.arange(count) - when) / 3, 0, 1)[:, None]
+    lean = 1 + smooth(rng, count, 0.02, 70)
+    roll = smooth(rng, count, np.radians(1.3), 50) + np.radians(rng.uniform(-2, 2))
+    hold = np.stack([smooth(rng, count, size, 30) for size in (2.5, 2.0, 0.8)], axis=1)
+    gain = 1 + smooth(rng, count, 0.025, 25)
+    grain = np.random.default_rng(int(rng.integers(1 << 30)))
     frames = []
-    for count, spot in enumerate(gaze):
-        part = count / max(len(gaze) - 1, 1)
-        shift = SWAY * np.sin(phase + (3.1, 2.3) * np.array(part) * np.pi)
-        shift = shift * (1, 0.6) + drift * part * 3
-        shut = 0 < count < len(gaze) - 1 and rng.random() < blink
-        frames.append(webcam(spot, shift, shut))
-    return np.stack(frames), gaze
+    for index, (_, shut) in enumerate(moments):
+        centre = np.array(person["centre"]) + slide[index]
+        pose = (
+            centre,
+            person["zoom"] * lean[index],
+            roll[index],
+            *head[index],
+            hold[index],
+            gain[index],
+        )
+        frames.append(
+            camera.frame(
+                person, back, jacket, pose, aim[index] - head[index], shut, grain
+            )
+        )
+    gaze = np.array(
+        [spot if spot is not None else (np.nan, np.nan) for spot, _ in moments]
+    )
+    return np.stack(frames), gaze, stops
 
 
 class EyeRead(gym.Env):
@@ -253,18 +284,15 @@ class EyeRead(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 3}
 
-    def __init__(
-        self, render_mode=None, pages=6, lines=12, pace=0.27, noise=0.018, blink=0.04
-    ):
-        if not 2 <= pages <= 12 or not 6 <= lines <= 16:
-            raise ValueError("Use 2 to 12 candidate pages of 6 to 16 lines")
-        if not 0.15 <= pace <= 0.5 or not 0 <= noise <= 0.05 or not 0 <= blink <= 0.2:
+    def __init__(self, render_mode=None, pages=6, lines=14, pace=0.24, zoom=1.6):
+        if not 2 <= pages <= 12 or not 8 <= lines <= 16:
+            raise ValueError("Use 2 to 12 candidate pages of 8 to 16 lines")
+        if not 0.18 <= pace <= 0.4 or not 1.2 <= zoom <= 2.4:
             raise ValueError(
-                "Use 0.15 to 0.5 seconds a fixation, noise up to 0.05, blinks up to 0.2"
+                "Use 0.18 to 0.4 seconds a fixation and 1.2 to 2.4 pixels a millimetre"
             )
         self.render_mode = render_mode
-        self.pages, self.lines = pages, lines
-        self.pace, self.noise, self.blink = pace, noise, blink
+        self.pages, self.lines, self.pace, self.zoom = pages, lines, pace, zoom
         self.observation_space = spaces.Sequence(
             spaces.Box(0, 255, (HEIGHT, WIDTH, 3), np.uint8), stack=True
         )
@@ -274,16 +302,15 @@ class EyeRead(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
-        self.book = typeset(rng, self.pages, self.lines)
-        first = int(rng.integers(2, 240))
+        self.book, first = typeset(rng, self.pages, self.lines)
         self.numbers = list(range(first, first + self.pages))
         self.sheets = np.stack(
             [print_page(page, n) for page, n in zip(self.book, self.numbers)]
         )
         self.read = int(rng.integers(self.pages))
         fps = self.metadata["render_fps"]
-        self.video, self.gaze = shoot(
-            rng, self.book[self.read], self.pace, self.noise, self.blink, fps
+        self.video, self.gaze, self.stops = shoot(
+            rng, self.book[self.read], self.pace, self.zoom, fps
         )
         self.verdict = None
         info = {
@@ -310,17 +337,15 @@ class EyeRead(gym.Env):
         return self.video, float(success), True, False, self.verdict
 
     def render(self):
-        """The last frame; after the answer, the named page beside the page read, with the gaze."""
+        """The last frame; after the answer, the named page beside the page read, with the fixations."""
         if self.verdict is None:
             return self.video[-1]
         picked = self.numbers.index(self.verdict["picked"])
-        height = page_height(self.lines)
-        board = Image.new("RGB", (WIDTH, max(HEIGHT, height + 40)), (24, 26, 28))
+        board = Image.new("RGB", (WIDTH, HEIGHT), (24, 26, 28))
         draw = ImageDraw.Draw(board)
         for column, index, label in ((0, picked, "Named"), (1, self.read, "Read")):
-            sheet = Image.fromarray(self.sheets[index])
             left = column * (WIDTH // 2)
-            board.paste(sheet, (left, 34))
+            board.paste(Image.fromarray(self.sheets[index]), (left, 34))
             good = index == self.read
             draw.text(
                 (left + PAGE_W // 2, 17),
@@ -329,7 +354,7 @@ class EyeRead(gym.Env):
                 sans(15, True),
                 anchor="mm",
             )
-        for across, down in self.gaze:
+        for _, across, down, _ in self.stops:
             x = WIDTH // 2 + MARGIN + across * COLUMN
             y = 34 + TOP + down * self.lines * PITCH
             draw.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(214, 60, 60))

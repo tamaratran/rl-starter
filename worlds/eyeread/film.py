@@ -68,7 +68,10 @@ def preview(path, seed=0):
         "picked": info["numbers"][env.read],
         "score": 1.0,
     }
-    shots = [p.resize((WIDTH, HEIGHT)).quantize(96) for p in pictures(row, "Answer")]
+    shots = [
+        p.resize((480, 270), Image.Resampling.LANCZOS).quantize(64)
+        for p in pictures(row, "Answer")
+    ]
     shots[0].save(
         path, save_all=True, append_images=shots[1:], duration=1000 // FPS, loop=0
     )

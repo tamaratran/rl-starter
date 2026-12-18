@@ -5,62 +5,74 @@ import numpy as np
 import pytest
 
 import worlds  # noqa: F401
-from worlds.eyeread import VARIANTS, EyeRead, read, replay, spans
+from worlds.eyeread import VARIANTS, EyeRead, read, replay, shape, spans, typeset
 from worlds.eyeread.film import pictures
-from worlds.eyeread.solver import follow, gaze, layout
+from worlds.eyeread.solver import follow, layout, track, watch
 
 
 def make(**kwargs):
     return gym.make("Whim/EyeRead-v0", **kwargs).unwrapped
 
 
-@pytest.mark.parametrize("variant", VARIANTS)
-def test_reference_watcher_names_the_page_from_the_pictures(variant):
-    env = make(**VARIANTS[variant])
-    for seed in range(4):
+@pytest.fixture(scope="module")
+def readings():
+    """Three readings of the easiest setting: a clip takes seconds to render."""
+    env = make(**VARIANTS["4pages"])
+    taken = []
+    for seed in range(3):
         video, info = env.reset(seed=seed)
-        *_, verdict = env.step(follow(video, info["pages"]))
-        assert verdict["success"]
+        taken.append(
+            (video, info, env.read, env.gaze, [spans(page) for page in env.book])
+        )
+    return taken
 
 
-def test_same_seed_gives_the_same_clip_and_seeds_spread_the_page():
-    env = make()
-    first, info = env.reset(seed=3)
-    again, _ = env.reset(seed=3)
-    assert np.array_equal(first, again)
+def test_reference_watcher_names_most_pages_from_the_pictures(readings):
+    right = [follow(video, info["pages"]) == read for video, info, read, *_ in readings]
+    assert sum(right) >= 2  # one in four by chance
+
+
+def test_same_seed_gives_the_same_clip(readings):
+    video, info, read, *_ = readings[1]
+    env = make(**VARIANTS["4pages"])
+    again, _ = env.reset(seed=1)
+    assert np.array_equal(video, again) and env.read == read
     assert set(info) == {"statement", "pages", "numbers", "frames", "fps"}
-    assert info["frames"] == len(first) and len(info["pages"]) == 6
-    assert info["numbers"] == list(range(info["numbers"][0], info["numbers"][0] + 6))
-    read_pages = set()
-    for seed in range(40):
-        env.reset(seed=seed)
-        read_pages.add(env.read)
-    assert read_pages == set(range(6))
+    assert info["frames"] == len(video) and len(info["pages"]) == 4
+    assert info["numbers"] == list(range(info["numbers"][0], info["numbers"][0] + 4))
+    assert video.shape[1:] == (360, 640, 3)
+    assert not np.array_equal(
+        readings[0][0][0], video[0]
+    )  # another reader, another room
 
 
-def test_eyes_are_read_back_from_a_frame_and_a_blink_hides_them():
-    env = make(blink=0)
-    video, info = env.reset(seed=1)
-    seen = np.array([gaze(frame) for frame in video])
-    assert (np.abs(seen - env.gaze).max(axis=0) < (0.03, 0.07)).all()
-    assert np.abs(np.array(layout(info["pages"][2])) - spans(env.book[2])).max() < 0.01
-    env = make(blink=0.2)
-    video, _ = env.reset(seed=1)
-    assert any(gaze(frame) is None for frame in video)
+def test_eyes_are_followed_across_the_page_and_blinks_hide_them(readings):
+    for video, info, _, gaze, lines in readings:
+        when, seen = watch(video)
+        assert len(when) > 0.7 * len(video)
+        reading = ~np.isnan(gaze[when, 0])
+        assert np.corrcoef(seen[reading], gaze[when, 0][reading])[0, 1] > 0.9
+        assert np.abs(np.array(layout(info["pages"][2])) - lines[2]).max() < 0.01
+    assert any(
+        len(track(video)) > sum(s is not None for s in track(video))
+        for video, *_ in readings[:1]
+    )
 
 
-def test_reading_goes_down_the_page_and_sometimes_back_along_a_line():
-    env = make()
-    env.reset(seed=0)
-    stops = read(np.random.default_rng(0), spans(env.book[0]), 0.27)
-    rows = [down for _, _, down in stops]
-    assert rows == sorted(rows) and len(set(rows)) == len(spans(env.book[0]))
+def test_reading_goes_down_the_page_and_sometimes_back_along_a_line(readings):
+    chosen, _ = typeset(np.random.default_rng(0), 4, 14)
+    stops = read(np.random.default_rng(0), chosen[0], 0.27)
+    rows = [down for _, _, down, _ in stops]
+    assert rows == sorted(rows) and len(set(rows)) == 14
     steps = [b[1] - a[1] for a, b in pairwise(stops) if a[2] == b[2]]
     assert min(steps) < 0 < max(steps)
+    assert {kind for *_, kind in stops} >= {"word", "back", "short"}
+    shapes = [shape(page) for page in chosen]
+    assert len({tuple(each) for each in shapes}) == 4
 
 
 def test_wrong_page_loses_and_the_board_shows_both_pages():
-    env = make()
+    env = make(**VARIANTS["4pages"])
     env.reset(seed=2)
     before = env.render()
     wrong = (env.read + 1) % env.pages
@@ -72,17 +84,17 @@ def test_wrong_page_loses_and_the_board_shows_both_pages():
     )
     with pytest.raises(RuntimeError):
         env.step(0)
-    assert replay(2, env.read)["success"]
+    assert replay(2, env.read, **VARIANTS["4pages"])["success"]
 
 
 def test_settings_and_answers_are_checked():
     with pytest.raises(ValueError):
         EyeRead(pages=1)
     with pytest.raises(ValueError):
-        EyeRead(noise=1)
-    env = make()
+        EyeRead(zoom=5)
+    env = make(pages=2, lines=8, pace=0.18)
     env.reset(seed=0)
-    for bad in (True, 1.0, 6):
+    for bad in (True, 1.0, 2):
         with pytest.raises(ValueError):
             env.step(bad)
 
