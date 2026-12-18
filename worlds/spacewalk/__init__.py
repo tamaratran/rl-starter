@@ -10,8 +10,8 @@ from .scene import COLS, HEIGHT, ROWS, WIDTH, observe
 
 ACTIONS = ("coast", "left", "right", "up", "down", "brake", "latch")
 PULSES = ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1))
-OXYGEN = 32
-PROPELLANT = 18
+OXYGEN = 28
+PROPELLANT = 14
 MAX_SPEED = 2
 GOAL = (
     "Repair the amber-marked panel, then latch to the airlock before oxygen runs out. "
@@ -40,18 +40,36 @@ class Spacewalk(gym.Env):
             x, px = px, x
         self.airlock = (x, int(rng.integers(1, ROWS - 1)))
         self.panel = (px, int(rng.integers(1, ROWS - 1)))
-        # Place a station truss barrier between airlock and panel with clear bypass lanes.
-        mid_x = (self.airlock[0] + self.panel[0]) // 2
-        gap_row = int(rng.integers(1, ROWS - 1))
-        bar_rows = [
-            r
-            for r in range(1, ROWS - 1)
-            if abs(r - gap_row) >= 1 and (mid_x, r) not in (self.airlock, self.panel)
-        ]
-        # Keep 2-3 truss cells centered near the direct line between airlock and panel.
-        direct_y = (self.airlock[1] + self.panel[1]) // 2
-        bar_rows.sort(key=lambda r: abs(r - direct_y))
-        self.obstacles = tuple(sorted((mid_x, r) for r in bar_rows[:3]))
+        # Place two staggered station truss barriers between airlock and panel,
+        # forcing an S-curve route while keeping clear bypass corridors.
+        lo_x, hi_x = sorted((self.airlock[0], self.panel[0]))
+        span = hi_x - lo_x
+        if span >= 4:
+            col1 = lo_x + span // 3
+            col2 = lo_x + (2 * span) // 3
+            if col2 == col1:
+                col2 = min(hi_x - 1, col1 + 1)
+            gap1 = int(rng.integers(1, ROWS - 1))
+            gap2 = 1 if gap1 >= ROWS // 2 else ROWS - 2
+            pts = []
+            for cx, gap in ((col1, gap1), (col2, gap2)):
+                rows = [
+                    r
+                    for r in range(1, ROWS - 1)
+                    if r != gap and (cx, r) not in (self.airlock, self.panel)
+                ]
+                rows.sort(key=lambda r: abs(r - (ROWS - 1) / 2))
+                pts.extend((cx, r) for r in rows[:3])
+            self.obstacles = tuple(sorted(set(pts)))
+        else:
+            mid_x = (lo_x + hi_x) // 2
+            gap_row = int(rng.integers(1, ROWS - 1))
+            rows = [
+                r
+                for r in range(1, ROWS - 1)
+                if r != gap_row and (mid_x, r) not in (self.airlock, self.panel)
+            ]
+            self.obstacles = tuple(sorted((mid_x, r) for r in rows[:3]))
         self.position = self.airlock
         self.velocity = (0, 0)
         self.oxygen = OXYGEN

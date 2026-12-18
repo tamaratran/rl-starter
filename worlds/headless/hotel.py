@@ -51,10 +51,15 @@ def draw_item(c, item, x, y, z):
             c.slab(
                 x + dx, y - 0.06, z + 0.045, 0.20, 0.18, 0.025, "#d8d1be", bevel=0.03
             )
-    elif item == "Mini sewing kit":
-        c.slab(x, y, z, 0.50, 0.36, 0.055, "#d8ccb2", bevel=0.04)
-        for dx, col in ((-0.12, "#2e4057"), (0.0, "#b84a39"), (0.12, "#e8e3d5")):
-            c.slab(x + dx, y, z + 0.058, 0.08, 0.20, 0.015, col)
+    elif item == "Espresso pods":
+        for dx, col in ((-0.14, "#5a3727"), (0.0, "#8c5c3a"), (0.14, "#3d2b24")):
+            c.disc(x + dx, y, z, 0.08, 0.14, col)
+    elif item == "Linen tote bag":
+        c.slab(x, y, z, 0.56, 0.44, 0.045, "#dfd3bc", bevel=0.03)
+        c.slab(x, y - 0.14, z + 0.048, 0.24, 0.06, 0.01, "#8b7d66")
+    elif item == "Compact umbrella":
+        c.slab(x, y, z, 0.62, 0.18, 0.12, "#354a54", bevel=0.06)
+        c.slab(x - 0.05, y, z + 0.122, 0.06, 0.18, 0.008, "#cfac72")
     elif item == "Artisan chocolate":
         c.slab(x, y, z, 0.62, 0.38, 0.065, "#5c3424", bevel=0.03)
         c.slab(x + 0.08, y, z + 0.067, 0.36, 0.34, 0.01, "#c79a4b")
@@ -147,17 +152,21 @@ def room_views(order, choices, size, *, fraction=1.0, moving=False):
         view = desk((panel_w, h), angled).copy()
         c = camera(view, angled)
         objects = []
-        cols = 5 if len(order) > 6 else 3
+        cols = 6 if len(order) > 10 else (5 if len(order) > 6 else 3)
         for i, item in enumerate(order):
-            x = (i % cols - (cols - 1) / 2) * (0.62 if cols == 5 else 0.95)
-            y = -1.35 + (i // cols) * (0.72 if cols == 5 else 0.84)
+            x = (i % cols - (cols - 1) / 2) * (
+                0.52 if cols == 6 else (0.62 if cols == 5 else 0.95)
+            )
+            y = -1.35 + (i // cols) * (0.72 if cols >= 5 else 0.84)
             z = 0.012
             focus = (i == len(choices) - 1) if moving else (i == len(choices))
             if i < len(choices) and choices[i]:
                 t = fraction if moving and focus else 1.0
                 slot = sum(choices[:i])
                 dest_y = 0.68 + (slot // cols) * 0.48
-                dest_x = (slot % cols - (cols - 1) / 2) * (0.56 if cols == 5 else 0.84)
+                dest_x = (slot % cols - (cols - 1) / 2) * (
+                    0.47 if cols == 6 else (0.56 if cols == 5 else 0.84)
+                )
                 x = x * (1 - t) + dest_x * t
                 y = y * (1 - t) + dest_y * t
                 z += 0.27 * t + 0.47 * sin(pi * t)

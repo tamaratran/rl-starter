@@ -9,8 +9,8 @@ pytest.importorskip("PIL")
 
 from worlds.hotel import HotelCheckout
 
-GIFTS = {"Wrapped soap", "Hotel postcard", "Paper slippers", "Mini sewing kit"}
-PANTRY = {"Spring water", "Salted almonds", "Artisan chocolate"}
+GIFTS = {"Wrapped soap", "Hotel postcard", "Paper slippers", "Espresso pods"}
+PANTRY = {"Spring water", "Salted almonds", "Artisan chocolate", "Linen tote bag"}
 
 
 def test_item_card_hides_category_swatch():

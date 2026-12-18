@@ -58,7 +58,7 @@ def checkpoint():
     return np.load(Path(__file__).with_name("q.npy"), allow_pickle=False)
 
 
-def fly(env, frame, q, rng, *, learn=False, epsilon=0.0):
+def fly(env, frame, q, rng, *, learn=False, epsilon=0.0, alpha=0.18):
     key = state(frame)
     while True:
         action = (
@@ -70,7 +70,7 @@ def fly(env, frame, q, rng, *, learn=False, epsilon=0.0):
         next_key = None if done else state(frame)
         if learn:
             target = reward if done else reward + 0.94 * q[next_key].max()
-            q[key][action] += 0.18 * (target - q[key][action])
+            q[key][action] += alpha * (target - q[key][action])
         if done:
             return info["score"]
         key = next_key
@@ -109,7 +109,8 @@ def train(episodes, output):
                 q,
                 rng,
                 learn=True,
-                epsilon=max(0.12, 0.95 * (1 - i / episodes)),
+                epsilon=max(0.03, 0.95 * (1 - i / episodes)),
+                alpha=max(0.03, 0.18 * (1 - i / episodes)),
             )
     report = {
         "training_episodes": episodes,

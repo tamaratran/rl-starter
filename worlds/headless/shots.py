@@ -87,6 +87,8 @@ def shop(obs):
         for idx_pos, i in enumerate(rows):
             y = 104 + idx_pos * 124
             in_stock = bool(obs["in_stock"][i]) if "in_stock" in obs else True
+            open_box = bool(obs["open_box"][i]) if "open_box" in obs else False
+            coupon = int(obs["coupons"][i]) if "coupons" in obs else 0
             ship = int(obs["shipping"][i]) if "shipping" in obs else 0
             selected = obs["selected"] == i
             border = AMBER if selected else ("#6c7370" if in_stock else "#5a3d3d")
@@ -97,17 +99,27 @@ def shop(obs):
                 outline=border,
                 width=3 if selected else 1,
             )
-            center(panel, f"Offer {i + 1}", 95, y - 22, 20)
-            center(panel, f"${obs['prices'][i]}", 95, y + 16, 30)
+            center(panel, f"Offer {i + 1}", 95, y - 28, 19)
+            center(panel, f"${obs['prices'][i]}", 95, y + 4, 28)
+            if coupon:
+                center(panel, f"-{coupon}% coupon", 95, y + 34, 15, "#e6b86a")
             ship_text = f"+${ship} shipping" if ship else "Free shipping"
-            center(panel, ship_text, 255, y - 22, 18, "#d4c8b7")
+            cond_text = "Open-box" if open_box else "New"
+            center(
+                panel,
+                f"{cond_text}  ·  {ship_text}",
+                265,
+                y - 24,
+                17,
+                "#e2a76f" if open_box else "#d4c8b7",
+            )
             stock_text = (
                 f"{obs['days'][i]} days · In stock" if in_stock else "OUT OF STOCK"
             )
             center(
                 panel,
                 stock_text,
-                255,
+                265,
                 y + 6,
                 17,
                 "#a9c7b5" if in_stock else "#e27d72",
@@ -122,7 +134,7 @@ def shop(obs):
                 if obs[field] == i
             ]
             if states:
-                center(panel, "  ·  ".join(states), 255, y + 34, 16, AMBER)
+                center(panel, "  ·  ".join(states), 265, y + 34, 16, AMBER)
     return join(left, right)
 
 
