@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from worlds.headless import replay
-from worlds.spacewalk import ACTIONS, GOAL, Spacewalk
+from worlds.spacewalk import ACTIONS, GOAL, MAX_SPEED, Spacewalk
 from worlds.spacewalk.train import state
 
 SIGNS = ("-", "0", "+")
@@ -23,8 +23,11 @@ FEATURES = (
 
 
 def key(frame):
-    dx, dy, vx, vy = state(frame)
-    return "".join(SIGNS[int(np.sign(v)) + 1] for v in (dx - 2, dy - 2, vx - 1, vy - 1))
+    dx, dy, vx, vy, _ = state(frame)
+    return "".join(
+        SIGNS[int(np.sign(v)) + 1]
+        for v in (dx - 2, dy - 2, vx - MAX_SPEED, vy - MAX_SPEED)
+    )
 
 
 def control(rules, signals):
