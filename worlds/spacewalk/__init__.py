@@ -79,14 +79,18 @@ class Spacewalk(gym.Env):
         obs_set = set(self.obstacles)
         x0, y0 = start
         x1, y1 = end
+        if (x1, y1) in obs_set:
+            return True
         steps = max(abs(x1 - x0), abs(y1 - y0))
-        if steps == 0:
+        if steps <= 1:
             return False
-        for k in range(1, steps + 1):
-            ix = round(x0 + (x1 - x0) * k / steps)
-            iy = round(y0 + (y1 - y0) * k / steps)
-            if (ix, iy) in obs_set:
-                return True
+        for k in range(1, steps):
+            fx = x0 + (x1 - x0) * k / steps
+            fy = y0 + (y1 - y0) * k / steps
+            for ix in {int(np.floor(fx)), int(np.ceil(fx))}:
+                for iy in {int(np.floor(fy)), int(np.ceil(fy))}:
+                    if (ix, iy) in obs_set:
+                        return True
         return False
 
     def step(self, action):
