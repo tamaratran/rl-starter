@@ -59,7 +59,7 @@ def test_trials_notes_and_independent_scoring(tmp_path, world, scores):
         received.append(task)
         assert task["claude_code_builtin_tools"] == []
         assert "held_out" not in task
-        actions = [{"eligible_lanes": [1, 4], "join_lane": 1}] if scores[turn] else []
+        actions = [{"eligible_lanes": [1, 5], "join_lane": 5}] if scores[turn] else []
         trace = {**task, "actions": actions, "score": 1, "reason": "success"}
         output.write_text(json.dumps(trace))
         return trace
@@ -88,7 +88,7 @@ def test_trials_notes_and_independent_scoring(tmp_path, world, scores):
     ("world", "practice_seed", "test_seed"),
     [
         ("dockyard", 42, 42),
-        ("grocery", 6, 45),  # Distinct seeds produce identical posted lane signs.
+        ("grocery", 42, 42),
     ],
 )
 def test_requires_different_start(tmp_path, world, practice_seed, test_seed):

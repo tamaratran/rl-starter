@@ -1,10 +1,11 @@
 """Whim/PokerShowdown-v0 — Real-video multi-hand poker showdown benchmark.
 
 An agent watches consecutive hands from the **same** televised poker match
-(by default, four consecutive heads-up showdowns between Phil Hellmuth and
-Daniel Negreanu from PokerGO *High Stakes Duel II — Round 3*) with RFID hole
-cards, win-equity bars, and outs graphics redacted — keeping players' faces,
-expressions, body language, betting actions, and community cards visible.
+(by default, 16 consecutive heads-up showdowns between Phil Hellmuth and
+Daniel Negreanu from PokerGO *High Stakes Duel II — Round 3*, including four
+real broadcast video clips) with RFID hole cards, win-equity bars, and outs
+graphics redacted — keeping players' faces, expressions, body language,
+betting actions, and community cards visible.
 
 At each step ``t``, the agent predicts who wins hand ``t`` (``0`` or ``1``):
 - ``step(action)`` deterministically grades the prediction (``1.0`` or ``0.0``),
@@ -183,7 +184,12 @@ class PokerShowdown(gym.Env):
         self._last_obs = obs
         total = len(self.session_hands)
         accuracy = self.score / total
-        success = correct if total == 1 else self.score >= (total + 1) // 2
+        if total == 1:
+            success = correct
+        elif total >= 8:
+            success = accuracy >= 0.65
+        else:
+            success = self.score > total // 2
         info = {
             "session_id": current.session_id,
             "session_title": current.session_title,

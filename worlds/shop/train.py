@@ -1,4 +1,4 @@
-"""Learn the six shop actions from the terminal checkout reward."""
+"""Learn the shop actions from the terminal checkout reward over RGB receipts."""
 
 from functools import lru_cache
 
@@ -6,14 +6,14 @@ import gymnasium as gym
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import DEADLINE, Action, Task
+from . import DEADLINE, OFFERS, Action, Task
 
 ID = "Whim/Shop-v0"
 OPTIONS = [{"task": int(t)} for t in Task]
-EPISODES = 12000
+EPISODES = 24000
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=256)
 def label(text):
     tile = Image.new("L", (58, 15))
     ImageDraw.Draw(tile).text((0, 0), text, fill=255)
@@ -21,27 +21,33 @@ def label(text):
 
 
 def visual(obs):
-    # A miniature receipt with one row per offer and five status fields below.
-    frame = np.zeros((45, 290), dtype=np.uint8)
-    for i in (0, 1):
+    # A miniature receipt: one row per offer (price, shipping, days, stock) + status row.
+    rows = OFFERS + 1
+    frame = np.zeros((rows * 15, 290), dtype=np.uint8)
+    for i in range(OFFERS):
         y = i * 15
         frame[y : y + 15, :58] = label(f"${obs['prices'][i]}")
-        frame[y : y + 15, 58:116] = label(f"{obs['days'][i]} days")
+        frame[y : y + 15, 58:116] = label(f"+${obs['shipping'][i]}")
+        frame[y : y + 15, 116:174] = label(f"{obs['days'][i]} days")
+        frame[y : y + 15, 174:232] = label(
+            "in stock" if obs["in_stock"][i] else "sold out"
+        )
+    sy = OFFERS * 15
     fields = (
         Task(obs["task"]).name,
         *[
-            f"{k[:3]} {obs[k] + 1}" if obs[k] < 2 else f"{k[:3]} -"
+            f"{k[:3]} {obs[k] + 1}" if obs[k] < OFFERS else f"{k[:3]} -"
             for k in ("selected", "quote", "order")
         ],
     )
     for i, value in enumerate(fields):
-        frame[30:, i * 58 : (i + 1) * 58] = label(value)
-    frame[30:, 232:] = label("changed" if obs["order_changed"] else "intact")
+        frame[sy:, i * 58 : (i + 1) * 58] = label(value)
+    frame[sy:, 232:] = label("changed" if obs["order_changed"] else "intact")
     return np.repeat(frame[:, :, None], 3, axis=2)
 
 
 def image_env():
-    space = gym.spaces.Box(0, 255, shape=(45, 290, 3), dtype=np.uint8)
+    space = gym.spaces.Box(0, 255, shape=((OFFERS + 1) * 15, 290, 3), dtype=np.uint8)
     return gym.wrappers.TransformObservation(gym.make(ID), visual, space)
 
 
@@ -51,12 +57,15 @@ def vocabulary():
         return {label(text).tobytes(): value for text, value in words}
 
     return (
-        lookup((f"${p}", p) for p in range(51)),
-        lookup((f"{d} days", d) for d in range(5)),
+        lookup((f"${p}", p) for p in range(60)),
+        lookup((f"+${s}", s) for s in range(20)),
+        lookup((f"{d} days", d) for d in range(7)),
+        lookup((("in stock", 1), ("sold out", 0))),
         lookup((t.name, int(t)) for t in Task),
         *[
             lookup(
-                (f"{prefix} {s + 1}" if s < 2 else f"{prefix} -", s) for s in range(3)
+                (f"{prefix} {s + 1}" if s < OFFERS else f"{prefix} -", s)
+                for s in range(OFFERS + 1)
             )
             for prefix in ("sel", "quo", "ord")
         ],
@@ -65,28 +74,41 @@ def vocabulary():
 
 def state(frame):
     frame = frame[:, :, 0]
-    price, days, *status = vocabulary()
-    costs = [price[frame[y : y + 15, :58].tobytes()] for y in (0, 15)]
-    on_time = [
-        int(days[frame[y : y + 15, 58:116].tobytes()] <= DEADLINE) for y in (0, 15)
-    ]
+    price, ship, days, stock, *status = vocabulary()
+    totals = []
+    in_stock = []
+    on_time = []
+    for i in range(OFFERS):
+        y = i * 15
+        p = price[frame[y : y + 15, :58].tobytes()]
+        s = ship[frame[y : y + 15, 58:116].tobytes()]
+        d = days[frame[y : y + 15, 116:174].tobytes()]
+        ok = stock[frame[y : y + 15, 174:232].tobytes()]
+        totals.append(p + s)
+        in_stock.append(ok)
+        on_time.append(int(d <= DEADLINE))
+    sy = OFFERS * 15
     task, selected, quote, order = [
-        table[frame[30:, i * 58 : (i + 1) * 58].tobytes()]
+        table[frame[sy:, i * 58 : (i + 1) * 58].tobytes()]
         for i, table in enumerate(status)
     ]
+    if task == int(Task.COMPARE):
+        pool = [i for i in range(OFFERS) if in_stock[i]]
+    else:
+        pool = [i for i in range(OFFERS) if in_stock[i] and on_time[i]]
+    best = min(pool, key=lambda i: totals[i]) if pool else 0
     return (
         task,
-        int(costs[1] < costs[0]),
-        *on_time,
-        selected,
-        quote,
-        order,
-        int(np.array_equal(frame[30:, 232:], label("changed"))),
+        best,
+        int(selected == best) if selected < OFFERS else 2,
+        int(quote == best) if quote < OFFERS else 2,
+        int(order == best) if order < OFFERS else 2,
+        int(np.array_equal(frame[sy:, 232:], label("changed"))),
     )
 
 
 def initial():
-    return np.zeros((3, 2, 2, 2, 3, 3, 3, 2, len(Action)))
+    return np.zeros((len(Task), OFFERS, 3, 3, 3, 2, len(Action)))
 
 
 def greedy(values, rng):
@@ -105,7 +127,7 @@ def train(rng):
             key = state(obs)
             transitions = []
             while True:
-                if rng.random() < max(0.12, 0.95 - seed / EPISODES):
+                if rng.random() < max(0.10, 0.95 - seed / EPISODES):
                     action = int(rng.integers(len(Action)))
                 else:
                     action = greedy(q[key], rng)

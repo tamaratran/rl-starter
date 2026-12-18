@@ -30,12 +30,12 @@ CONTROLS = {
 }
 GOALS = {
     "dockyard": GOAL + " Negative speed reverses. Speed changes gradually.",
-    "grocery": "Read the basket and payment method. List every open lane that accepts both, then join the fastest eligible lane. Lane numbers run from 1 to 5.",
+    "grocery": "Inspect your basket, payment method, and the five checkout lanes. List every open lane that accepts both, estimate wait times from the queues, cart fullness, baggers, self-checkout speed, and any amber ASSIST light, then join the fastest eligible lane. Lane numbers run from 1 to 5.",
     "cameraman": "Film six cuts. Match the lead dancer's position and size in the original (left) using the camera (right). Pan increases rightward across the stage, tilt increases downward, zoom increases magnification. Preview settings or record the current shot. Record all six before running out of calls.",
     "concert": "Move the teal person to the gold friend before time expires. Purple people cost three seconds to walk past and end your run if you hurry into them. An empty cell costs one second at a hurry or two walking.",
     "hotel": "Read your departure card. Pack every item you may take home for free at this rate. Leave everything else.",
     "pyraminx": PYRAMINX_GOAL,
-    "shop": "Order the cheapest kettle that arrives within two days, then finish.",
+    "shop": "Order the in-stock kettle with the lowest total price (item price plus shipping) that arrives within two days, then finish.",
     "marble": "Park the marble in the green zone for five consecutive steps at low speed. Tilt right accelerates toward the top of the overhead view, tilt left toward the bottom. Level lets speed decay. Falling off either end fails.",
     "spacewalk": EVA_GOAL
     + " The pale circle is you, the amber outline is the active target, and the top-right compass indicates drift. Each thrust changes velocity on one axis by one grid cell per tick.",

@@ -9,8 +9,18 @@ pytest.importorskip("PIL")
 
 from worlds.hotel import HotelCheckout
 
-GIFTS = {"Wrapped soap", "Hotel postcard"}
-PANTRY = {"Spring water", "Salted almonds"}
+GIFTS = {"Wrapped soap", "Hotel postcard", "Paper slippers", "Mini sewing kit"}
+PANTRY = {"Spring water", "Salted almonds", "Artisan chocolate"}
+
+
+def test_item_card_hides_category_swatch():
+    env = HotelCheckout()
+    frame, _ = env.reset(seed=7, options={"rate": "standard"})
+    from worlds.hotel.scene import TAG_COLORS
+
+    # The old giveaway badge occupied (22, 311, 175, 340); it must not carry tag colors.
+    swatch = tuple(frame[325, 27])
+    assert swatch not in TAG_COLORS.values()
 
 
 def test_seed_and_gym_contract():

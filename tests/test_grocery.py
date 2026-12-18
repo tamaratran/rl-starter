@@ -8,7 +8,7 @@ import pytest
 from gymnasium.utils.env_checker import check_env
 
 pytest.importorskip("mcp")
-from worlds.grocery import GroceryCheckout, Lane, selection
+from worlds.grocery import GroceryCheckout, Lane, Shopper, selection
 from worlds.grocery_mcp import Task, create_server, replay
 
 
@@ -20,15 +20,24 @@ def test_gym_and_express_item_limit():
     assert not Lane("Cashier", None, False, False, 0).accepts(1, "cash")
     assert not Lane("Self", None, True, True, 1).accepts(1, "cash")
 
+    # Wait time scales with queue items, bagger speed, self-checkout, and assist delay.
+    q = (Shopper(items=12), Shopper(items=8))
+    standard = Lane("Cashier", None, False, True, queue=q)
+    bagged = Lane("Cashier", None, False, True, queue=q, has_bagger=True)
+    delayed = Lane("Cashier", None, False, True, queue=q, assist_light=True)
+    self_co = Lane("Self-checkout", None, True, True, queue=q)
+    assert bagged.wait < standard.wait < self_co.wait
+    assert delayed.wait == standard.wait + 90
+
 
 @pytest.mark.parametrize(
     ("lanes", "join", "reason"),
     [
-        ([4, 1], 1, "checkout complete"),
-        ([4, 1], 4, "slower eligible lane"),
-        ([1], 1, "eligible list incorrect"),
-        ([1, 2, 4], 1, "eligible list incorrect"),
-        ([1, 4], 3, "ineligible lane"),
+        ([5, 1], 5, "checkout complete"),
+        ([5, 1], 1, "slower eligible lane"),
+        ([5], 5, "eligible list incorrect"),
+        ([1, 2, 5], 5, "eligible list incorrect"),
+        ([1, 5], 3, "ineligible lane"),
     ],
 )
 def test_checkout_and_replay(lanes, join, reason):
@@ -69,7 +78,7 @@ def test_grocery_mcp_locks_after_one_valid_submission(tmp_path):
                 "checkout", {"eligible_lanes": [1, 1], "join_lane": 1}
             )
         assert replay(json.loads(output.read_text()))[1]["reason"] == "incomplete"
-        action = {"eligible_lanes": [1, 4], "join_lane": 1}
+        action = {"eligible_lanes": [1, 5], "join_lane": 5}
         finished = await server.call_tool("checkout", action)
         assert finished[0].data != initial[0].data and "ended" in finished[1].text
         with pytest.raises(ToolError, match="already"):
