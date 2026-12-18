@@ -60,7 +60,7 @@ class Concert(gym.Env):
                 if (c, r) not in reserved and rng.random() < density:
                     self.crowd.add((c, r))
         min_time = _shortest_time(self.player, self.friend, self.crowd)
-        self.remaining = min(22, min_time + 3)
+        self.remaining = min(22, min_time + 4)
         self.reason = "walking"
         return self.render(), self.info()
 
