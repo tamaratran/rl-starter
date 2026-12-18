@@ -36,6 +36,12 @@ from worlds.store import MOVES as STORE_MOVES
 from .models import ask
 from .site import short
 
+TRICKS = (
+    {"cups": 3, "swaps": 6, "pace": 4},
+    {"cups": 5, "swaps": 12, "pace": 3},  # the default
+    {"cups": 5, "swaps": 30, "pace": 2},
+    {"cups": 5, "swaps": 60, "pace": 1},
+)
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
 TABLES = (
     {"cards": 3, "swaps": 5, "pace": 6},
@@ -523,6 +529,23 @@ def shuffle(model, cache, table, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def cups(model, cache, trick, seed):
+    env = gym.make("Whim/Cups-v0", **trick).unwrapped
+    video, info = env.reset(seed=seed)
+    prompt = (
+        f"{info['statement']} The {info['frames']} pictures are the video's frames in order, "
+        f"{info['fps']} per second. There are {info['cups']} places. "
+        "Call submit_plan with the number in `place`."
+    )
+    frames = [Image.fromarray(frame) for frame in video]
+    reply = ask(model, prompt, frames, field("place", "integer"), cache)
+    place = reply["proposal"].get("place")
+    if type(place) is not int or place not in range(trick["cups"]):
+        return 0.0, "named no place", reply, {}
+    *_, verdict = env.step(place)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
+
+
 def pages(audio, rate, presses=()):
     """Spectrograms of consecutive stretches, with each known key written above its click."""
     size, sheets = int(PAGE * rate), []
@@ -645,6 +668,10 @@ def jobs(take):
         name = f"{table['cards']}cards-{table['swaps']}swaps"
         for seed in range(10):
             yield "shuffle", name, seed, partial(shuffle, table=table, seed=seed)
+    for trick in TRICKS:
+        name = f"{trick['cups']}cups-{trick['swaps']}swaps"
+        for seed in range(6):
+            yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker

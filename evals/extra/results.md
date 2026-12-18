@@ -21,4 +21,8 @@
 | hotelroom | 4 walls | 83% of 6 | 0% of 6 | 83% of 6 | 83% of 6 | 50% of 6 | 100% of 6 |
 | labyrinth | 8x6 board | 100% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 83% of 6 | 100% of 6 |
 | spacewalk3d | 8 panels | 50% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 67% of 6 |
-| cost | all | $93.78 | $0.65 | $31.98 | $16.16 | $38.68 | $20.56 |
+| cups | 3cups-6swaps |  |  |  |  | 100% of 6 | 100% of 6 |
+| cups | 5cups-12swaps |  |  |  |  | 100% of 6 | 100% of 6 |
+| cups | 5cups-30swaps |  |  |  |  | 100% of 6 | 100% of 6 |
+| cups | 5cups-60swaps |  |  |  |  | 100% of 6 | 100% of 6 |
+| cost | all | $93.78 | $0.65 | $31.98 | $16.16 | $41.87 | $22.85 |
