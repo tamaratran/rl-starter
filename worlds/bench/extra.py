@@ -743,10 +743,10 @@ def main():
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = [row for rows in pool.map(play, todo) for row in rows]
         words = model.partition(":")[2].split()
-        name = model.replace(" ", "")
+        name = model
         if len(words) > 1:  # a command's file is named by its harness and last word
             name = f"command:{harness(model)}:{words[-1]}"
-        slug = name.replace(":", "-").replace("/", "-")
+        slug = name.replace(":", "-").replace("/", "-").replace(" ", "-")
         path = args.output / f"{slug}.jsonl"
         kept = []
         if path.exists() and args.env:
