@@ -9,4 +9,7 @@
 | keysound | sentences | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 10% of 1 | 0% of 1 |
 | keysound | random | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 11% of 1 | 0% of 1 |
 | poker | match | 75% of 4 | 50% of 4 | 75% of 4 | 25% of 4 | 75% of 4 | 100% of 4 |
-| cost | all | $12.54 | $0.13 | $6.29 | $3.76 | $9.75 | $5.13 |
+| dockyard3d | straight | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 67% of 3 |
+| dockyard3d | angle | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| dockyard3d | pullup | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| cost | all | $20.26 | $0.16 | $8.06 | $4.12 | $11.52 | $5.91 |

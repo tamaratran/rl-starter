@@ -88,3 +88,30 @@ def test_a_failed_call_is_a_recorded_loss(monkeypatch):
     job = ("maze", "4x6", 0, down)
     (row,) = extra.attempt("m", None, job)
     assert row["score"] == 0.0 and row["error"] and "HTTP 500" in row["reason"]
+
+
+def test_dockyard3d_sends_one_cab_picture_per_command_and_no_coordinates(model):
+    asked = model(lambda prompt, image: {"steer_deg": 0, "speed_mps": -1, "seconds": 2})
+    score, reason, _, extra_ = extra.dockyard3d("m", None, "straight", 0)
+    assert score == 0.0 and reason != "driving"
+    assert len(asked) == len(extra_["actions"]) > 1
+    assert all(image.size == (640, 360) for _, image, _ in asked)
+    assert (
+        "x=" not in asked[-1][0] and json.dumps(extra_["actions"][:-1]) in asked[-1][0]
+    )
+
+    model(lambda prompt, image: {"steer_deg": 90, "speed_mps": 0, "seconds": 1})
+    assert extra.dockyard3d("m", None, "straight", 0)[1] == "command outside the limits"
+    model(lambda prompt, image: {})
+    assert extra.dockyard3d("m", None, "straight", 0)[1] == "sent no command"
+
+
+def test_a_dockyard3d_film_refuses_a_grade_that_does_not_replay(tmp_path):
+    from worlds.dockyard3d.film import film
+
+    row = {"case": "pullup", "seed": 0, "score": 1.0, "actions": [[0, 0, 0.2]]}
+    row |= {"reason": "call limit"}
+    with pytest.raises(ValueError, match="regraded"):
+        film(row, "m", tmp_path / "a.mp4")
+    assert not (tmp_path / "a.mp4").exists()
+    assert film(row | {"score": 0.0}, "m", tmp_path / "a.mp4").stat().st_size
