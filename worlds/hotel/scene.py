@@ -189,7 +189,7 @@ def render_room(rate, order, choices):
     d.rounded_rectangle((378, 119, 550, 148), 4, fill=RATE_COLORS[rate])
     d.text((464, 133), rate_label, anchor="mm", font=font(16), fill="white")
     rules = (
-        ("Guest gift", "Single-use toiletries & stationery — free."),
+        ("Guest gift", "Disposable amenities & stationery — free."),
         (
             "Pantry",
             "Minibar food/drinks — charged if taken."
