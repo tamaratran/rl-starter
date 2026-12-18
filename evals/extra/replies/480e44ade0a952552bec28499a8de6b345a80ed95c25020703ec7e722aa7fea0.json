@@ -1,0 +1,1 @@
+{"request_hash": "480e44ade0a952552bec28499a8de6b345a80ed95c25020703ec7e722aa7fea0", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "t149 speed .4 likely horizontal forward, tether 9m goes up/right. pitch -60. look up to level.", "moves": ["look up", "look up", "look up", "look up"]}, "input_tokens": 1829, "output_tokens": 57, "cost": 0.016912, "seconds": 2.09}

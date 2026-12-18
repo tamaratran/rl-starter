@@ -1,0 +1,1 @@
+{"request_hash": "c485781fe329907017ad9ec110af5351b59f8c33c04a8c1172b294d5c3ba4be7", "model": "openai:gpt-6-astra", "proposal": {"notes": "Surveying left for the station and fault panel.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 1172, "output_tokens": 38, "cost": 0.01362, "seconds": 1.95}

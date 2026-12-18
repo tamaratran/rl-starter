@@ -1,0 +1,1 @@
+{"request_hash": "6ae32d217ef7d903b84564a36a9acfbb38d93976a0aacf18ac225e076f4ea1bb", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Yaw 180. Looking straight up toward station 10 m above us, speed 0.08. Need find amber panel.", "moves": ["look up", "look up", "look up", "look up", "look up"]}, "input_tokens": 1684, "output_tokens": 60, "cost": 0.015872, "seconds": 2.48}

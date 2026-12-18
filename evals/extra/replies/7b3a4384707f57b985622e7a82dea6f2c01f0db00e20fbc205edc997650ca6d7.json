@@ -1,0 +1,1 @@
+{"request_hash": "7b3a4384707f57b985622e7a82dea6f2c01f0db00e20fbc205edc997650ca6d7", "model": "openai:gpt-6-astra", "proposal": {"notes": "Rotate to locate station and marked panel.", "moves": ["turn right", "turn right", "turn right"]}, "input_tokens": 1172, "output_tokens": 36, "cost": 0.01352, "seconds": 2.0}

@@ -1,0 +1,1 @@
+{"request_hash": "bf3392348b89f188d200d4d13e360bf4fa05f5f058f5a1b4af0ba6916f34bf59", "model": "openai:gpt-6-astra", "proposal": {"notes": "Surveying for station and amber panel.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 1172, "output_tokens": 47, "cost": 0.01407, "seconds": 2.58}

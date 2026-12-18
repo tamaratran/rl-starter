@@ -30,6 +30,7 @@ from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
+from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
 
 from .models import ask
@@ -325,6 +326,75 @@ def labyrinth(model, cache, seed):
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
 
+WALK_CALLS, WALK_BURST = 40, 8
+WALK_GOAL = (
+    "You are on a spacewalk outside a space station, floating just outside the airlock. The "
+    "picture is what you see through your helmet; the line at the bottom shows your oxygen, "
+    "how much tether is paid out, your speed and whether the fault is repaired. One panel "
+    "somewhere on the station has failed: it is the amber square with a black cross, and the "
+    "other panels are grey. The airlock is the dark hatch with a green ring, and your tether "
+    "is clipped beside it. Find the amber panel, repair it, then return and latch to the "
+    "airlock before the oxygen runs out. Every move takes two seconds and one unit of oxygen "
+    'out of {limit}. "turn left" and "turn right" turn you 30 degrees; "look up" and '
+    '"look down" tip your view 15 degrees. Each "thrust" adds 0.2 m/s in that direction as '
+    "you are facing now, and nothing slows you down except thrusting the other way. "
+    '"coast" waits. "repair" works within about 2 m of the amber panel and "latch" within '
+    "about 2 m of the airlock, both only below 0.3 m/s. Touching the station faster than "
+    "0.6 m/s ends the walk; slower, you just bump. The tether stops you at its full length."
+)
+WALK_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "notes": {"type": "string"},
+        "moves": {
+            "type": "array",
+            "items": {"type": "string", "enum": list(WALK_MOVES)},
+        },
+    },
+    "required": ["notes", "moves"],
+    "additionalProperties": False,
+}
+
+
+def spacewalk3d(model, cache, seed):
+    """Fly from helmet pictures alone: a few moves per call, answered by the next picture."""
+    env = gym.make("Whim/Spacewalk3D-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    goal = WALK_GOAL.format(limit=info["oxygen"])
+    sent, notes = [], ""
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    for call in range(WALK_CALLS):
+        prompt = (
+            f"{goal}\nCall {call + 1} of at most {WALK_CALLS}. Your moves so far, in order: "
+            f"{json.dumps(sent)}. Your notes from the last call: {json.dumps(notes)}. Call "
+            f"submit_plan with the next 1 to {WALK_BURST} moves, and notes to yourself for "
+            "the next call; you get a new picture after the moves."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), WALK_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        moves = reply["proposal"].get("moves")
+        if (
+            not isinstance(moves, list)
+            or not moves
+            or any(m not in WALK_MOVES for m in moves)
+        ):
+            reason = "sent no move"
+            break
+        notes = str(reply["proposal"].get("notes", ""))[:600]
+        for move in moves[:WALK_BURST]:
+            sent.append(move)
+            frame, _, done, _, info = env.step(WALK_MOVES.index(move))
+            if done:
+                break
+        if done:
+            break
+    else:
+        reason = "ran out of calls"
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
 STORE_GOAL = (
     "You are shopping on a web store. {brief} The picture is the page you are on now. "
     'Clicks: "open 1" to "open 6" open a listing on the results page, counted left to '
@@ -553,6 +623,8 @@ def jobs(take):
         yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
+    for seed in range(6):
+        yield "spacewalk3d", "8 panels", seed, partial(spacewalk3d, seed=seed)
     for size, depth in CUBES:
         for seed in range(3):
             yield (

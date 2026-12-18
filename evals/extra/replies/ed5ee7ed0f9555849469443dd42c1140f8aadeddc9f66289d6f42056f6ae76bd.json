@@ -1,0 +1,1 @@
+{"request_hash": "ed5ee7ed0f9555849469443dd42c1140f8aadeddc9f66289d6f42056f6ae76bd", "model": "openai:gpt-6-astra", "proposal": {"notes": "At hatch, tether 2 m, speed 0.09. Continue turning left to survey station face for amber panel.", "moves": ["turn left", "turn left"]}, "input_tokens": 1191, "output_tokens": 96, "cost": 0.01671, "seconds": 4.36}

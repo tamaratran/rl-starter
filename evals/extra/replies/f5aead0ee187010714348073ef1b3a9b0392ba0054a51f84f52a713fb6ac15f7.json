@@ -1,0 +1,1 @@
+{"request_hash": "f5aead0ee187010714348073ef1b3a9b0392ba0054a51f84f52a713fb6ac15f7", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "t182. Braking and looking up toward station to find amber near airlock; only 18 moves left.", "moves": ["thrust back", "thrust back", "look up", "look up"]}, "input_tokens": 1940, "output_tokens": 56, "cost": 0.01776, "seconds": 2.84}

@@ -1,0 +1,1 @@
+{"request_hash": "ea50e9eef0648f7c82e704802b2c53b62f45f2ab8bfd6834d5f668fb450108ea", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Right wing grey, inspect left. yaw150 pitch -30 after turn. Need arrest descent.", "moves": ["thrust up", "thrust up", "turn left"]}, "input_tokens": 1821, "output_tokens": 49, "cost": 0.016528, "seconds": 2.4}

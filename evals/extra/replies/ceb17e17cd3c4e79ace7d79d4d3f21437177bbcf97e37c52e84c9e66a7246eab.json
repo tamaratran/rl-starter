@@ -1,0 +1,1 @@
+{"request_hash": "ceb17e17cd3c4e79ace7d79d4d3f21437177bbcf97e37c52e84c9e66a7246eab", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Final approach, brake just before latching.", "moves": ["coast", "coast", "thrust back", "latch"]}, "input_tokens": 2080, "output_tokens": 135, "cost": 0.02204, "seconds": 5.41}
