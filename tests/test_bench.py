@@ -36,6 +36,15 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(row["score"], 0.0)
         self.assertTrue(row["error"])
 
+    def test_a_harness_that_exits_with_an_error_is_a_failed_call(self):
+        job = next(j for j in jobs() if j[0] == "marble")
+        with tempfile.TemporaryDirectory() as cache:
+            script = Path(cache) / "h.py"
+            script.write_text("import sys\nsys.exit('out of usage')\n")
+            row = attempt(f"command:python {script}", job, cache)
+        self.assertEqual(row["score"], 0.0)
+        self.assertIn("out of usage", row["error"])
+
     def test_frontier_keeps_only_models_no_other_beats_on_both_axes(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, score, cost in (
