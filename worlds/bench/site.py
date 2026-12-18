@@ -84,7 +84,7 @@ def short(model):
     return f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
 
 
-def summarize(folder):
+def summarize(folder, require_all_envs=False):
     """One entry per model. Every environment counts equally toward the score."""
     folders = [folder] if isinstance(folder, Path) else list(folder)
     grouped = defaultdict(list)
@@ -94,6 +94,15 @@ def summarize(folder):
                 if line.strip():
                     row = json.loads(line)
                     grouped[row["model"]].append(row)
+    if require_all_envs and grouped:
+        expected_envs = {
+            row["environment"] for rows in grouped.values() for row in rows
+        }
+        grouped = {
+            model_id: rows
+            for model_id, rows in grouped.items()
+            if {row["environment"] for row in rows} == expected_envs
+        }
     models = []
     for model_id, rows in sorted(grouped.items()):
         wins, variants = defaultdict(list), defaultdict(lambda: defaultdict(list))
@@ -758,8 +767,8 @@ def main():
     if args.results.resolve() == (ROOT / "evals/bench").resolve() and list(
         extra_dir.glob("*.jsonl")
     ):
-        extra_models = summarize(extra_dir)
-        all_models = summarize([args.results, extra_dir])
+        extra_models = summarize(extra_dir, require_all_envs=True)
+        all_models = summarize([args.results, extra_dir], require_all_envs=True)
         extra_svg = chart(extra_models, title="Whimsical RL · Extra 5")
         all_svg = chart(all_models, title="Whimsical RL · All 15")
         (extra_dir / "pareto.svg").write_text(extra_svg + "\n")

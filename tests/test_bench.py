@@ -109,6 +109,51 @@ class BenchTest(unittest.TestCase):
                 )
                 self.assertFalse(overlaps, f"Pills overlapped: {a} vs {b}")
 
+    def test_summarize_require_all_envs_excludes_partial_runs(self):
+        with tempfile.TemporaryDirectory() as root:
+            core = Path(root) / "core"
+            extra = Path(root) / "extra"
+            core.mkdir()
+            extra.mkdir()
+            (core / "full.jsonl").write_text(
+                json.dumps(
+                    {
+                        "model": "openai:gpt-6-astra",
+                        "environment": "marble",
+                        "variant": "default",
+                        "score": 1.0,
+                        "cost": 0.05,
+                    }
+                )
+                + "\n"
+            )
+            (extra / "full.jsonl").write_text(
+                json.dumps(
+                    {
+                        "model": "openai:gpt-6-astra",
+                        "environment": "maze",
+                        "variant": "10x15",
+                        "score": 0.5,
+                        "cost": 0.15,
+                    }
+                )
+                + "\n"
+            )
+            (core / "partial.jsonl").write_text(
+                json.dumps(
+                    {
+                        "model": "anthropic:claude-haiku-5-5",
+                        "environment": "marble",
+                        "variant": "default",
+                        "score": 1.0,
+                        "cost": 0.001,
+                    }
+                )
+                + "\n"
+            )
+            combined = summarize([core, extra], require_all_envs=True)
+        self.assertEqual([m["model"] for m in combined], ["openai:gpt-6-astra"])
+
 
 if __name__ == "__main__":
     unittest.main()
