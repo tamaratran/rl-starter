@@ -12,25 +12,29 @@ ITEMS = {
     "Wrapped soap": "Guest gift",
     "Hotel postcard": "Guest gift",
     "Paper slippers": "Guest gift",
-    "Mini sewing kit": "Guest gift",
+    "Espresso pods": "Guest gift",
     "Spring water": "Pantry",
     "Salted almonds": "Pantry",
     "Artisan chocolate": "Pantry",
+    "Linen tote bag": "Pantry",
     "Bath towel": "Room property",
     "Hair dryer": "Room property",
     "Waffle bathrobe": "Room property",
+    "Compact umbrella": "Room property",
 }
 ITEM_LOCATIONS = {
-    "Wrapped soap": "Bathroom vanity · sealed single-use",
-    "Hotel postcard": "Writing desk · stamped stationery",
-    "Paper slippers": "Closet shelf · disposable pair",
-    "Mini sewing kit": "Bathroom drawer · single-use pouch",
-    "Spring water": "Minibar shelf · sealed glass bottle",
-    "Salted almonds": "Minibar shelf · sealed snack pouch",
-    "Artisan chocolate": "Minibar tray · foil-wrapped bar",
-    "Bath towel": "Bathroom rack · woven cotton linen",
-    "Hair dryer": "Bathroom vanity · corded appliance",
-    "Waffle bathrobe": "Closet hook · laundered heavy cotton",
+    "Wrapped soap": "Bathroom vanity",
+    "Hotel postcard": "Writing desk",
+    "Paper slippers": "Closet shelf",
+    "Espresso pods": "Coffee nook",
+    "Spring water": "Side table",
+    "Salted almonds": "Side table",
+    "Artisan chocolate": "Bedside tray",
+    "Linen tote bag": "Closet hook",
+    "Bath towel": "Bathroom rack",
+    "Hair dryer": "Bathroom vanity",
+    "Waffle bathrobe": "Closet hook",
+    "Compact umbrella": "Entry rack",
 }
 TAG_COLORS = {
     "Guest gift": (54, 113, 93),
@@ -82,14 +86,26 @@ def illustration(item):
             d.rounded_rectangle(
                 (x0 + 6, 62, x0 + 56, 94), 10, fill="#e7dec8", outline=INK, width=2
             )
-    elif item == "Mini sewing kit":
+    elif item == "Espresso pods":
+        for idx, col in enumerate(("#5a3727", "#8c5c3a", "#3d2b24")):
+            x = 88 + idx * 44
+            d.polygon(
+                [(x, 128), (x + 8, 72), (x + 30, 72), (x + 38, 128)],
+                fill=col,
+                outline=INK,
+            )
+            d.rectangle((x - 3, 124, x + 41, 132), fill=GOLD, outline=INK)
+    elif item == "Linen tote bag":
+        d.arc((114, 32, 188, 92), 180, 360, fill="#8b7d66", width=5)
+        d.rounded_rectangle((84, 62, 218, 142), 8, fill="#dfd3bc", outline=INK, width=2)
+        d.text((151, 102), "LINDEN", anchor="mm", font=font(15, True), fill="#5b6d61")
+    elif item == "Compact umbrella":
         d.rounded_rectangle(
-            (84, 50, 218, 138), 10, fill="#f3ebd8", outline=INK, width=2
+            (66, 76, 224, 118), 16, fill="#354a54", outline=INK, width=2
         )
-        for idx, col in enumerate(("#a64b4b", "#456b8a", "#3d4c41", "#d4a653")):
-            x = 100 + idx * 27
-            d.rectangle((x, 66, x + 16, 122), fill=col, outline=INK, width=1)
-        d.line((96, 58, 206, 58), fill=GOLD, width=2)
+        d.line((224, 97, 250, 97), fill="#7b878c", width=5)
+        d.arc((236, 94, 258, 122), 270, 90, fill="#5d4636", width=5)
+        d.rectangle((116, 77, 130, 117), fill=GOLD)
     elif item == "Spring water":
         d.rounded_rectangle(
             (119, 48, 183, 143), 15, fill="#a8ccce", outline=INK, width=3
@@ -189,20 +205,19 @@ def render_room(rate, order, choices):
     d.rounded_rectangle((378, 119, 550, 148), 4, fill=RATE_COLORS[rate])
     d.text((464, 133), rate_label, anchor="mm", font=font(16), fill="white")
     rules = (
-        ("Guest gift", "Disposable amenities & stationery — free."),
+        ("Complimentary", "Bath toiletries, stationery, paper slippers & coffee pods."),
         (
-            "Pantry",
-            "Minibar food/drinks — charged if taken."
+            "Pantry & boutique",
+            "Bottled drinks, snacks & branded bags — charged."
             if rate == "standard"
-            else "Minibar food/drinks — included free.",
+            else "Bottled drinks, snacks & branded bags — free.",
         ),
-        ("Room property", "Linens, robes & appliances — leave in room."),
+        ("Room property", "Linens, robes, loaner umbrellas & appliances — leave."),
     )
     for row, (tag, rule) in enumerate(rules):
         y = 179 + row * 47
-        d.ellipse((378, y + 5, 390, y + 17), fill=TAG_COLORS[tag])
-        d.text((401, y), tag, font=font(16, True), fill=INK)
-        d.text((532, y + 1), rule, font=font(14), fill=INK)
+        d.text((378, y), tag, font=font(15, True), fill=INK)
+        d.text((528, y + 1), rule, font=font(13), fill=INK)
     d.text(
         (378, 318),
         "Pack everything you can take home for free.",
@@ -216,15 +231,15 @@ def render_room(rate, order, choices):
         font=font(14, True),
         fill=INK,
     )
-    cols = 5
-    col_w = 172
+    cols = 6
+    col_w = 143
     for i, name in enumerate(order):
         r, c = divmod(i, cols)
         x = 22 + col_w * c
         y = 382 + r * 38
-        d.text((x, y), name, font=font(13), fill=INK)
+        d.text((x, y), name, font=font(12), fill=INK)
         status = ("Packed" if choices[i] else "Left") if i < count else "—"
         d.text(
-            (x, y + 16), status, font=font(12), fill="#49705b" if i < count else GOLD
+            (x, y + 16), status, font=font(11), fill="#49705b" if i < count else GOLD
         )
     return np.asarray(image)

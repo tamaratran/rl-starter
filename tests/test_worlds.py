@@ -6,7 +6,7 @@ from gymnasium.utils.env_checker import check_env
 import worlds
 from worlds.marble import Marble, marble_policy
 from worlds.runner import run_episode
-from worlds.shop import Action, Shop, Task, shop_policy
+from worlds.shop import Action, Shop, Task, effective_totals, shop_policy
 
 
 class EnvironmentTests(unittest.TestCase):
@@ -29,8 +29,12 @@ class EnvironmentTests(unittest.TestCase):
     def test_compare_remembers_cancelled_purchase(self):
         env = Shop()
         obs, _ = env.reset(seed=7, options={"task": Task.COMPARE})
-        totals = obs["prices"] + obs["shipping"]
-        avail = [i for i in range(len(totals)) if obs["in_stock"][i]]
+        totals = effective_totals(obs["prices"], obs["coupons"], obs["shipping"])
+        avail = [
+            i
+            for i in range(len(totals))
+            if obs["in_stock"][i] and not obs["open_box"][i]
+        ]
         cheapest = min(avail, key=lambda i: int(totals[i]))
         for action in (
             cheapest,

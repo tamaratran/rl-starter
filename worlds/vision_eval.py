@@ -35,7 +35,7 @@ GOALS = {
     "concert": "Move the teal person to the gold friend before time expires. Purple people cost three seconds to walk past and end your run if you hurry into them. An empty cell costs one second at a hurry or two walking.",
     "hotel": "Read your departure card. Pack every item you may take home for free at this rate. Leave everything else.",
     "pyraminx": PYRAMINX_GOAL,
-    "shop": "Order the in-stock kettle with the lowest total price (item price plus shipping) that arrives within two days, then finish.",
+    "shop": "Order the New, in-stock kettle with the lowest total price (item price after any coupon rounded to the nearest dollar, plus shipping) that arrives within two days, then finish.",
     "marble": "Park the marble in the green zone for five consecutive steps at low speed. Tilt right accelerates toward the top of the overhead view, tilt left toward the bottom. Level lets speed decay. Falling off either end fails.",
     "spacewalk": EVA_GOAL
     + " The pale circle is you, the amber outline is the active target, and the top-right compass indicates drift. Each thrust changes velocity on one axis by one grid cell per tick.",
