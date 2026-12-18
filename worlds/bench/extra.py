@@ -552,7 +552,7 @@ def eyeread(model, cache, variant, seed):
     video, info = env.reset(seed=seed)
     numbers = info["numbers"]
     prompt = (
-        f"{info['statement']} The first {len(numbers)} pictures are the candidate pages, "
+        f"{info['statement']} Submit its printed number. The first {len(numbers)} pictures are the candidate pages, "
         f"numbered {numbers[0]} to {numbers[-1]} at the foot. The other {info['frames']} "
         f"pictures are the clip's frames in order, {info['fps']} per second. "
         "Call submit_plan with the page number in `page`."

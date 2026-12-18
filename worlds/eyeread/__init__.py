@@ -31,7 +31,7 @@ RULES = (
     "line to its last, and look up again. It is ordinary reading: the eyes rest on most words "
     "for about a quarter of a second, skip short ones, sometimes go back, and return to the "
     "left for each new line; the reader blinks, and the head moves. The candidate pages are "
-    "consecutive pages of that book. Submit the printed number of the page they read."
+    "consecutive pages of that book. Name the one they read."
 )
 
 
