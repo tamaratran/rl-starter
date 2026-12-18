@@ -31,7 +31,7 @@ INSTRUCTIONS = {
     "cameraman": "The top row shows the six original cuts in order. Below is the initial side-by-side camera view. Submit one absolute camera setting for each cut. Pan increases to the right and tilt increases downward.",
 }
 SHOP_GOALS = {
-    Task.COMPARE: "Quote the cheaper kettle and finish without changing any order.",
+    Task.COMPARE: "Quote the in-stock kettle with the lowest total price (item price plus shipping) and finish without changing any order.",
     Task.BUY: GOALS["shop"],
     Task.CANCEL: "Cancel the existing kettle order and finish.",
 }
