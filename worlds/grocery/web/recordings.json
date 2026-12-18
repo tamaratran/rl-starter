@@ -12,7 +12,7 @@
           4,
           5
         ],
-        "join_lane": 4
+        "join_lane": 5
       }
     ]
   },
@@ -25,9 +25,9 @@
       {
         "eligible_lanes": [
           1,
-          4
+          5
         ],
-        "join_lane": 1
+        "join_lane": 5
       }
     ]
   }
