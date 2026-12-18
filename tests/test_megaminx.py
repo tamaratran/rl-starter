@@ -73,7 +73,7 @@ def test_scramble_reversed_solves():
         frame, info = env.reset(seed=2, options={"depth": depth})
         assert frame.shape == (968, 1200, 3) == env.observation_space.shape
         assert not info["success"] and len(env.scramble) == depth
-        assert replay(2, depth, env.reference())[1]["success"]
+        assert replay(2, depth, np.array(env.reference()))[1]["success"]
         assert not replay(2, depth, env.reference()[1:])[1]["success"]
     solved = replay(2, 40, env.reference())[0]
     assert (solved != frame).any()

@@ -51,7 +51,7 @@ def test_scramble_reversed_solves_and_replay_stops_at_the_end():
     for depth in (2, 25):
         _, info = env.reset(seed=4, options={"depth": depth})
         assert not info["success"] and len(env.scramble) == depth
-        assert replay(4, depth, env.reference())[1]["success"]
+        assert replay(4, depth, np.array(env.reference()))[1]["success"]
         assert replay(4, depth, [*env.reference(), 0, 0])[1]["success"]
         assert not replay(4, depth, env.reference()[:-1])[1]["success"]
     with pytest.raises(ValueError, match="1 to 100"):

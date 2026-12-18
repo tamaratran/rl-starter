@@ -144,6 +144,6 @@ def replay(seed, depth, actions):
     """Replay a scramble and its turns for the authoritative verdict."""
     env = Mirror()
     frame, info = env.reset(seed=seed, options={"depth": depth})
-    if actions:
+    if len(actions):
         frame, _, _, _, info = env.play(actions)
     return frame, info
