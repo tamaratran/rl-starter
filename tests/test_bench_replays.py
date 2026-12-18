@@ -33,6 +33,7 @@ def test_the_first_seed_of_each_variant_gets_a_video_that_must_match_its_grade(
     path, trace, _ = jobs[0]
     assert trace["policy"] == "GPT-6 Astra" and trace["seed"] == SEEDS[0]
     assert "[lost](openai-gpt-6-astra/marble-default.mp4)" in replays.index(table)
+    assert 'src="openai-gpt-6-astra/marble-default.mp4"' in replays.gallery(table)
 
     assert replays.render(jobs[0]).stat().st_size > 1000
     kept = path.read_bytes()

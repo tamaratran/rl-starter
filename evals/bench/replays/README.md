@@ -1,6 +1,6 @@
 # What each model did
 
-One video per model and task variant, replayed from the saved actions of the first seed. Rebuild them with `python -m worlds.bench.replays`.
+One video per model and task variant, replayed from the saved actions of the first seed. Open `index.html` in this folder from a clone to watch them side by side. Rebuild them with `python -m worlds.bench.replays`.
 
 | Environment | Variant | Claude Fable 5.2 | Claude Haiku 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | GPT-6 Astra | GPT-6.3 Astra |
 |---|---|---|---|---|---|---|---|
