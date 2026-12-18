@@ -105,6 +105,7 @@ SHOP_GOAL = (
 
 CUBE_CALLS, CUBE_TURNS = 6, 60
 CUBES = ((3, 8), (3, 25), (4, 40), (21, 2), (21, 6), (21, 600))
+MIRRORS, MINXES = (2, 6, 25), (2, 6, 40)
 CUBE_GOAL = (
     "The two pictures are one {size}x{size}x{size} Rubik's Cube on a table, mixed by {depth} "
     "random turns. Solve it: every face one colour. The left picture shows its top (U), "
@@ -473,6 +474,11 @@ def rubik(model, cache, size, depth, seed):
         wide=wide,
         most=CUBE_TURNS,
     )
+    return turning(model, cache, env, frame, info, goal, {"size": size, "depth": depth})
+
+
+def turning(model, cache, env, frame, info, goal, extra):
+    """Play a twisty puzzle: a batch of turns per call, each answered by new pictures."""
     sent, used = (
         [],
         {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
@@ -493,17 +499,68 @@ def rubik(model, cache, size, depth, seed):
             reason = "sent no turns" if not words else "sent turns outside the rules"
             break
         sent.append(" ".join(words))
-        late = False
-        for word in words:
-            frame, _, _, late, info = env.step(info["moves"].index(word))
-            if info["success"] or late:
-                break
+        turns = [info["moves"].index(w) for w in words]
+        if hasattr(env, "play"):  # one photograph for the whole batch
+            frame, _, _, late, info = env.play(turns)
+        else:
+            for turn in turns:
+                frame, _, _, late, info = env.step(turn)
+                if info["success"] or late:
+                    break
         if info["success"] or late:
             reason = "solved" if info["success"] else "turn limit"
             break
     reply = {"request_hash": reply.get("request_hash")} | used
-    extra = {"size": size, "depth": depth, "calls": sent}
+    extra = extra | {"calls": sent}
     return float(info["success"]), reason, reply, extra
+
+
+MIRROR_GOAL = (
+    "The two photographs are one Mirror cube on a table: a 3x3x3 twisty puzzle whose 26 "
+    "pieces all carry the same silver foil and are all different sizes. Solved, it is a "
+    "smooth rectangular block with every face flat. It has been mixed by {depth} random "
+    "turns, so pieces stick out. Solve it: make it the smooth block again. The left "
+    "photograph shows its top (U), front (F, on the left) and right (R). For the right "
+    "photograph it was picked up and turned over, so it shows the bottom (D) on top, the "
+    "left side (L) on the left and the back (B) on the right. Turns are named as seen in "
+    "the left photograph: {moves}. A letter alone turns that outer layer a quarter "
+    "clockwise as seen looking straight at it, ' is counter-clockwise, 2 is a half turn. "
+    "The layers turn about the same centre as on an ordinary cube, which is not the "
+    "middle of the block. Turns never move the puzzle as a whole. Call submit_plan with "
+    "up to {most} turns separated by spaces in `turns`; you then get new photographs."
+)
+MEGAMINX_GOAL = (
+    "The four photographs are one Megaminx on a table: a twisty puzzle with twelve "
+    "five-sided faces of eleven stickers each, mixed by {depth} random turns. Solve it: "
+    "every face one colour. Nothing is printed on it. The sticker in the middle of a "
+    "face never moves, and its colour names the face: {faces}. Photograph 1 is taken "
+    "from the front with the white face on top and the red face toward the camera. "
+    "Photograph 2 is the same puzzle, not moved, taken from behind. For photographs 3 "
+    "and 4 it was picked up and rolled over toward the camera, so the grey face is on "
+    "top, and it was photographed from the front and from behind again. A colour alone "
+    "turns that face and the pieces along its five sides a fifth of a turn clockwise as "
+    "seen looking straight at the face, ' is a fifth counter-clockwise, 2 is two fifths "
+    "clockwise and 2' two fifths counter-clockwise: for example green2'. Turns never "
+    "move the puzzle as a whole. Call submit_plan with up to {most} turns separated by "
+    "spaces in `turns`; you then get new photographs."
+)
+
+
+def mirror(model, cache, depth, seed):
+    env = gym.make("Whim/Mirror-v0").unwrapped
+    frame, info = env.reset(seed=seed, options={"depth": depth})
+    goal = MIRROR_GOAL.format(
+        depth=depth, moves=" ".join(info["moves"]), most=CUBE_TURNS
+    )
+    return turning(model, cache, env, frame, info, goal, {"depth": depth})
+
+
+def megaminx(model, cache, depth, seed):
+    env = gym.make("Whim/Megaminx-v0").unwrapped
+    frame, info = env.reset(seed=seed, options={"depth": depth})
+    faces = ", ".join(dict.fromkeys(m.rstrip("2'") for m in info["moves"]))
+    goal = MEGAMINX_GOAL.format(depth=depth, faces=faces, most=CUBE_TURNS)
+    return turning(model, cache, env, frame, info, goal, {"depth": depth})
 
 
 def maze(model, cache, cells, seed):
@@ -666,6 +723,13 @@ def jobs(take):
                 seed,
                 partial(rubik, size=size, depth=depth, seed=seed),
             )
+    for name, play, depths in (
+        ("mirror", mirror, MIRRORS),
+        ("megaminx", megaminx, MINXES),
+    ):
+        for depth in depths:
+            for seed in range(3):
+                yield name, f"{depth}turns", seed, partial(play, depth=depth, seed=seed)
     for cells in MAZES:
         for seed in range(3):
             yield (
