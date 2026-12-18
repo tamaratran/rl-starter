@@ -24,6 +24,7 @@ from truckpark.env import CASES
 from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
 from worlds.fonts import sans
+from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.keysound import KEYS, spectrogram
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
@@ -206,6 +207,56 @@ def grocery3d(model, cache, seed):
             break
         sent.append(move)
         frame, _, done, _, info = env.step(moves.index(move))
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
+ROOM_GOAL = (
+    "You are packing to check out of a hotel room. {brief} The picture is 960 pixels wide "
+    "and 640 tall, with x counted from the left edge and y from the top: the wall you are "
+    "facing, and your open suitcase along the bottom. The room has four walls. Moves: "
+    '"look left" and "look right" turn you to the next wall; "take" with x and y picks up '
+    "the thing at that point and puts it in the suitcase, or puts a thing back in the room "
+    'if the point is on it in the suitcase; "check out" ends the stay. You win by checking '
+    "out with every thing you brought in the suitcase and nothing else."
+)
+ROOM_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "move": {"type": "string", "enum": list(ROOM_MOVES)},
+        "x": {"type": "integer"},
+        "y": {"type": "integer"},
+    },
+    "required": ["move", "x", "y"],
+    "additionalProperties": False,
+}
+
+
+def hotelroom(model, cache, seed):
+    """Pack from pictures alone: one move per call, each answered by the next picture."""
+    env = gym.make("Whim/HotelRoom-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        prompt = (
+            f"{ROOM_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+            f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
+            'for "take".'
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), ROOM_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        plan = reply["proposal"]
+        move, x, y = plan.get("move"), plan.get("x", 0), plan.get("y", 0)
+        point = all(isinstance(n, int) and not isinstance(n, bool) for n in (x, y))
+        if move not in ROOM_MOVES or not point:
+            reason = "sent no move"
+            break
+        x, y = min(max(x, 0), frame.shape[1] - 1), min(max(y, 0), frame.shape[0] - 1)
+        sent.append([move, x, y])
+        frame, _, done, _, info = env.step((ROOM_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
@@ -434,6 +485,8 @@ def jobs(take):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
     for seed in range(6):
         yield "store", "24 listings", seed, partial(store, seed=seed)
+    for seed in range(6):
+        yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
     for size, depth in CUBES:
         for seed in range(3):
             yield (

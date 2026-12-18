@@ -1,0 +1,1 @@
+{"request_hash": "1c4fe5ed4c205b583dea9f837fcf0dfd8ca5d109a517779d7777bc46bd53e95b", "model": "anthropic:claude-opus-5-5", "proposal": {"move": "check out", "x": 0, "y": 0}, "input_tokens": 1709, "output_tokens": 496, "cost": 0.016756, "seconds": 5.67}
