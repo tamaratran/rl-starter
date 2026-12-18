@@ -51,6 +51,8 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Results are files.** Each run writes `evals/bench/<model>.jsonl` with one graded attempt per line: actions, verdict, tokens and cost. Replies are saved by exact request, so rerunning the same command regrades every attempt in a fresh simulator without an API key. Add a model's list price to [worlds/bench/prices.json](worlds/bench/prices.json) to place it on the chart.
 
+**Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
+
 **Maze, Shuffle, Keysound and Poker Showdown** need text alone or many pictures, so they run separately with `python -m worlds.bench.extra`. [Six models on those four](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:

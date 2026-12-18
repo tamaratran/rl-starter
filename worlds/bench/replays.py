@@ -1,0 +1,78 @@
+"""Render what each benchmarked model did: one video per model and task variant.
+
+    python -m worlds.bench.replays
+
+Each video replays the saved actions of the first seed in a fresh simulator, and the replayed
+grade must equal the saved one. Backwards has no video; its submissions are in the result files.
+"""
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from worlds.headless.movie import write_movie
+
+from .run import SEEDS
+from .site import short
+
+
+def render(job):
+    path, trace, score = job
+    path.parent.mkdir(parents=True, exist_ok=True)
+    grade = write_movie(path, trace)
+    if float(grade["score"]) != score:
+        raise ValueError(f"Replay disagreed with the saved grade: {path}")
+    return path
+
+
+def collect(folder):
+    """The videos to make, and for each task variant the result and video of every model."""
+    jobs, table = [], {}
+    for path in sorted(folder.glob("*.jsonl")):
+        for row in map(json.loads, path.read_text().splitlines()):
+            if "actions" not in row or row["seed"] != SEEDS[0]:
+                continue
+            name = f"{path.stem}/{row['environment']}-{row['variant']}.mp4"
+            keep = ("environment", "seed", "options", "actions")
+            trace = {k: row[k] for k in keep} | {"policy": short(row["model"])}
+            jobs.append((folder / "replays" / name, trace, row["score"]))
+            cell = f"[{'won' if row['score'] else 'lost'}]({name})"
+            table.setdefault((row["environment"], row["variant"]), {})[
+                short(row["model"])
+            ] = cell
+    return jobs, table
+
+
+def index(table):
+    models = sorted({model for cells in table.values() for model in cells})
+    lines = [
+        "# What each model did",
+        "",
+        (
+            "One video per model and task variant, replayed from the saved actions of "
+            "the first seed. Rebuild them with `python -m worlds.bench.replays`."
+        ),
+        "",
+        "| Environment | Variant | " + " | ".join(models) + " |",
+        "|---|---|" + "---|" * len(models),
+    ]
+    for (name, variant), cells in table.items():
+        row = " | ".join(cells.get(model, "") for model in models)
+        lines.append(f"| {name} | {variant} | {row} |")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
+    parser.add_argument("--results", type=Path, default=Path("evals/bench"))
+    args = parser.parse_args()
+    jobs, table = collect(args.results)
+    with ProcessPoolExecutor() as pool:
+        made = list(pool.map(render, jobs))
+    (args.results / "replays" / "README.md").write_text(index(table))
+    print(f"Wrote {len(made)} videos")
+
+
+if __name__ == "__main__":
+    main()

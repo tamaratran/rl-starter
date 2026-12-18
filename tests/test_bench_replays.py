@@ -1,0 +1,35 @@
+import json
+
+import pytest
+
+from worlds.bench import replays
+from worlds.bench.run import SEEDS
+
+
+def row(seed, score, **more):
+    return {
+        "model": "openai:gpt-6-astra",
+        "environment": "marble",
+        "variant": "default",
+        "options": {},
+        "seed": seed,
+        "score": score,
+        "actions": [1],
+    } | more
+
+
+def test_the_first_seed_of_each_variant_gets_a_video_that_must_match_its_grade(
+    tmp_path,
+):
+    rows = [row(SEEDS[0], 0.0), row(SEEDS[1], 1.0)]
+    rows.append({"model": "openai:gpt-6-astra", "environment": "backwards", "seed": 0})
+    (tmp_path / "openai-gpt-6-astra.jsonl").write_text("\n".join(map(json.dumps, rows)))
+    jobs, table = replays.collect(tmp_path)
+    assert len(jobs) == 1
+    path, trace, _ = jobs[0]
+    assert trace["policy"] == "GPT-6 Astra" and trace["seed"] == SEEDS[0]
+    assert "[lost](openai-gpt-6-astra/marble-default.mp4)" in replays.index(table)
+
+    assert replays.render(jobs[0]).stat().st_size > 1000
+    with pytest.raises(ValueError, match="disagreed"):
+        replays.render((path, trace, 1.0))
