@@ -194,3 +194,9 @@ def test_film_plays_the_same_run_and_refuses_a_wrong_score(tmp_path):
     assert not (tmp_path / "b.mp4").exists()
     none = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no command"}
     assert film(none, "m", tmp_path / "c.mp4").exists()
+
+
+def test_a_route_that_fills_the_board_is_carved_again():
+    env = board(304)
+    assert len(env.holes) == HOLES
+    assert route(env.doors, env.start, env.goal, set(env.holes))

@@ -110,17 +110,19 @@ class Labyrinth(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
-        self.doors = carve(rng)
         corners = [(0, 0), (COLS - 1, 0), (0, ROWS - 1), (COLS - 1, ROWS - 1)]
-        self.start = corners[rng.integers(4)]
-        far = {
-            (x, y): len(route(self.doors, self.start, (x, y)))
-            for x in range(COLS)
-            for y in range(ROWS)
-        }
-        self.goal = max(far, key=far.get)
-        path = set(route(self.doors, self.start, self.goal))
-        spare = [cell for cell in far if cell not in path]
+        spare = []
+        while len(spare) < HOLES:
+            self.doors = carve(rng)
+            self.start = corners[rng.integers(4)]
+            far = {
+                (x, y): len(route(self.doors, self.start, (x, y)))
+                for x in range(COLS)
+                for y in range(ROWS)
+            }
+            self.goal = max(far, key=far.get)
+            path = set(route(self.doors, self.start, self.goal))
+            spare = [cell for cell in far if cell not in path]
         picks = rng.choice(len(spare), HOLES, replace=False)
         self.holes = [spare[k] for k in sorted(picks)]
         self.bars = walls(self.doors)
