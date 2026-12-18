@@ -1,0 +1,1 @@
+{"request_hash": "092afd54d9062228c970f2ac00ef3ff233c8ef8b03f884f8dd3b25800b805007", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "t100 yaw150 pitch -30. t97 yaw180 -60 hatch 510,236 tether18 speed .15. Seek far wing extending up left.", "moves": ["look up", "look up", "turn left"]}, "input_tokens": 1623, "output_tokens": 60, "cost": 0.015384, "seconds": 2.92}

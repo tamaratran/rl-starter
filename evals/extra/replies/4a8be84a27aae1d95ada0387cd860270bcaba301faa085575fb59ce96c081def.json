@@ -1,0 +1,1 @@
+{"request_hash": "4a8be84a27aae1d95ada0387cd860270bcaba301faa085575fb59ce96c081def", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "t175 hatch above left, tether 2m speed .22 approaching. Try latch twice as we drift closer.", "moves": ["latch", "latch"]}, "input_tokens": 1945, "output_tokens": 48, "cost": 0.01748, "seconds": 2.6}

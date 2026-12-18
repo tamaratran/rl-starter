@@ -1,0 +1,1 @@
+{"request_hash": "ab0d753f81a27af595063df907cb0e90c5fe9e293659f9b6a72db07a6f38dda8", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Started facing space, blue edge left. Scan left for station. Initial drift 0.09 m/s unknown direction.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 1162, "output_tokens": 52, "cost": 0.011376, "seconds": 3.02}

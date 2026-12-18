@@ -20,4 +20,5 @@
 | store | 24 listings | 100% of 6 | 67% of 6 | 100% of 6 | 67% of 6 | 100% of 6 | 100% of 6 |
 | hotelroom | 4 walls | 83% of 6 | 0% of 6 | 83% of 6 | 83% of 6 | 50% of 6 | 100% of 6 |
 | labyrinth | 8x6 board | 100% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 83% of 6 | 100% of 6 |
-| cost | all | $71.99 | $0.58 | $27.44 | $13.63 | $32.82 | $17.71 |
+| spacewalk3d | 8 panels | 50% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 67% of 6 |
+| cost | all | $93.78 | $0.66 | $31.98 | $16.06 | $38.61 | $20.84 |

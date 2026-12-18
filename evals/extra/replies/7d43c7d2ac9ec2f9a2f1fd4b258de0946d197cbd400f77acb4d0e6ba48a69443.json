@@ -1,0 +1,1 @@
+{"request_hash": "7d43c7d2ac9ec2f9a2f1fd4b258de0946d197cbd400f77acb4d0e6ba48a69443", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "t129 yaw270 pitch30; seek amber on underside; t125 tether6 speed .25 station to right.", "moves": ["turn right", "turn right", "turn right", "look up"]}, "input_tokens": 1725, "output_tokens": 54, "cost": 0.01596, "seconds": 2.57}

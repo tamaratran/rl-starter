@@ -1,0 +1,1 @@
+{"request_hash": "bc9262f5ea91bb6e2818213c3d75044f41920952d95312965393a98de9698a08", "model": "openai:gpt-6-astra", "proposal": {"notes": "Surveying for the station.", "moves": ["turn right", "turn right", "turn right", "turn right", "turn right", "turn right"]}, "input_tokens": 1172, "output_tokens": 43, "cost": 0.01387, "seconds": 2.02}
