@@ -26,7 +26,7 @@ def test_reference_watcher_finds_the_card_from_the_frames(kwargs):
 def test_card_is_shown_then_hidden_and_the_last_frame_gives_nothing_away():
     env = make()
     video, info = env.reset(seed=4)
-    assert info["frames"] == len(video) == SHOWN + 1 + 20 * 3
+    assert info["frames"] == len(video) == SHOWN + 1 + 24 * 3
     assert not np.array_equal(video[0], video[SHOWN])
     assert np.array_equal(video[SHOWN], video[-1])
     assert (video[-1][0, 0] == FELT).all()
@@ -45,18 +45,23 @@ def test_wrong_place_loses_and_the_card_is_turned_over():
 def test_seeds_differ_and_places_are_spread():
     env = make()
     ends = set()
-    for seed in range(30):
+    for seed in range(50):
         env.reset(seed=seed)
         ends.add(env.place)
-    assert ends == set(range(5))
+    assert ends == set(range(7))
 
 
-def test_swaps_at_the_same_time_never_cross():
-    for pairs in schedule(np.random.default_rng(0), 5, 200):
+def test_swaps_at_the_same_time_can_cross_and_use_distinct_cards():
+    crossed = False
+    for pairs in schedule(np.random.default_rng(0), 7, 200):
         assert len(pairs) in (1, 2)
         assert all(a < b for a, b in pairs)
         if len(pairs) == 2:
-            assert pairs[0][1] < pairs[1][0]
+            (a, b), (c, d) = pairs
+            assert len({a, b, c, d}) == 4
+            if a < c < b:
+                crossed = True
+    assert crossed
 
 
 def test_film_reports_where_each_card_ends():
@@ -66,11 +71,11 @@ def test_film_reports_where_each_card_ends():
 
 
 def test_bad_settings_and_actions_are_refused():
-    for kwargs in ({"cards": 6}, {"cards": 1}, {"pace": 1}, {"pace": 7}, {"swaps": 0}):
+    for kwargs in ({"cards": 8}, {"cards": 1}, {"pace": 1}, {"pace": 7}, {"swaps": 0}):
         with pytest.raises(ValueError):
             make(**kwargs)
     env = make()
     env.reset(seed=0)
-    for action in (5, -1, 1.0, True):
+    for action in (7, -1, 1.0, True):
         with pytest.raises(ValueError):
             env.step(action)
