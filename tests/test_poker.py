@@ -12,7 +12,12 @@ import worlds  # noqa: F401
 from worlds.poker import HEIGHT, WIDTH, PokerShowdown
 from worlds.poker.eval_cards import evaluate_hand, parse_card, showdown_winner
 from worlds.poker.evaluate import evaluate_hands
-from worlds.poker.hands import HANDS, SYNTHETIC_HANDS, load_dataset
+from worlds.poker.hands import (
+    HANDS,
+    REAL_BROADCAST_HANDS,
+    SYNTHETIC_HANDS,
+    load_dataset,
+)
 from worlds.poker.ingest import build_dataset, build_storyboard, mask_frame
 from worlds.poker.server import app
 
@@ -46,26 +51,28 @@ class PokerEvaluatorTest(unittest.TestCase):
             )
 
     def test_real_broadcast_match_is_valid_balanced_and_same_table(self):
-        self.assertEqual(len(HANDS), 4)
+        self.assertEqual(len(HANDS), 16)
+        self.assertEqual(len(REAL_BROADCAST_HANDS), 4)
         winners = [h.winner for h in HANDS]
-        self.assertEqual(winners.count(0), 2)
-        self.assertEqual(winners.count(1), 2)
+        self.assertEqual(winners.count(0), 8)
+        self.assertEqual(winners.count(1), 8)
         session_ids = {h.session_id for h in HANDS}
         self.assertEqual(len(session_ids), 1)
         player_pairs = {(h.players[0].name, h.players[1].name) for h in HANDS}
         self.assertEqual(player_pairs, {("Phil Hellmuth", "Daniel Negreanu")})
         for hand in HANDS:
+            w, ranks = showdown_winner(
+                [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
+            )
+            self.assertEqual(w, hand.winner)
+            self.assertEqual(tuple(ranks), hand.hand_ranks)
+        for hand in REAL_BROADCAST_HANDS:
             self.assertIsNotNone(hand.masked_video)
             self.assertIsNotNone(hand.revealed_video)
             self.assertTrue(hand.masked_video.exists())
             self.assertTrue(hand.revealed_video.exists())
             self.assertTrue(hand.masked_image.exists())
             self.assertTrue(hand.revealed_image.exists())
-            w, ranks = showdown_winner(
-                [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
-            )
-            self.assertEqual(w, hand.winner)
-            self.assertEqual(tuple(ranks), hand.hand_ranks)
 
     def test_synthetic_fallback_hands_remain_valid(self):
         self.assertEqual(len(SYNTHETIC_HANDS), 12)
@@ -331,7 +338,24 @@ class PokerEnvTest(unittest.TestCase):
         runs = evaluate_hands(policy="always0", seed=0)
         self.assertEqual(len(runs), len(HANDS))
         self.assertEqual([r["hand_index"] for r in runs], list(range(len(HANDS))))
-        self.assertEqual(sum(1 for r in runs if r["correct"]), 2)
+        self.assertEqual(sum(1 for r in runs if r["correct"]), 8)
+
+    def test_stricter_pass_bar_rejects_fifty_percent_on_full_match(self):
+        env = PokerShowdown()
+        env.reset(seed=0)
+        info = {}
+        for idx, hand in enumerate(HANDS):
+            action = hand.winner if idx < 8 else 1 - hand.winner
+            _, _, _, _, info = env.step(action)
+        self.assertEqual(info["score"], 8)
+        self.assertFalse(info["success"])
+
+        env.reset(seed=0)
+        for idx, hand in enumerate(HANDS):
+            action = hand.winner if idx < 11 else 1 - hand.winner
+            _, _, _, _, info = env.step(action)
+        self.assertEqual(info["score"], 11)
+        self.assertTrue(info["success"])
 
     def test_web_player_api_serves_real_videos_and_hides_spoilers(self):
         client = TestClient(app)
@@ -342,7 +366,7 @@ class PokerEnvTest(unittest.TestCase):
         payload = hands_res.json()
         self.assertIn("session_title", payload)
         hands = payload["hands"]
-        self.assertEqual(len(hands), 4)
+        self.assertEqual(len(hands), 16)
         self.assertTrue(hands[0]["has_video"])
         self.assertNotIn("winner", hands[0])
 
