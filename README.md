@@ -47,9 +47,11 @@ uv run --frozen --extra bench python -m worlds.bench.run chat:my-model --env doc
 uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the table, chart and website
 ```
 
-**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
+**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "images", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path (`images` lists every path when a task sends several) and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
 
 **Results are files.** Each run writes `evals/bench/<model>.jsonl` with one graded attempt per line: actions, verdict, tokens and cost. Replies are saved by exact request, so rerunning the same command regrades every attempt in a fresh simulator without an API key. Add a model's list price to [worlds/bench/prices.json](worlds/bench/prices.json) to place it on the chart.
+
+**Maze, Shuffle, Keysound and Poker Showdown** need text alone or many pictures, so they run separately with `python -m worlds.bench.extra`. [Six models on those four](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
