@@ -177,3 +177,22 @@ class BenchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CodexHarness(unittest.TestCase):
+    def test_every_tool_is_off_and_codex_must_say_so(self):
+        from worlds.bench import codex
+
+        words = codex.line("gpt-6.3-astra", ["a.png"], "schema.json", "out.json")
+        off = {words[i + 1] for i, word in enumerate(words) if word == "--disable"}
+        self.assertLessEqual(
+            {"shell_tool", "unified_exec", "code_mode_host", "browser_use"}, off
+        )
+        self.assertIn('web_search="disabled"', words)
+        self.assertNotIn("--enable", words)
+        closed = {
+            "type": "item.completed",
+            "item": {"type": "error", "message": f"x {codex.CLOSED} y"},
+        }
+        self.assertTrue(codex.toolless([closed]))
+        self.assertFalse(codex.toolless([{"type": "turn.started"}]))
