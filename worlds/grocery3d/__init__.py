@@ -186,9 +186,11 @@ def solve(env):
 
 
 def replay(seed, actions):
-    """Regrade a saved shop from its seed and moves alone."""
+    """Regrade a saved shop from its seed and moves (numbers or names) alone."""
     env = Grocery3D()
     frame, info = env.reset(seed=seed)
     for action in actions:
+        if isinstance(action, str):
+            action = MOVES.index(action)
         frame, _, _, _, info = env.step(action)
     return frame, info
