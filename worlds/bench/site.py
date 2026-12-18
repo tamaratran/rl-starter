@@ -809,33 +809,34 @@ def main():
     ):
         extra_models = summarize(extra_dir, require_all_envs=True)
         all_models = summarize([args.results, extra_dir], require_all_envs=True)
-        if extra_models and all_models:
+        if extra_models:
             extra_envs = sorted(extra_models[0]["environments"])
             extra_n = len(extra_envs)
             extra_attempts = extra_models[0]["attempts"]
             extra_names = ", ".join(
                 EXTRA_NAMES.get(env, env.title()) for env in extra_envs
             )
+            extra_svg = chart(extra_models, title=f"Whimsical RL · Extra {extra_n}")
+            (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
+            suites.append(
+                (
+                    "extra",
+                    f"Extra {extra_n}",
+                    f"{extra_n} multi-turn or non-single-image worlds: {extra_names} ({extra_attempts} attempts per model).",
+                    extra_svg,
+                )
+            )
+        if all_models:
             all_n = len(all_models[0]["environments"])
             all_attempts = all_models[0]["attempts"]
-            extra_svg = chart(extra_models, title=f"Whimsical RL · Extra {extra_n}")
             all_svg = chart(all_models, title=f"Whimsical RL · All {all_n}")
-            (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
-            suites.extend(
-                [
-                    (
-                        "extra",
-                        f"Extra {extra_n}",
-                        f"{extra_n} multi-turn or non-single-image worlds: {extra_names} ({extra_attempts} attempts per model).",
-                        extra_svg,
-                    ),
-                    (
-                        "all",
-                        f"All {all_n}",
-                        f"All {all_n} environments combined ({all_attempts} attempts per model), macro-averaged equally across worlds.",
-                        all_svg,
-                    ),
-                ]
+            suites.append(
+                (
+                    "all",
+                    f"All {all_n}",
+                    f"All {all_n} environments combined ({all_attempts} attempts per model), macro-averaged equally across worlds.",
+                    all_svg,
+                )
             )
     (args.results / "results.json").write_text(json.dumps(models, indent=1) + "\n")
     (args.results / "pareto.svg").write_text(svg + "\n")
