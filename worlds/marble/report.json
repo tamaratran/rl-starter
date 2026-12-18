@@ -1,10 +1,10 @@
 {
-  "training_episodes": 4752,
+  "training_episodes": 8640,
   "training_rng_seed": 7,
   "first_test_seed": 700000,
   "test_seeds_per_case": 50,
   "before": {
-    "track": 4
+    "track": 5
   },
   "after": {
     "track": 50
