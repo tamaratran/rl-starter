@@ -147,6 +147,14 @@ def test_bench_stops_at_the_call_limit(monkeypatch):
     assert (score, reason, len(asked)) == (0.0, "call limit", extra.CUBE_CALLS)
 
 
+def test_bench_stops_at_the_turn_limit(monkeypatch):
+    ask, asked = fake([{"turns": " ".join(["U", "D"] * 30)}])
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, row = extra.rubik("m", None, 3, 25, 0)
+    assert (score, reason, len(asked)) == (0.0, "turn limit", 5)
+    assert len(row["calls"]) == 5
+
+
 def test_film_refuses_an_attempt_that_regrades_differently(tmp_path):
     row = {
         "seed": 0,

@@ -198,12 +198,13 @@ def rubik(model, cache, size, depth, seed):
             reason = "sent no turns" if not words else "sent turns outside the rules"
             break
         sent.append(" ".join(words))
+        late = False
         for word in words:
-            frame, _, _, _, info = env.step(info["moves"].index(word))
-            if info["success"]:
+            frame, _, _, late, info = env.step(info["moves"].index(word))
+            if info["success"] or late:
                 break
-        if info["success"]:
-            reason = "solved"
+        if info["success"] or late:
+            reason = "solved" if info["success"] else "turn limit"
             break
     reply = {"request_hash": reply.get("request_hash")} | used
     extra = {"size": size, "depth": depth, "calls": sent}
