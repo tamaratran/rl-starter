@@ -49,7 +49,12 @@ def test_trailing_action_and_call_limit():
 def test_cli_writes_loss_even_when_input_claims_a_win(tmp_path, monkeypatch):
     monkeypatch.delenv("DISPLAY", raising=False)
     trace = collect("grocery", seed=42)
-    trace["actions"][0]["join"] = 4
+    other = [
+        i + 1
+        for i, ok in enumerate(trace["actions"][0]["eligible"])
+        if ok and i + 1 != trace["actions"][0]["join"]
+    ]
+    trace["actions"][0]["join"] = other[0]
     trace["verdict"] = {"score": 1}
     path = tmp_path / "edited.json"
     path.write_text(json.dumps(trace))

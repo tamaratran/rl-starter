@@ -138,7 +138,14 @@ def grocery(env):
             d.polygon(
                 [(177, y - 3), (204, y - 3), (201, y + 12), (180, y + 12)], fill=AMBER
             )
-        center(floor, "Closed" if not lane.open else f"{lane.wait} min", 350, y, 18)
+        if not lane.open:
+            status = "Closed"
+        elif env.joined is None:
+            status = f"{len(lane.queue)} in line"
+        else:
+            mins, secs = divmod(int(lane.wait), 60)
+            status = f"{mins}m {secs:02d}s" if mins else f"{secs}s"
+        center(floor, status, 350, y, 18)
         ds = ImageDraw.Draw(signs)
         ds.text((24, y - 20), f"{i}   {lane.name}", font=font(22, True), fill=INK)
         rule = f"Limit {lane.item_limit}" if lane.item_limit else "Any basket"
