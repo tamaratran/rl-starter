@@ -104,7 +104,7 @@ SHOP_GOAL = (
 
 
 CUBE_CALLS, CUBE_TURNS = 6, 60
-CUBES = ((3, 8), (3, 25), (4, 40))
+CUBES = ((3, 8), (3, 25), (4, 40), (21, 2), (21, 6), (21, 600))
 CUBE_GOAL = (
     "The two pictures are one {size}x{size}x{size} Rubik's Cube on a table, mixed by {depth} "
     "random turns. Solve it: every face one colour. The left picture shows its top (U), "
@@ -455,11 +455,21 @@ def rubik(model, cache, size, depth, seed):
     """Solve from the two pictures: a batch of turns per call, each answered by new pictures."""
     env = gym.make("Whim/Rubik-v0", size=size).unwrapped
     frame, info = env.reset(seed=seed, options={"depth": depth})
-    wide = ", w turns the two outer layers together" if size > 3 else ""
+    wide = ", w turns the two outer layers together" if size == 4 else ""
+    names = " ".join(info["moves"])
+    if size > 4:  # too many turns to list: one layer at a time, picked by a number
+        names = "U D L R F B, each turning that face's outer layer alone"
+        wide = (
+            f". A number in front picks one deeper layer alone, counted in from that face: "
+            f"3R' turns only the third layer in from the right, counter-clockwise as seen "
+            f"looking at the right face. Numbers run from 2 to {size // 2}"
+        )
+        if size % 2:
+            wide += f", and the middle layer is {size // 2 + 1}U, {size // 2 + 1}R or {size // 2 + 1}F"
     goal = CUBE_GOAL.format(
         size=size,
         depth=depth,
-        moves=" ".join(info["moves"]),
+        moves=names,
         wide=wide,
         most=CUBE_TURNS,
     )

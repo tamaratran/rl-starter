@@ -174,3 +174,48 @@ def test_film_refuses_an_attempt_that_regrades_differently(tmp_path):
         .stat()
         .st_size
     )
+
+
+def test_a_giant_cube_turns_one_numbered_layer_at_a_time():
+    names, table = moves(21), turns(21)
+    assert len(names) == 189 and "Rw" not in names and "11L" not in names
+    for name in ("7R'", "11U", "10B2"):
+        order = table[names.index(name)]
+        assert sorted(order) == list(range(6 * 21 * 21))
+        assert (order != np.arange(len(order))).sum() == 4 * 21, name  # one inner ring
+    after = home(21)[table[names.index("3R")]]
+    front = face(after, "F", 21)
+    assert (
+        front[:, 18] == FACE["D"]
+    ).all()  # as R does: front takes the bottom's colour
+    assert (np.delete(front, 18, axis=1) == FACE["F"]).all()
+    assert (face(after, "R", 21) == FACE["R"]).all()
+
+
+def test_a_giant_cube_is_seen_larger_and_its_scramble_reversed_solves():
+    env = Rubik(size=21)
+    frame, info = env.reset(seed=3, options={"depth": 6})
+    assert frame.shape == (800, 1440, 3) == env.observation_space.shape
+    assert not info["success"] and len(env.scramble) == 6
+    assert replay(3, 21, 6, env.reference())[1]["success"]
+    with pytest.raises(ValueError, match="3 to 33"):
+        Rubik(size=34)
+
+
+def test_bench_describes_giant_turns_instead_of_listing_them(monkeypatch):
+    asked = []
+
+    def ask(model, prompt, picture, schema, cache):
+        asked.append(prompt)
+        return {
+            "proposal": {},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    extra.rubik("m", None, 21, 2, 0)
+    assert "3R' turns only the third layer" in asked[0] and "11U" in asked[0]
+    assert "10B2" not in asked[0]

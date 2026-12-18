@@ -6,15 +6,19 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .geometry import home, moves, turns, undo
-from .scene import HEIGHT, WIDTH, render
+from .geometry import home, moves, split, turns, undo
+from .scene import frame, render
 
 SCRAMBLE = {3: 25, 4: 40}
+GIANT = 21
 LIMIT = 300
 
 
 class Rubik(gym.Env):
     """A 3x3x3 cube (or 4x4x4 with ``size=4``) mixed by 25 (or 40) random turns.
+
+    ``size`` from 5 to 33 is a giant cube, mixed by 12 turns of single layers unless
+    ``depth`` says otherwise, in a picture twice as wide and tall.
 
     The observation is a picture of the cube on a table from the front and from
     behind. Each action is one turn, an index into ``info["moves"]``. The cube is
@@ -24,28 +28,34 @@ class Rubik(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 4}
 
     def __init__(self, render_mode=None, size=3):
-        if size not in SCRAMBLE:
-            raise ValueError("Use a cube with 3 or 4 layers")
+        if type(size) is not int or not 3 <= size <= 33:
+            raise ValueError("Use a cube with 3 to 33 layers")
         self.render_mode, self.size = render_mode, size
         self.names, self.table = moves(size), turns(size)
         self.action_space = spaces.Discrete(len(self.names))
-        self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
+        width, height = frame(size)
+        self.observation_space = spaces.Box(0, 255, (height, width, 3), dtype=np.uint8)
+        self.limit = LIMIT if size in SCRAMBLE else 3000
         self.done = True
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        depth = (options or {}).get("depth", SCRAMBLE[self.size])
-        if type(depth) is not int or not 1 <= depth <= 100:
-            raise ValueError("Use a scramble of 1 to 100 turns")
+        depth = (options or {}).get("depth", SCRAMBLE.get(self.size, 12))
+        most = 100 if self.size in SCRAMBLE else 1000
+        if type(depth) is not int or not 1 <= depth <= most:
+            raise ValueError(f"Use a scramble of 1 to {most} turns")
+        # Up to four layers a face is never turned twice running, wide or not.
+        small = self.size in SCRAMBLE
+        layers = [split(n)[1] if small else split(n)[:2] for n in self.names]
         while True:
             self.stickers, self.scramble, last = home(self.size), [], None
             for _ in range(depth):
-                # Never turn the same face twice running; that would shorten the scramble.
-                options_ = [i for i, n in enumerate(self.names) if n[0] != last]
+                # Never turn the same layers twice running; that would shorten the scramble.
+                options_ = [i for i, n in enumerate(layers) if n != last]
                 move = int(self.np_random.choice(options_))
                 self.stickers = self.stickers[self.table[move]]
                 self.scramble.append(move)
-                last = self.names[move][0]
+                last = layers[move]
             if not self.solved():
                 break
         self.turns, self.done = 0, False
@@ -72,7 +82,7 @@ class Rubik(gym.Env):
         self.stickers = self.stickers[self.table[action]]
         self.turns += 1
         solved = self.solved()
-        late = not solved and self.turns >= LIMIT
+        late = not solved and self.turns >= self.limit
         self.done = solved or late
         return self.render(), float(solved), solved, late, self.info()
 
