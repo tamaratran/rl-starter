@@ -1,4 +1,4 @@
-# Cups through Claude Code
+# Cups and Spacewalk 3D through Claude Code
 
 These are the 24 Cups attempts per model (four variants, six seeds each) from
 `worlds/bench/extra.py`, run through Claude Code instead of the Anthropic API:
@@ -10,6 +10,9 @@ uv run --frozen --all-extras python -m worlds.bench.extra \
 ```
 
 and the same for `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`.
+
+Spacewalk 3D (6 walks, up to 40 calls a walk, one helmet picture per call) was run the same way
+with `--env spacewalk3d`, for `claude-opus-5-5` and `claude-fable-5-2` only.
 
 How these runs differ from the API runs in `evals/extra`:
 
@@ -25,6 +28,7 @@ How these runs differ from the API runs in `evals/extra`:
 Because of these differences the scores are not directly comparable with the API runs in
 `evals/extra`.
 
-The prompt, the frames (every frame as its own picture) and the grading are the same as in
-`evals/extra`. `results.md` is the table; the `.jsonl` files hold one row per attempt and `replies/`
-holds the saved replies. Each saved pick was replayed in the simulator and gave the saved score.
+The prompts, the pictures (for Cups, every frame as its own picture) and the grading are the same
+as in `evals/extra`. `results.md` is the table; the `.jsonl` files hold one row per attempt and
+`replies/` holds the saved replies. Each saved Cups pick and each saved walk's moves were replayed
+in the simulator and gave the saved score.
