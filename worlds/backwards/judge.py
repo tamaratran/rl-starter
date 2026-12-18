@@ -21,6 +21,8 @@ def kind(value):
         return [type(value).__name__, [kind(v) for v in value]]
     return type(value).__name__
 def finish(result):
+    if sys.platform == "darwin" and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > (512 << 20):
+        os._exit(137)
     report.write(json.dumps(result))
     report.flush()
     os._exit(0)
