@@ -72,13 +72,13 @@ def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
 def test_poker_plays_each_hand_with_the_earlier_reveals(model):
     asked = model(lambda prompt, image: {"winner": 0})
     hands = list(extra.poker("m", None))
-    assert [len(pictures) for _, pictures, _ in asked] == [1, 3, 5, 7]
+    assert [len(pictures) for _, pictures, _ in asked] == list(range(1, 32, 2))
     assert "Showdown Reveal for Hand 1" in asked[1][0]
     assert "Showdown Reveal" not in asked[0][0]
-    assert sum(score for score, *_ in hands) == 2  # the match is split two hands each
+    assert sum(score for score, *_ in hands) == 8  # the match is split eight hands each
 
     model(lambda prompt, image: {})
-    assert [score for score, *_ in extra.poker("m", None)] == [0.0] * 4
+    assert [score for score, *_ in extra.poker("m", None)] == [0.0] * 16
 
 
 def test_a_failed_call_is_a_recorded_loss(monkeypatch):
