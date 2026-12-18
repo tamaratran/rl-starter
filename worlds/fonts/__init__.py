@@ -13,3 +13,7 @@ def typeface(name, size):
 
 def sans(size, bold=False):
     return typeface("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size)
+
+
+def serif(size):
+    return typeface("DejaVuSerif.ttf", size)
