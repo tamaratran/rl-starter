@@ -13,7 +13,13 @@ def make(**kwargs):
 
 @pytest.mark.parametrize(
     "kwargs",
-    [{}, {"pace": 2, "swaps": 40}, {"pace": 6, "cards": 3}, {"cards": 2, "swaps": 5}],
+    [
+        {},
+        {"pace": 2, "swaps": 40},
+        {"pace": 5, "cards": 7},
+        {"pace": 6, "cards": 7},
+        {"cards": 2, "swaps": 5},
+    ],
 )
 def test_reference_watcher_finds_the_card_from_the_frames(kwargs):
     env = make(**kwargs)

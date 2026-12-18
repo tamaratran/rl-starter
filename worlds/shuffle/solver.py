@@ -54,16 +54,16 @@ def follow(video):
     xs = [(a + b) // 2 for a, b in zip(edges[::2], edges[1::2])]
     assert xs == places(len(xs))
     at = int(np.argmin([abs(x - shown) for x in xs]))
-    lifted = None
+    lifted = set()
     beat_frames = []
     for frame in video[SHOWN + 1 :]:
         empty = [i for i, x in enumerate(xs) if (frame[row, x] == FELT).all()]
         if empty:
-            lifted = empty
+            lifted.update(empty)
             beat_frames.append(frame)
         elif lifted:
-            for a, b in _resolve_pairs(beat_frames, lifted, xs, row):
+            for a, b in _resolve_pairs(beat_frames, sorted(lifted), xs, row):
                 at = b if at == a else a if at == b else at
-            lifted = None
+            lifted.clear()
             beat_frames = []
     return at
