@@ -27,7 +27,7 @@ LIMITS = {
 INSTRUCTIONS = {
     "spacewalk": "The 11 by 7 grid has one tick per command. Start at the airlock at rest. Velocity on each axis is clipped to [-1,1]. Brake immediately zeroes both axes. Latch stationary at the panel and again at the airlock.",
     "hotel": "The packing record at the bottom lists the six items in decision order, from left to right.",
-    "marble": "At each tick v = 0.94*v + tilt*0.1, then x = x + 0.1*v. Left is -1 and right is +1. Park within 0.05 of target with |v| < 0.09 for five ticks.",
+    "marble": "Tilt left, level, or right to guide the rolling marble onto the green target zone. Board tilt has inertia and the marble experiences rolling friction. Park steadily in the green zone for five ticks without rolling off either end.",
     "cameraman": "The top row shows the six original cuts in order. Below is the initial side-by-side camera view. Submit one absolute camera setting for each cut. Pan increases to the right and tilt increases downward.",
 }
 SHOP_GOALS = {

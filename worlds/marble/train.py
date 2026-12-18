@@ -6,8 +6,8 @@ import numpy as np
 ID = "Whim/Marble-v0"
 OPTIONS = [{}]
 WIDTH = 201
-GENERATIONS = 22
-CANDIDATES = 36
+GENERATIONS = 30
+CANDIDATES = 48
 STARTS = 6
 
 
@@ -41,7 +41,7 @@ def choose(weights, frame, options, rng):
 
 
 def train(rng):
-    mean, spread = initial(), np.ones(3)
+    mean, spread = initial(), np.array([2.5, 2.5, 0.5])
     with image_env() as env:
         for generation in range(GENERATIONS):
             population = rng.normal(mean, spread, size=(CANDIDATES, 3))
