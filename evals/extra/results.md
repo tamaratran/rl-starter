@@ -16,4 +16,5 @@
 | rubik | 3x3-8turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 67% of 3 | 33% of 3 |
 | rubik | 3x3-25turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 100% of 3 | 33% of 3 |
 | rubik | 4x4-40turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
-| cost | all | $41.95 | $0.28 | $13.71 | $6.71 | $20.58 | $10.85 |
+| grocery3d | 8 lanes | 67% of 6 | 33% of 6 | 67% of 6 | 33% of 6 | 67% of 6 | 83% of 6 |
+| cost | all | $43.67 | $0.29 | $14.43 | $6.84 | $21.01 | $11.30 |

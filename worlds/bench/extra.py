@@ -80,6 +80,18 @@ CROWD_SCHEMA = {
 }
 
 
+SHOP_GOAL = (
+    "You are in a supermarket with {shopper}, standing behind the row of eight checkout "
+    "lanes. The picture is what you see right now. Each lane has a hanging sign with its "
+    "number and who it serves, and a queue of shoppers. A cashier takes about 45 seconds "
+    "for a shopper carrying a basket, 100 for a part-filled trolley and 200 for a piled-up "
+    "trolley. The self-checkout lane has one queue for four machines, so it moves four "
+    "times as fast. Join the lane that will serve you soonest among those that will serve "
+    "you. Each command is one of: left (step one lane left), right (step one lane right), "
+    "join (join the lane straight ahead of you, which ends the task)."
+)
+
+
 CUBE_CALLS, CUBE_TURNS = 6, 60
 CUBES = ((3, 8), (3, 25), (4, 40))
 CUBE_GOAL = (
@@ -164,6 +176,37 @@ def concert3d(model, cache, seed):
         model, cache, env, info, frame, CROWD_SCHEMA, CROWD_LIMIT, brief, budget=16384
     )
     return score, reason, reply, {"actions": sent}
+
+
+def grocery3d(model, cache, seed):
+    """Choose a lane from the shop floor: the signs and queues are only in the picture."""
+    env = gym.make("Whim/Grocery3D-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    moves, sent = list(env.unwrapped.MOVES), []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        prompt = (
+            f"{SHOP_GOAL.format(**info)}\nCommand {len(sent) + 1}; after "
+            f"{info['moves_left']} more you join whichever lane you are at. Your commands "
+            f"so far, in order: {json.dumps(sent)}. Call submit_plan with the next command."
+        )
+        reply = ask(
+            model,
+            prompt,
+            Image.fromarray(frame),
+            field("move", "string", enum=moves),
+            cache,
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        move = reply["proposal"].get("move")
+        if move not in moves:
+            reason = "sent no command"
+            break
+        sent.append(move)
+        frame, _, done, _, info = env.step(moves.index(move))
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
 
 def rubik(model, cache, size, depth, seed):
@@ -336,6 +379,8 @@ def jobs(take):
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+    for seed in range(6):
+        yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
     for size, depth in CUBES:
         for seed in range(3):
             yield (
