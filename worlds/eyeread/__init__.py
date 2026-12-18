@@ -41,7 +41,9 @@ def book():
     face, lines = serif(TYPE), []
     space = face.getlength(" ")
     width = lru_cache(None)(face.getlength)
-    for paragraph in Path(__file__).with_name("book.txt").read_text().splitlines():
+    for paragraph in (
+        Path(__file__).with_name("book.txt").read_text(encoding="utf-8").splitlines()
+    ):
         row, left = [], INDENT
         for word in paragraph.split():
             if (
