@@ -1,0 +1,1 @@
+{"request_hash": "81ccc8da58fd730254b2cb3d5fd02d7784272d0b28af78165ec2a18dc277cd06", "model": "anthropic:claude-haiku-5-5", "proposal": {"move": "look right", "x": 0, "y": 0}, "input_tokens": 1719, "output_tokens": 1152, "cost": 0.0007479, "seconds": 7.21}
