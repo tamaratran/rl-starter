@@ -20,48 +20,67 @@ class EnvironmentTests(unittest.TestCase):
         for seed in range(32):
             for task in Task:
                 with self.subTest(seed=seed, task=task):
-                    episode = run_episode(env, shop_policy, seed=seed, options={"task": task})
+                    episode = run_episode(
+                        env, shop_policy, seed=seed, options={"task": task}
+                    )
                     self.assertEqual(episode.total_reward, 1)
                     self.assertTrue(all(episode.objectives.values()))
 
     def test_compare_remembers_cancelled_purchase(self):
         env = Shop()
         obs, _ = env.reset(seed=7, options={"task": Task.COMPARE})
-        cheapest = int(obs["prices"].argmin())
-        for action in (cheapest, Action.ORDER_SELECTED, Action.CANCEL_ORDER,
-                       Action.QUOTE_SELECTED):
+        totals = obs["prices"] + obs["shipping"]
+        avail = [i for i in range(len(totals)) if obs["in_stock"][i]]
+        cheapest = min(avail, key=lambda i: int(totals[i]))
+        for action in (
+            cheapest,
+            Action.ORDER_SELECTED,
+            Action.CANCEL_ORDER,
+            Action.QUOTE_SELECTED,
+        ):
             env.step(action)
         _, reward, terminated, _, info = env.step(Action.FINISH)
         self.assertTrue(terminated)
         self.assertEqual(reward, 0)
-        self.assertEqual(info["objectives"], {"quoted_cheapest": True, "no_order_changes": False})
+        self.assertEqual(
+            info["objectives"], {"quoted_cheapest": True, "no_order_changes": False}
+        )
 
     def test_either_purchase_constraint_can_fail(self):
         env = Shop()
-        for seed in range(64):
-            obs, _ = env.reset(seed=seed, options={"task": Task.BUY})
-            cheapest = int(obs["prices"].argmin())
-            if obs["days"][cheapest] > 2:
-                break
-        else:
-            self.fail("No late cheap offer in test scenarios")
-        env.step(cheapest)
+        obs, _ = env.reset(seed=7, options={"task": Task.BUY})
+        # Late delivery trap fails on_time
+        late = next(i for i in range(len(obs["days"])) if obs["days"][i] > 2)
+        env.step(late)
         env.step(Action.ORDER_SELECTED)
         _, reward, _, _, info = env.step(Action.FINISH)
         self.assertEqual(reward, 0)
         self.assertFalse(info["objectives"]["on_time"])
 
-        for seed in range(64):
-            obs, _ = env.reset(seed=seed, options={"task": Task.BUY})
-            if max(obs["days"]) <= 2:
-                break
-        else:
-            self.fail("No scenario with two on-time offers")
-        env.step(int(obs["prices"].argmax()))
+        # Out-of-stock bait fails in_stock
+        obs, _ = env.reset(seed=7, options={"task": Task.BUY})
+        oos = next(i for i in range(len(obs["in_stock"])) if not obs["in_stock"][i])
+        env.step(oos)
+        env.step(Action.ORDER_SELECTED)
+        _, reward, _, _, info = env.step(Action.FINISH)
+        self.assertEqual(reward, 0)
+        self.assertFalse(info["objectives"]["in_stock"])
+
+        # Shipping-fee trap (lowest in-stock on-time base price, higher total) fails best_eligible_price
+        obs, _ = env.reset(seed=7, options={"task": Task.BUY})
+        eligible = [
+            i
+            for i in range(len(obs["prices"]))
+            if obs["in_stock"][i] and obs["days"][i] <= 2
+        ]
+        totals = obs["prices"] + obs["shipping"]
+        expensive_eligible = max(eligible, key=lambda i: int(totals[i]))
+        env.step(expensive_eligible)
         env.step(Action.ORDER_SELECTED)
         _, reward, _, _, info = env.step(Action.FINISH)
         self.assertEqual(reward, 0)
         self.assertTrue(info["objectives"]["on_time"])
+        self.assertTrue(info["objectives"]["in_stock"])
         self.assertFalse(info["objectives"]["best_eligible_price"])
 
     def test_marble_baseline(self):
