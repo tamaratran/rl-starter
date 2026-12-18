@@ -55,7 +55,9 @@ def test_right_place_wins_and_wrong_place_loses():
     env, _, _ = table(2)
     *_, verdict = env.step((env.place + 1) % env.cups)
     assert not verdict["success"] and verdict["reason"] == "lifted an empty cup"
-    assert yellow(env.render()) > 100
+    for picked in range(env.cups):  # no arm may cover the ball
+        env.verdict["picked"] = picked
+        assert yellow(env.render()) > 100
     assert verdict == replay(2, verdict["picked"])
 
 

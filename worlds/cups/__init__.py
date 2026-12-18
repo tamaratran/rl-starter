@@ -211,7 +211,8 @@ class Cups(gym.Env):
             return self.video[-1]
         xs = places(self.cups)
         picked, right = self.verdict["picked"], self.place
-        held = {picked: 1, right: 1}
+        away = -1 if picked < right else 1  # the arms reach in clear of the ball
+        held = {right: -away, picked: away}
         return table([(x, 0) for x in xs], held, xs[right], set(held))
 
 
