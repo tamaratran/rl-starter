@@ -479,8 +479,23 @@ def chart(models, width=820, height=470, title="Whimsical RL"):
         total_cost_str = (
             f"${m['total_cost']:.2f}" if m.get("total_cost") is not None else "n/a"
         )
+        status_label = (
+            "On Pareto frontier"
+            if m["frontier"]
+            else (
+                f"Dominated by {m['dominated_by']}"
+                if m.get("dominated_by")
+                else "Below frontier"
+            )
+        )
+        aria = (
+            f"{m['name']}: {m['score'] * 100:.1f}%, {wins_text}/{m['attempts']} wins, "
+            f"{money(m['cost'])} avg cost, {total_cost_str} total, "
+            f"{round(m.get('output_tokens', 0)):,} avg output tokens, {status_label}"
+        )
         attrs = (
-            f'class="pareto-point" '
+            f'class="pareto-point" tabindex="0" role="button" '
+            f'aria-label="{html.escape(aria)}" '
             f'data-name="{html.escape(m["name"])}" '
             f'data-provider="{html.escape(it["provider"])}" '
             f'data-color="{color}" '
@@ -646,7 +661,8 @@ a{{color:var(--accent)}}
 .tab:hover{{color:var(--ink)}}
 .tab.active{{background:var(--ink);color:#fff}}
 .chart-panel svg{{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--paper)}}
-.chart-panel .pareto-point{{cursor:pointer;transition:opacity .12s ease}}
+.chart-panel .pareto-point{{cursor:pointer;transition:opacity .12s ease;outline:none}}
+.chart-panel .pareto-point:focus-visible rect{{stroke:var(--ink);stroke-width:2}}
 .chart-panel svg.dimming .pareto-point{{opacity:.28}}
 .chart-panel svg.dimming .pareto-point.hovered{{opacity:1}}
 .chart-caption{{color:var(--muted);font-size:13.5px;margin:10px 0 0}}
@@ -707,39 +723,52 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
     panels.forEach(p => {{ p.hidden = p.dataset.suite !== key; }});
   }}));
   const tip = document.getElementById('pareto-tooltip');
+  function showPoint(svg, pt, cx, cy) {{
+    svg.classList.add('dimming');
+    pt.classList.add('hovered');
+    const d = pt.dataset;
+    const status = d.frontier === 'true'
+      ? 'On Pareto frontier'
+      : (d.dominatedBy ? `Dominated by ${{d.dominatedBy}}` : 'Below frontier');
+    tip.innerHTML =
+      `<div class="tt-head"><span class="tt-dot" style="background:${{d.color}}"></span>${{d.name}}</div>` +
+      `<div class="tt-row"><span>Score</span><span>${{d.score}}</span></div>` +
+      `<div class="tt-row"><span>Wins</span><span>${{d.wins}}</span></div>` +
+      `<div class="tt-row"><span>Avg cost</span><span>${{d.cost}}</span></div>` +
+      `<div class="tt-row"><span>Total cost</span><span>${{d.totalCost}}</span></div>` +
+      `<div class="tt-row"><span>Avg output</span><span>${{d.tokens}} tok</span></div>` +
+      `<div class="tt-foot">${{status}}</div>`;
+    tip.classList.add('show');
+    place(cx, cy);
+  }}
+  function hidePoint(svg, pt) {{
+    svg.classList.remove('dimming');
+    pt.classList.remove('hovered');
+    tip.classList.remove('show');
+  }}
   document.querySelectorAll('.chart-panel svg').forEach(svg => {{
     const points = svg.querySelectorAll('.pareto-point');
     points.forEach(pt => {{
-      pt.addEventListener('mouseenter', e => {{
-        svg.classList.add('dimming');
-        pt.classList.add('hovered');
-        const d = pt.dataset;
-        const status = d.frontier === 'true'
-          ? 'On Pareto frontier'
-          : (d.dominatedBy ? `Dominated by ${{d.dominatedBy}}` : 'Below frontier');
-        tip.innerHTML =
-          `<div class="tt-head"><span class="tt-dot" style="background:${{d.color}}"></span>${{d.name}}</div>` +
-          `<div class="tt-row"><span>Score</span><span>${{d.score}}</span></div>` +
-          `<div class="tt-row"><span>Wins</span><span>${{d.wins}}</span></div>` +
-          `<div class="tt-row"><span>Avg cost</span><span>${{d.cost}}</span></div>` +
-          `<div class="tt-row"><span>Total cost</span><span>${{d.totalCost}}</span></div>` +
-          `<div class="tt-row"><span>Avg output</span><span>${{d.tokens}} tok</span></div>` +
-          `<div class="tt-foot">${{status}}</div>`;
-        tip.classList.add('show');
-        move(e);
+      pt.addEventListener('mouseenter', e => showPoint(svg, pt, e.clientX, e.clientY));
+      pt.addEventListener('mousemove', e => place(e.clientX, e.clientY));
+      pt.addEventListener('mouseleave', () => hidePoint(svg, pt));
+      pt.addEventListener('focus', () => {{
+        const rect = pt.getBoundingClientRect();
+        showPoint(svg, pt, rect.right, rect.top);
       }});
-      pt.addEventListener('mousemove', move);
-      pt.addEventListener('mouseleave', () => {{
-        svg.classList.remove('dimming');
-        pt.classList.remove('hovered');
-        tip.classList.remove('show');
+      pt.addEventListener('blur', () => hidePoint(svg, pt));
+      pt.addEventListener('keydown', e => {{
+        if (e.key === 'Escape') {{
+          hidePoint(svg, pt);
+          pt.blur();
+        }}
       }});
     }});
   }});
-  function move(e) {{
+  function place(cx, cy) {{
     const pad = 14;
-    const x = Math.min(window.innerWidth - tip.offsetWidth - pad, e.clientX + pad);
-    const y = Math.min(window.innerHeight - tip.offsetHeight - pad, e.clientY + pad);
+    const x = Math.min(window.innerWidth - tip.offsetWidth - pad, cx + pad);
+    const y = Math.min(window.innerHeight - tip.offsetHeight - pad, cy + pad);
     tip.style.left = Math.max(pad, x) + 'px';
     tip.style.top = Math.max(pad, y) + 'px';
   }}

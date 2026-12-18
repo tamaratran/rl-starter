@@ -74,6 +74,7 @@ class BenchTest(unittest.TestCase):
         self.assertIn("<polyline", svg)
         self.assertIn("Pareto frontier", svg)
         self.assertIn('data-frontier="true"', svg)
+        self.assertIn('tabindex="0"', svg)
 
     def test_chart_places_close_model_pills_without_overlap(self):
         import re
