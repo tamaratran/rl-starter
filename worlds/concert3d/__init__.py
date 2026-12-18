@@ -180,6 +180,7 @@ class Concert3D(gym.Env):
             if hypot(*(spots[self.friend] - self.spot)) < REACH:
                 self.reason = "met friend"
                 break
+        # Deciding takes time too, so no command is free and standing still ends.
         self.elapsed += max(spent, 0.5)
         if self.reason == "searching" and self.elapsed >= self.remaining:
             self.reason = "out of time"
