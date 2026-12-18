@@ -1,4 +1,4 @@
-"""Tabular Q-learning from suit, target and drift-indicator pixels."""
+"""Tabular Q-learning from suit, target, obstacle, and drift-indicator pixels."""
 
 import argparse
 import json
@@ -7,10 +7,11 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ACTIONS, Spacewalk
-from .scene import CELL, COLS, LEFT, ROWS, SUIT, TARGET, TOP, VECTOR
+from . import ACTIONS, MAX_SPEED, Spacewalk
+from .scene import CELL, COLS, LEFT, OBSTACLE, ROWS, SUIT, TARGET, TOP, VECTOR
 
-SHAPE = (5, 5, 3, 3, len(ACTIONS))
+SPEED_BINS = 2 * MAX_SPEED + 1
+SHAPE = (5, 5, SPEED_BINS, SPEED_BINS, 3, len(ACTIONS))
 CX = LEFT + CELL * np.arange(COLS)
 CY = TOP + CELL * np.arange(ROWS)
 TRAIN_SEED = 17
@@ -20,11 +21,31 @@ TEST_START = 200000
 def state(frame):
     suit = frame[CY[:, None], CX]
     target = frame[CY[:, None] - 4, CX - 4]
+    hazards = frame[CY[:, None] + 2, CX + 2, 0] == OBSTACLE[0]
     sy, sx = divmod(int(np.argmax(suit[:, :, 0] == SUIT[0])), COLS)
     ty, tx = divmod(int(np.argmax(target[:, :, 0] == TARGET[0])), COLS)
-    compass = frame[4:15:5, 116:127:5, 0]
-    vy, vx = divmod(int(np.argmax(compass == VECTOR[0])), 3)
-    return max(0, min(4, tx - sx + 2)), max(0, min(4, ty - sy + 2)), vx, vy
+    compass = frame[1:18:4, 113:130:4, 0]
+    vy, vx = divmod(int(np.argmax(compass == VECTOR[0])), SPEED_BINS)
+    # Detect whether an obstacle lies between suit and target on the suit's current row.
+    obs_hint = 0
+    step_x = int(np.sign(tx - sx))
+    if step_x != 0:
+        lo, hi = (sx + 1, tx) if step_x > 0 else (tx, sx - 1)
+        if lo <= hi and np.any(hazards[sy, lo : hi + 1]):
+            obs_cols = np.flatnonzero(hazards[sy, lo : hi + 1]) + lo
+            ox = int(obs_cols[0] if step_x > 0 else obs_cols[-1])
+            up_clear = [r for r in range(sy - 1, -1, -1) if not hazards[r, ox]]
+            dn_clear = [r for r in range(sy + 1, ROWS) if not hazards[r, ox]]
+            up_dist = (sy - up_clear[0]) if up_clear else 99
+            dn_dist = (dn_clear[0] - sy) if dn_clear else 99
+            obs_hint = 1 if up_dist <= dn_dist else 2
+    return (
+        max(0, min(4, tx - sx + 2)),
+        max(0, min(4, ty - sy + 2)),
+        vx,
+        vy,
+        obs_hint,
+    )
 
 
 def choose(q, key, rng):
@@ -74,13 +95,13 @@ def train(episodes, output):
         reserved = set()
         for seed in range(TEST_START, TEST_START + 100):
             env.reset(seed=seed)
-            reserved.add((env.airlock, env.panel))
+            reserved.add((env.airlock, env.panel, env.obstacles))
         seed = 0
         for i in range(episodes):
             while True:
                 frame, _ = env.reset(seed=seed)
                 seed += 1
-                if (env.airlock, env.panel) not in reserved:
+                if (env.airlock, env.panel, env.obstacles) not in reserved:
                     break
             fly(
                 env,
@@ -106,7 +127,7 @@ def train(episodes, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--episodes", type=int, default=5000)
+    parser.add_argument("--episodes", type=int, default=15000)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     print(json.dumps(train(args.episodes, args.output), indent=2))

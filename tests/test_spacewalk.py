@@ -22,17 +22,19 @@ def test_image_features_identify_the_active_target_and_drift():
             for repaired in (True, False):
                 env.repaired = repaired
                 for x, y in (env.airlock, env.panel, (0, 0), (7, 3)):
+                    if (x, y) in env.obstacles:
+                        continue
                     env.position = x, y
                     dx = int(np.clip(env.target[0] - x, -2, 2))
                     dy = int(np.clip(env.target[1] - y, -2, 2))
-                    for vx in (-1, 0, 1):
-                        for vy in (-1, 0, 1):
+                    for vx in (-2, -1, 0, 1, 2):
+                        for vy in (-2, -1, 0, 1, 2):
                             env.velocity = vx, vy
-                            assert state(env.render()) == (
+                            assert state(env.render())[:4] == (
                                 dx + 2,
                                 dy + 2,
-                                vx + 1,
-                                vy + 1,
+                                vx + 2,
+                                vy + 2,
                             )
 
 
@@ -41,17 +43,40 @@ def test_contract_and_visible_drift():
         env = wrapped.unwrapped
         check_env(env, skip_render_check=True)
         frame, _ = env.reset(seed=42)
+        env.obstacles = ()
         original = env.position
         np.testing.assert_array_equal(frame, env.reset(seed=42)[0])
+        env.obstacles = ()
         move = "right" if env.panel[0] > env.airlock[0] else "left"
         sign = 1 if move == "right" else -1
         frame, *_ = control(env, move)
-        assert state(frame)[2:] == (sign + 1, 1)
+        assert state(frame)[2:4] == (sign + 2, 2)
         control(env, "coast")
         assert env.position == (original[0] + 2 * sign, original[1])
+        # Second thrust builds speed 2; single retro-brake reduces speed to 1, second stops it.
+        control(env, move)
+        assert env.velocity == (2 * sign, 0)
         frame, *_ = control(env, "brake")
-        assert env.position == (original[0] + 2 * sign, original[1])
-        assert state(frame)[2:] == (1, 1)
+        assert env.velocity == (sign, 0)
+        frame, *_ = control(env, "brake")
+        assert state(frame)[2:4] == (2, 2)
+
+
+def test_obstacles_and_propellant_limit():
+    env = Spacewalk()
+    env.reset(seed=42)
+    assert len(env.obstacles) >= 2
+    ox, oy = env.obstacles[0]
+    env.position = (ox - 1, oy)
+    env.velocity = (0, 0)
+    _, reward, done, _, info = control(env, "right")
+    assert done and reward == -2.0 and info["reason"] == "hull impact"
+
+    env.reset(seed=42)
+    env.obstacles = ()
+    env.propellant = 0
+    control(env, "right")
+    assert env.velocity == (0, 0)
 
 
 @pytest.mark.parametrize("mode", ["timeout", "reel"])
@@ -60,7 +85,7 @@ def test_abort_and_reset(mode):
     env.reset(seed=42)
     with pytest.raises(ValueError):
         env.step(19)
-    control_name = "latch" if mode == "timeout" else "left"
+    control_name = "latch" if mode == "timeout" else "up"
     for _ in range(OXYGEN):
         _, _, done, truncated, info = control(env, control_name)
         if done:
