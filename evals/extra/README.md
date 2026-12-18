@@ -1,4 +1,4 @@
-# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D and Rubik
+# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik and Grocery3D
 
 Six models on the seven environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
 
@@ -19,6 +19,7 @@ Replies are saved by exact request, so repeating a command regrades the saved re
 | Dockyard3D | 9 | The 640x360 cab picture (windshield and four mirrors) before each command, plus the commands sent so far. No coordinates. Three starts, seeds 0 to 2 | One drive command per call, up to 36 calls of up to 4,096 tokens |
 | Concert3D | 6 | The 640x360 eye-level picture before each command, what the friend is wearing, the seconds left, how many people it has walked into, and the commands sent so far. No map or coordinates. Seeds 0 to 5 | One turn-and-walk command per call, up to 40 calls of up to 16,384 tokens |
 | Rubik | 9 | The 720x400 picture of the cube from both sides before each call, and the turns sent so far. Never the scramble. 3x3x3 mixed by 8 and by 25 turns, 4x4x4 by 40, seeds 0 to 2 | Up to 60 turns per call, up to 6 calls of up to 16,384 tokens |
+| Grocery3D | 6 | The 960x540 picture from the shop floor before each move, and what the shopper carries and pays with. Never a wait or a queue list. Seeds 0 to 5 | One move per call (left, right or join), up to 24 moves |
 | Poker Showdown | 4 | One call per hand with that hand's masked storyboard and every earlier hand and reveal | 0 or 1 |
 
 Every other call gets one reply of up to 16,384 tokens and no retries.

@@ -1,0 +1,158 @@
+"""Grocery3D: checkout lanes seen from the shop floor, graded by the simulator alone."""
+
+import gymnasium as gym
+import numpy as np
+import pytest
+
+import worlds  # noqa: F401
+from worlds.bench import extra
+from worlds.grocery3d import LANES, LIMIT, LOADS, Grocery3D, replay, solve, takes, wait
+from worlds.grocery3d.film import film
+
+
+def test_signs_decide_who_is_served():
+    assert takes("cashier", 30, "cash")
+    assert takes("express", 10, "cash") and not takes("express", 11, "card")
+    assert takes("card", 30, "card") and not takes("card", 6, "cash")
+    assert takes("cash", 30, "cash") and not takes("cash", 6, "card")
+    assert takes("self", 6, "card") and not takes("self", 6, "cash")
+    assert not takes("closed", 6, "card")
+
+
+def test_wait_adds_up_what_people_brought():
+    queue = [{"load": "basket"}, {"load": "full trolley"}, {"load": "half trolley"}]
+    assert wait("cashier", queue) == 345
+    assert wait("self", queue) == 345 / 4
+    assert wait("cashier", []) == 0
+
+
+@pytest.mark.parametrize("seed", range(25))
+def test_every_shop_has_one_answer_and_a_trap(seed):
+    env = Grocery3D()
+    env.reset(seed=seed)
+    kinds = [lane["kind"] for lane in env.lanes]
+    assert len(kinds) == LANES and kinds.count("closed") == 1
+    assert all(lane["queue"] for lane in env.lanes if lane["kind"] != "closed")
+    assert all(
+        s["load"] == "basket"
+        for lane in env.lanes
+        if lane["kind"] == "express"
+        for s in lane["queue"]
+    )
+    waits = env.waits()
+    mine = sorted(w for w in waits if w is not None)
+    assert mine[0] <= 0.8 * mine[1]
+    refused = [
+        wait(lane["kind"], lane["queue"])
+        for lane, w in zip(env.lanes, waits)
+        if w is None and lane["kind"] != "closed"
+    ]
+    assert min(refused) < mine[0]
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_reference_shopper_wins_and_replays(seed):
+    env = Grocery3D()
+    env.reset(seed=seed)
+    actions = solve(env)
+    frame, info = replay(seed, actions)
+    assert info["success"] and info["reason"] == "fastest lane"
+    again, same = replay(seed, actions)
+    assert same == info and np.array_equal(frame, again)
+
+
+def test_wrong_lanes_are_named():
+    env = Grocery3D()
+    seen = set()
+    for seed in range(40):
+        for lane in range(LANES):
+            env.reset(seed=seed)
+            env.at = lane
+            *_, done, _, info = env.step(2)
+            assert done and info["joined"] == lane + 1
+            seen.add(info["reason"])
+    assert seen == {
+        "fastest lane",
+        "slower lane",
+        "lane will not serve you",
+        "lane closed",
+    }
+
+
+def test_view_moves_with_you_and_walls_stop_you():
+    env = Grocery3D()
+    first, _ = env.reset(seed=3)
+    env.at = 0
+    edge = env.render()
+    stay, _, done, _, _ = env.step(0)
+    assert not done and np.array_equal(edge, stay)
+    moved, *_ = env.step(1)
+    assert not np.array_equal(edge, moved)
+    assert first.shape == env.observation_space.shape
+
+
+def test_wandering_ends_in_the_lane_you_are_at():
+    env = Grocery3D()
+    env.reset(seed=0)
+    for _ in range(LIMIT - 1):
+        *_, done, _, info = env.step(0)
+        assert not done
+    *_, done, _, info = env.step(0)
+    assert done and info["joined"] == 1
+    with pytest.raises(RuntimeError):
+        env.step(0)
+
+
+def test_gym_make_and_bad_action():
+    env = gym.make("Whim/Grocery3D-v0")
+    env.reset(seed=0)
+    with pytest.raises(ValueError):
+        env.unwrapped.step(3)
+    assert set(LOADS) == {"basket", "half trolley", "full trolley"}
+
+
+def test_model_sees_only_the_picture(monkeypatch):
+    env = Grocery3D()
+    env.reset(seed=1)
+    script = iter([extra.field, *[Grocery3D.MOVES[a] for a in solve(env)]])
+    next(script)
+    prompts = []
+
+    def ask(model, prompt, image, schema, cache, **_):
+        prompts.append(prompt)
+        assert image.size == (960, 540)
+        assert schema["properties"]["move"]["enum"] == ["left", "right", "join"]
+        return {
+            "proposal": {"move": next(script)},
+            "request_hash": "h",
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, more = extra.grocery3d("m", None, 1)
+    assert score == 1.0 and reason == "fastest lane"
+    assert more["actions"][-1] == "join"
+    kinds = ("EXPRESS", "CLOSED", "CASH ONLY", "CARD ONLY", 'trolley"')
+    assert not any(k in p for p in prompts for k in kinds)
+
+    monkeypatch.setattr(
+        extra, "ask", lambda *a, **k: ask(*a, **k) | {"proposal": {"move": "up"}}
+    )
+    script = iter(["left"])
+    score, reason, _, more = extra.grocery3d("m", None, 1)
+    assert (score, reason, more["actions"]) == (0.0, "sent no command", [])
+
+
+def test_film_refuses_a_score_that_does_not_replay(tmp_path):
+    env = Grocery3D()
+    env.reset(seed=0)
+    actions = [Grocery3D.MOVES[a] for a in solve(env)]
+    row = {"seed": 0, "actions": actions, "score": 0.0, "reason": "slower lane"}
+    with pytest.raises(ValueError):
+        film(row, "m", tmp_path / "a.mp4")
+    assert not (tmp_path / "a.mp4").exists()
+    path = film(row | {"score": 1.0, "reason": "fastest lane"}, "m", tmp_path / "a.mp4")
+    assert path.stat().st_size > 1000
