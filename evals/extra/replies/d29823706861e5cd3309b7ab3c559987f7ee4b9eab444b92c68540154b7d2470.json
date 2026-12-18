@@ -1,0 +1,1 @@
+{"request_hash": "d29823706861e5cd3309b7ab3c559987f7ee4b9eab444b92c68540154b7d2470", "model": "openai:gpt-6.3-astra", "proposal": {"turns": "Dw2 D2 R U R' Dw D' B' D' B Dw D' L' U' L F' L F L' Dw' D U L' U' L Dw D'"}, "input_tokens": 788, "output_tokens": 2812, "cost": 0.118784, "seconds": 112.21}

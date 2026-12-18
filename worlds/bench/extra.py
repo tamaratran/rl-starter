@@ -80,6 +80,21 @@ CROWD_SCHEMA = {
 }
 
 
+CUBE_CALLS, CUBE_TURNS = 6, 60
+CUBES = ((3, 8), (3, 25), (4, 40))
+CUBE_GOAL = (
+    "The two pictures are one {size}x{size}x{size} Rubik's Cube on a table, mixed by {depth} "
+    "random turns. Solve it: every face one colour. The left picture shows its top (U), "
+    "front (F, on the left) and right (R) faces. For the right picture the cube was picked "
+    "up and turned over, so it shows the bottom (D) on top, the left face (L) on the left "
+    "and the back face (B) on the right; the edge between L and D runs along the top left. "
+    "Turns are named as seen in the left picture: {moves}. A letter alone turns that face a "
+    "quarter clockwise as seen looking straight at it, ' is counter-clockwise, 2 is a half "
+    "turn{wide}. Turns never move the cube as a whole. Call submit_plan with up to "
+    "{most} turns separated by spaces in `turns`; you then get new pictures."
+)
+
+
 def field(name, kind, **more):
     return {
         "type": "object",
@@ -149,6 +164,50 @@ def concert3d(model, cache, seed):
         model, cache, env, info, frame, CROWD_SCHEMA, CROWD_LIMIT, brief, budget=16384
     )
     return score, reason, reply, {"actions": sent}
+
+
+def rubik(model, cache, size, depth, seed):
+    """Solve from the two pictures: a batch of turns per call, each answered by new pictures."""
+    env = gym.make("Whim/Rubik-v0", size=size).unwrapped
+    frame, info = env.reset(seed=seed, options={"depth": depth})
+    wide = ", w turns the two outer layers together" if size > 3 else ""
+    goal = CUBE_GOAL.format(
+        size=size,
+        depth=depth,
+        moves=" ".join(info["moves"]),
+        wide=wide,
+        most=CUBE_TURNS,
+    )
+    sent, used = (
+        [],
+        {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
+    )
+    reply, reason = {}, "call limit"
+    while len(sent) < CUBE_CALLS:
+        prompt = (
+            f"{goal}\nCall {len(sent) + 1} of at most {CUBE_CALLS}. "
+            f"Your turns so far, by call: {json.dumps(sent)}."
+        )
+        reply = ask(
+            model, prompt, Image.fromarray(frame), field("turns", "string"), cache
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        words = reply["proposal"].get("turns")
+        words = words.split() if isinstance(words, str) else []
+        if not words or len(words) > CUBE_TURNS or set(words) - set(info["moves"]):
+            reason = "sent no turns" if not words else "sent turns outside the rules"
+            break
+        sent.append(" ".join(words))
+        for word in words:
+            frame, _, _, _, info = env.step(info["moves"].index(word))
+            if info["success"]:
+                break
+        if info["success"]:
+            reason = "solved"
+            break
+    reply = {"request_hash": reply.get("request_hash")} | used
+    extra = {"size": size, "depth": depth, "calls": sent}
+    return float(info["success"]), reason, reply, extra
 
 
 def maze(model, cache, cells, seed):
@@ -276,6 +335,14 @@ def jobs(take):
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+    for size, depth in CUBES:
+        for seed in range(3):
+            yield (
+                "rubik",
+                f"{size}x{size}-{depth}turns",
+                seed,
+                partial(rubik, size=size, depth=depth, seed=seed),
+            )
     for cells in MAZES:
         for seed in range(3):
             yield (
