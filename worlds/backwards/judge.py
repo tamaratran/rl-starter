@@ -47,7 +47,10 @@ def kind(value):
 
 def limits():
     resource.setrlimit(resource.RLIMIT_CPU, (5, 5))
-    resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))
+    except ValueError:
+        pass  # macOS refuses to lower the address-space limit
     resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 20, 1 << 20))
 
 
