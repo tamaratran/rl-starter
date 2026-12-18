@@ -55,7 +55,48 @@ class BenchTest(unittest.TestCase):
             {m["model"]: m["frontier"] for m in models},
             {"chat:best": True, "chat:cheap": True, "chat:waste": False},
         )
-        self.assertIn("<polyline", chart(models))
+        self.assertEqual(
+            {m["model"]: m["dominated_by"] for m in models},
+            {"chat:best": None, "chat:cheap": None, "chat:waste": "cheap"},
+        )
+        svg = chart(models)
+        self.assertIn("<polyline", svg)
+        self.assertIn("Pareto frontier", svg)
+        self.assertIn('data-frontier="true"', svg)
+
+    def test_chart_places_close_model_pills_without_overlap(self):
+        import re
+
+        models = [
+            {
+                "model": f"anthropic:claude-opus-{i}-0",
+                "name": f"Claude Opus {i}.0",
+                "score": 0.80 + i * 0.002,
+                "wins": 64,
+                "attempts": 78,
+                "cost": 0.036 + i * 0.002,
+                "total_cost": 2.8,
+                "output_tokens": 1500,
+                "frontier": i == 2,
+                "dominated_by": None if i == 2 else "Claude Opus 2.0",
+            }
+            for i in range(3)
+        ]
+        svg = chart(models)
+        rects = [
+            (float(x), float(y), float(x) + float(w), float(y) + float(h))
+            for x, y, w, h in re.findall(
+                r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="3" fill="#EC6442"',
+                svg,
+            )
+        ]
+        self.assertEqual(len(rects), 3)
+        for i, a in enumerate(rects):
+            for b in rects[i + 1 :]:
+                overlaps = not (
+                    a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+                )
+                self.assertFalse(overlaps, f"Pills overlapped: {a} vs {b}")
 
 
 if __name__ == "__main__":

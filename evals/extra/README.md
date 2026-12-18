@@ -2,6 +2,8 @@
 
 Six models on the five environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
 
+![Score against cost per attempt](pareto.svg)
+
 ```sh
 uv run --frozen --all-extras python -m worlds.bench.extra anthropic:claude-opus-5-5 --take ~/takes/phone
 uv run --frozen --all-extras python -m worlds.bench.extra     # rewrite results.md from the saved runs

@@ -6,6 +6,7 @@
   "wins": 71.0,
   "attempts": 78,
   "cost": 0.043133717948717946,
+  "total_cost": 3.36443,
   "output_tokens": 711.7051282051282,
   "failed_calls": 0,
   "environments": {
@@ -122,7 +123,8 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  },
  {
   "model": "openai:gpt-6.3-astra",
@@ -131,6 +133,7 @@
   "wins": 69.0,
   "attempts": 78,
   "cost": 0.012975897435897435,
+  "total_cost": 1.01212,
   "output_tokens": 175.7051282051282,
   "failed_calls": 0,
   "environments": {
@@ -247,7 +250,8 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  },
  {
   "model": "anthropic:claude-fable-5-2",
@@ -256,6 +260,7 @@
   "wins": 64.0,
   "attempts": 78,
   "cost": 0.11089384615384616,
+  "total_cost": 8.64972,
   "output_tokens": 2525.641025641026,
   "failed_calls": 0,
   "environments": {
@@ -372,7 +377,8 @@
     ]
    }
   },
-  "frontier": false
+  "frontier": false,
+  "dominated_by": "GPT-6 Astra"
  },
  {
   "model": "anthropic:claude-opus-5-5",
@@ -381,6 +387,7 @@
   "wins": 65.0,
   "attempts": 78,
   "cost": 0.036406666666666664,
+  "total_cost": 2.83972,
   "output_tokens": 1573.628205128205,
   "failed_calls": 0,
   "environments": {
@@ -497,7 +504,8 @@
     ]
    }
   },
-  "frontier": false
+  "frontier": false,
+  "dominated_by": "GPT-6.3 Astra"
  },
  {
   "model": "anthropic:claude-sonnet-5-5",
@@ -506,6 +514,7 @@
   "wins": 53.0,
   "attempts": 78,
   "cost": 0.03330820512820513,
+  "total_cost": 2.5980399999999997,
   "output_tokens": 3084.1153846153848,
   "failed_calls": 0,
   "environments": {
@@ -622,7 +631,8 @@
     ]
    }
   },
-  "frontier": false
+  "frontier": false,
+  "dominated_by": "GPT-6.3 Astra"
  },
  {
   "model": "anthropic:claude-haiku-5-5",
@@ -631,6 +641,7 @@
   "wins": 45.0,
   "attempts": 78,
   "cost": 0.0018911410256410256,
+  "total_cost": 0.147509,
   "output_tokens": 3535.576923076923,
   "failed_calls": 0,
   "environments": {
@@ -747,6 +758,7 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  }
 ]
