@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dockyard 3D · Cab &amp; Mirror Parking Simulator</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main aria-label="Dockyard 3D cab-view truck parking simulator">
+  <header class="topbar">
+    <div class="title-group">
+      <h1>Dockyard 3D</h1>
+      <span class="subtitle">Driver's-seat mirror parking</span>
+    </div>
+    <div class="telemetry">
+      <span id="status" role="status" data-state="live">Connecting</span>
+      <span>Time <b id="clock">0.0 s</b></span>
+      <span>Calls <b id="count">0</b></span>
+      <span>Score <b id="score">—</b></span>
+    </div>
+  </header>
+
+  <section class="viewport-wrap">
+    <canvas id="cab-canvas" width="1536" height="864" aria-label="3D driver's-seat cab view with left and right side mirrors"></canvas>
+    <img id="obs-frame" alt="Python Gymnasium RGB observation of the 3D cab view" hidden>
+    <div id="outcome" role="status" hidden>
+      <strong id="verdict"></strong>
+      <button id="retry" type="button">Try again</button>
+    </div>
+  </section>
+
+  <div class="transport">
+    <button type="button" id="play" class="primary">▶ Play reference</button>
+    <select id="case" aria-label="Starting scenario">
+      <option value="straight">Straight approach</option>
+      <option value="angle">Angled approach</option>
+      <option value="pullup">Forward correction</option>
+    </select>
+    <label class="seed-label" for="seed">Seed
+      <input type="number" id="seed" min="0" max="4294967295" value="42">
+    </label>
+    <button type="button" id="view-toggle" title="Switch between live 3D canvas and exact Python Gym observation">View: 3D Live</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+
+  <p id="note" role="status"></p>
+
+  <section class="controls-grid" aria-label="Manual cab controls">
+    <div class="panel">
+      <h2>Cab controls</h2>
+      <p class="hint">Back the trailer to the green/white REAR STOP line using your side mirrors, then brake to 0 and hold for 1 s.</p>
+      <div class="range">
+        <div class="range-head">
+          <label for="steer">Steering</label>
+          <output for="steer" id="steer-out">0°</output>
+        </div>
+        <input type="range" id="steer" min="-32" max="32" value="0" step="1">
+        <div class="ends"><span>Right (−32°)</span><span>Straight</span><span>Left (+32°)</span></div>
+      </div>
+      <div class="range">
+        <div class="range-head">
+          <label for="speed">Speed</label>
+          <output for="speed" id="speed-out">−2.0 m/s</output>
+        </div>
+        <input type="range" id="speed" min="-2" max="2" value="-2" step="0.1">
+        <div class="ends">
+          <span>Reverse (−2)</span>
+          <button type="button" id="brake" class="small">Brake to 0</button>
+          <span>Forward (+2)</span>
+        </div>
+      </div>
+      <div class="action-row">
+        <label for="duration">Duration</label>
+        <select id="duration">
+          <option value="0.5">0.5 s</option>
+          <option value="1">1.0 s</option>
+          <option selected value="2">2.0 s</option>
+        </select>
+        <button type="button" id="send" class="primary">Send drive call</button>
+      </div>
+      <p class="keys">Keys: <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> steer · <kbd>W</kbd>/<kbd>S</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd> speed · <kbd>Space</kbd> brake · <kbd>Enter</kbd> drive · <kbd>Q</kbd>/<kbd>E</kbd> glance</p>
+    </div>
+
+    <div class="panel">
+      <h2>Drive log</h2>
+      <div id="history" class="history"><p class="empty">No drive calls yet.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
