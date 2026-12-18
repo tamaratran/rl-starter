@@ -20,10 +20,12 @@ from .site import short
 def render(job):
     path, trace, score = job
     path.parent.mkdir(parents=True, exist_ok=True)
-    grade = write_movie(path, trace)
+    draft = path.with_name("unchecked-" + path.name)
+    grade = write_movie(draft, trace)
     if float(grade["score"]) != score:
+        draft.unlink()
         raise ValueError(f"Replay disagreed with the saved grade: {path}")
-    return path
+    return draft.replace(path)
 
 
 def collect(folder):
@@ -70,6 +72,7 @@ def main():
     jobs, table = collect(args.results)
     with ProcessPoolExecutor() as pool:
         made = list(pool.map(render, jobs))
+    (args.results / "replays").mkdir(exist_ok=True)
     (args.results / "replays" / "README.md").write_text(index(table))
     print(f"Wrote {len(made)} videos")
 

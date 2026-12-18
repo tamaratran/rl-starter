@@ -31,5 +31,8 @@ def test_the_first_seed_of_each_variant_gets_a_video_that_must_match_its_grade(
     assert "[lost](openai-gpt-6-astra/marble-default.mp4)" in replays.index(table)
 
     assert replays.render(jobs[0]).stat().st_size > 1000
+    kept = path.read_bytes()
     with pytest.raises(ValueError, match="disagreed"):
         replays.render((path, trace, 1.0))
+    assert [each.name for each in path.parent.iterdir()] == [path.name]
+    assert path.read_bytes() == kept
