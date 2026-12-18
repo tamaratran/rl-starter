@@ -7,9 +7,11 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 <!-- results -->
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| Claude Fable 5.2 | 80.6% | 64/78 | $0.111 | yes |
-| Claude Opus 5.5 | 80.0% | 65/78 | $0.036 | yes |
-| Claude Sonnet 5.5 | 66.4% | 53/78 | $0.033 | yes |
+| GPT-6 Astra | 89.6% | 71/78 | $0.043 | yes |
+| GPT-6.3 Astra | 87.4% | 69/78 | $0.013 | yes |
+| Claude Fable 5.2 | 80.6% | 64/78 | $0.111 |  |
+| Claude Opus 5.5 | 80.0% | 65/78 | $0.036 |  |
+| Claude Sonnet 5.5 | 66.4% | 53/78 | $0.033 |  |
 | Claude Haiku 5.5 | 58.8% | 45/78 | $0.0019 | yes |
 <!-- /results -->
 
@@ -45,9 +47,13 @@ uv run --frozen --extra bench python -m worlds.bench.run chat:my-model --env doc
 uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the table, chart and website
 ```
 
-**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
+**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "images", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path (`images` lists every path when a task sends several) and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
 
 **Results are files.** Each run writes `evals/bench/<model>.jsonl` with one graded attempt per line: actions, verdict, tokens and cost. Replies are saved by exact request, so rerunning the same command regrades every attempt in a fresh simulator without an API key. Add a model's list price to [worlds/bench/prices.json](worlds/bench/prices.json) to place it on the chart.
+
+**Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
+
+**Maze, Shuffle, Keysound and Poker Showdown** need text alone or many pictures, so they run separately with `python -m worlds.bench.extra`. [Six models on those four](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -80,6 +86,10 @@ Open an environment folder to see its animated preview and run it independently.
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
+| [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
+| [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
+| [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
+| [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
 

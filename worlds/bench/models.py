@@ -44,14 +44,15 @@ def post(url, headers, payload):
     return response.json()
 
 
-def anthropic(name, prompt, picture, schema, budget):
+def anthropic(name, prompt, pictures, schema, budget):
     content = [
         {
             "type": "image",
             "source": {"type": "base64", "media_type": "image/png", "data": picture},
-        },
-        {"type": "text", "text": prompt},
+        }
+        for picture in pictures
     ]
+    content.append({"type": "text", "text": prompt})
     tool = {
         "name": TOOL,
         "description": "Submit your complete answer.",
@@ -74,10 +75,11 @@ def anthropic(name, prompt, picture, schema, budget):
     return plans[0] if plans else {}, usage["input_tokens"], usage["output_tokens"]
 
 
-def openai(name, prompt, picture, schema, budget):
-    content = [
-        {"type": "input_text", "text": prompt},
-        {"type": "input_image", "image_url": "data:image/png;base64," + picture},
+def openai(name, prompt, pictures, schema, budget):
+    content = [{"type": "input_text", "text": prompt}]
+    content += [
+        {"type": "input_image", "image_url": "data:image/png;base64," + picture}
+        for picture in pictures
     ]
     payload = {
         "model": name,
@@ -98,10 +100,11 @@ def openai(name, prompt, picture, schema, budget):
     )
 
 
-def chat(name, prompt, picture, schema, budget):
-    content = [
-        {"type": "text", "text": prompt},
-        {"type": "image_url", "image_url": {"url": "data:image/png;base64," + picture}},
+def chat(name, prompt, pictures, schema, budget):
+    content = [{"type": "text", "text": prompt}]
+    content += [
+        {"type": "image_url", "image_url": {"url": "data:image/png;base64," + picture}}
+        for picture in pictures
     ]
     payload = {
         "model": name,
@@ -121,13 +124,17 @@ def chat(name, prompt, picture, schema, budget):
     return plan, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
 
 
-def command(line, prompt, picture, schema, budget):
+def command(line, prompt, pictures, schema, budget):
     with tempfile.TemporaryDirectory() as folder:
-        image = Path(folder) / "observation.png"
-        image.write_bytes(base64.b64decode(picture))
+        images = []
+        for index, picture in enumerate(pictures):
+            name = "observation.png" if index == 0 else f"observation-{index}.png"
+            images.append(str(Path(folder) / name))
+            Path(images[-1]).write_bytes(base64.b64decode(picture))
         request = {
             "prompt": prompt,
-            "image": str(image),
+            "image": images[0] if images else None,
+            "images": images,
             "schema": schema,
             "max_tokens": budget,
         }
@@ -154,23 +161,32 @@ def parse(text):
 PROVIDERS = {"anthropic": anthropic, "openai": openai, "chat": chat, "command": command}
 
 
+def encode(image):
+    buffer = BytesIO()
+    image.save(buffer, format="PNG", compress_level=3)
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
 def ask(model, prompt, image, schema, cache, budget=16384):
-    """Return the plan with its token use and list-price cost. Replies are kept by exact request."""
+    """Return the plan with its token use and list-price cost. Replies are kept by exact request.
+
+    `image` is one picture, a list of pictures shown in order, or None for text alone.
+    """
     provider, _, name = model.partition(":")
     if provider not in PROVIDERS or not name:
         raise ValueError(
             f"Name the model as provider:name with a provider from {sorted(PROVIDERS)}"
         )
-    buffer = BytesIO()
-    image.save(buffer, format="PNG", compress_level=3)
-    picture = base64.b64encode(buffer.getvalue()).decode()
-    request = json.dumps([model, prompt, picture, schema, budget], sort_keys=True)
+    several = image is None or isinstance(image, (list, tuple))
+    pictures = [encode(each) for each in image or []] if several else [encode(image)]
+    seen = pictures if several else pictures[0]
+    request = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
     key = hashlib.sha256(request.encode()).hexdigest()
     path = Path(cache) / f"{key}.json"
     if path.exists():
         return json.loads(path.read_text())
     started = time.time()
-    plan, read, written = PROVIDERS[provider](name, prompt, picture, schema, budget)
+    plan, read, written = PROVIDERS[provider](name, prompt, pictures, schema, budget)
     price = PRICES.get(model)
     reply = {
         "request_hash": key,

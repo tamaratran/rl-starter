@@ -62,7 +62,8 @@ def short(model):
     name = model.partition(":")[2]
     found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", name)
     if not found:
-        return name
+        found = re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", name)
+        return f"GPT-{found[1]} {found[2].title()}" if found else name
     family, major, minor = found.groups()
     return f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
 

@@ -1,0 +1,1 @@
+{"request_hash": "617da9b7b952681292bbb8e0d1e29f0f74fb121bf8e0ebcd50ca0b4839940e96", "model": "openai:gpt-6-astra", "proposal": {"program": "from itertools import groupby\n\n\ndef solve(text):\n    return ''.join(char + str(sum(1 for _ in group))\n                   for char, group in groupby(text))\n"}, "input_tokens": 616, "output_tokens": 60, "cost": 0.00916, "seconds": 1.9}

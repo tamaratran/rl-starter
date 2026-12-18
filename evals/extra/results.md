@@ -1,0 +1,12 @@
+| Environment | Variant | Claude Fable 5.2 | Claude Haiku 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---|---:|---:|---:|---:|---:|---:|
+| maze | 10x15 | 100% of 3 | 33% of 3 | 100% of 3 | 67% of 3 | 100% of 3 | 67% of 3 |
+| maze | 25x40 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| maze | 60x100 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| maze | 250x400 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| shuffle | 3cards-5swaps | 100% of 10 | 50% of 10 | 100% of 10 | 90% of 10 | 100% of 10 | 100% of 10 |
+| shuffle | 5cards-20swaps | 100% of 10 | 30% of 10 | 70% of 10 | 30% of 10 | 100% of 10 | 100% of 10 |
+| keysound | sentences | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 10% of 1 | 0% of 1 |
+| keysound | random | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 11% of 1 | 0% of 1 |
+| poker | match | 75% of 4 | 50% of 4 | 75% of 4 | 25% of 4 | 75% of 4 | 100% of 4 |
+| cost | all | $12.54 | $0.13 | $6.29 | $3.76 | $9.75 | $5.13 |

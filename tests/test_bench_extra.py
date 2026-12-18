@@ -1,0 +1,90 @@
+"""The runners for Maze, Shuffle, Keysound and Poker, with a stand-in for the model."""
+
+import json
+
+import pytest
+from PIL import Image
+from test_keysound import write_take
+from test_model_calls import BODIES, Reply, net  # noqa: F401
+
+from worlds.bench import extra, models
+from worlds.maze.solver import solve
+
+USAGE = {"request_hash": "h", "input_tokens": 1, "output_tokens": 1}
+USAGE |= {"cost": None, "seconds": 0.0}
+
+
+@pytest.fixture
+def model(monkeypatch):
+    """Answer every request with `answer(prompt, pictures)`; keep what was asked."""
+    asked = []
+
+    def install(answer):
+        def ask(name, prompt, image, schema, cache, budget=16384):
+            asked.append((prompt, image, schema))
+            return USAGE | {"proposal": answer(prompt, image)}
+
+        monkeypatch.setattr(extra, "ask", ask)
+        return asked
+
+    return install
+
+
+@pytest.mark.parametrize("pictures", [None, [], [Image.new("RGB", (4, 4))] * 3])
+@pytest.mark.parametrize("name", BODIES)
+def test_a_request_carries_any_number_of_pictures(name, pictures, net, tmp_path):  # noqa: F811
+    sent, queue = net
+    queue.append(Reply(BODIES[name]))
+    models.ask(name, "Go.", pictures, {"type": "object"}, tmp_path)
+    assert json.dumps(sent[0]["payload"]).count("base64") == len(pictures or [])
+
+
+def test_maze_is_sent_as_text_and_the_walk_is_graded(model):
+    asked = model(lambda prompt, image: {"walk": solve(prompt.partition("\n\n")[2])})
+    score, reason, _, extra_ = extra.maze("m", None, (4, 6), 0)
+    assert (score, reason) == (1.0, "reached the goal")
+    assert asked[0][1] is None and extra_["steps"] == extra_["shortest"]
+
+    model(lambda prompt, image: {"walk": 7})
+    assert extra.maze("m", None, (4, 6), 0)[0] == 0.0
+
+
+def test_shuffle_sends_every_frame_and_refuses_a_place_off_the_table(model):
+    asked = model(lambda prompt, image: {"place": 9})
+    table = {"cards": 3, "swaps": 2, "pace": 2}
+    assert extra.shuffle("m", None, table, 0)[:2] == (0.0, "named no place")
+    assert len(asked[0][1]) == 2 + 1 + 2 * 2
+
+    model(lambda prompt, image: {"place": 0})
+    wins = sum(extra.shuffle("m", None, table, seed)[0] for seed in range(12))
+    assert 0 < wins < 12
+
+
+def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
+    typed = "the quick brown fox"
+    write_take(tmp_path, {"calibration": "abc " * 3, "sentences": typed})
+    asked = model(lambda prompt, image: {"keys": typed.upper() + "!"})
+    score, _, _, details = extra.keysound("m", None, tmp_path, "sentences")
+    assert score == 1.0 and details["heard"] == typed
+    assert all(page.size == (960, 256 + extra.LABEL) for page in asked[0][1])
+
+
+def test_poker_plays_each_hand_with_the_earlier_reveals(model):
+    asked = model(lambda prompt, image: {"winner": 0})
+    hands = list(extra.poker("m", None))
+    assert [len(pictures) for _, pictures, _ in asked] == [1, 3, 5, 7]
+    assert "Showdown Reveal for Hand 1" in asked[1][0]
+    assert "Showdown Reveal" not in asked[0][0]
+    assert sum(score for score, *_ in hands) == 2  # the match is split two hands each
+
+    model(lambda prompt, image: {})
+    assert [score for score, *_ in extra.poker("m", None)] == [0.0] * 4
+
+
+def test_a_failed_call_is_a_recorded_loss(monkeypatch):
+    def down(*_):
+        raise RuntimeError("HTTP 500")
+
+    job = ("maze", "4x6", 0, down)
+    (row,) = extra.attempt("m", None, job)
+    assert row["score"] == 0.0 and row["error"] and "HTTP 500" in row["reason"]

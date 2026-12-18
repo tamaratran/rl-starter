@@ -1,0 +1,1 @@
+{"request_hash": "67cc9986eb776d92b824f202b4e9dd013b0e6a83dbb50dd26dddd7740919bdf4", "model": "openai:gpt-6.3-astra", "proposal": {"program": "def solve(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}, "input_tokens": 607, "output_tokens": 58, "cost": 0.007176, "seconds": 2.17}

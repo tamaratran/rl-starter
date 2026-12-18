@@ -1,0 +1,1 @@
+{"request_hash": "45eaa11d3ad443862d25f5dedd177b137994e717aa852d1dce7eeff81d1caaa9", "model": "openai:gpt-6.3-astra", "proposal": {"moves": ["hurry up", "hurry up", "hurry up", "hurry right", "hurry right", "hurry right", "hurry up", "hurry up", "hurry up", "hurry right"]}, "input_tokens": 498, "output_tokens": 57, "cost": 0.006264, "seconds": 2.39}

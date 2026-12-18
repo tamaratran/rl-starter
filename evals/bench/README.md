@@ -34,6 +34,7 @@ Keysound is not included because its observation is audio.
 
 - `<model>.jsonl`: one graded attempt per line with actions, verdict, tokens and cost.
 - `replies/`: the saved model replies, keyed by the exact request.
+- `replays/`: a video of each model's first seed on every task variant, written by `python -m worlds.bench.replays`.
 - `results.json`, `results.md`, `pareto.svg`: written by `python -m worlds.bench.site`.
 
 ## Reproduce
