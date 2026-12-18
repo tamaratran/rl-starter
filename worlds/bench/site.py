@@ -75,13 +75,25 @@ def provider_style(model_id):
 
 
 def short(model):
-    name = model.partition(":")[2]
-    found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", name)
-    if not found:
-        found = re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", name)
-        return f"GPT-{found[1]} {found[2].title()}" if found else name
-    family, major, minor = found.groups()
-    return f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
+    rest = model.partition(":")[2].strip()
+    last = rest.split()[-1]
+    found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", last)
+    if found:
+        family, major, minor = found.groups()
+        name = f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
+    elif found := re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", last):
+        name = f"GPT-{found[1]} {found[2].title()}"
+    else:
+        return rest
+    if last != rest:  # a command naming a model: keep its harness apart from the API
+        name += f" via {harness(model)}"
+    return name
+
+
+def harness(model):
+    """The program a command runs for a model: the word before the model's name."""
+    program = model.partition(":")[2].split()[-2]
+    return Path(program).name.removesuffix(".py").rpartition(".")[2]
 
 
 def summarize(folder, require_all_envs=False):

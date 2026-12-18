@@ -34,7 +34,7 @@ from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
 
 from .models import ask
-from .site import short
+from .site import harness, short
 
 TRICKS = (
     {"cups": 3, "swaps": 6, "pace": 4},
@@ -742,7 +742,11 @@ def main():
         play = partial(attempt, model, args.output / "replies")
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = [row for rows in pool.map(play, todo) for row in rows]
-        slug = model.replace(":", "-").replace("/", "-").replace(" ", "-")
+        words = model.partition(":")[2].split()
+        name = model
+        if len(words) > 1:  # a command's file is named by its harness and last word
+            name = f"command:{harness(model)}:{words[-1]}"
+        slug = name.replace(":", "-").replace("/", "-").replace(" ", "-")
         path = args.output / f"{slug}.jsonl"
         kept = []
         if path.exists() and args.env:

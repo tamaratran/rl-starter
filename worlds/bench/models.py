@@ -146,6 +146,10 @@ def command(line, prompt, pictures, schema, budget):
             timeout=900,
             check=False,
         )
+    if done.returncode:  # a failed harness is a failed call, never a kept empty reply
+        raise RuntimeError(
+            f"{shlex.split(line)[0]} failed: {done.stderr.strip()[-300:]}"
+        )
     lines = done.stdout.strip().splitlines()
     return parse(lines[-1] if lines else ""), 0, 0
 
