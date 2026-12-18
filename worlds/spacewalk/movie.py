@@ -130,6 +130,10 @@ def station(view, env):
     for row in range(3):
         v.plate(px - 0.1, py - 0.23 + row * 0.22, 0.59, 0.13, "#909da2")
     v.spot(px + 0.34, py - 0.22, 0.075, "#78e4ae" if env.repaired else AMBER)
+    for ox, oy in getattr(env, "obstacles", ()):
+        v.plate(ox, oy, 0.86, 0.86, "#b8443d", "#5e1f1c")
+        v.line((ox - 0.34, oy - 0.34), (ox + 0.34, oy + 0.34), "#e8986b", 2)
+        v.line((ox - 0.34, oy + 0.34), (ox + 0.34, oy - 0.34), "#e8986b", 2)
     tx, ty = env.target
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -230,7 +234,9 @@ def frames(env, step, action):
     label = control.title() if step else "Egress"
     if control == "latch" and env.position == env.panel and env.repaired:
         label = "Panel repaired"
-    progress = ("Return" if env.repaired else "Repair") + "   ·   O₂ " + str(env.oxygen)
+    progress = (
+        "Return" if env.repaired else "Repair"
+    ) + f"   ·   O₂ {env.oxygen}   ·   N₂ {getattr(env, 'propellant', 0)}"
     # Position is integrated by precisely one velocity tick. The safety reel
     # stops the suit at its last valid position, with zero velocity.
     vx, vy = env.velocity
