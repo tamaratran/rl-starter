@@ -9,9 +9,11 @@ from gymnasium import spaces
 from .geometry import HOME, MOVES, TURNS
 from .scene import HEIGHT, WIDTH, render
 
-LIMIT = 10
+LIMIT = 16
+MAX_DEPTH = 8
+DEFAULT_DEPTH = 5
 GOAL = (
-    "Make each of the four triangular faces one solid color in ten twists. "
+    "Make each of the four triangular faces one solid color in sixteen twists. "
     "U, L, R, B mark the up, left, right and back vertices. The three B labels "
     "are the same vertex on the unfolded net. Uppercase turns the whole vertex "
     "layer, lowercase only its tip. Each twist is 120° clockwise looking from "
@@ -30,21 +32,24 @@ class Pyraminx(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        depth = (options or {}).get("depth", 3)
-        if type(depth) is not int or not 1 <= depth <= 3:
-            raise ValueError("Use a scramble depth from one to three")
-        self.stickers = HOME.copy()
-        last = None
-        for i in range(depth):
-            # Start with a full layer. Exclude consecutive twists about the same axis.
-            choices = [
-                a
-                for a, move in enumerate(MOVES)
-                if move[0].upper() != last and (i > 0 or move[0].isupper())
-            ]
-            action = self.np_random.choice(choices)
-            self.stickers = self.stickers[TURNS[action]]
-            last = MOVES[action][0].upper()
+        depth = (options or {}).get("depth", DEFAULT_DEPTH)
+        if type(depth) is not int or not 1 <= depth <= MAX_DEPTH:
+            raise ValueError(f"Use a scramble depth from 1 to {MAX_DEPTH}")
+        while True:
+            self.stickers = HOME.copy()
+            last = None
+            for i in range(depth):
+                # Start with a full layer. Exclude consecutive twists about the same axis.
+                choices = [
+                    a
+                    for a, move in enumerate(MOVES)
+                    if move[0].upper() != last and (i > 0 or move[0].isupper())
+                ]
+                action = self.np_random.choice(choices)
+                self.stickers = self.stickers[TURNS[action]]
+                last = MOVES[action][0].upper()
+            if not np.all(self.stickers.reshape(4, 9) == self.stickers[::9, None]):
+                break
         self.turns = 0
         self.done = False
         return self.render(), self.info()

@@ -16,7 +16,7 @@ def variants(name):
     if name == "dockyard":
         return [{"case": case} for case in YARDS]
     if name == "pyraminx":
-        return [{"depth": depth} for depth in (1, 2, 3)]
+        return [{"depth": depth} for depth in (3, 5, 7)]
     if name == "hotel":
         return [{"rate": rate} for rate in RATES]
     return [SCENARIOS[name].options]

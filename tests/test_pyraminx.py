@@ -29,6 +29,17 @@ def test_layer_and_tip_permutations():
     assert TURNS[MOVES.index("U")][20] == 2 and TURNS[MOVES.index("u")][20] == 20
 
 
+def test_deeper_scrambles_supported():
+    env = Pyraminx()
+    frame, info = env.reset(seed=7)
+    assert frame.shape == env.observation_space.shape and info["score"] == 0
+    _, info_cancel = env.reset(seed=2647)
+    assert info_cancel["score"] == 0
+    env.reset(seed=7, options={"depth": 8})
+    with pytest.raises(ValueError):
+        env.reset(seed=7, options={"depth": 9})
+
+
 def test_gym_contract_deadline_and_pixels():
     check_env(Pyraminx(), skip_render_check=True)
     with gym.make("Whim/Pyraminx-v0") as env:

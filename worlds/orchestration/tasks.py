@@ -16,7 +16,7 @@ from . import dockyard
 
 LIMITS = {
     "concert": 24,
-    "pyraminx": 10,
+    "pyraminx": 16,
     "spacewalk": 32,
     "hotel": 10,
     "grocery": 1,

@@ -8,7 +8,7 @@ from mcp.types import ImageContent, TextContent
 
 from truckpark.tool import image_url
 
-from . import GOAL, Pyraminx
+from . import DEFAULT_DEPTH, GOAL, LIMIT, MAX_DEPTH, Pyraminx
 from .geometry import MOVES, Move
 
 
@@ -28,7 +28,7 @@ def create_server(seed, depth):
         ]
         content.append(
             TextContent(
-                type="text", text=f"{info['turns']}/10 turns. {info['reason']}."
+                type="text", text=f"{info['turns']}/{LIMIT} turns. {info['reason']}."
             )
         )
         return content
@@ -53,6 +53,11 @@ def create_server(seed, depth):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", default=200000, type=int)
-    parser.add_argument("--depth", default=3, type=int, choices=(1, 2, 3))
+    parser.add_argument(
+        "--depth",
+        default=DEFAULT_DEPTH,
+        type=int,
+        choices=tuple(range(1, MAX_DEPTH + 1)),
+    )
     args = parser.parse_args()
     create_server(args.seed, args.depth).run()

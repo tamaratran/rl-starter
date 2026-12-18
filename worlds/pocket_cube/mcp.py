@@ -9,7 +9,7 @@ from mcp.types import ImageContent, TextContent
 
 from truckpark.tool import image_url
 
-from . import PocketCube
+from . import DEFAULT_DEPTH, LIMIT, MAX_DEPTH, PocketCube
 from .geometry import MOVES
 
 
@@ -18,7 +18,7 @@ def create_server(seed, depth):
     frame, info = env.reset(seed=seed, options={"depth": depth})
     server = FastMCP(
         "pocket-cube",
-        instructions="Match each face to its label and return the star to the lower right of U within ten turns. U, R and F turn clockwise looking at that face. A prime reverses a turn.",
+        instructions=f"Match each face to its label and return the star to the lower right of U within {LIMIT} turns. U, R and F turn clockwise looking at that face. A prime reverses a turn.",
     )
     lock = Lock()
 
@@ -32,7 +32,7 @@ def create_server(seed, depth):
         ]
         content.append(
             TextContent(
-                type="text", text=f"{info['turns']}/10 turns. {info['reason']}."
+                type="text", text=f"{info['turns']}/{LIMIT} turns. {info['reason']}."
             )
         )
         return content
@@ -57,6 +57,11 @@ def create_server(seed, depth):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", default=200000, type=int)
-    parser.add_argument("--depth", default=3, type=int, choices=(1, 2, 3))
+    parser.add_argument(
+        "--depth",
+        default=DEFAULT_DEPTH,
+        type=int,
+        choices=tuple(range(1, MAX_DEPTH + 1)),
+    )
     args = parser.parse_args()
     create_server(args.seed, args.depth).run()

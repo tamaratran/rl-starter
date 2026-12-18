@@ -28,6 +28,15 @@ def test_quarter_turns_move_the_marked_corner_and_undo_exactly():
         assert np.array_equal(turned, ids)
 
 
+def test_deeper_scrambles_supported():
+    env = PocketCube()
+    frame, info = env.reset(seed=7)
+    assert frame.shape == env.observation_space.shape and info["score"] == 0
+    env.reset(seed=7, options={"depth": 8})
+    with pytest.raises(ValueError):
+        env.reset(seed=7, options={"depth": 9})
+
+
 def test_gym_seed_deadline_and_image_key():
     check_env(PocketCube(), skip_render_check=True)
     env = gym.make("Whim/PocketCube-v0")
