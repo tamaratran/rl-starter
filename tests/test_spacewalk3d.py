@@ -18,7 +18,7 @@ from worlds.spacewalk3d import (
     solve,
 )
 from worlds.spacewalk3d.film import film, pictures
-from worlds.spacewalk3d.scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes
+from worlds.spacewalk3d.scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes, hidden
 
 
 def walk(seed=0, still=True):
@@ -190,13 +190,6 @@ def test_the_picture_shows_the_fault_until_it_is_repaired():
     point, out = (np.array(v) for v in SITES[env.site])
     env.at = point + 2.0 * out + np.array((0.0, -3.0, 0.0))
     env.turn, env.nod = 0, -2
-    amber = lambda f: int(
-        (
-            (f[..., 0] > 240)
-            & (abs(f[..., 1].astype(int) - 176) < 8)
-            & (f[..., 2] < 20)
-        ).sum()
-    )
     assert amber(env.render()) > 200
     env.repaired = True
     assert amber(env.render()) == 0
@@ -256,3 +249,47 @@ def test_film_plays_the_same_walk_and_refuses_a_wrong_score(tmp_path):
     assert not (tmp_path / "b.mp4").exists()
     none = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no move"}
     assert film(none, "m", tmp_path / "c.mp4").exists()
+
+
+def test_no_repair_or_latch_through_the_station():
+    env = walk()
+    env.site = 2
+    env.at = np.array(SITES[2][0]) + np.array((0.0, 0.0, -1.8))
+    assert go(env, "repair")[4]["repaired"] is False
+    env.repaired = True
+    env.at = np.array((0.0, 6.4, 2.1))
+    go(env, "latch")
+    assert env.reason == "on the walk"
+    env.at = np.array((0.0, 7.6, 1.6))
+    go(env, "latch")
+    assert env.reason == "back inside"
+
+
+def test_a_fast_glancing_touch_ends_the_walk():
+    env = walk()
+    env.at = np.array((3.0, 0.0, 0.6 + BODY + 0.05))
+    env.speed = np.array((0.7, 0.0, -0.1))
+    assert go(env, "coast")[4]["reason"] == "hit the station"
+    env = walk()
+    env.at = np.array((3.0, 0.0, 0.6 + BODY + 0.05))
+    env.speed = np.array((0.5, 0.0, -0.1))
+    assert go(env, "coast")[4]["reason"] == "on the walk"
+
+
+def amber(frame):
+    red, green, blue = (frame[..., k].astype(int) for k in range(3))
+    return int(((red > 240) & (abs(green - 176) < 8) & (blue < 20)).sum())
+
+
+def test_a_panel_seen_at_a_slant_is_not_painted_over_and_a_hidden_one_is_not_drawn():
+    env = walk()
+    env.site = 3
+    point = np.array(SITES[3][0])
+    env.at = point + np.array((-5.0, 0.0, 1.0))
+    env.turn, env.nod = -3, -1
+    assert not hidden(env.at, point + 0.1 * np.array(SITES[3][1]))
+    assert amber(env.render()) > 20
+    env.at = point + np.array((0.0, 0.0, -4.0))
+    env.nod = 5
+    assert hidden(env.at, point + 0.1 * np.array(SITES[3][1]))
+    assert amber(env.render()) == 0

@@ -1,0 +1,1 @@
+{"request_hash": "58be9283de535da8ec69f32f0849a8785e1916988869f8aa77fa49e14c83b7ae", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Yaw120 pitch -15 tether8 speed.05. Hatch x175 y535. Right wing and central top panels grey. Scan left wing at yaw60.", "moves": ["turn left", "turn left"]}, "input_tokens": 1284, "output_tokens": 57, "cost": 0.012552, "seconds": 2.87}

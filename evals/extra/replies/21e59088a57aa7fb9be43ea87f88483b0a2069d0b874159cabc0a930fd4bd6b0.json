@@ -1,0 +1,1 @@
+{"request_hash": "21e59088a57aa7fb9be43ea87f88483b0a2069d0b874159cabc0a930fd4bd6b0", "model": "openai:gpt-6.3-astra", "proposal": {"notes": "Yaw 90 pitch 0. Looking left at near station wall, rising .37. Need locate fault fast.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 1786, "output_tokens": 51, "cost": 0.016328, "seconds": 2.24}

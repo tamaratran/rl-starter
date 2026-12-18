@@ -7,7 +7,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes, draw
+from .scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes, draw, hidden
 
 MOVES = (
     "coast",
@@ -97,8 +97,11 @@ class Spacewalk3D(gym.Env):
     def render(self):
         return np.asarray(draw(self.state()))
 
-    def near(self, point):
-        close = np.hypot.reduce(self.at - np.array(point)) < REACH
+    def near(self, place):
+        """Close to a panel or the hatch with nothing between, and slow."""
+        point, out = (np.array(v, dtype=float) for v in place)
+        gap = self.at - point
+        close = np.hypot.reduce(gap) < REACH and not hidden(self.at, point + 0.1 * out)
         return bool(close and np.hypot.reduce(self.speed) < GENTLE)
 
     def drift(self):
@@ -115,7 +118,7 @@ class Spacewalk3D(gym.Env):
                     return "hit the station"
                 out = gap / reach
                 into = float(self.speed @ out)
-                if into < -CRASH:
+                if into < 0 and np.hypot.reduce(self.speed) > CRASH:
                     return "hit the station"
                 self.at = self.at + out * (BODY - reach)
                 if into < 0:
@@ -146,9 +149,9 @@ class Spacewalk3D(gym.Env):
             ahead, right, up = axes(self.yaw, self.pitch)
             a, b, c = PUSHES[int(action)]
             self.speed = self.speed + PULSE * (a * ahead + b * right + c * up)
-        elif move == "repair" and self.near(SITES[self.site][0]):
+        elif move == "repair" and self.near(SITES[self.site]):
             self.repaired = True
-        if move == "latch" and self.repaired and self.near(AIRLOCK[0]):
+        if move == "latch" and self.repaired and self.near(AIRLOCK):
             self.reason = "back inside"
         else:
             self.reason = self.drift()

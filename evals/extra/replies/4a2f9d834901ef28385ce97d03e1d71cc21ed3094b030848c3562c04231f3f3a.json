@@ -1,0 +1,1 @@
+{"request_hash": "4a2f9d834901ef28385ce97d03e1d71cc21ed3094b030848c3562c04231f3f3a", "model": "openai:gpt-6-astra", "proposal": {"notes": "Oxygen reads 0%; panel remains faulty. Hatch is visible nearby, tether 2 m and speed 0.19 m/s. Attempt immediate latch.", "moves": ["latch"]}, "input_tokens": 2087, "output_tokens": 54, "cost": 0.02357, "seconds": 3.57}

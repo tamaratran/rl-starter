@@ -99,6 +99,23 @@ def plate(point, out, size):
     )
 
 
+def hidden(eye, point):
+    """Whether any part of the station lies on the straight line from the eye to a point."""
+    way = point - eye
+    for low, high, _ in BOXES:
+        start, end = 0.0, 1.0
+        for k in range(3):
+            if abs(way[k]) < 1e-12:
+                if not low[k] <= eye[k] <= high[k]:
+                    start, end = 1.0, 0.0
+                continue
+            a, b = sorted(((low[k] - eye[k]) / way[k], (high[k] - eye[k]) / way[k]))
+            start, end = max(start, a), min(end, b)
+        if start < end:
+            return True
+    return False
+
+
 @cache
 def stars():
     rng = np.random.default_rng(7)
@@ -174,7 +191,7 @@ def draw(state):
             ray = (ahead * z + right * x + up * y)[2]
             if -ray < EARTH and 0 <= px < WIDTH and 0 <= py < HEIGHT:
                 d.point((px, py), fill=(int(glint),) * 3)
-    faces = []
+    faces, plates = [], []
     for corners, normal, color in tiles():
         if normal @ (corners[0] - at) >= 0:
             continue
@@ -190,11 +207,11 @@ def draw(state):
     for (point, out), kind in marks:
         if np.array(out) @ (np.array(point) - at) >= 0:
             continue
-        far = float(np.hypot.reduce(np.array(point) - at)) - 0.4
-        faces.append(
-            (far, plate(point, out, 0.9 if kind == "airlock" else 0.55), None, kind)
-        )
-    for _, corners, color, kind in sorted(faces, key=lambda face: -face[0]):
+        if not hidden(at, np.array(point) + 0.1 * np.array(out)):
+            size = 0.9 if kind == "airlock" else 0.55
+            plates.append((plate(point, out, size), None, kind))
+    ordered = [face[1:] for face in sorted(faces, key=lambda face: -face[0])]
+    for corners, color, kind in ordered + plates:
         shape = clip(list((corners - at) @ turn.T))
         if len(shape) < 3:
             continue
