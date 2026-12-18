@@ -172,6 +172,7 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(short("anthropic:claude-opus-5-5"), "Claude Opus 5.5")
         self.assertEqual(short("command:/x/other.py claude-opus-5-5")[-9:], "via other")
         self.assertEqual(short("command:python h.py"), "python h.py")
+        self.assertEqual(short("command: claude-opus-5-5"), "Claude Opus 5.5")
 
 
 if __name__ == "__main__":

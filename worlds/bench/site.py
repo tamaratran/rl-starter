@@ -75,7 +75,7 @@ def provider_style(model_id):
 
 
 def short(model):
-    rest = model.partition(":")[2]
+    rest = model.partition(":")[2].strip()
     last = rest.split()[-1]
     found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", last)
     if found:
