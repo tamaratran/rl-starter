@@ -86,7 +86,14 @@ def main():
             if event.get("tools") != ["StructuredOutput"]:
                 sys.exit(f"Claude Code has tools: {event.get('tools')}")
         if log and kind in ("rate_limit_event", "result"):
-            keep = ("type", "rate_limit_info", "is_error", "result", "usage", "modelUsage")
+            keep = (
+                "type",
+                "rate_limit_info",
+                "is_error",
+                "result",
+                "usage",
+                "modelUsage",
+            )
             with open(log, "a") as file:
                 file.write(json.dumps({k: event[k] for k in keep if k in event}) + "\n")
         if kind == "result":
@@ -96,6 +103,7 @@ def main():
     if done.returncode and not answer:
         sys.exit(f"Claude Code failed: {(done.stderr or done.stdout)[-300:]}")
     print(json.dumps(answer))
+
 
 if __name__ == "__main__":
     main()

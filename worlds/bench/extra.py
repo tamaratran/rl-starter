@@ -742,7 +742,9 @@ def main():
         play = partial(attempt, model, args.output / "replies")
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = [row for rows in pool.map(play, todo) for row in rows]
-        slug = model.replace(":", "-").replace("/", "-").replace(" ", "-")
+        words = model.split()  # a command's file is named by its last word
+        name = model if len(words) == 1 else f"command:{words[-1]}"
+        slug = name.replace(":", "-").replace("/", "-")
         path = args.output / f"{slug}.jsonl"
         kept = []
         if path.exists() and args.env:

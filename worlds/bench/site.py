@@ -75,7 +75,7 @@ def provider_style(model_id):
 
 
 def short(model):
-    name = model.partition(":")[2]
+    name = model.partition(":")[2].split()[-1]  # a command is named by its last word
     found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", name)
     if not found:
         found = re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", name)
