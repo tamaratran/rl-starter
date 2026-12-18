@@ -53,7 +53,7 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik and Grocery3D** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those eight](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D and Store** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those nine](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -79,6 +79,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
 | [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube from two pictures of it. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
+| [Store](worlds/store/) | Buy the cheapest item that fits a brief from a web shop with 24 listings, sizes, reviews and delivery rules, seen as screenshots. |
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |

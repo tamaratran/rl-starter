@@ -1,6 +1,6 @@
-# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik and Grocery3D
+# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D and Store
 
-Six models on the seven environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
+Six models on the environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
 
 ```sh
 uv run --frozen --all-extras python -m worlds.bench.extra anthropic:claude-opus-5-5 --take ~/takes/phone
@@ -20,6 +20,7 @@ Replies are saved by exact request, so repeating a command regrades the saved re
 | Concert3D | 6 | The 640x360 eye-level picture before each command, what the friend is wearing, the seconds left, how many people it has walked into, and the commands sent so far. No map or coordinates. Seeds 0 to 5 | One turn-and-walk command per call, up to 40 calls of up to 16,384 tokens |
 | Rubik | 9 | The 720x400 picture of the cube from both sides before each call, and the turns sent so far. Never the scramble. 3x3x3 mixed by 8 and by 25 turns, 4x4x4 by 40, seeds 0 to 2 | Up to 60 turns per call, up to 6 calls of up to 16,384 tokens |
 | Grocery3D | 6 | The 960x540 picture from the shop floor before each move, and what the shopper carries and pays with. Never a wait or a queue list. Seeds 0 to 5 | One move per call (left, right or join), up to 24 moves |
+| Store | 6 | The 1024x768 screenshot of the current page before each click, the brief, its own earlier clicks and its own notes. Never the catalogue. Seeds 0 to 5 | One click per call, up to 80 clicks |
 | Poker Showdown | 4 | One call per hand with that hand's masked storyboard and every earlier hand and reveal | 0 or 1 |
 
 Every other call gets one reply of up to 16,384 tokens and no retries.
@@ -32,3 +33,4 @@ Every other call gets one reply of up to 16,384 tokens and no retries.
 - **Shuffle** chance is 33% with 3 cards and 20% with 5.
 - **Dockyard3D is not the top-down Dockyard test.** There the model got measured positions and sent a whole plan; here it steers from pictures alone. Only GPT-6.3 Astra parked (2 of 9, both from the straight start); every angled or pull-up drive jackknifed or hit the dock. [Its parked drive](dockyard3d/gpt-6.3-astra-straight-0.mp4), rebuilt with `python -m worlds.dockyard3d.film`.
 - **Concert3D is not the grid Concert test.** There the friend was circled on a map; here the model has to spot a beanie and jacket among 330 people and walk there. Best is 2 of 6 (GPT-6 Astra, Sonnet 5.5, Haiku 5.5); Opus 5.5 found nobody. Losses ran out of time or commands, mostly walking toward the stage or into the same people. The prompt gives the turning and walking rates but not that every command costs at least half a second, so many small commands cost more than a model would expect. Six seeds is few: a first run under a 4,096-token reply limit, which cut off Fable 5.2 mid-thought, gave GPT-6 Astra 3 of 6 and Sonnet 0 of 6. [A walk that found the friend](concert3d/gpt-6-astra-5.mp4), rebuilt with `python -m worlds.concert3d.film`.
+- **Store is not the two-card Shop test.** There the model compared two kettles; here it pages through 24 listings, opens product pages, picks a size, checks ratings, stock and delivery, and places an order. Fable 5.2, Opus 5.5 and both Astras placed the best order 6 of 6; Sonnet 5.5 and Haiku 5.5 got 4 of 6, and every loss was a valid order that cost more than the best one. Winning visits took 24 to 48 clicks. [GPT-6.3 Astra's six visits](store/) and [a Sonnet 5.5 visit that overpaid](store/sonnet-5.5-4.mp4), rebuilt with `python -m worlds.store.film`.
