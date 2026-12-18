@@ -27,6 +27,7 @@ from worlds.fonts import sans
 from worlds.keysound import KEYS, spectrogram
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
+from worlds.store import MOVES as STORE_MOVES
 
 from .models import ask
 from .site import short
@@ -209,6 +210,56 @@ def grocery3d(model, cache, seed):
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
 
+STORE_GOAL = (
+    "You are shopping on a web store. {brief} The picture is the page you are on now. "
+    'Clicks: "open 1" to "open 6" open a listing on the results page, counted left to '
+    'right then top to bottom; "next page", "previous page" and "sort by price" work '
+    'on the results page; "back" returns to the results; "option 1" to "option 3" pick '
+    'a size on a product page, counted left to right, and "add to cart" adds the size '
+    'picked; "cart" opens the cart from anywhere; "remove 1" to "remove 3", '
+    '"standard delivery", "express delivery" and "place order" work in the cart. '
+    "Placing the order ends the visit, and a click the page does not offer is wasted."
+)
+STORE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "notes": {"type": "string"},
+        "click": {"type": "string", "enum": list(STORE_MOVES)},
+    },
+    "required": ["notes", "click"],
+    "additionalProperties": False,
+}
+
+
+def store(model, cache, seed):
+    """Shop from screenshots alone: one click per page, with notes carried between calls."""
+    env = gym.make("Whim/Store-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent, notes = [], ""
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        prompt = (
+            f"{STORE_GOAL.format(**info)}\nClick {len(sent) + 1} of at most "
+            f"{len(sent) + info['clicks_left']}. Your clicks so far, in order: "
+            f"{json.dumps(sent)}.\nYou remember nothing between clicks except the notes you "
+            f"wrote last time, which were: {json.dumps(notes)}\nCall submit_plan with your "
+            "notes for next time (everything you will need, 1,500 characters at most) and "
+            "your next click."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), STORE_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        click = reply["proposal"].get("click")
+        if click not in STORE_MOVES:
+            reason = "sent no click"
+            break
+        notes = str(reply["proposal"].get("notes", ""))[:1500]
+        sent.append(click)
+        frame, _, done, _, info = env.step(STORE_MOVES.index(click))
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
 def rubik(model, cache, size, depth, seed):
     """Solve from the two pictures: a batch of turns per call, each answered by new pictures."""
     env = gym.make("Whim/Rubik-v0", size=size).unwrapped
@@ -381,6 +432,8 @@ def jobs(take):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
+    for seed in range(6):
+        yield "store", "24 listings", seed, partial(store, seed=seed)
     for size, depth in CUBES:
         for seed in range(3):
             yield (
