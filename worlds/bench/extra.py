@@ -26,6 +26,7 @@ from truckpark.train import LIMIT
 from worlds.fonts import sans
 from worlds.keysound import KEYS, spectrogram
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
+from worlds.poker.render import render_hand
 
 from .models import ask
 from .site import short
@@ -199,7 +200,17 @@ def poker(model, cache):
             reply,
             {"hand": hand},
         )
-        shown.append(Image.open(reveal["revealed_image"]).convert("RGB"))
+        if reveal.get("revealed_image"):
+            reveal_img = Image.open(reveal["revealed_image"]).convert("RGB")
+        else:
+            reveal_img = Image.fromarray(
+                render_hand(
+                    env.session_hands[hand],
+                    reveal=True,
+                    predicted=reveal["predicted"],
+                )
+            )
+        shown.append(reveal_img)
         said = _reveal_feedback(reveal)[-1]["text"]
         told += f"\nYou picked {pick}.\n\nPicture {len(shown)}: the reveal.\n{said}"
 
