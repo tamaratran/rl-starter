@@ -1,6 +1,6 @@
-# Maze, Shuffle, Keysound, Poker Showdown and Dockyard3D
+# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D and Concert3D
 
-Six models on the five environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
+Six models on the six environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
 
 ```sh
 uv run --frozen --all-extras python -m worlds.bench.extra anthropic:claude-opus-5-5 --take ~/takes/phone
@@ -17,6 +17,7 @@ Replies are saved by exact request, so repeating a command regrades the saved re
 | Shuffle | 20 | Every frame as its own picture, for 3 cards and 5 swaps (18 frames) and 5 cards and 20 swaps (63 frames), seeds 0 to 9 | One place number |
 | Keysound | 2 | Spectrogram pictures: 18 of labelled practice typing, then 4 of the 70 keys to name | The keys, scored by the share recovered |
 | Dockyard3D | 9 | The 640x360 cab picture (windshield and four mirrors) before each command, plus the commands sent so far. No coordinates. Three starts, seeds 0 to 2 | One drive command per call, up to 36 calls of up to 4,096 tokens |
+| Concert3D | 6 | The 640x360 eye-level picture before each command, what the friend is wearing, the seconds left, how many people it has walked into, and the commands sent so far. No map or coordinates. Seeds 0 to 5 | One turn-and-walk command per call, up to 40 calls of up to 16,384 tokens |
 | Poker Showdown | 4 | One call per hand with that hand's masked storyboard and every earlier hand and reveal | 0 or 1 |
 
 Every other call gets one reply of up to 16,384 tokens and no retries.
@@ -28,3 +29,4 @@ Every other call gets one reply of up to 16,384 tokens and no retries.
 - **Poker is four hands of a televised match** that is split two hands each, so chance is 50% and a model may know the match.
 - **Shuffle** chance is 33% with 3 cards and 20% with 5.
 - **Dockyard3D is not the top-down Dockyard test.** There the model got measured positions and sent a whole plan; here it steers from pictures alone. Only GPT-6.3 Astra parked (2 of 9, both from the straight start); every angled or pull-up drive jackknifed or hit the dock. [Its parked drive](dockyard3d/gpt-6.3-astra-straight-0.mp4), rebuilt with `python -m worlds.dockyard3d.film`.
+- **Concert3D is not the grid Concert test.** There the friend was circled on a map; here the model has to spot a beanie and jacket among 330 people and walk there. Best is 2 of 6 (GPT-6 Astra, Sonnet 5.5, Haiku 5.5); Opus 5.5 found nobody. Losses ran out of time or commands, mostly walking toward the stage or into the same people. The prompt gives the turning and walking rates but not that every command costs at least half a second, so many small commands cost more than a model would expect. Six seeds is few: a first run under a 4,096-token reply limit, which cut off Fable 5.2 mid-thought, gave GPT-6 Astra 3 of 6 and Sonnet 0 of 6. [A walk that found the friend](concert3d/gpt-6-astra-5.mp4), rebuilt with `python -m worlds.concert3d.film`.
