@@ -53,7 +53,7 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth and Spacewalk3D** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those twelve](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D and Cups** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those thirteen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -95,6 +95,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
+| [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
