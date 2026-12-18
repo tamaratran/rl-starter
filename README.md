@@ -53,7 +53,7 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown and Dockyard3D** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those five](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D and Concert3D** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those six](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -76,6 +76,7 @@ Open an environment folder to see its animated preview and run it independently.
 |---|---|
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
 | [Dockyard 3D](worlds/dockyard3d/) | Reverse a tractor-trailer into the receiving bay from the driver's seat using the side mirrors. |
+| [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |

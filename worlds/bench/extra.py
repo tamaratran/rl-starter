@@ -1,6 +1,6 @@
 """Run models on the environments that need more than one image or one reply.
 
-Dockyard3D is driven one command at a time from the cab view. Maze is sent as text alone, Shuffle as every frame in order, Keysound as spectrogram pages
+Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Shuffle as every frame in order, Keysound as spectrogram pages
 (labelled calibration, then the stretch to transcribe) and Poker as one call per hand that
 carries the earlier hands and their reveals.
 
@@ -58,6 +58,27 @@ FAILED_CALL = (
 )
 
 
+CROWD_LIMIT = 40
+CROWD_GOAL = (
+    "You are standing at the back of a concert hall, looking at the stage over the crowd. "
+    "Your friend is somewhere in the crowd, wearing a {friend} and holding a phone up. "
+    "Walk to them: you have met when you stand within a metre of them. The picture is what "
+    "you see right now. Each command turns you on the spot (positive turns left, up to 180 "
+    "degrees) and then walks you straight ahead up to 3 metres. Turning takes a second per "
+    "120 degrees and walking a second per 1.2 metres. Walking into someone stops you there "
+    "and costs 1.5 seconds; they step back or aside if they have room. Nearly everyone faces the stage."
+)
+CROWD_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "turn_deg": {"type": "number", "minimum": -180, "maximum": 180},
+        "walk_m": {"type": "number", "minimum": 0, "maximum": 3},
+    },
+    "required": ["turn_deg", "walk_m"],
+    "additionalProperties": False,
+}
+
+
 def field(name, kind, **more):
     return {
         "type": "object",
@@ -67,37 +88,66 @@ def field(name, kind, **more):
     }
 
 
-def dockyard3d(model, cache, case, seed):
-    """Drive from the cab picture alone: one command per call, no coordinates."""
-    env = gym.make("Whim/Dockyard3D-v0").unwrapped
-    frame, info = env.reset(seed=seed, options={"case": case})
-    schema = {**DRIVE_TOOL["parameters"]}
-    drives, used = (
+def steer(model, cache, env, info, frame, schema, limit, brief, budget=4096):
+    """Act from the picture alone: one command per call, each answered by the next picture."""
+    sent, used = (
         [],
         {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
     )
-    reply, done = {}, False
-    while not done and len(drives) < LIMIT:
+    reply, done, live = {}, False, info["reason"]
+    while not done and len(sent) < limit:
         prompt = (
-            f"{CAB_GOAL}\nCommand {len(drives) + 1} of at most {LIMIT}; "
-            f"{info['elapsed']} s driven. Your commands so far, in order: {json.dumps(drives)}. "
+            f"{brief(info)} Your commands so far, in order: {json.dumps(sent)}. "
             "Call submit_plan with the next command."
         )
-        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=4096)
+        prompt = prompt.replace("#", str(len(sent) + 1))
+        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=budget)
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        drive = [reply["proposal"].get(k) for k in schema["required"]]
-        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in drive):
+        command = [reply["proposal"].get(k) for k in schema["required"]]
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in command):
             info = info | {"reason": "sent no command"}
             break
-        if not env.action_space.contains(np.asarray(drive, dtype=np.float32)):
+        if not env.action_space.contains(np.asarray(command, dtype=np.float32)):
             info = info | {"reason": "command outside the limits"}
             break
-        drives.append(drive)
-        frame, _, ended, late, info = env.step(drive)
+        sent.append(command)
+        frame, _, ended, late, info = env.step(command)
         done = ended or late
-    reason = "call limit" if info["reason"] == "driving" else info["reason"]
+    reason = "call limit" if info["reason"] == live else info["reason"]
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason, reply, {"case": case, "actions": drives}
+    return float(info["success"]), reason, reply, sent
+
+
+def dockyard3d(model, cache, case, seed):
+    """Drive from the cab picture alone: no coordinates."""
+    env = gym.make("Whim/Dockyard3D-v0").unwrapped
+    frame, info = env.reset(seed=seed, options={"case": case})
+
+    def brief(info):
+        return f"{CAB_GOAL}\nCommand # of at most {LIMIT}; {info['elapsed']} s driven."
+
+    schema = {**DRIVE_TOOL["parameters"]}
+    score, reason, reply, sent = steer(
+        model, cache, env, info, frame, schema, LIMIT, brief
+    )
+    return score, reason, reply, {"case": case, "actions": sent}
+
+
+def concert3d(model, cache, seed):
+    """Find the friend from eye level: no map, and nothing marks them but their clothes."""
+    env = gym.make("Whim/Concert3D-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+
+    def brief(info):
+        return (
+            f"{CROWD_GOAL.format(**info)}\nCommand # of at most {CROWD_LIMIT}; "
+            f"{info['remaining']} s left; you have walked into {info['bumps']} people."
+        )
+
+    score, reason, reply, sent = steer(
+        model, cache, env, info, frame, CROWD_SCHEMA, CROWD_LIMIT, brief, budget=16384
+    )
+    return score, reason, reply, {"actions": sent}
 
 
 def maze(model, cache, cells, seed):
@@ -213,6 +263,8 @@ def jobs(take):
                 seed,
                 partial(dockyard3d, case=case, seed=seed),
             )
+    for seed in range(6):
+        yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
     for cells in MAZES:
         for seed in range(3):
             yield (

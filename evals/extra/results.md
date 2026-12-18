@@ -12,4 +12,5 @@
 | dockyard3d | straight | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 67% of 3 |
 | dockyard3d | angle | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
 | dockyard3d | pullup | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
-| cost | all | $20.26 | $0.16 | $8.06 | $4.12 | $11.52 | $5.91 |
+| concert3d | 330 people | 17% of 6 | 33% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 17% of 6 |
+| cost | all | $35.97 | $0.24 | $11.52 | $5.35 | $13.76 | $7.27 |

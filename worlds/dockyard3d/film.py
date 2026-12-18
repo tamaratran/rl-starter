@@ -49,35 +49,32 @@ def frames(row, name):
     yield from [end] * FPS
 
 
-def film(row, name, path):
+SIZE = (round(WIDTH * SCALE), round(HEIGHT * SCALE))
+
+
+def encode(pictures, path, size=SIZE, fps=FPS):
+    """Write raw RGB pictures as an MP4, replacing `path` only once the film is whole."""
     path.parent.mkdir(parents=True, exist_ok=True)
     draft = path.with_name("unchecked-" + path.name)
-    size = f"{round(WIDTH * SCALE)}x{round(HEIGHT * SCALE)}"
     command = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error"]
-    command += ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", size, "-r", str(FPS)]
-    command += [
-        "-i",
-        "pipe:0",
-        "-an",
-        "-c:v",
-        "libx264",
-        "-crf",
-        "30",
-        "-pix_fmt",
-        "yuv420p",
-    ]
-    command += ["-movflags", "+faststart", str(draft)]
+    command += ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}"]
+    command += ["-r", str(fps), "-i", "pipe:0", "-an", "-c:v", "libx264", "-crf", "30"]
+    command += ["-pix_fmt", "yuv420p", "-movflags", "+faststart", str(draft)]
     try:
         with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
             with encoder.stdin as stream:
-                for picture in frames(row, name):
+                for picture in pictures:
                     stream.write(picture)
             if encoder.wait():
-                raise RuntimeError("FFmpeg could not finish encoding the drive")
+                raise RuntimeError("FFmpeg could not finish encoding the film")
     except BaseException:
         draft.unlink(missing_ok=True)
         raise
     return draft.replace(path)
+
+
+def film(row, name, path):
+    return encode(frames(row, name), path)
 
 
 def main():
