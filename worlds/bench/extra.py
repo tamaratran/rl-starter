@@ -1,6 +1,6 @@
-"""Run models on Maze, Shuffle, Keysound and Poker Showdown, which need more than one image.
+"""Run models on the environments that need more than one image or one reply.
 
-Maze is sent as text alone, Shuffle as every frame in order, Keysound as spectrogram pages
+Dockyard3D is driven one command at a time from the cab view. Maze is sent as text alone, Shuffle as every frame in order, Keysound as spectrogram pages
 (labelled calibration, then the stretch to transcribe) and Poker as one call per hand that
 carries the earlier hands and their reveals.
 
@@ -15,10 +15,14 @@ from functools import partial
 from pathlib import Path
 
 import gymnasium as gym
+import numpy as np
 import requests
 from PIL import Image, ImageDraw
 
 import worlds  # noqa: F401
+from truckpark.env import CASES
+from truckpark.tool import DRIVE_TOOL
+from truckpark.train import LIMIT
 from worlds.fonts import sans
 from worlds.keysound import KEYS, spectrogram
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
@@ -35,6 +39,16 @@ PAGE, LABEL = (
     8.0,
     28,
 )  # seconds of sound per spectrogram page, pixels for its key labels
+CAB_GOAL = (
+    "You are in the driver's seat of an orange tractor pulling a white trailer. Reverse the "
+    "trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners "
+    "reach the white stripe across the guides, centred, then brake and hold still for one "
+    "second. Touch nothing. The picture is the windshield with the left and right side "
+    "mirrors above the wide-angle mirrors; the mirrors look backwards along the trailer. "
+    "Each command sets the front wheels (positive steers left), the speed (negative "
+    "reverses, zero brakes) and how long to hold it. Speed and steering change gradually. "
+    "You may pull forward to correct."
+)
 FAILED_CALL = (
     requests.RequestException,
     RuntimeError,
@@ -51,6 +65,39 @@ def field(name, kind, **more):
         "required": [name],
         "additionalProperties": False,
     }
+
+
+def dockyard3d(model, cache, case, seed):
+    """Drive from the cab picture alone: one command per call, no coordinates."""
+    env = gym.make("Whim/Dockyard3D-v0").unwrapped
+    frame, info = env.reset(seed=seed, options={"case": case})
+    schema = {**DRIVE_TOOL["parameters"]}
+    drives, used = (
+        [],
+        {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
+    )
+    reply, done = {}, False
+    while not done and len(drives) < LIMIT:
+        prompt = (
+            f"{CAB_GOAL}\nCommand {len(drives) + 1} of at most {LIMIT}; "
+            f"{info['elapsed']} s driven. Your commands so far, in order: {json.dumps(drives)}. "
+            "Call submit_plan with the next command."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=4096)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        drive = [reply["proposal"].get(k) for k in schema["required"]]
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in drive):
+            info = info | {"reason": "sent no command"}
+            break
+        if not env.action_space.contains(np.asarray(drive, dtype=np.float32)):
+            info = info | {"reason": "command outside the limits"}
+            break
+        drives.append(drive)
+        frame, _, ended, late, info = env.step(drive)
+        done = ended or late
+    reason = "call limit" if info["reason"] == "driving" else info["reason"]
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason, reply, {"case": case, "actions": drives}
 
 
 def maze(model, cache, cells, seed):
@@ -158,6 +205,14 @@ def poker(model, cache):
 
 
 def jobs(take):
+    for case in CASES:
+        for seed in range(3):
+            yield (
+                "dockyard3d",
+                case,
+                seed,
+                partial(dockyard3d, case=case, seed=seed),
+            )
     for cells in MAZES:
         for seed in range(3):
             yield (

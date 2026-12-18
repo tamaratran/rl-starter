@@ -1,0 +1,1 @@
+{"request_hash": "782ae9986e406453f384b0e5d93ff0f7a82678fb4c771e1a3eb6a3da151193a7", "model": "anthropic:claude-haiku-5-5", "proposal": {"steer_deg": 12, "speed_mps": -1, "seconds": 2}, "input_tokens": 1042, "output_tokens": 588, "cost": 0.0003982, "seconds": 3.25}

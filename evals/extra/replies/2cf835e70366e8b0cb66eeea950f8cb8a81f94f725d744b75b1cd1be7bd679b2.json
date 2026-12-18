@@ -1,0 +1,1 @@
+{"request_hash": "2cf835e70366e8b0cb66eeea950f8cb8a81f94f725d744b75b1cd1be7bd679b2", "model": "anthropic:claude-sonnet-5-5", "proposal": {"steer_deg": 0, "speed_mps": -1, "seconds": 1.5}, "input_tokens": 1033, "output_tokens": 432, "cost": 0.006386, "seconds": 3.91}

@@ -1,0 +1,1 @@
+{"request_hash": "4b463abad2c1e22309df45f73c457e61cca9ba309afaeaa31a2a5ff5735e6cab", "model": "anthropic:claude-fable-5-2", "proposal": {"steer_deg": 0, "speed_mps": -0.6, "seconds": 1}, "input_tokens": 1095, "output_tokens": 1170, "cost": 0.05556, "seconds": 14.96}

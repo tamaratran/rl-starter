@@ -1,0 +1,1 @@
+{"request_hash": "6ba15233c966238609f705a192548a35860987cded12402867eb89cc714097e1", "model": "anthropic:claude-opus-5-5", "proposal": {"steer_deg": 0, "speed_mps": -1, "seconds": 1.5}, "input_tokens": 1046, "output_tokens": 489, "cost": 0.013964, "seconds": 4.95}

@@ -53,7 +53,7 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound and Poker Showdown** need text alone or many pictures, so they run separately with `python -m worlds.bench.extra`. [Six models on those four](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown and Dockyard3D** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [Six models on those five](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
