@@ -1,0 +1,1 @@
+{"request_hash": "965203947e45f06007ee9056077368bc56b10fd1e6ba71c9dc008422609e6433", "model": "anthropic:claude-sonnet-5-5", "proposal": {"tilt_right": -0.5, "tilt_toward": 0.0, "seconds": 0.8}, "input_tokens": 1951, "output_tokens": 601, "cost": 0.009912, "seconds": 5.98}

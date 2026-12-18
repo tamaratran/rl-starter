@@ -1,0 +1,1 @@
+{"request_hash": "a880fe24a25a234fc7b13c9fa53c7cd837babc2f1897eaeefbf46f95fce3b540", "model": "anthropic:claude-fable-5-2", "proposal": {"tilt_right": -0.3, "tilt_toward": -0.1, "seconds": 0.5}, "input_tokens": 1753, "output_tokens": 2650, "cost": 0.120024, "seconds": 30.82}
