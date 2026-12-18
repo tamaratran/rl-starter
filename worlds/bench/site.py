@@ -792,6 +792,7 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 EXTRA_NAMES = {
     "concert3d": "Concert 3D",
     "dockyard3d": "Dockyard 3D",
+    "eyeread": "EyeRead",
     "keysound": "Keysound",
     "maze": "Maze",
     "poker": "Poker",

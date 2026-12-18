@@ -1,6 +1,6 @@
 """Run models on the environments that need more than one image or one reply.
 
-Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Shuffle as every frame in order, Keysound as spectrogram pages
+Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Shuffle, Cups and EyeRead as every frame in order, Keysound as spectrogram pages
 (labelled calibration, then the stretch to transcribe) and Poker as one call per hand that
 carries the earlier hands and their reveals.
 
@@ -24,6 +24,7 @@ import worlds  # noqa: F401
 from truckpark.env import CASES
 from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
+from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.keysound import KEYS, spectrogram
@@ -546,6 +547,25 @@ def cups(model, cache, trick, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def eyeread(model, cache, variant, seed):
+    env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
+    video, info = env.reset(seed=seed)
+    numbers = info["numbers"]
+    prompt = (
+        f"{info['statement']} The first {len(numbers)} pictures are the candidate pages, "
+        f"numbered {numbers[0]} to {numbers[-1]} at the foot. The other {info['frames']} "
+        f"pictures are the clip's frames in order, {info['fps']} per second. "
+        "Call submit_plan with the page number in `page`."
+    )
+    pictures = [Image.fromarray(each) for each in [*info["pages"], *video]]
+    reply = ask(model, prompt, pictures, field("page", "integer"), cache)
+    page = reply["proposal"].get("page")
+    if type(page) is not int or page not in numbers:
+        return 0.0, "named no page", reply, {}
+    *_, verdict = env.step(numbers.index(page))
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": page}
+
+
 def pages(audio, rate, presses=()):
     """Spectrograms of consecutive stretches, with each known key written above its click."""
     size, sheets = int(PAGE * rate), []
@@ -672,6 +692,9 @@ def jobs(take):
         name = f"{trick['cups']}cups-{trick['swaps']}swaps"
         for seed in range(6):
             yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
+    for variant in EYE_VARIANTS:
+        for seed in range(6):
+            yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker

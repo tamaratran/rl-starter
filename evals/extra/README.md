@@ -1,4 +1,4 @@
-# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D and Cups
+# Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups and EyeRead
 
 Six models on the environments that do not fit the one-image benchmark. The table is [results.md](results.md); each `<model>.jsonl` has one graded attempt per line with its verdict, tokens and cost.
 
@@ -27,6 +27,7 @@ Replies are saved by exact request, so repeating a command regrades the saved re
 | Labyrinth | 6 | The 960x640 picture of the board before each command, the seconds left, and its own earlier commands. Never the maze, the holes or the marble's position as numbers. Seeds 0 to 5 | One tilt per call (tilt right, tilt toward, seconds), up to 40 commands and 60 seconds of rolling |
 | Spacewalk3D | 6 | The 960x640 helmet picture after each batch of moves (with the helmet's oxygen, tether and speed readout), its own earlier moves and its own notes. Never where the failed panel is, or its own position or heading as numbers. Seeds 0 to 5 | 1 to 8 moves per call, up to 40 calls and 200 moves of oxygen |
 | Cups | 24 | Every 480x300 frame as its own picture: 3 cups and 6 swaps (34 frames), 5 cups and 12 swaps (51), 5 cups and 30 swaps at two frames a slide (80), 5 cups and 60 swaps at one frame a slide (81), seeds 0 to 5 | One place number |
+| EyeRead | 18 | The candidate pages as pictures, then every 480x300 webcam frame as its own picture, three per second: 4 pages of 10 lines (50 to 77 pictures), 6 pages of 12 lines (58 to 86), and 10 pages with a faster, noisier reader (49 to 65), seeds 0 to 5. Never the page being read | One page number |
 | Poker Showdown | 4 | One call per hand with that hand's masked storyboard and every earlier hand and reveal | 0 or 1 |
 
 Every other call gets one reply of up to 16,384 tokens and no retries.
