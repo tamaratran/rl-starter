@@ -1,0 +1,21 @@
+# Rubik, Mirror and Megaminx through Codex
+
+GPT-6.3 Astra on the six Rubik tiers and the three tiers each of Mirror and Megaminx from
+`worlds/bench/extra.py`, three scrambles a tier, run through the Codex command line instead of
+the OpenAI API:
+
+```
+uv run --frozen --all-extras python -m worlds.bench.extra \
+  "command:python -m worlds.bench.codex gpt-6.3-astra" \
+  --env rubik --output evals/codex --parallel 3
+```
+
+and the same with `--env mirror` and `--env megaminx`. Scores are in [results.md](results.md).
+
+How these runs differ from the API runs in `evals/extra`:
+
+- They went through Codex 0.179.0, signed in to a ChatGPT plan. No API key was used, so cost reads $0.00.
+- Codex adds its own instructions and picks the reply and reasoning settings.
+- Codex cannot be stripped of every tool. Its shell, apps, plugins and memories were switched off, the model was told to answer from the pictures alone, and any reply that used a tool is thrown out.
+
+So the numbers are not directly comparable with `evals/extra`.

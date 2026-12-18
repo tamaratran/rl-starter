@@ -1,0 +1,15 @@
+| Environment | Variant | GPT-6.3 Astra via codex |
+|---|---|---:|
+| rubik | 3x3-8turns | 33% of 3 |
+| rubik | 3x3-25turns | 33% of 3 |
+| rubik | 4x4-40turns | 0% of 3 |
+| rubik | 21x21-2turns | 100% of 3 |
+| rubik | 21x21-6turns | 100% of 3 |
+| rubik | 21x21-600turns | 0% of 3 |
+| mirror | 2turns | 100% of 3 |
+| mirror | 6turns | 67% of 3 |
+| mirror | 25turns | 0% of 3 |
+| megaminx | 2turns | 100% of 3 |
+| megaminx | 6turns | 100% of 3 |
+| megaminx | 40turns | 0% of 3 |
+| cost | all | $0.00 |
