@@ -1,6 +1,6 @@
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| Claude Opus 5.5 | 73.3% | 63/78 | $0.047 | yes |
-| Claude Fable 5.2 | 64.4% | 59/78 | $0.139 |  |
-| Claude Sonnet 5.5 | 63.1% | 50/78 | $0.038 | yes |
-| Claude Haiku 5.5 | 45.4% | 42/78 | $0.0017 | yes |
+| Claude Opus 5.5 | 70.0% | 62/78 | $0.051 | yes |
+| Claude Fable 5.2 | 61.1% | 58/78 | $0.146 |  |
+| Claude Sonnet 5.5 | 59.7% | 49/78 | $0.040 | yes |
+| Claude Haiku 5.5 | 47.1% | 42/78 | $0.0019 | yes |
