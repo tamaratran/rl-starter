@@ -540,7 +540,7 @@ def cups(model, cache, trick, seed):
     frames = [Image.fromarray(frame) for frame in video]
     reply = ask(model, prompt, frames, field("place", "integer"), cache)
     place = reply["proposal"].get("place")
-    if isinstance(place, bool) or place not in range(trick["cups"]):
+    if type(place) is not int or place not in range(trick["cups"]):
         return 0.0, "named no place", reply, {}
     *_, verdict = env.step(place)
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
