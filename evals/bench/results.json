@@ -6,6 +6,7 @@
   "wins": 63.0,
   "attempts": 78,
   "cost": 0.046567589743589745,
+  "total_cost": 3.632272,
   "output_tokens": 2079.628205128205,
   "failed_calls": 0,
   "environments": {
@@ -122,7 +123,8 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  },
  {
   "model": "anthropic:claude-fable-5-2",
@@ -131,6 +133,7 @@
   "wins": 59.0,
   "attempts": 78,
   "cost": 0.1385962051282051,
+  "total_cost": 10.810504,
   "output_tokens": 3216.153846153846,
   "failed_calls": 0,
   "environments": {
@@ -247,7 +250,8 @@
     ]
    }
   },
-  "frontier": false
+  "frontier": false,
+  "dominated_by": "Claude Opus 5.5"
  },
  {
   "model": "anthropic:claude-sonnet-5-5",
@@ -256,6 +260,7 @@
   "wins": 50.0,
   "attempts": 78,
   "cost": 0.038152897435897434,
+  "total_cost": 2.975926,
   "output_tokens": 3566.5384615384614,
   "failed_calls": 0,
   "environments": {
@@ -372,7 +377,8 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  },
  {
   "model": "anthropic:claude-haiku-5-5",
@@ -381,6 +387,7 @@
   "wins": 42.0,
   "attempts": 78,
   "cost": 0.001677869230769231,
+  "total_cost": 0.1308738,
   "output_tokens": 3106.9871794871797,
   "failed_calls": 0,
   "environments": {
@@ -497,6 +504,7 @@
     ]
    }
   },
-  "frontier": true
+  "frontier": true,
+  "dominated_by": null
  }
 ]
