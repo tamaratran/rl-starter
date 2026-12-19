@@ -14,7 +14,7 @@ from . import Phish, solve
 from .render import HEIGHT as CLIENT_H
 from .render import WIDTH
 
-VIDEO_H = 620
+VIDEO_H = 680
 BG = (15, 17, 23)
 BAR_BG = (17, 24, 39)
 INK = (241, 245, 249)
@@ -58,7 +58,7 @@ def pictures(seed: int = 0, actions: list[str] | None = None, name: str = "Refer
         obs,
         "inbox opened",
         name,
-        f"{info['company']} (@{info['domain']}) — 8 emails awaiting security triage",
+        f"{info['company']} (@{info['domain']}) — {info['total']} emails, {info['inspections_left']} inspections",
         accent=INK,
     )
     for _ in range(10):
