@@ -18,4 +18,6 @@
 | forgery | 3-large | 50% of 6 | 83% of 6 |
 | forgery | 5-small | 0% of 6 | 33% of 6 |
 | forgery | 8-tiny | 0% of 6 | 17% of 6 |
+| pixeldiff | 6bugs-3tries | 83% of 6 | 100% of 6 |
+| phish | 12emails-6inspects | 100% of 6 | 100% of 6 |
 | cost | all | $0.00 | $0.00 |
