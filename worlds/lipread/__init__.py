@@ -126,27 +126,39 @@ def apart(one, other):
 
 
 def candidates(rng, choices, alike):
-    """A sentence and others that share ``alike`` of its four phrases, shuffled."""
-    said = [int(rng.integers(len(group))) for group in PHRASES]
-    picks = [tuple(said)]
+    """Sentences that share ``alike`` of their four phrases, and which one is said.
+
+    The list is built first and the said sentence drawn from it afterwards, so nothing about
+    the list (such as which sentence most resembles the rest) points to the answer.
+    """
 
     def words(pick):
         return " ".join(group[n] for group, n in zip(PHRASES, pick))
 
-    while len(picks) < choices:
-        change = rng.permutation(4)[: 4 - alike]
-        other = list(said)
-        for slot in change:
-            other[slot] = int(rng.integers(len(PHRASES[slot])))
-        other = tuple(other)
-        if sum(a != b for a, b in zip(other, said)) != 4 - alike:
+    while True:
+        base = [int(rng.integers(len(group))) for group in PHRASES]
+        loose = sorted(rng.permutation(4)[: 4 - alike].tolist())
+        # Each loose slot gets a few phrases; the list is drawn from their combinations.
+        each = int(np.ceil(choices ** (1 / len(loose)))) if alike else len(PHRASES[0])
+        pools = {
+            slot: rng.permutation(len(PHRASES[slot]))[:each].tolist() for slot in loose
+        }
+        grid = [[]]
+        for slot in loose:
+            grid = [[*row, option] for row in grid for option in pools[slot]]
+        if len(grid) < choices:
             continue
+        picks = []
+        for row in rng.permutation(len(grid))[:choices]:
+            pick = list(base)
+            for slot, option in zip(loose, grid[row]):
+                pick[slot] = option
+            picks.append(words(pick))
         # Two sentences on the list always differ by lips that can be seen.
-        if all(apart(words(other), words(each)) >= 3 for each in picks):
-            picks.append(other)
-    order = rng.permutation(choices)
-    sentences = [words(picks[n]) for n in order]
-    return sentences, int(np.flatnonzero(order == 0)[0])
+        if all(
+            apart(one, other) >= 3 for n, one in enumerate(picks) for other in picks[:n]
+        ):
+            return picks, int(rng.integers(choices))
 
 
 def smooth(rng, count, size, slow):
