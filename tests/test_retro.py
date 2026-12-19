@@ -72,6 +72,8 @@ def test_one_submission_per_episode_and_replay_agrees():
     assert replay(2, game)["success"]
     with pytest.raises(ValueError):
         Retro(plies=7)
+    with pytest.raises(ValueError):
+        Retro(plies=2, captures=1)
 
 
 def test_bench_grades_the_reply_and_the_film_regrades_it(monkeypatch):

@@ -108,7 +108,7 @@ class Retro(gym.Env):
     def __init__(self, render_mode=None, plies=24, captures=5):
         if not (2 <= plies <= LONGEST and plies % 2 == 0):
             raise ValueError(f"A game has an even number of moves, 2 to {LONGEST}")
-        if not 0 <= captures <= plies // 2:
+        if not 0 <= captures <= (plies - 2) // 2:  # nothing can be taken before move 2
             raise ValueError("Too many captures for a game this short")
         self.render_mode = render_mode
         self.plies, self.captures = plies, captures
