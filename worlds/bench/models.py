@@ -1,9 +1,14 @@
-"""Ask any model for a structured plan. A model is named `provider:name`.
+"""Ask any model or harness for a structured plan. A model is named `provider:name`.
 
-anthropic:<model>   Anthropic Messages API               ANTHROPIC_API_KEY
-openai:<model>      OpenAI Responses API                 OPENAI_API_KEY
-chat:<model>        any OpenAI-compatible chat endpoint  BENCH_CHAT_URL, BENCH_CHAT_KEY
-command:<shell>     any harness: reads a JSON request on stdin, prints the plan as JSON
+anthropic:<model>    Anthropic Messages API               ANTHROPIC_API_KEY
+openai:<model>       OpenAI Responses API                 OPENAI_API_KEY
+openrouter:<model>   OpenRouter chat completions          OPENROUTER_API_KEY
+gemini:<model>       Google Gemini API                    GEMINI_API_KEY (or GOOGLE_API_KEY)
+ollama:<model>       Local Ollama server                  OLLAMA_HOST (default localhost:11434)
+chat:<model>         Any OpenAI-compatible chat endpoint  BENCH_CHAT_URL (or OPENAI_BASE_URL), BENCH_CHAT_KEY
+claude-code:<model>  Claude Code CLI harness              claude on PATH
+codex:<model>        Codex CLI harness                    codex on PATH
+command:<shell>      Any harness: reads JSON on stdin, prints the plan as JSON
 """
 
 import base64
@@ -11,7 +16,9 @@ import hashlib
 import json
 import os
 import shlex
+import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from io import BytesIO
@@ -100,7 +107,7 @@ def openai(name, prompt, pictures, schema, budget):
     )
 
 
-def chat(name, prompt, pictures, schema, budget):
+def _chat_completion(url, key, name, prompt, pictures, schema, budget):
     content = [{"type": "text", "text": prompt}]
     content += [
         {"type": "image_url", "image_url": {"url": "data:image/png;base64," + picture}}
@@ -115,16 +122,47 @@ def chat(name, prompt, pictures, schema, budget):
         "tool_choice": {"type": "function", "function": {"name": TOOL}},
         "max_tokens": budget,
     }
-    headers = {"Authorization": "Bearer " + os.environ.get("BENCH_CHAT_KEY", "none")}
-    url = os.environ["BENCH_CHAT_URL"].rstrip("/") + "/chat/completions"
+    headers = {"Authorization": "Bearer " + key}
     body = post(url, headers, payload)
-    calls = body["choices"][0]["message"].get("tool_calls") or []
+    message = body["choices"][0]["message"]
+    calls = message.get("tool_calls") or []
     usage = body.get("usage", {})
-    plan = parse(calls[0]["function"]["arguments"] if calls else "")
+    if calls:
+        plan = parse(calls[0]["function"]["arguments"])
+    else:
+        plan = parse(message.get("content") or "")
     return plan, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
 
 
-def command(line, prompt, pictures, schema, budget):
+def chat(name, prompt, pictures, schema, budget):
+    base = os.environ.get("BENCH_CHAT_URL") or os.environ["OPENAI_BASE_URL"]
+    key = os.environ.get("BENCH_CHAT_KEY") or os.environ.get("OPENAI_API_KEY", "none")
+    url = base.rstrip("/") + "/chat/completions"
+    return _chat_completion(url, key, name, prompt, pictures, schema, budget)
+
+
+def openrouter(name, prompt, pictures, schema, budget):
+    url = "https://openrouter.ai/api/v1/chat/completions"
+    return _chat_completion(
+        url, os.environ["OPENROUTER_API_KEY"], name, prompt, pictures, schema, budget
+    )
+
+
+def gemini(name, prompt, pictures, schema, budget):
+    url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    key = os.environ.get("GEMINI_API_KEY") or os.environ["GOOGLE_API_KEY"]
+    return _chat_completion(url, key, name, prompt, pictures, schema, budget)
+
+
+def ollama(name, prompt, pictures, schema, budget):
+    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    base = host if host.endswith("/v1") else host + "/v1"
+    return _chat_completion(
+        base + "/chat/completions", "ollama", name, prompt, pictures, schema, budget
+    )
+
+
+def _run_command(argv, prompt, pictures, schema, budget):
     with tempfile.TemporaryDirectory() as folder:
         images = []
         for index, picture in enumerate(pictures):
@@ -139,7 +177,7 @@ def command(line, prompt, pictures, schema, budget):
             "max_tokens": budget,
         }
         done = subprocess.run(
-            shlex.split(line),
+            argv,
             input=json.dumps(request),
             capture_output=True,
             text=True,
@@ -147,11 +185,29 @@ def command(line, prompt, pictures, schema, budget):
             check=False,
         )
     if done.returncode:  # a failed harness is a failed call, never a kept empty reply
-        raise RuntimeError(
-            f"{shlex.split(line)[0]} failed: {done.stderr.strip()[-300:]}"
-        )
+        raise RuntimeError(f"{argv[0]} failed: {done.stderr.strip()[-300:]}")
     lines = done.stdout.strip().splitlines()
-    return parse(lines[-1] if lines else ""), 0, 0
+    plan = parse(lines[-1] if lines else "")
+    read, written = 0, 0
+    usage = plan.pop("_usage", None)
+    if isinstance(usage, dict):
+        read = int(usage.get("input_tokens") or 0)
+        written = int(usage.get("output_tokens") or 0)
+    return plan, read, written
+
+
+def command(line, prompt, pictures, schema, budget):
+    return _run_command(shlex.split(line), prompt, pictures, schema, budget)
+
+
+def claude_code(name, prompt, pictures, schema, budget):
+    argv = [sys.executable, "-m", "worlds.bench.claude_code", name]
+    return _run_command(argv, prompt, pictures, schema, budget)
+
+
+def codex(name, prompt, pictures, schema, budget):
+    argv = [sys.executable, "-m", "worlds.bench.codex", name]
+    return _run_command(argv, prompt, pictures, schema, budget)
 
 
 def parse(text):
@@ -162,7 +218,111 @@ def parse(text):
     return plan if isinstance(plan, dict) else {}
 
 
-PROVIDERS = {"anthropic": anthropic, "openai": openai, "chat": chat, "command": command}
+PROVIDERS = {
+    "anthropic": anthropic,
+    "openai": openai,
+    "openrouter": openrouter,
+    "gemini": gemini,
+    "ollama": ollama,
+    "chat": chat,
+    "claude-code": claude_code,
+    "codex": codex,
+    "command": command,
+}
+
+
+def provider_status():
+    """Describe every built-in provider/harness and whether it is configured on this machine."""
+    specs = [
+        (
+            "anthropic",
+            "anthropic:claude-sonnet-5-5",
+            "ANTHROPIC_API_KEY",
+            bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "ANTHROPIC_API_KEY set"
+            if os.environ.get("ANTHROPIC_API_KEY")
+            else "set ANTHROPIC_API_KEY",
+        ),
+        (
+            "openai",
+            "openai:gpt-6.3-astra",
+            "OPENAI_API_KEY",
+            bool(os.environ.get("OPENAI_API_KEY")),
+            "OPENAI_API_KEY set"
+            if os.environ.get("OPENAI_API_KEY")
+            else "set OPENAI_API_KEY",
+        ),
+        (
+            "openrouter",
+            "openrouter:google/gemini-2.5-pro",
+            "OPENROUTER_API_KEY",
+            bool(os.environ.get("OPENROUTER_API_KEY")),
+            "OPENROUTER_API_KEY set"
+            if os.environ.get("OPENROUTER_API_KEY")
+            else "set OPENROUTER_API_KEY",
+        ),
+        (
+            "gemini",
+            "gemini:gemini-2.5-pro",
+            "GEMINI_API_KEY",
+            bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
+            "GEMINI_API_KEY set"
+            if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+            else "set GEMINI_API_KEY or GOOGLE_API_KEY",
+        ),
+        (
+            "ollama",
+            "ollama:qwen2.5vl",
+            "OLLAMA_HOST (default localhost:11434)",
+            bool(shutil.which("ollama") or os.environ.get("OLLAMA_HOST")),
+            os.environ.get("OLLAMA_HOST")
+            or (
+                "ollama on PATH"
+                if shutil.which("ollama")
+                else "install ollama or set OLLAMA_HOST"
+            ),
+        ),
+        (
+            "chat",
+            "chat:my-model",
+            "BENCH_CHAT_URL (or OPENAI_BASE_URL)",
+            bool(os.environ.get("BENCH_CHAT_URL") or os.environ.get("OPENAI_BASE_URL")),
+            os.environ.get("BENCH_CHAT_URL")
+            or os.environ.get("OPENAI_BASE_URL")
+            or "set BENCH_CHAT_URL",
+        ),
+        (
+            "claude-code",
+            "claude-code:claude-sonnet-5-5",
+            "claude CLI",
+            bool(shutil.which("claude")),
+            shutil.which("claude") or "install Claude Code CLI",
+        ),
+        (
+            "codex",
+            "codex:gpt-6.3-astra",
+            "codex CLI",
+            bool(shutil.which("codex")),
+            shutil.which("codex") or "install Codex CLI",
+        ),
+        (
+            "command",
+            "command:python examples/harness.py",
+            "any executable",
+            True,
+            "reads JSON on stdin, prints plan JSON on stdout",
+        ),
+    ]
+    return [
+        {
+            "provider": provider,
+            "example": example,
+            "needs": needs,
+            "ready": ready,
+            "detail": detail,
+        }
+        for provider, example, needs, ready, detail in specs
+    ]
 
 
 def encode(image):
@@ -171,7 +331,7 @@ def encode(image):
     return base64.b64encode(buffer.getvalue()).decode()
 
 
-def ask(model, prompt, image, schema, cache, budget=16384):
+def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
     """Return the plan with its token use and list-price cost. Replies are kept by exact request.
 
     `image` is one picture, a list of pictures shown in order, or None for text alone.
@@ -186,8 +346,9 @@ def ask(model, prompt, image, schema, cache, budget=16384):
     seen = pictures if several else pictures[0]
     request = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
     key = hashlib.sha256(request.encode()).hexdigest()
-    path = Path(cache) / f"{key}.json"
-    if path.exists():
+    cached = use_cache and not os.environ.get("BENCH_NO_CACHE")
+    path = Path(cache) / f"{key}.json" if cache is not None else None
+    if cached and path is not None and path.exists():
         return json.loads(path.read_text())
     started = time.time()
     plan, read, written = PROVIDERS[provider](name, prompt, pictures, schema, budget)
@@ -201,6 +362,7 @@ def ask(model, prompt, image, schema, cache, budget=16384):
         "cost": (read * price[0] + written * price[1]) / 1e6 if price else None,
         "seconds": round(time.time() - started, 2),
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(reply) + "\n")
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(reply) + "\n")
     return reply

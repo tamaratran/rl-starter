@@ -10,7 +10,9 @@ carries the earlier hands and their reveals.
 import argparse
 import json
 import math
+import os
 import subprocess
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -41,7 +43,7 @@ from worlds.store import MOVES as STORE_MOVES
 from worlds.voicelie import VARIANTS as VOICE_VARIANTS
 
 from .models import ask
-from .site import harness, short
+from .site import model_slug, short
 
 TRICKS = (
     {"cups": 3, "swaps": 6, "pace": 4},
@@ -1124,22 +1126,33 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("evals/extra"))
     parser.add_argument("--env", action="append", help="limit to these environments")
     parser.add_argument(
+        "--limit", type=int, help="run at most N attempts per environment"
+    )
+    parser.add_argument(
+        "--no-cache", action="store_true", help="ignore cached replies and call live"
+    )
+    parser.add_argument(
         "--take", type=Path, help="a Keysound take; skipped without one"
     )
     parser.add_argument("--parallel", type=int, default=4)
     args = parser.parse_args()
+    if args.no_cache:
+        os.environ["BENCH_NO_CACHE"] = "1"
     todo = [job for job in jobs(args.take) if not args.env or job[0] in args.env]
+    if args.limit is not None:
+        seen = defaultdict(int)
+        capped = []
+        for job in todo:
+            if seen[job[0]] < args.limit:
+                seen[job[0]] += 1
+                capped.append(job)
+        todo = capped
     args.output.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         play = partial(attempt, model, args.output / "replies")
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = [row for rows in pool.map(play, todo) for row in rows]
-        words = model.partition(":")[2].split()
-        name = model
-        if len(words) > 1:  # a command's file is named by its harness and last word
-            name = f"command:{harness(model)}:{words[-1]}"
-        slug = name.replace(":", "-").replace("/", "-").replace(" ", "-")
-        path = args.output / f"{slug}.jsonl"
+        path = args.output / f"{model_slug(model)}.jsonl"
         kept = []
         if path.exists() and args.env:
             old = map(json.loads, path.read_text().splitlines())
