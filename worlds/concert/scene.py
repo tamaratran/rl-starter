@@ -244,7 +244,9 @@ def banner(text, remaining, reason):
     return im
 
 
-def render(player, friend, crowd, remaining, reason, looks=None, brief=None):
+def render(
+    player, friend, crowd, remaining, reason, looks=None, brief=None, fallen=None
+):
     if looks is None:
         looks, brief = outfits(player, friend, crowd)
     w, h = WIDTH * S, (HEIGHT - BANNER) * S
@@ -256,8 +258,8 @@ def render(player, friend, crowd, remaining, reason, looks=None, brief=None):
     if player == friend:  # side by side once you arrive
         you = {**you, "dx": looks[friend]["dx"] + 0.42, "dy": looks[friend]["dy"] + 0.1}
     for cell in sorted([*crowd, friend], key=lambda c: (c[1], c[0])):
-        body(d, ds, cell, looks.get(cell) or stranger(cell))
-    body(d, ds, player, you, fallen=reason == "knockdown")
+        body(d, ds, cell, looks.get(cell) or stranger(cell), fallen=cell == fallen)
+    body(d, ds, player, you)
     shadow = shadow.filter(ImageFilter.GaussianBlur(7))
     im = Image.composite(Image.new("RGB", (w, h), (10, 10, 12)), im, shadow)
     im.paste(people, (0, 0), people)

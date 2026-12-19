@@ -63,6 +63,7 @@ class Concert(gym.Env):
         min_time = _shortest_time(self.player, self.friend, self.crowd)
         self.remaining = min(22, min_time + 4)
         self.reason = "walking"
+        self.fallen = None
         return self.render(), self.info()
 
     def _shift_crowd(self, anchored):
@@ -128,6 +129,7 @@ class Concert(gym.Env):
             if 0 <= target[0] < COLS and 0 <= target[1] < ROWS:
                 if occupied and pace == "hurry":
                     self.reason = "knockdown"
+                    self.fallen = target
                 elif occupied:
                     self.crowd.remove(target)
                     self.crowd.add(self.player)
@@ -156,13 +158,15 @@ class Concert(gym.Env):
             self.reason,
             self.looks,
             self.brief,
+            self.fallen,
         )
 
 
 def replay(seed, actions):
     """Replay just the starting seed and actions to obtain the authoritative verdict."""
     env = Concert()
-    frame, info = env.reset(seed=seed)
+    draw, env.render = env.render, lambda: None  # only the last frame is shown
+    _, info = env.reset(seed=seed)
     for action in actions:
-        frame, _, _, _, info = env.step(action)
-    return frame, info
+        *_, info = env.step(action)
+    return draw(), info
