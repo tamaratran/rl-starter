@@ -10,19 +10,38 @@ from worlds.pixeldiff.layout import Node, _padding, apply_patch, parse_css, rend
 
 def test_every_scene_starts_broken_and_solver_reaches_exact_match():
     seen = set()
-    for seed in range(12):
+    for seed in range(25):
         env = gym.make("Whim/PixelDiff-v0").unwrapped
         _, info = env.reset(seed=seed)
         seen.add(info["scene"])
         assert info["pixel_match"] < MATCH_THRESHOLD
-        assert info["bugs_remaining"] == 4
+        assert "bugs_remaining" not in info
         assert not info["success"]
-        for patch in solve(env):
+        patches = solve(env)
+        assert len(patches) <= LIMIT
+        for patch in patches:
             _, reward, ended, truncated, info = env.step(patch)
         assert (reward, ended, truncated, info["success"]) == (1.0, True, False, True)
         assert info["pixel_match"] == 1.0
         assert info["bugs_remaining"] == 0
-    assert seen == {"pricing", "modal", "dashboard", "checkout"}
+    assert seen == {"pricing", "modal", "dashboard", "checkout", "settings"}
+
+
+def test_every_bug_in_every_scene_produces_visible_pixel_diff():
+    import copy
+
+    from worlds.pixeldiff.scenes import ACCENTS, BUILDERS, PANEL_SIZE
+
+    for builder in BUILDERS:
+        scene = builder(ACCENTS[0])
+        target = render_tree(scene.root, scene.target_styles, PANEL_SIZE)
+        for sel, prop, broken_val, target_val in scene.bug_pool:
+            assert scene.target_styles[sel][prop] == target_val
+            styles = copy.deepcopy(scene.target_styles)
+            styles[sel][prop] = broken_val
+            broken = render_tree(scene.root, styles, PANEL_SIZE)
+            match, _ = pixel_metrics(target, broken)
+            assert match < 1.0, f"{scene.name}: {sel} {prop}={broken_val} had no diff"
 
 
 def test_one_shot_combined_patch_wins_on_first_step():

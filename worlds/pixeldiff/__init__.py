@@ -16,7 +16,7 @@ from .layout import apply_patch, format_css, format_html, render_tree
 from .scenes import PANEL_SIZE, sample_scene
 
 WIDTH, HEIGHT = 960, 520
-LIMIT = 8
+LIMIT = 3
 MAX_PATCH = 4000
 MATCH_THRESHOLD = 1.0
 
@@ -97,7 +97,7 @@ class PixelDiff(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode=None, num_bugs: int = 4):
+    def __init__(self, render_mode=None, num_bugs: int = 6):
         super().__init__()
         self.render_mode = render_mode
         self.num_bugs = num_bugs
@@ -140,12 +140,13 @@ class PixelDiff(gym.Env):
             "html": format_html(self.scene.root),
             "pixel_match": round(match, 6),
             "mean_abs_diff": round(mad, 3),
-            "bugs_remaining": self._bugs_remaining(),
             "applied": applied,
             "steps": self.steps,
             "success": won,
             "reason": "pixel match" if won else reason,
         }
+        if self.ended:
+            info["bugs_remaining"] = self._bugs_remaining()
         return np.asarray(img, dtype=np.uint8), info
 
     def reset(self, *, seed=None, options=None):
@@ -197,7 +198,11 @@ class PixelDiff(gym.Env):
 
 
 def solve(env: PixelDiff) -> list[str]:
-    """Reference solver returning one minimal CSS patch per planted bug."""
-    return [
+    """Reference solver grouping planted fixes into at most `LIMIT` CSS patches."""
+    rules = [
         f"{sel} {{ {prop}: {target_val}; }}" for sel, prop, _, target_val in env.planted
     ]
+    if len(rules) <= LIMIT:
+        return rules
+    chunk = (len(rules) + LIMIT - 1) // LIMIT
+    return ["\n".join(rules[i : i + chunk]) for i in range(0, len(rules), chunk)]
