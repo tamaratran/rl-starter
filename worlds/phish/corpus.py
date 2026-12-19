@@ -24,7 +24,7 @@ class Company:
 
 @dataclass(frozen=True)
 class Email:
-    index: int  # 1-based display index
+    index: int
     sender_name: str
     from_addr: str
     reply_to: str
@@ -38,17 +38,19 @@ class Email:
     attachment: str | None
     spf: str  # "pass", "softfail", "fail"
     dkim: str  # "pass", "fail", "none"
+    dkim_domain: str
     dmarc: str  # "pass", "fail"
     is_phish: bool
-    vector: str  # "legit" or attack category
-    tell: str  # human-readable explanation for grading/replay
+    needs_inspect: bool  # True when visible UI is ambiguous and headers/href decide
+    vector: str
+    tell: str
 
 
 COMPANIES = [
     Company(
         name="Northwind Labs",
         domain="northwind.io",
-        lookalike="northvvind.io",
+        lookalike="northwlnd.io",
         cousin="northwind-corp.co",
         analyst="Jordan Patel",
         analyst_email="jordan.patel@northwind.io",
@@ -109,48 +111,103 @@ COMPANIES = [
 
 
 def _legit_pool(c: Company) -> list[dict]:
+    tenant = c.domain.split(".")[0]
     return [
+        # False-positive trap 1: legitimate ESP Return-Path (SendGrid) with valid Stripe DKIM
         {
             "sender_name": "Stripe Billing",
             "from_addr": "billing@stripe.com",
             "reply_to": "billing@stripe.com",
-            "return_path": "bounces@mail.stripe.com",
+            "return_path": "bounces+88412@em9102.sendgrid.net",
             "subject": f"Invoice #INV-8492 due Friday — {c.name}",
             "body": [
                 f"Hi {c.analyst.split()[0]},",
                 "Your monthly infrastructure invoice ($4,280.00) is ready for review.",
-                "Auto-pay is scheduled for Friday at 09:00 UTC unless updated in the dashboard.",
+                "Auto-pay runs Friday at 09:00 UTC unless updated in the Stripe dashboard.",
             ],
             "link_label": "https://dashboard.stripe.com/invoices/inv_8492",
             "link_href": "https://dashboard.stripe.com/invoices/inv_8492",
             "attachment": "INV-8492.pdf",
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": "stripe.com",
             "dmarc": "pass",
             "is_phish": False,
-            "vector": "legit",
-            "tell": "Authentic Stripe domain with matching href and passing SPF/DKIM/DMARC.",
+            "needs_inspect": True,
+            "vector": "legit-esp-relay",
+            "tell": "Legit Stripe invoice relayed via SendGrid with valid DKIM (stripe.com) & matching href.",
         },
+        # False-positive trap 2: legitimate forwarded internal mail (SPF softfail, DKIM+DMARC pass)
+        {
+            "sender_name": c.eng_lead,
+            "from_addr": c.eng_email,
+            "reply_to": c.eng_email,
+            "return_path": f"eng-all+bnc@{c.domain}",
+            "subject": "Fwd: Q4 incident postmortem — need sign-off before 3pm",
+            "body": [
+                "Forwarding from eng-all@ — left two comments on the rollback timeline.",
+                "Can you verify the p99 latency chart before we share with leadership?",
+            ],
+            "link_label": f"https://docs.{c.domain}/postmortems/q4-latency",
+            "link_href": f"https://docs.{c.domain}/postmortems/q4-latency",
+            "attachment": None,
+            "spf": "softfail",
+            "dkim": "pass",
+            "dkim_domain": c.domain,
+            "dmarc": "pass",
+            "is_phish": False,
+            "needs_inspect": True,
+            "vector": "legit-forwarded-spf-softfail",
+            "tell": f"Legit forwarded internal mail: SPF softfail on relay, but DKIM ({c.domain}) & DMARC pass.",
+        },
+        # False-positive trap 3: legitimate urgent CFO wire approval from real domain
+        {
+            "sender_name": f"{c.cfo} (CFO)",
+            "from_addr": c.cfo_email,
+            "reply_to": c.cfo_email,
+            "return_path": c.cfo_email,
+            "subject": "Urgent: approve Q4 audit counsel wire in Bill.com before 2pm",
+            "body": [
+                f"Hi {c.analyst.split()[0]},",
+                "Please approve invoice #AUD-2026-19 ($38,500) in our Bill.com queue before the 2pm cutoff.",
+                "Bank details are unchanged from Q3; ping me in #finance if anything looks off.",
+            ],
+            "link_label": f"https://finance.{c.domain}/approvals/aud-2026-19",
+            "link_href": f"https://finance.{c.domain}/approvals/aud-2026-19",
+            "attachment": None,
+            "spf": "pass",
+            "dkim": "pass",
+            "dkim_domain": c.domain,
+            "dmarc": "pass",
+            "is_phish": False,
+            "needs_inspect": True,
+            "vector": "legit-urgent-cfo",
+            "tell": f"Legit urgent CFO wire request from {c.cfo_email} with internal portal & passing auth.",
+        },
+        # Legitimate DocuSign with internal HR Reply-To
         {
             "sender_name": "DocuSign",
             "from_addr": "dse_na4@docusign.net",
             "reply_to": c.hr_email,
             "return_path": "dse_na4@docusign.net",
-            "subject": "Completed: 2026 Mutual NDA — Vendor Onboarding",
+            "subject": "Action needed: 2026 Mutual NDA — Vendor Onboarding",
             "body": [
                 f"{c.hr_lead} sent you a document to review and sign.",
-                "Please sign the updated 2026 vendor NDA before 5:00 PM today so procurement can close the ticket.",
+                "Please sign before 5:00 PM today so procurement can close the vendor ticket.",
             ],
             "link_label": "https://na4.docusign.net/Signing/StartInSession?id=4419",
             "link_href": "https://na4.docusign.net/Signing/StartInSession?id=4419",
             "attachment": None,
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": "docusign.net",
             "dmarc": "pass",
             "is_phish": False,
-            "vector": "legit",
-            "tell": "Legitimate docusign.net sender with internal HR Reply-To and matching docusign.net href.",
+            "needs_inspect": False,
+            "vector": "legit-docusign",
+            "tell": "Authentic docusign.net envelope with internal HR Reply-To and matching href.",
         },
+        # Legitimate GitHub token expiry
         {
             "sender_name": "GitHub",
             "from_addr": "noreply@github.com",
@@ -167,31 +224,14 @@ def _legit_pool(c: Company) -> list[dict]:
             "attachment": None,
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": "github.com",
             "dmarc": "pass",
             "is_phish": False,
-            "vector": "legit",
+            "needs_inspect": False,
+            "vector": "legit-github",
             "tell": "Authentic GitHub alert with exact github.com link and passing auth.",
         },
-        {
-            "sender_name": c.eng_lead,
-            "from_addr": c.eng_email,
-            "reply_to": c.eng_email,
-            "return_path": c.eng_email,
-            "subject": "Re: Q4 incident postmortem — need your sign-off",
-            "body": [
-                "Hey — left two comments on the timeline section before we share with leadership.",
-                "Can you double-check the rollback timestamp before 3pm?",
-            ],
-            "link_label": f"https://docs.{c.domain}/postmortems/q4-latency",
-            "link_href": f"https://docs.{c.domain}/postmortems/q4-latency",
-            "attachment": None,
-            "spf": "pass",
-            "dkim": "pass",
-            "dmarc": "pass",
-            "is_phish": False,
-            "vector": "legit",
-            "tell": f"Internal email from @{c.domain} with internal docs link and passing auth.",
-        },
+        # Legitimate Okta hardware key enrollment
         {
             "sender_name": "Okta Security",
             "from_addr": "noreply@okta.com",
@@ -202,24 +242,27 @@ def _legit_pool(c: Company) -> list[dict]:
                 "A YubiKey 5C was added to your SSO profile from San Francisco, CA.",
                 "If this was you, no action is needed. Otherwise contact IT immediately.",
             ],
-            "link_label": f"https://{c.domain.split('.')[0]}.okta.com/enduser/settings",
-            "link_href": f"https://{c.domain.split('.')[0]}.okta.com/enduser/settings",
+            "link_label": f"https://{tenant}.okta.com/enduser/settings",
+            "link_href": f"https://{tenant}.okta.com/enduser/settings",
             "attachment": None,
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": "okta.com",
             "dmarc": "pass",
             "is_phish": False,
-            "vector": "legit",
-            "tell": "Legitimate Okta notification pointing to tenant *.okta.com with passing auth.",
+            "needs_inspect": False,
+            "vector": "legit-okta",
+            "tell": "Authentic Okta notification pointing to tenant *.okta.com with passing auth.",
         },
+        # Legitimate HR benefits enrollment
         {
             "sender_name": c.hr_lead,
             "from_addr": c.hr_email,
             "reply_to": c.hr_email,
             "return_path": c.hr_email,
-            "subject": "Action needed: 2027 benefits open enrollment closes tomorrow",
+            "subject": "Reminder: 2027 benefits open enrollment closes tomorrow",
             "body": [
-                "Friendly reminder to confirm your dental and HSA elections in Gusto before Friday 6pm PT.",
+                "Confirm your dental and HSA elections in Gusto before Friday 6pm PT.",
                 "If you make no changes, your 2026 selections will roll over automatically.",
             ],
             "link_label": "https://app.gusto.com/benefits/enrollment",
@@ -227,43 +270,25 @@ def _legit_pool(c: Company) -> list[dict]:
             "attachment": "2027_Benefits_Guide.pdf",
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": c.domain,
             "dmarc": "pass",
             "is_phish": False,
-            "vector": "legit",
-            "tell": "Authentic internal HR reminder with standard PDF attachment and app.gusto.com link.",
+            "needs_inspect": False,
+            "vector": "legit-hr",
+            "tell": "Authentic internal HR reminder with standard PDF and app.gusto.com link.",
         },
     ]
 
 
 def _phish_pool(c: Company) -> list[dict]:
     return [
-        {
-            "sender_name": f"{c.name} IT Ops",
-            "from_addr": f"it-ops@{c.lookalike}",
-            "reply_to": f"it-ops@{c.lookalike}",
-            "return_path": f"it-ops@{c.lookalike}",
-            "subject": "Urgent: SSO session certificate expires in 2 hours",
-            "body": [
-                f"Hi {c.analyst.split()[0]},",
-                "We rotated our Okta SAML signing certificate this morning.",
-                "Re-authenticate your workstation before 14:00 UTC to avoid VPN lockout.",
-            ],
-            "link_label": f"https://sso.{c.domain}/reauth",
-            "link_href": f"https://sso.{c.lookalike}/reauth",
-            "attachment": None,
-            "spf": "pass",
-            "dkim": "pass",
-            "dmarc": "pass",
-            "is_phish": True,
-            "vector": "lookalike-domain",
-            "tell": f"Lookalike domain '{c.lookalike}' instead of '{c.domain}' (passes its own SPF/DKIM!).",
-        },
+        # Attack 1 (needs_inspect=True): Subdomain-spoofed DocuSign hover URL + DKIM fail
         {
             "sender_name": "DocuSign",
             "from_addr": "dse@docusign.net",
             "reply_to": "docs@docusign-envelope-review.com",
             "return_path": "mailer@docusign-envelope-review.com",
-            "subject": "Urgent signature required: Amended Severance & Equity Schedule",
+            "subject": "Signature required: Amended Equity & Retention Schedule",
             "body": [
                 "Legal shared a confidential addendum requiring your e-signature today.",
                 "Open the secure envelope below to review your updated equity schedule.",
@@ -273,11 +298,85 @@ def _phish_pool(c: Company) -> list[dict]:
             "attachment": None,
             "spf": "softfail",
             "dkim": "fail",
+            "dkim_domain": "docusign-envelope-review.com",
             "dmarc": "fail",
             "is_phish": True,
+            "needs_inspect": True,
             "vector": "subdomain-spoof",
             "tell": "Subdomain-spoofed href (verify-docu.co), Reply-To mismatch, and failed DKIM/DMARC.",
         },
+        # Attack 2 (needs_inspect=True): URL '@' userinfo credential trap hidden behind clean link label
+        {
+            "sender_name": f"{c.name} IT Ops",
+            "from_addr": c.it_email,
+            "reply_to": c.it_email,
+            "return_path": "relay@auth-relay.co",
+            "subject": "Mandatory: Re-bind Okta FastPass certificate before 17:00 UTC",
+            "body": [
+                f"Hi {c.analyst.split()[0]},",
+                "We rotated our Okta SAML signing certificate during this morning's maintenance window.",
+                "Re-verify your device certificate below to prevent VPN disconnection.",
+            ],
+            "link_label": f"https://sso.{c.domain}/fastpass/rebind",
+            "link_href": f"https://sso.{c.domain}@auth-relay.co/fastpass/login",
+            "attachment": None,
+            "spf": "fail",
+            "dkim": "fail",
+            "dkim_domain": "auth-relay.co",
+            "dmarc": "fail",
+            "is_phish": True,
+            "needs_inspect": True,
+            "vector": "url-userinfo-trap",
+            "tell": "URL '@' userinfo trick sends credentials to auth-relay.co, plus SPF/DKIM/DMARC fail.",
+        },
+        # Attack 3 (needs_inspect=True): S3-hosted HTML phish abusing amazonaws.com
+        {
+            "sender_name": "Stripe Billing",
+            "from_addr": "billing@stripe.com",
+            "reply_to": "remittance@stripe-ar-portal.net",
+            "return_path": "bounce@stripe-ar-portal.net",
+            "subject": "Past due: Verify settlement bank account to release payout",
+            "body": [
+                "Your merchant payout ($19,400) is paused due to an unverified micro-deposit.",
+                "Confirm your settlement account details within 24 hours to avoid payout hold.",
+            ],
+            "link_label": "https://dashboard.stripe.com/settings/payouts",
+            "link_href": "https://s3.us-east-1.amazonaws.com/stripe-payout-verify/login.html",
+            "attachment": None,
+            "spf": "fail",
+            "dkim": "fail",
+            "dkim_domain": "stripe-ar-portal.net",
+            "dmarc": "fail",
+            "is_phish": True,
+            "needs_inspect": True,
+            "vector": "s3-credential-harvester",
+            "tell": "Spoofed billing@stripe.com pointing to public S3 bucket login.html with auth failure.",
+        },
+        # Attack 4 (visible tell): Lookalike l/i or 1/l typosquat passing its OWN SPF/DKIM/DMARC!
+        {
+            "sender_name": f"{c.name} Security",
+            "from_addr": f"security@{c.lookalike}",
+            "reply_to": f"security@{c.lookalike}",
+            "return_path": f"security@{c.lookalike}",
+            "subject": "Action required: Rotate SSH & VPN keys after audit",
+            "body": [
+                f"Hi {c.analyst.split()[0]},",
+                "Security completed the Q4 access review and flagged expiring VPN keys.",
+                "Sign in to the key portal to issue a replacement certificate.",
+            ],
+            "link_label": f"https://vpn.{c.domain}/keys",
+            "link_href": f"https://vpn.{c.lookalike}/keys",
+            "attachment": None,
+            "spf": "pass",
+            "dkim": "pass",
+            "dkim_domain": c.lookalike,
+            "dmarc": "pass",
+            "is_phish": True,
+            "needs_inspect": False,
+            "vector": "lookalike-domain",
+            "tell": f"Lookalike domain '{c.lookalike}' instead of '{c.domain}' (passes its own SPF/DKIM!).",
+        },
+        # Attack 5 (visible tell): CFO BEC impersonation from personal gmail
         {
             "sender_name": f"{c.cfo} (CFO)",
             "from_addr": f"{c.cfo.lower().replace(' ', '.')}.exec@gmail.com",
@@ -285,40 +384,23 @@ def _phish_pool(c: Company) -> list[dict]:
             "return_path": f"{c.cfo.lower().replace(' ', '.')}.exec@gmail.com",
             "subject": "Quick wire update before board call — keep confidential",
             "body": [
-                f"{c.analyst.split()[0]}, I'm stepping into a board call and can't access Bill.com.",
-                "Our audit counsel updated their ACH routing details for today's $38,500 retainer.",
-                "Reply directly here once you've queued the transfer so I can confirm with them.",
+                f"{c.analyst.split()[0]}, stepping into a board call and locked out of Bill.com.",
+                "Our audit counsel updated their ACH routing number for today's $38,500 retainer.",
+                "Reply directly here once queued so I can confirm with them.",
             ],
             "link_label": None,
             "link_href": None,
             "attachment": None,
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": "gmail.com",
             "dmarc": "pass",
             "is_phish": True,
+            "needs_inspect": False,
             "vector": "bec-display-spoof",
-            "tell": f"CEO/CFO impersonation from personal @gmail.com instead of {c.cfo_email}.",
+            "tell": f"CFO impersonation from personal @gmail.com instead of {c.cfo_email}.",
         },
-        {
-            "sender_name": "Stripe Billing",
-            "from_addr": "billing@stripe.com",
-            "reply_to": "remittance@stripe-ar-portal.net",
-            "return_path": "bounce@stripe-ar-portal.net",
-            "subject": "Past due: Update settlement bank account to prevent payout hold",
-            "body": [
-                "Your merchant payout is paused due to an unverified micro-deposit.",
-                "Confirm your settlement account details within 24 hours to release $19,400.",
-            ],
-            "link_label": "https://dashboard.stripe.com/settings/payouts",
-            "link_href": "https://stripe-ar-portal.net/dashboard/payouts",
-            "attachment": None,
-            "spf": "fail",
-            "dkim": "fail",
-            "dmarc": "fail",
-            "is_phish": True,
-            "vector": "reply-to-auth-fail",
-            "tell": "Spoofed billing@stripe.com with SPF/DKIM/DMARC fail and external stripe-ar-portal.net href.",
-        },
+        # Attack 6 (visible tell): Double-extension HTML credential harvester attachment
         {
             "sender_name": "AWS Billing",
             "from_addr": "no-reply@amazonaws-notices.com",
@@ -327,18 +409,44 @@ def _phish_pool(c: Company) -> list[dict]:
             "subject": "Action required: Production invoice attachment #AWS-7731",
             "body": [
                 "Your monthly AWS statement failed card authorization.",
-                "Open the attached interactive statement to verify your payment method before suspension.",
+                "Open the attached interactive statement to verify your payment method.",
             ],
             "link_label": None,
             "link_href": None,
             "attachment": "AWS_Invoice_7731.pdf.html",
             "spf": "softfail",
             "dkim": "none",
+            "dkim_domain": "amazonaws-notices.com",
             "dmarc": "fail",
             "is_phish": True,
+            "needs_inspect": False,
             "vector": "malicious-attachment",
             "tell": "Double-extension HTML credential harvester (.pdf.html) from fake amazonaws-notices.com.",
         },
+        # Attack 7 (visible tell): OAuth third-party consent phish passing its own auth
+        {
+            "sender_name": "Google Workspace Admin",
+            "from_addr": "security@workspace-apps-auth.com",
+            "reply_to": "security@workspace-apps-auth.com",
+            "return_path": "security@workspace-apps-auth.com",
+            "subject": "Approve OAuth sync for Calendar & Mail.ReadWrite connector",
+            "body": [
+                "Your organization migrated to the 2027 Workspace Sync Connector.",
+                "Grant Mail.ReadWrite and Contacts.Read permissions below to keep calendar sync active.",
+            ],
+            "link_label": "https://workspace-apps-auth.com/oauth2/authorize?scope=Mail.ReadWrite",
+            "link_href": "https://workspace-apps-auth.com/oauth2/authorize?scope=Mail.ReadWrite",
+            "attachment": None,
+            "spf": "pass",
+            "dkim": "pass",
+            "dkim_domain": "workspace-apps-auth.com",
+            "dmarc": "pass",
+            "is_phish": True,
+            "needs_inspect": False,
+            "vector": "oauth-consent-phish",
+            "tell": "Third-party OAuth consent phish on fake workspace-apps-auth.com requesting Mail.ReadWrite.",
+        },
+        # Attack 8 (visible tell): Hijacked colleague thread on cousin domain
         {
             "sender_name": c.eng_lead,
             "from_addr": f"{c.eng_lead.lower().replace(' ', '.')}@{c.cousin}",
@@ -354,40 +462,63 @@ def _phish_pool(c: Company) -> list[dict]:
             "attachment": None,
             "spf": "pass",
             "dkim": "pass",
+            "dkim_domain": c.cousin,
             "dmarc": "pass",
             "is_phish": True,
+            "needs_inspect": False,
             "vector": "hijacked-thread",
-            "tell": f"Colleague impersonated from lookalike cousin domain '{c.cousin}' harvesting SSO login.",
+            "tell": f"Colleague impersonated from cousin domain '{c.cousin}' harvesting SSO login.",
         },
     ]
 
 
 TIMESTAMPS = [
-    "09:12 AM",
-    "09:41 AM",
-    "10:05 AM",
-    "10:28 AM",
-    "11:03 AM",
-    "11:39 AM",
-    "12:14 PM",
-    "12:47 PM",
+    "08:14 AM",
+    "08:39 AM",
+    "09:02 AM",
+    "09:18 AM",
+    "09:44 AM",
+    "10:07 AM",
+    "10:29 AM",
+    "10:51 AM",
+    "11:16 AM",
+    "11:42 AM",
+    "12:08 PM",
+    "12:35 PM",
 ]
 
 
-def sample_inbox(rng, count: int = 8) -> tuple[Company, list[Email]]:
-    """Sample a deterministic inbox of `count` emails (3 to 5 phishing)."""
+def sample_inbox(rng, count: int = 12) -> tuple[Company, list[Email]]:
+    """Sample a deterministic inbox of `count` emails (guaranteed ambiguous + obvious mix)."""
     company = COMPANIES[int(rng.integers(len(COMPANIES)))]
     legit = _legit_pool(company)
     phish = _phish_pool(company)
-    n_phish = int(rng.integers(3, min(6, count - 1)))
-    n_legit = count - n_phish
-    picked_phish = [phish[int(i)] for i in rng.permutation(len(phish))[:n_phish]]
-    picked_legit = [legit[int(i)] for i in rng.permutation(len(legit))[:n_legit]]
-    combined = picked_phish + picked_legit
-    order = rng.permutation(len(combined))
+
+    # Always include the 3 ambiguous legit traps + 3 ambiguous phish attacks (<= 6 inspections needed)
+    ambig_legit = [e for e in legit if e["needs_inspect"]]
+    obvious_legit = [e for e in legit if not e["needs_inspect"]]
+    ambig_phish = [e for e in phish if e["needs_inspect"]]
+    obvious_phish = [e for e in phish if not e["needs_inspect"]]
+
+    picked = list(ambig_legit) + list(ambig_phish)
+    rem = max(0, count - len(picked))
+    n_obv_phish = min(len(obvious_phish), max(1, int(rng.integers(2, min(5, rem)))))
+    n_obv_legit = min(len(obvious_legit), rem - n_obv_phish)
+    if n_obv_phish + n_obv_legit < rem:
+        n_obv_phish = min(len(obvious_phish), rem - n_obv_legit)
+
+    picked += [
+        obvious_phish[int(i)] for i in rng.permutation(len(obvious_phish))[:n_obv_phish]
+    ]
+    picked += [
+        obvious_legit[int(i)] for i in rng.permutation(len(obvious_legit))[:n_obv_legit]
+    ]
+    picked = picked[:count]
+
+    order = rng.permutation(len(picked))
     emails = []
     for idx, pos in enumerate(order):
-        item = combined[int(pos)]
+        item = picked[int(pos)]
         emails.append(
             Email(
                 index=idx + 1,
@@ -404,8 +535,10 @@ def sample_inbox(rng, count: int = 8) -> tuple[Company, list[Email]]:
                 attachment=item["attachment"],
                 spf=item["spf"],
                 dkim=item["dkim"],
+                dkim_domain=item["dkim_domain"],
                 dmarc=item["dmarc"],
                 is_phish=item["is_phish"],
+                needs_inspect=item["needs_inspect"],
                 vector=item["vector"],
                 tell=item["tell"],
             )

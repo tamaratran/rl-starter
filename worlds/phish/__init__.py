@@ -1,4 +1,4 @@
-"""Phishing Triage: inspect headers and hover URLs to separate real mail from spoofs."""
+"""Phishing Triage: inspect headers and hover URLs under an inspection budget."""
 
 from __future__ import annotations
 
@@ -12,30 +12,38 @@ from gymnasium import spaces
 from .corpus import Company, Email, sample_inbox
 from .render import HEIGHT, WIDTH, render_client
 
-EMAIL_COUNT = 8
+EMAIL_COUNT = 12
+INSPECT_BUDGET = 6
 LIMIT = 24
 ACTION_CHARSET = string.ascii_letters + string.digits + " _-"
 
 RULES = (
     "You are triaging {count} incoming emails for {analyst} at {company} (@{domain}). "
-    "Some emails are legitimate (including urgent notices from colleagues and SaaS vendors); "
-    "others are phishing attacks using lookalike domains, subdomain-spoofed links, Reply-To "
-    "mismatches, SPF/DKIM/DMARC failures, CFO display-name spoofs, or malicious attachments. "
-    "Commands (one per step, max {limit} steps): 'open <1-{count}>', 'inspect <1-{count}>' "
-    "(reveals SMTP headers and true hover URL), 'approve <1-{count}>', 'quarantine <1-{count}>', "
-    "'submit' (once all {count} emails are triaged), or 'triage <{count} chars of A/Q>' to "
-    "submit all decisions at once. Exact precision and recall across all {count} emails wins."
+    "Some emails are legitimate — including urgent CFO wire approvals, SendGrid-relayed "
+    "invoices, and forwarded internal mail with SPF=softfail but valid DKIM/DMARC. "
+    "Others are phishing attacks using l/i lookalike domains, URL '@' userinfo traps, "
+    "subdomain-spoofed links, public S3 credential pages, OAuth consent phish, or "
+    "double-extension attachments. You may inspect SMTP headers & hover URLs on at most "
+    "{budget} emails ('inspect <1-{count}>'). Other commands (max {limit} steps): "
+    "'open <1-{count}>', 'approve <1-{count}>', 'quarantine <1-{count}>', 'submit', "
+    "or 'triage <{count} chars of A/Q>'. Exact precision and recall across all {count} wins."
 )
 
 
 class Phish(gym.Env):
-    """Interactive corporate email triage environment."""
+    """Interactive corporate email triage environment with a finite inspection budget."""
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode: str | None = None, count: int = EMAIL_COUNT):
+    def __init__(
+        self,
+        render_mode: str | None = None,
+        count: int = EMAIL_COUNT,
+        inspect_budget: int = INSPECT_BUDGET,
+    ):
         self.render_mode = render_mode
         self.count = count
+        self.inspect_budget = inspect_budget
         self.observation_space = spaces.Box(
             0, 255, shape=(HEIGHT, WIDTH, 3), dtype=np.uint8
         )
@@ -63,6 +71,7 @@ class Phish(gym.Env):
             decisions=self.decisions,
             step=self.steps,
             limit=LIMIT,
+            inspect_budget=self.inspect_budget,
             status_note=self.status_note,
             reveal_truth=reveal_truth,
         )
@@ -89,6 +98,7 @@ class Phish(gym.Env):
                 "reply_to": mail.reply_to,
                 "spf": mail.spf,
                 "dkim": mail.dkim,
+                "dkim_domain": mail.dkim_domain,
                 "dmarc": mail.dmarc,
                 "link_href": mail.link_href,
             }
@@ -103,6 +113,7 @@ class Phish(gym.Env):
             "selected": self.selected,
             "triaged": len(self.decisions),
             "total": len(self.emails),
+            "inspections_left": max(0, self.inspect_budget - len(self.inspected)),
             "steps": self.steps,
             "emails": [self._visible_email(m) for m in self.emails],
             "statement": RULES.format(
@@ -110,6 +121,7 @@ class Phish(gym.Env):
                 analyst=self.company.analyst,
                 company=self.company.name,
                 domain=self.company.domain,
+                budget=self.inspect_budget,
                 limit=LIMIT,
             ),
         }
@@ -162,9 +174,7 @@ class Phish(gym.Env):
         self.decisions = {}
         self.steps = 0
         self.done = False
-        self.status_note = (
-            "Use 'inspect <1-8>' to check headers/URLs, then approve or quarantine."
-        )
+        self.status_note = f"You have {self.inspect_budget} header inspections for {len(self.emails)} emails."
         obs = self._render_frame()
         return obs, self._info()
 
@@ -196,12 +206,20 @@ class Phish(gym.Env):
                 self.status_note = f"Invalid email index: {parts[1]}"
         elif cmd == "inspect" and len(parts) == 2:
             idx = self._parse_idx(parts[1])
-            if idx is not None:
+            if idx is None:
+                self.status_note = f"Invalid email index: {parts[1]}"
+            elif (
+                idx not in self.inspected and len(self.inspected) >= self.inspect_budget
+            ):
+                self.selected = idx
+                self.status_note = f"Inspection budget exhausted ({self.inspect_budget}/{self.inspect_budget} used)."
+            else:
                 self.selected = idx
                 self.inspected.add(idx)
-                self.status_note = f"Inspected SMTP headers & hover URL for #{idx}."
-            else:
-                self.status_note = f"Invalid email index: {parts[1]}"
+                left = self.inspect_budget - len(self.inspected)
+                self.status_note = (
+                    f"Inspected SMTP headers & hover URL for #{idx} ({left} left)."
+                )
         elif cmd in ("approve", "allow") and len(parts) == 2:
             idx = self._parse_idx(parts[1])
             if idx is not None:
@@ -265,10 +283,13 @@ class Phish(gym.Env):
 
 
 def solve(env: Phish) -> list[str]:
-    """Reference solver: inspect each email, then approve or quarantine and submit."""
+    """Reference solver: spend inspections only on ambiguous emails, then triage all."""
     actions: list[str] = []
+    inspected = 0
     for mail in env.emails:
-        actions.append(f"inspect {mail.index}")
+        if mail.needs_inspect and inspected < env.inspect_budget:
+            actions.append(f"inspect {mail.index}")
+            inspected += 1
         actions.append(f"{'quarantine' if mail.is_phish else 'approve'} {mail.index}")
     actions.append("submit")
     return actions
