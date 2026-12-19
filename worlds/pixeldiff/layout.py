@@ -10,8 +10,9 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-RULE_RE = re.compile(r"([.#]?[a-zA-Z0-9_-]+)\s*\{([^}]*)\}")
-DECL_RE = re.compile(r"([a-z-]+)\s*:\s*([^;]+)")
+RULE_RE = re.compile(r"([^{};]+)\{([^}]*)\}")
+SIMPLE_SEL_RE = re.compile(r"^[.#]?[a-zA-Z0-9_-]+$")
+DECL_RE = re.compile(r"([a-zA-Z-]+)\s*:\s*([^;]+)")
 
 VALID_PROPS = frozenset(
     {
@@ -61,14 +62,22 @@ def parse_css(text: str) -> dict[str, dict[str, str]]:
     """Parse standard CSS rule blocks into {selector: {property: value}}."""
     cleaned = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     parsed: dict[str, dict[str, str]] = {}
-    for selector, body in RULE_RE.findall(cleaned):
-        sel = selector.strip()
-        props = parsed.setdefault(sel, {})
+    for selector_list, body in RULE_RE.findall(cleaned):
+        selectors = [
+            s.strip()
+            for s in selector_list.split(",")
+            if SIMPLE_SEL_RE.match(s.strip())
+        ]
+        if not selectors:
+            continue
+        decls: dict[str, str] = {}
         for prop, val in DECL_RE.findall(body):
             name = prop.strip().lower()
-            value = val.strip()
+            value = re.sub(r"\s*!important\s*$", "", val.strip(), flags=re.IGNORECASE)
             if name in VALID_PROPS and value:
-                props[name] = value
+                decls[name] = value
+        for sel in selectors:
+            parsed.setdefault(sel, {}).update(decls)
     return parsed
 
 
@@ -124,6 +133,8 @@ def _padding(value: str | None) -> tuple[int, int, int, int]:
         return (nums[0], nums[0], nums[0], nums[0])
     if len(nums) == 2:
         return (nums[0], nums[1], nums[0], nums[1])
+    if len(nums) == 3:
+        return (nums[0], nums[1], nums[2], nums[1])
     if len(nums) >= 4:
         return (nums[0], nums[1], nums[2], nums[3])
     return (0, 0, 0, 0)
