@@ -1,0 +1,1 @@
+{"request_hash": "99852fd4d57023742d300b7fee5302ea517a213e7aa3289c53b09f6e59aca0e6", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"marks": [[700, 1300], [290, 965], [840, 1050]]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.02}

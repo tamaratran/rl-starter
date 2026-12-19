@@ -17,4 +17,10 @@
 | megaminx | 2turns | 100% of 3 | 0% of 3 | 100% of 3 | 0% of 3 |
 | megaminx | 6turns | 100% of 3 | 0% of 3 | 33% of 3 | 0% of 3 |
 | megaminx | 40turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| bags | 4-obvious | 100% of 6 | 67% of 6 | 83% of 6 | 83% of 6 |
+| bags | 8-obvious | 50% of 6 | 0% of 6 | 33% of 6 | 33% of 6 |
+| bags | 12-subtle | 17% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
+| forgery | 3-large | 67% of 6 | 17% of 6 | 50% of 6 | 50% of 6 |
+| forgery | 5-small | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
+| forgery | 8-tiny | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |
