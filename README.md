@@ -81,6 +81,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
 | [Megaminx](worlds/megaminx/) | Solve a twelve-faced Megaminx from four photographs of it. |
 | [Forgery](worlds/forgery/) | Mark every place a forger's copy of an old master painting differs from the original. |
+| [Bags](worlds/bags/) | Tell the fake designer handbags from the genuine ones in a row of resale photos. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
 | [Labyrinth](worlds/labyrinth/) | Tilt a wooden board to roll a marble through a maze, past the holes, into the goal. |
