@@ -21,11 +21,11 @@
 | hotelroom | 4 walls | 83% of 6 | 0% of 6 | 83% of 6 | 83% of 6 | 50% of 6 | 100% of 6 |
 | labyrinth | 8x6 board | 100% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 83% of 6 | 100% of 6 |
 | spacewalk3d | 8 panels | 50% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 67% of 6 |
-| eyeread | 4pages | 50% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 33% of 6 | 83% of 6 |
-| eyeread | 6pages | 17% of 6 | 0% of 6 | 17% of 6 | 0% of 6 | 50% of 6 | 67% of 6 |
-| eyeread | 10pages-fast | 17% of 6 | 17% of 6 | 17% of 6 | 17% of 6 | 17% of 6 | 67% of 6 |
+| eyeread | 4pages | 17% of 6 | 0% of 6 | 33% of 6 | 0% of 6 | 67% of 6 | 83% of 6 |
+| eyeread | 6pages | 17% of 6 | 33% of 6 | 33% of 6 | 17% of 6 | 33% of 6 | 50% of 6 |
+| eyeread | 10pages-fast | 17% of 6 | 50% of 6 | 17% of 6 | 0% of 6 | 33% of 6 | 33% of 6 |
 | cups | 3cups-6swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-12swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-30swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-60swaps |  |  |  |  | 100% of 6 | 100% of 6 |
-| cost | all | $100.70 | $0.74 | $35.59 | $17.83 | $59.46 | $51.58 |
+| cost | all | $99.00 | $0.71 | $34.27 | $17.24 | $55.48 | $38.00 |

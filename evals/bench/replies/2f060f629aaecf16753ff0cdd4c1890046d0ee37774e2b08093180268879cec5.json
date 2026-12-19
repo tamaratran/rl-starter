@@ -1,1 +1,1 @@
-{"request_hash": "2f060f629aaecf16753ff0cdd4c1890046d0ee37774e2b08093180268879cec5", "model": "openai:gpt-6.3-astra", "proposal": {"moves": ["L'", "R", "u", "l", "b'"]}, "input_tokens": 27879, "output_tokens": 944, "cost": 0.260792, "seconds": 24.51}
+{"request_hash": "2f060f629aaecf16753ff0cdd4c1890046d0ee37774e2b08093180268879cec5", "model": "openai:gpt-6.3-astra", "proposal": {"moves": ["L'", "R", "u", "l'", "b'"]}, "input_tokens": 44382, "output_tokens": 886, "cost": 0.390496, "seconds": 26.25}
