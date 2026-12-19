@@ -564,6 +564,96 @@ def megaminx(model, cache, depth, seed):
     return turning(model, cache, env, frame, info, goal, {"depth": depth})
 
 
+FORGERIES = ((3, "large"), (5, "small"), (8, "tiny"))
+FORGERY_GOAL = (
+    "The picture is a gallery wall {width} pixels wide and {height} high. The framed "
+    "painting on top is the original; the one underneath is a forger's copy of it. The "
+    "copy differs from the original in exactly {changes} places. Each is a small round "
+    "patch that was repainted: recoloured, mirrored, enlarged, or painted over with what "
+    "was beside it. The copy is also a shade different all over, as any copy is, and that "
+    "is not a difference. Find all {changes}. Call submit_plan with `marks`: one [x, y] "
+    "per difference, in pixels of this picture from its top-left corner, placed on the "
+    "changed spot in either painting. You win only if every difference is marked and no "
+    "mark is anywhere else."
+)
+FORGERY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "marks": {
+            "type": "array",
+            "items": {"type": "array", "items": {"type": "integer"}},
+        }
+    },
+    "required": ["marks"],
+    "additionalProperties": False,
+}
+
+
+def forgery(model, cache, changes, size, seed):
+    env = gym.make("Whim/Forgery-v0", changes=changes, size=size).unwrapped
+    frame, _ = env.reset(seed=seed)
+    high, wide = frame.shape[:2]
+    goal = FORGERY_GOAL.format(width=wide, height=high, changes=changes)
+    reply = ask(model, goal, Image.fromarray(frame), FORGERY_SCHEMA, cache)
+    marks = reply["proposal"].get("marks")
+    whole = lambda n: isinstance(n, int) and not isinstance(n, bool)
+    if (
+        not isinstance(marks, list)
+        or not marks
+        or len(marks) > 4 * changes
+        or not all(
+            isinstance(m, list)
+            and len(m) == 2
+            and whole(m[0])
+            and whole(m[1])
+            and 0 <= m[0] < wide
+            and 0 <= m[1] < high
+            for m in marks
+        )
+    ):
+        return 0.0, "sent no marks", reply, {}
+    *_, verdict = env.step(marks)
+    extra = {"marks": marks, "found": verdict["found"], "wrong": verdict["wrong"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
+BAG_ROWS = {
+    "4-obvious": {"count": 4, "tells": 2, "quiet": False},
+    "8-obvious": {"count": 8, "tells": 1, "quiet": False},
+    "12-subtle": {"count": 12, "tells": 1, "quiet": True},
+}
+BAGS_GOAL = (
+    "The first picture is the catalogue photo of a genuine Verelle handbag. The other "
+    "{count} pictures are bags offered for resale, captioned Bag 1 to Bag {count}. Some are "
+    "genuine and some are fake; there is at least one of each. Sellers photographed them "
+    "on different surfaces, in different light, a little crooked, with the handle lying "
+    "differently, and none of that makes a bag fake. A fake differs from the genuine bag "
+    "in how it was made: its stamp, its print, its stitching or its fittings. Call "
+    "submit_plan with `fakes`: the numbers of the fake bags. You win only if every bag "
+    "is called correctly."
+)
+
+
+def bags(model, cache, row, seed):
+    env = gym.make("Whim/Bags-v0", **BAG_ROWS[row]).unwrapped
+    photos, _ = env.reset(seed=seed)
+    count = len(photos) - 1
+    schema = field("fakes", "array", items={"type": "integer"})
+    pictures = [Image.fromarray(photo) for photo in photos]
+    reply = ask(model, BAGS_GOAL.format(count=count), pictures, schema, cache)
+    fakes = reply["proposal"].get("fakes")
+    if (
+        not isinstance(fakes, list)
+        or not all(type(n) is int and 1 <= n <= count for n in fakes)
+        or len(set(fakes)) != len(fakes)
+    ):
+        return 0.0, "named no bags", reply, {}
+    called = [int(n + 1 in fakes) for n in range(count)]
+    *_, verdict = env.step(called)
+    extra = {"fakes": fakes, "wrong": verdict["wrong"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def maze(model, cache, cells, seed):
     rows, cols = cells
     env = gym.make("Whim/Maze-v0", rows=rows, cols=cols).unwrapped
@@ -750,6 +840,17 @@ def jobs(take):
         for depth in depths:
             for seed in range(3):
                 yield name, f"{depth}turns", seed, partial(play, depth=depth, seed=seed)
+    for row in BAG_ROWS:
+        for seed in range(6):
+            yield "bags", row, seed, partial(bags, row=row, seed=seed)
+    for changes, size in FORGERIES:
+        for seed in range(6):
+            yield (
+                "forgery",
+                f"{changes}-{size}",
+                seed,
+                partial(forgery, changes=changes, size=size, seed=seed),
+            )
     for cells in MAZES:
         for seed in range(3):
             yield (
