@@ -81,6 +81,7 @@ def test_step_limit_truncates():
         assert not ended
         assert truncated == (step == LIMIT - 1)
     assert info["success"] is False
+    assert info["false_positives"] == 0
 
 
 def test_film_writes_mp4(tmp_path):

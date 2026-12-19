@@ -131,9 +131,11 @@ class Phish(gym.Env):
             else:
                 if dec == "approve":
                     tn += 1
-                else:
+                elif dec == "quarantine":
                     fp += 1
                     missed.append(f"#{mail.index} (false positive): {mail.tell}")
+                else:
+                    missed.append(f"#{mail.index} (undecided): {mail.tell}")
         correct = tp + tn
         total = len(self.emails)
         precision = tp / (tp + fp) if (tp + fp) else 1.0
