@@ -1,0 +1,1 @@
+{"request_hash": "0955a75c5e9613db76d12cf1fbf1d44b0ba10a378ce89c26c63fb56be9363c9d", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"patch": ".pay-btn { border-radius: 6px; }"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.44}
