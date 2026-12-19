@@ -37,4 +37,12 @@ All nine are in the public domain; the files are cropped from Wikimedia Commons.
 | `proverbs` | Pieter Bruegel the Elder, *Netherlandish Proverbs*, 1559 |
 | `wedding` | Pieter Bruegel the Elder, *The Peasant Wedding*, 1567 |
 
-No model has been run on it yet.
+## Results
+
+Wins of six seeds a tier. The Claude models ran through Claude Code on a Max plan and the Astra models through Codex on a ChatGPT plan, with every tool off, so compare across the two with care. The saved attempts are in [evals/claude-code](../../evals/claude-code/) and [evals/codex](../../evals/codex/); all 216 regrade to the same score with `replay`.
+
+| Tier | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---:|---:|---:|---:|---:|---:|
+| 3 large changes | 1 | 3 | 3 | 4 | 3 | 5 |
+| 5 small changes | 0 | 0 | 0 | 0 | 0 | 2 |
+| 8 tiny changes | 0 | 0 | 0 | 0 | 0 | 1 |
