@@ -166,7 +166,14 @@ def test_row_reverse_aligns_flex_start_to_right_edge():
 def test_solver_stops_when_canceling_bugs_already_match():
     env = PixelDiff()
     env.reset(seed=326)
+    # Apply the last 4 planted fixes first so only 1 chunk is needed to win
+    pre_patch = "\n".join(
+        f"{sel} {{ {prop}: {target_val}; }}"
+        for sel, prop, _, target_val in env.planted[2:]
+    )
+    env.step(pre_patch)
     patches = solve(env)
+    assert len(patches) == 1
     for patch in patches:
         _, reward, ended, truncated, info = env.step(patch)
     assert (reward, ended, truncated, info["success"]) == (1.0, True, False, True)

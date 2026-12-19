@@ -212,7 +212,7 @@ def solve(env: PixelDiff) -> list[str]:
     styles = copy.deepcopy(env.styles)
     patches: list[str] = []
     for patch in chunks:
-        apply_patch(styles, patch)
+        styles, _ = apply_patch(styles, patch)
         patches.append(patch)
         current = render_tree(env.scene.root, styles, PANEL_SIZE)
         match, _ = pixel_metrics(env.target_img, current)
