@@ -243,11 +243,17 @@ def pricing_scene(accent: tuple[str, str, str]) -> Scene:
     bugs = [
         (".navbar", "justify-content", "flex-start", "space-between"),
         (".navbar", "align-items", "flex-start", "center"),
+        (".nav-links", "flex-direction", "row-reverse", "row"),
         (".hero-title", "text-align", "left", "center"),
-        (".cards", "flex-direction", "column", "row"),
+        (".hero-sub", "text-align", "left", "center"),
+        (".cards", "flex-direction", "row-reverse", "row"),
+        (".cards", "justify-content", "flex-start", "space-between"),
         (".card", "overflow", "hidden", "visible"),
+        (".card", "box-shadow", "none", "soft"),
+        (".featured", "border-width", "0px", "2px"),
         (".badge", "top", "12px", "-11px"),
-        (".badge", "z-index", "-1", "10"),
+        (".badge", "border-radius", "0px", "9px"),
+        (".price", "font-weight", "normal", "bold"),
         (".btn-primary", "border-radius", "0px", "6px"),
     ]
     return Scene("pricing", "Pricing Page", root, styles, bugs)
@@ -445,12 +451,18 @@ def modal_scene(accent: tuple[str, str, str]) -> Scene:
     bugs = [
         (".modal", "z-index", "5", "20"),
         (".modal", "top", "22px", "88px"),
-        (".modal-head", "justify-content", "flex-start", "space-between"),
-        (".modal-actions", "justify-content", "flex-start", "flex-end"),
-        (".btn-cancel", "order", "3", "1"),
-        (".modal-actions", "gap", "0px", "10px"),
-        (".toast", "z-index", "5", "30"),
         (".modal", "border-radius", "0px", "12px"),
+        (".modal", "box-shadow", "none", "soft"),
+        (".modal-head", "justify-content", "flex-start", "space-between"),
+        (".modal-title", "font-weight", "normal", "bold"),
+        (".modal-warn", "border-width", "0px", "1px"),
+        (".modal-actions", "justify-content", "flex-start", "flex-end"),
+        (".modal-actions", "flex-direction", "row-reverse", "row"),
+        (".modal-actions", "gap", "0px", "10px"),
+        (".btn-cancel", "order", "3", "1"),
+        (".btn-danger", "border-radius", "0px", "6px"),
+        (".toast", "z-index", "5", "30"),
+        (".toast", "text-align", "left", "center"),
     ]
     return Scene("modal", "Confirmation Modal", root, styles, bugs)
 
@@ -669,13 +681,19 @@ def dashboard_scene(accent: tuple[str, str, str]) -> Scene:
     }
     bugs = [
         (".sidebar", "order", "3", "1"),
+        (".sidebar", "border-radius", "0px", "10px"),
+        (".shell", "gap", "0px", "14px"),
         (".topbar", "justify-content", "flex-start", "space-between"),
-        (".kpis", "flex-direction", "column", "row"),
+        (".topbar", "flex-direction", "row-reverse", "row"),
+        (".top-pill", "text-align", "left", "center"),
+        (".kpis", "flex-direction", "row-reverse", "row"),
+        (".kpis", "justify-content", "flex-start", "space-between"),
+        (".kpi-val", "font-weight", "normal", "bold"),
         (".bars", "align-items", "flex-start", "flex-end"),
         (".bars", "justify-content", "flex-start", "space-between"),
+        (".bars", "flex-direction", "row-reverse", "row"),
         (".bar", "border-radius", "0px", "6px"),
-        (".shell", "gap", "0px", "14px"),
-        (".top-pill", "text-align", "left", "center"),
+        (".chart-card", "border-radius", "0px", "10px"),
     ]
     return Scene("dashboard", "Analytics Dashboard", root, styles, bugs)
 
@@ -863,22 +881,295 @@ def checkout_scene(accent: tuple[str, str, str]) -> Scene:
     }
     bugs = [
         (".sheet", "align-items", "flex-start", "center"),
-        (".head-row", "justify-content", "flex-start", "space-between"),
-        (".item-row", "justify-content", "flex-start", "space-between"),
-        (".promo-row", "flex-direction", "column", "row"),
-        (".total-row", "justify-content", "flex-start", "space-between"),
-        (".pay-btn", "text-align", "left", "center"),
         (".box", "border-radius", "0px", "14px"),
+        (".box", "box-shadow", "none", "soft"),
+        (".head-row", "justify-content", "flex-start", "space-between"),
+        (".head-row", "flex-direction", "row-reverse", "row"),
+        (".item-row", "justify-content", "flex-start", "space-between"),
+        (".promo-row", "flex-direction", "row-reverse", "row"),
+        (".promo-row", "justify-content", "flex-start", "space-between"),
+        (".promo-btn", "text-align", "left", "center"),
+        (".total-row", "justify-content", "flex-start", "space-between"),
+        (".total-val", "text-align", "left", "right"),
+        (".total-val", "font-weight", "normal", "bold"),
+        (".pay-btn", "text-align", "left", "center"),
         (".pay-btn", "border-radius", "0px", "8px"),
     ]
     return Scene("checkout", "Checkout Summary", root, styles, bugs)
 
 
-BUILDERS = (pricing_scene, modal_scene, dashboard_scene, checkout_scene)
+def settings_scene(accent: tuple[str, str, str]) -> Scene:
+    primary, soft, dark = accent
+    root = Node(
+        "ws-page",
+        "div",
+        children=[
+            Node(
+                "ws-top",
+                "header",
+                children=[
+                    Node("ws-brand", "span", "Vanguard Cloud / Settings"),
+                    Node("ws-env", "span", "Production"),
+                ],
+            ),
+            Node(
+                "ws-tabs",
+                "nav",
+                children=[
+                    Node("ws-tab", "span", "General"),
+                    Node("ws-tab", "span", "Members"),
+                    Node("ws-tab ws-tab-on", "span", "API Keys"),
+                    Node("ws-tab", "span", "Webhooks"),
+                ],
+            ),
+            Node(
+                "ws-banner",
+                "div",
+                children=[
+                    Node(
+                        "ws-banner-txt", "span", "Rotate production keys every 90 days."
+                    ),
+                    Node("ws-banner-btn", "button", "New key"),
+                ],
+            ),
+            Node(
+                "ws-list",
+                "section",
+                children=[
+                    Node(
+                        "ws-row",
+                        "div",
+                        children=[
+                            Node("ws-key-name", "span", "prod-ingest-01"),
+                            Node("ws-pill ws-active", "span", "Active"),
+                            Node("ws-act", "button", "Rotate"),
+                        ],
+                    ),
+                    Node(
+                        "ws-row",
+                        "div",
+                        children=[
+                            Node("ws-key-name", "span", "ci-deploy-bot"),
+                            Node("ws-pill ws-revoked", "span", "Revoked"),
+                            Node("ws-act", "button", "Delete"),
+                        ],
+                    ),
+                ],
+            ),
+            Node(
+                "ws-danger",
+                "section",
+                children=[
+                    Node("ws-danger-txt", "span", "Revoke all active workspace tokens"),
+                    Node("ws-danger-btn", "button", "Revoke all"),
+                ],
+            ),
+        ],
+    )
+    styles = {
+        ".ws-page": {
+            "background": "#f8fafc",
+            "padding": "16px",
+            "display": "flex",
+            "flex-direction": "column",
+            "gap": "12px",
+            "width": "450px",
+            "height": "420px",
+        },
+        ".ws-top": {
+            "display": "flex",
+            "flex-direction": "row",
+            "justify-content": "space-between",
+            "align-items": "center",
+            "background": "#0f172a",
+            "border-radius": "8px",
+            "padding": "0px 14px",
+            "height": "42px",
+        },
+        ".ws-brand": {
+            "font-size": "13px",
+            "font-weight": "bold",
+            "color": "#f8fafc",
+            "height": "20px",
+        },
+        ".ws-env": {
+            "background": soft,
+            "color": dark,
+            "font-size": "10px",
+            "font-weight": "bold",
+            "border-radius": "10px",
+            "text-align": "center",
+            "width": "76px",
+            "height": "22px",
+        },
+        ".ws-tabs": {
+            "display": "flex",
+            "flex-direction": "row",
+            "justify-content": "flex-start",
+            "align-items": "center",
+            "gap": "8px",
+            "height": "32px",
+        },
+        ".ws-tab": {
+            "background": "#ffffff",
+            "color": "#475569",
+            "border-color": "#e2e8f0",
+            "border-width": "1px",
+            "border-radius": "6px",
+            "font-size": "11px",
+            "text-align": "center",
+            "width": "82px",
+            "height": "28px",
+        },
+        ".ws-tab-on": {
+            "background": primary,
+            "color": "#ffffff",
+            "border-color": primary,
+            "font-weight": "bold",
+        },
+        ".ws-banner": {
+            "display": "flex",
+            "flex-direction": "row",
+            "justify-content": "space-between",
+            "align-items": "center",
+            "background": soft,
+            "border-color": primary,
+            "border-width": "1px",
+            "border-radius": "8px",
+            "padding": "0px 12px",
+            "height": "46px",
+        },
+        ".ws-banner-txt": {
+            "font-size": "11px",
+            "color": "#0f172a",
+            "height": "18px",
+        },
+        ".ws-banner-btn": {
+            "background": primary,
+            "color": "#ffffff",
+            "font-size": "11px",
+            "font-weight": "bold",
+            "border-radius": "6px",
+            "text-align": "center",
+            "width": "72px",
+            "height": "26px",
+        },
+        ".ws-list": {
+            "display": "flex",
+            "flex-direction": "column",
+            "gap": "10px",
+            "background": "#ffffff",
+            "border-color": "#e2e8f0",
+            "border-width": "1px",
+            "border-radius": "10px",
+            "padding": "12px",
+            "height": "132px",
+        },
+        ".ws-row": {
+            "display": "flex",
+            "flex-direction": "row",
+            "justify-content": "space-between",
+            "align-items": "center",
+            "background": "#f8fafc",
+            "border-color": "#e2e8f0",
+            "border-width": "1px",
+            "border-radius": "8px",
+            "padding": "0px 12px",
+            "height": "48px",
+        },
+        ".ws-key-name": {
+            "font-size": "12px",
+            "font-weight": "bold",
+            "color": "#0f172a",
+            "width": "138px",
+            "height": "20px",
+        },
+        ".ws-pill": {
+            "font-size": "10px",
+            "font-weight": "bold",
+            "border-radius": "10px",
+            "text-align": "center",
+            "width": "68px",
+            "height": "22px",
+        },
+        ".ws-active": {
+            "background": "#dcfce7",
+            "color": "#166534",
+        },
+        ".ws-revoked": {
+            "background": "#fee2e2",
+            "color": "#991b1b",
+        },
+        ".ws-act": {
+            "background": "#ffffff",
+            "color": "#0f172a",
+            "border-color": "#cbd5e1",
+            "border-width": "1px",
+            "border-radius": "6px",
+            "font-size": "11px",
+            "text-align": "center",
+            "width": "64px",
+            "height": "26px",
+        },
+        ".ws-danger": {
+            "display": "flex",
+            "flex-direction": "row",
+            "justify-content": "space-between",
+            "align-items": "center",
+            "background": "#fef2f2",
+            "border-color": "#fecaca",
+            "border-width": "1px",
+            "border-radius": "8px",
+            "padding": "0px 12px",
+            "height": "50px",
+        },
+        ".ws-danger-txt": {
+            "font-size": "11px",
+            "font-weight": "bold",
+            "color": "#991b1b",
+            "height": "18px",
+        },
+        ".ws-danger-btn": {
+            "background": "#dc2626",
+            "color": "#ffffff",
+            "font-size": "11px",
+            "font-weight": "bold",
+            "border-radius": "6px",
+            "text-align": "center",
+            "width": "82px",
+            "height": "28px",
+        },
+    }
+    bugs = [
+        (".ws-top", "justify-content", "flex-start", "space-between"),
+        (".ws-top", "flex-direction", "row-reverse", "row"),
+        (".ws-env", "text-align", "left", "center"),
+        (".ws-tabs", "flex-direction", "row-reverse", "row"),
+        (".ws-tabs", "gap", "0px", "8px"),
+        (".ws-tab-on", "font-weight", "normal", "bold"),
+        (".ws-banner", "justify-content", "flex-start", "space-between"),
+        (".ws-banner", "border-width", "0px", "1px"),
+        (".ws-list", "gap", "0px", "10px"),
+        (".ws-row", "justify-content", "flex-start", "space-between"),
+        (".ws-row", "flex-direction", "row-reverse", "row"),
+        (".ws-pill", "border-radius", "0px", "10px"),
+        (".ws-danger", "justify-content", "flex-start", "space-between"),
+        (".ws-danger-btn", "text-align", "left", "center"),
+    ]
+    return Scene("settings", "Workspace API Keys", root, styles, bugs)
+
+
+BUILDERS = (
+    pricing_scene,
+    modal_scene,
+    dashboard_scene,
+    checkout_scene,
+    settings_scene,
+)
 
 
 def sample_scene(
-    rng, num_bugs: int = 4
+    rng, num_bugs: int = 6
 ) -> tuple[Scene, dict[str, dict[str, str]], list[tuple[str, str, str, str]]]:
     """Pick a scene, color theme, and `num_bugs` planted CSS bugs."""
     builder = BUILDERS[int(rng.integers(len(BUILDERS)))]

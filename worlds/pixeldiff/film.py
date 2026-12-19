@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from worlds.dockyard3d.film import encode
 from worlds.fonts import sans, typeface
 
-from . import MATCH_THRESHOLD, PixelDiff, pixel_metrics, solve
+from . import LIMIT, MATCH_THRESHOLD, PixelDiff, pixel_metrics, solve
 from .scenes import PANEL_SIZE
 
 SIZE = (960, 600)
@@ -112,8 +112,8 @@ def frame_for(
     )
     draw.text(
         (20, bar_y + 52),
-        patch_text,
-        font=mono(16),
+        patch_text if len(patch_text) <= 92 else patch_text[:91] + "…",
+        font=mono(13),
         fill="#6ee7b7" if match >= MATCH_THRESHOLD else "#f4f3ee",
         anchor="lm",
     )
@@ -126,14 +126,15 @@ def pictures(seed: int = 0, patches: list[str] | None = None, name: str = "Refer
     steps = patches if patches is not None else solve(env)
     total = len(steps)
 
+    initial_bugs = env._bugs_remaining()
     f0 = frame_for(
         env.target_img,
         env.current_img,
         info["title"],
         name,
-        "4 CSS layout bugs planted",
+        f"{initial_bugs} CSS layout & polish bugs planted ({LIMIT} tries max)",
         info["pixel_match"],
-        info["bugs_remaining"],
+        initial_bugs,
         0,
         total,
         show_diff=False,
@@ -144,9 +145,9 @@ def pictures(seed: int = 0, patches: list[str] | None = None, name: str = "Refer
         env.current_img,
         info["title"],
         name,
-        "4 CSS layout bugs planted",
+        f"{initial_bugs} CSS layout & polish bugs planted ({LIMIT} tries max)",
         info["pixel_match"],
-        info["bugs_remaining"],
+        initial_bugs,
         0,
         total,
         show_diff=True,
@@ -160,9 +161,9 @@ def pictures(seed: int = 0, patches: list[str] | None = None, name: str = "Refer
             env.current_img,
             info["title"],
             name,
-            patch.replace("\n", " "),
+            patch.replace("\n", "  "),
             info["pixel_match"],
-            info["bugs_remaining"],
+            env._bugs_remaining(),
             idx,
             total,
             show_diff=not info["success"],
@@ -179,7 +180,7 @@ def pictures(seed: int = 0, patches: list[str] | None = None, name: str = "Refer
         name,
         "Pixel match!" if match >= MATCH_THRESHOLD else info["reason"],
         match,
-        info["bugs_remaining"],
+        env._bugs_remaining(),
         info["steps"],
         total,
         show_diff=False,

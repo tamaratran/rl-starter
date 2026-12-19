@@ -193,7 +193,7 @@ def _measure(
 
     gap = max(0, _px(st.get("gap"), 0))
     direction = st.get("flex-direction", "column")
-    if st.get("display") == "flex" and direction == "row":
+    if st.get("display") == "flex" and direction in ("row", "row-reverse"):
         child_sizes = [_measure(c, styles, inner_w) for c in flow]
         total_w = sum(cw for cw, _ in child_sizes) + gap * max(0, len(flow) - 1)
         max_h = max(ch for _, ch in child_sizes)
@@ -260,11 +260,13 @@ def _layout(
 
     display = st.get("display", "block")
     direction = st.get("flex-direction", "column")
+    if display == "flex" and direction in ("row-reverse", "column-reverse"):
+        ordered = list(reversed(ordered))
     justify = st.get("justify-content", "flex-start")
     align = st.get("align-items", "stretch")
     gap = max(0, _px(st.get("gap"), 0))
 
-    if display == "flex" and direction == "row" and ordered:
+    if display == "flex" and direction in ("row", "row-reverse") and ordered:
         measured = []
         for child in ordered:
             cst = _style_for(child, styles)
