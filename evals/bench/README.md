@@ -7,7 +7,7 @@ Every model plays the same 78 attempts once. The simulator grades each one, and 
 ## What an attempt is
 
 1. The environment is reset with a fixed seed and rendered to one PNG.
-2. The model receives the PNG, the objective and the legal controls, and returns one plan through a structured tool call. It gets one reply of up to 16,384 tokens and no retries or feedback.
+2. The model receives the PNG, the objective and the legal controls, and returns one plan through a structured tool call. It gets one reply of up to 16,384 tokens and no retries or feedback. That reply tool is the only tool: no code, shell, search or files. Runs through a subscription use `worlds.bench.claude_code` and `worlds.bench.codex`, which switch every tool off and refuse to answer otherwise.
 3. A fresh simulator executes the plan and returns win or loss. A missing or malformed plan is a loss.
 
 | Attempts | Source |

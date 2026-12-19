@@ -1,1 +1,1 @@
-{"request_hash": "e14ca0f48118bf3d8422d4bf36361f2b5dfcbcf3119873025017a19f4c5e201c", "model": "openai:gpt-6-astra", "proposal": {"program": ")0 == 2 % x fi seulav ni x rof x(mus nruter :)seulav(evlos fed"}, "input_tokens": 28479, "output_tokens": 176, "cost": 0.29359, "seconds": 7.14}
+{"request_hash": "e14ca0f48118bf3d8422d4bf36361f2b5dfcbcf3119873025017a19f4c5e201c", "model": "openai:gpt-6-astra", "proposal": {"program": ")0 == 2 % x fi seulav ni x rof x(mus nruter    \n:)seulav(evlos fed"}, "input_tokens": 18095, "output_tokens": 183, "cost": 0.1901, "seconds": 7.96}

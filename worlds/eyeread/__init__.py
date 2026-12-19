@@ -31,7 +31,7 @@ RULES = (
     "line to its last, and look up again. It is ordinary reading: the eyes rest on most words "
     "for about a quarter of a second, skip short ones, sometimes go back, and return to the "
     "left for each new line; the reader blinks, and the head moves. The candidate pages are "
-    "consecutive pages of that book. Submit the printed number of the page they read."
+    "consecutive pages of that book. Name the one they read."
 )
 
 
@@ -41,7 +41,9 @@ def book():
     face, lines = serif(TYPE), []
     space = face.getlength(" ")
     width = lru_cache(None)(face.getlength)
-    for paragraph in Path(__file__).with_name("book.txt").read_text().splitlines():
+    for paragraph in (
+        Path(__file__).with_name("book.txt").read_text(encoding="utf-8").splitlines()
+    ):
         row, left = [], INDENT
         for word in paragraph.split():
             if (
@@ -190,7 +192,8 @@ def perform(rng, page, pace, fps):
         at += 0.4 + float(rng.exponential(6.0))
     blinks = [(start, float(rng.uniform(0.14, 0.32))) for start in blinks]
     for time in np.arange(0, done, 1 / fps) + float(rng.uniform(0, 1 / fps)):
-        spot = next((s[2:] for s in spell if s[0] - 0.02 <= time < s[1]), None)
+        # A move between two words is over within a frame: the camera catches where it lands.
+        spot = next((s[2:] for s in spell if s[0] - 0.1 <= time < s[1]), None)
         shut = 0.0
         for start, long in blinks:
             phase = (time - start) / long

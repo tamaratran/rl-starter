@@ -1,1 +1,1 @@
-{"request_hash": "82b4d4daaa15723ca4e6dcb44de68212cc395b10624df549ab21eebda04ebb61", "model": "openai:gpt-6-astra", "proposal": {"program": "])swor*(piz ni loc rof )loc(tsil[ nruter    \n:)swor(evlos fed"}, "input_tokens": 28530, "output_tokens": 210, "cost": 0.2958, "seconds": 7.62}
+{"request_hash": "82b4d4daaa15723ca4e6dcb44de68212cc395b10624df549ab21eebda04ebb61", "model": "openai:gpt-6-astra", "proposal": {"program": "])swor*(piz ni loc rof )loc(tsil[ nruter :)swor(evlos fed"}, "input_tokens": 18144, "output_tokens": 170, "cost": 0.18994, "seconds": 7.57}
