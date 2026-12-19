@@ -68,7 +68,7 @@ def test_model_calls_are_graded_by_the_simulator(monkeypatch, tmp_path):
     env.reset(seed=1)
     key = [int(n) + 1 for n in np.flatnonzero(env.fake)]
     other = next(n for n in range(1, 5) if n not in key)
-    replies = iter([key, [*key, other], [9], [key[0], key[0]], "2", []])
+    replies = iter([key, [*key, other], [9], [key[0], key[0]], [[1]], []])
     seen = []
 
     def ask(model, prompt, images, schema, cache):

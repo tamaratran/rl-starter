@@ -644,8 +644,8 @@ def bags(model, cache, row, seed):
     fakes = reply["proposal"].get("fakes")
     if (
         not isinstance(fakes, list)
-        or len(set(fakes)) != len(fakes)
         or not all(type(n) is int and 1 <= n <= count for n in fakes)
+        or len(set(fakes)) != len(fakes)
     ):
         return 0.0, "named no bags", reply, {}
     called = [int(n + 1 in fakes) for n in range(count)]
