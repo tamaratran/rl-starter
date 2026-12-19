@@ -101,6 +101,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
+| [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
 | [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
 | [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years without erasing the reasons they were sent, while one sender lies. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |

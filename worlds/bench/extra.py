@@ -30,6 +30,7 @@ from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
+from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.retro import VARIANTS as RETRO_VARIANTS
@@ -706,6 +707,24 @@ def cups(model, cache, trick, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def lipread(model, cache, variant, seed):
+    env = gym.make("Whim/LipRead-v0", **LIP_VARIANTS[variant]).unwrapped
+    video, info = env.reset(seed=seed)
+    listed = "\n".join(f"{n}. {each}" for n, each in enumerate(info["sentences"], 1))
+    prompt = (
+        f"{info['statement']}\n\n{listed}\n\nThe first picture is the chart of mouth shapes. "
+        f"The other {info['frames']} pictures are the clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the sentence's number in `sentence`."
+    )
+    pictures = [Image.fromarray(each) for each in [info["chart"], *video]]
+    reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
+    number = reply["proposal"].get("sentence")
+    if type(number) is not int or not 1 <= number <= len(info["sentences"]):
+        return 0.0, "named no sentence", reply, {}
+    *_, verdict = env.step(number - 1)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
+
+
 def eyeread(model, cache, variant, seed):
     env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -903,6 +922,9 @@ def jobs(take):
     for variant in EYE_VARIANTS:
         for seed in range(6):
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
+    for variant in LIP_VARIANTS:
+        for seed in range(6):
+            yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
         ("inbox", inbox, INBOX_VARIANTS),
