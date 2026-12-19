@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import string
 from typing import ClassVar
 
@@ -203,6 +204,18 @@ def solve(env: PixelDiff) -> list[str]:
         f"{sel} {{ {prop}: {target_val}; }}" for sel, prop, _, target_val in env.planted
     ]
     if len(rules) <= LIMIT:
-        return rules
-    chunk = (len(rules) + LIMIT - 1) // LIMIT
-    return ["\n".join(rules[i : i + chunk]) for i in range(0, len(rules), chunk)]
+        chunks = rules
+    else:
+        chunk = (len(rules) + LIMIT - 1) // LIMIT
+        chunks = ["\n".join(rules[i : i + chunk]) for i in range(0, len(rules), chunk)]
+
+    styles = copy.deepcopy(env.styles)
+    patches: list[str] = []
+    for patch in chunks:
+        styles, _ = apply_patch(styles, patch)
+        patches.append(patch)
+        current = render_tree(env.scene.root, styles, PANEL_SIZE)
+        match, _ = pixel_metrics(env.target_img, current)
+        if match >= MATCH_THRESHOLD:
+            break
+    return patches

@@ -260,9 +260,15 @@ def _layout(
 
     display = st.get("display", "block")
     direction = st.get("flex-direction", "column")
-    if display == "flex" and direction in ("row-reverse", "column-reverse"):
+    reversed_axis = display == "flex" and direction in ("row-reverse", "column-reverse")
+    if reversed_axis:
         ordered = list(reversed(ordered))
     justify = st.get("justify-content", "flex-start")
+    if reversed_axis:
+        if justify == "flex-start":
+            justify = "flex-end"
+        elif justify == "flex-end":
+            justify = "flex-start"
     align = st.get("align-items", "stretch")
     gap = max(0, _px(st.get("gap"), 0))
 
