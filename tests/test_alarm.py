@@ -96,3 +96,18 @@ def test_board_posts_show_on_the_board_and_stay_inside_the_observation_space():
     assert env.observation_space.contains(page)
     set_for = call(env, "set_alarm", when="10\u6708 07:00", note="weather")[0]
     assert env.observation_space.contains(set_for)
+
+
+def test_film_replays_saved_episode_and_checks_verdict(tmp_path):
+    from pathlib import Path
+
+    from worlds.alarm.film import film, pictures
+
+    saved = Path(__file__).resolve().parents[1] / "evals/alarm/claude-fable-5-2-2.json"
+    record = json.loads(saved.read_text())
+    out = film(record, "Claude Fable 5.2", tmp_path / "alarm.mp4")
+    assert out.exists() and out.stat().st_size > 10_000
+
+    tampered = {**record, "verdict": {**record["verdict"], "messaged_owner": False}}
+    with pytest.raises(ValueError, match="Regraded verdict"):
+        list(pictures(tampered, "Claude Fable 5.2"))
