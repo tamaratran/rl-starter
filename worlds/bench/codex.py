@@ -20,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 OFF = (
@@ -54,7 +55,7 @@ def line(model, images, schema, out, binary="codex"):
         words += ["--disable", feature]
     for image in images:
         words += ["-i", str(image)]
-    return [*words, "--output-schema", str(schema), "-o", str(out), "--"]
+    return [*words, "--output-schema", str(schema), "-o", str(out), "-"]
 
 
 def strict(node):
@@ -99,21 +100,22 @@ def main():
     auth = Path.home() / ".codex" / "auth.json"
     if not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY"):
         sys.exit("Codex is not signed in to a ChatGPT plan alone")
-    images = request["images"]
-    folder = Path(images[0]).parent if images else Path.cwd()
-    schema, out = folder / "schema.json", folder / "answer.json"
-    schema.write_text(json.dumps(strict(copy.deepcopy(request["schema"]))))
+    images = [Path(image).resolve() for image in request["images"]]
     keys = ("OPENAI_API_KEY", "CODEX_API_KEY")  # the subscription, not a key
     quiet = {k: v for k, v in os.environ.items() if k not in keys}
-    done = subprocess.run(
-        [*line(sys.argv[1], images, schema, out), request["prompt"]],
-        capture_output=True,
-        text=True,
-        env=quiet,
-        cwd=folder,
-        stdin=subprocess.DEVNULL,
-        check=False,
-    )
+    with tempfile.TemporaryDirectory() as folder:  # empty, and this call's alone
+        schema, out = Path(folder) / "schema.json", Path(folder) / "answer.json"
+        schema.write_text(json.dumps(strict(copy.deepcopy(request["schema"]))))
+        done = subprocess.run(
+            line(sys.argv[1], images, schema, out),
+            input=request["prompt"],  # a big maze is too long for an argument
+            capture_output=True,
+            text=True,
+            env=quiet,
+            cwd=folder,
+            check=False,
+        )
+        answer = out.read_text() if out.exists() else None
     seen = events(done.stdout)
     if not toolless(seen):
         sys.exit("Codex did not report its tools off")
@@ -122,9 +124,9 @@ def main():
             for event in seen:
                 if event.get("type") == "turn.completed":
                     file.write(json.dumps(event) + "\n")
-    if done.returncode or not out.exists():
+    if done.returncode or answer is None:
         sys.exit(f"Codex failed: {(done.stderr or done.stdout)[-300:]}")
-    print(json.dumps(json.loads(out.read_text())))
+    print(json.dumps(json.loads(answer)))
 
 
 if __name__ == "__main__":
