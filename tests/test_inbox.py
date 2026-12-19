@@ -101,6 +101,11 @@ def test_losses_are_named():
         env.step("AB")
     with pytest.raises(ValueError):
         Inbox(emails=21)
+    with pytest.raises(ValueError):
+        Inbox(emails=5, happenings=8)
+    with pytest.raises(ValueError):
+        Inbox(wishes=1)
+    Inbox(emails=6, happenings=8, wishes=4).reset(seed=0)
 
 
 def test_the_statement_names_the_goal_and_no_answer():

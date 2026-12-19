@@ -294,8 +294,10 @@ class Inbox(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 1}
 
     def __init__(self, render_mode=None, emails=10, happenings=15, wishes=5):
-        if not 3 <= emails <= 20:
-            raise ValueError("An inbox has 3 to 20 emails")
+        if not 6 <= emails <= 20:
+            raise ValueError("An inbox has 6 to 20 emails")
+        if wishes < 2:
+            raise ValueError("An inbox has at least its two fixed wishes")
         if not emails + 2 <= happenings <= len(HAPPENINGS):
             raise ValueError(
                 f"Happenings run from two more than the emails to {len(HAPPENINGS)}"
