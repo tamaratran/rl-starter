@@ -290,3 +290,13 @@ def test_builtin_cli_harnesses_invoke_their_modules(monkeypatch, tmp_path):
 def test_provider_status_lists_every_provider():
     names = {item["provider"] for item in models.provider_status()}
     assert names == set(models.PROVIDERS)
+
+
+def test_chat_with_custom_url_does_not_leak_openai_api_key(net, monkeypatch, tmp_path):
+    sent, queue = net
+    monkeypatch.delenv("BENCH_CHAT_KEY", raising=False)
+    monkeypatch.setenv("BENCH_CHAT_URL", "http://custom.local/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-secret")
+    queue.append(Reply(BODIES["chat:local-test"]))
+    models.ask("chat:local-test", "Go.", IMAGE, SCHEMA, tmp_path)
+    assert sent[0]["headers"]["Authorization"] == "Bearer none"
