@@ -31,6 +31,8 @@ from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipread import VARIANTS as LIP_VARIANTS
+from worlds.phish import LIMIT as PHISH_LIMIT
+from worlds.pixeldiff import LIMIT as PIXELDIFF_LIMIT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.retro import VARIANTS as RETRO_VARIANTS
@@ -802,6 +804,97 @@ def inbox(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"replies": sent}
 
 
+def pixeldiff(model, cache, seed):
+    """Fix 6 planted CSS bugs to match the target UI mockup in at most 3 CSS patches."""
+    env = gym.make("Whim/PixelDiff-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done = {}, False
+    while not done and len(sent) < PIXELDIFF_LIMIT:
+        prompt = (
+            f'Left is the Target Mockup and right is the Current Render for "{info["title"]}". '
+            f"Current pixel match: {info['pixel_match'] * 100:.1f}% "
+            f"(try {len(sent) + 1} of {PIXELDIFF_LIMIT}).\n\n"
+            f"HTML:\n{info['html']}\n\n"
+            f"Current CSS:\n{info['stylesheet']}\n\n"
+            f"Your patches so far: {json.dumps(sent)}.\n"
+            "Return a CSS patch (one or more selector blocks) that fixes every remaining visual "
+            "difference so the Current Render matches the Target Mockup pixel-for-pixel. "
+            "Call submit_plan with the CSS string in `patch`."
+        )
+        reply = ask(
+            model, prompt, Image.fromarray(frame), field("patch", "string"), cache
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        patch = reply["proposal"].get("patch")
+        if not isinstance(patch, str) or not patch.strip():
+            info = info | {"reason": "sent no patch"}
+            break
+        patch = patch[: env.action_space.max_length]
+        sent.append(patch)
+        frame, _, ended, late, info = env.step(patch)
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return (
+        float(info["success"]),
+        info["reason"],
+        reply,
+        {
+            "scene": info["scene"],
+            "pixel_match": info["pixel_match"],
+            "actions": sent,
+        },
+    )
+
+
+def phish(model, cache, seed):
+    """Triage 12 corporate emails with 6 header/hover-URL inspections."""
+    env = gym.make("Whim/Phish-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done = {}, False
+    while not done and len(sent) < PHISH_LIMIT:
+        prompt = (
+            f"{info['statement']}\n\n"
+            f"Company: {info['company']} (@{info['domain']}), Analyst: {info['analyst']}.\n"
+            f"Step {len(sent) + 1} of {PHISH_LIMIT} | "
+            f"Inspections left: {info['inspections_left']}/{env.inspect_budget} | "
+            f"Triaged: {info['triaged']}/{info['total']}.\n\n"
+            f"Inbox (uninspected emails hide SMTP headers and hover URLs):\n"
+            f"{json.dumps(info['emails'], indent=2)}\n\n"
+            f"Your commands so far: {json.dumps(sent)}.\n"
+            "Valid commands: `open <id>`, `inspect <id>`, `approve <id>`, `quarantine <id>`, "
+            "`submit`, or `triage <12-char A/Q string>` (one shot to triage and submit all 12).\n"
+            "Call submit_plan with the next command in `command`."
+        )
+        reply = ask(
+            model, prompt, Image.fromarray(frame), field("command", "string"), cache
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        cmd = reply["proposal"].get("command")
+        if not isinstance(cmd, str) or not cmd.strip():
+            info = info | {"reason": "sent no command"}
+            break
+        cmd = cmd.strip()[: env.action_space.max_length]
+        sent.append(cmd)
+        frame, _, ended, late, info = env.step(cmd)
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return (
+        float(info["success"]),
+        info["reason"],
+        reply,
+        {
+            "company": info["company"],
+            "precision": info.get("precision"),
+            "recall": info.get("recall"),
+            "actions": sent,
+        },
+    )
+
+
 def pages(audio, rate, presses=()):
     """Spectrograms of consecutive stretches, with each known key written above its click."""
     size, sheets = int(PAGE * rate), []
@@ -967,6 +1060,10 @@ def jobs(take):
         for variant in variants:
             for seed in range(6):
                 yield name, variant, seed, partial(play, variant=variant, seed=seed)
+    for seed in range(6):
+        yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
+    for seed in range(6):
+        yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker

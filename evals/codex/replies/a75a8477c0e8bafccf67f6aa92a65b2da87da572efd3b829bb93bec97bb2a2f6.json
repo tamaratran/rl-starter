@@ -1,0 +1,1 @@
+{"request_hash": "a75a8477c0e8bafccf67f6aa92a65b2da87da572efd3b829bb93bec97bb2a2f6", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"command": "inspect 5"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.69}
