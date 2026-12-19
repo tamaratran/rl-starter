@@ -15,7 +15,7 @@ from worlds.dockyard3d.film import encode
 from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
 
-from . import LETTERS, VARIANTS, Inbox, goal
+from . import LETTERS, VARIANTS, Inbox
 from .page import HEIGHT, WIDTH, pages
 
 FPS = 1
@@ -54,7 +54,7 @@ def pictures(row, name):
 
     before = pages(puzzle)
     for page in before:
-        yield from [shot(page, f"Wanted: {goal(puzzle)}"[:95])] * 2
+        yield from [shot(page, "The inbox as it arrived")] * 2
     end = verdict["reason"].capitalize()
     color = "#a7dbb5" if verdict["success"] else AMBER
     for page in pages(puzzle, choices, sent):

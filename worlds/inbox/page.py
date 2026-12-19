@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from ..fonts import sans
-from . import LETTERS, claim, goal
+from . import LETTERS, claim
 
 WIDTH, HEIGHT = 1180, 1000
 SIDE, TOP, PAD = 170, 64, 18
@@ -72,9 +72,19 @@ def frame(puzzle, page, count):
         d.text(
             (22, TOP + 34 + 34 * k), name, font=sans(15, bold), fill=INK, anchor="lm"
         )
-    d.text((22, HEIGHT - 150), "To do", font=sans(13, True), fill=FAINT, anchor="lm")
-    for k, part in enumerate(textwrap.wrap(goal(puzzle), 18)):
-        d.text((22, HEIGHT - 126 + 18 * k), part, font=sans(12), fill=INK, anchor="lm")
+    y = TOP + 34 + 34 * 4 + 40
+    d.text((22, y), "To do", font=sans(13, True), fill=FAINT, anchor="lm")
+    for index, wanted in puzzle["goals"]:
+        wish = puzzle["happenings"][index]["name"][0 if wanted else 1]
+        for k, part in enumerate(textwrap.wrap(wish, 19)):
+            y += 17 if k else 26
+            d.text(
+                (22, y),
+                ("· " if not k else "  ") + part,
+                font=sans(12),
+                fill=INK,
+                anchor="lm",
+            )
     return image, d
 
 
