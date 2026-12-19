@@ -137,11 +137,13 @@ def _chat_completion(url, key, name, prompt, pictures, schema, budget):
 def chat(name, prompt, pictures, schema, budget):
     if os.environ.get("BENCH_CHAT_URL"):
         base = os.environ["BENCH_CHAT_URL"]
-        key = os.environ.get("BENCH_CHAT_KEY", "none")
+        key = os.environ.get("BENCH_CHAT_KEY") or "none"
     else:
         base = os.environ["OPENAI_BASE_URL"]
-        key = os.environ.get("BENCH_CHAT_KEY") or os.environ.get(
-            "OPENAI_API_KEY", "none"
+        key = (
+            os.environ.get("BENCH_CHAT_KEY")
+            or os.environ.get("OPENAI_API_KEY")
+            or "none"
         )
     url = base.rstrip("/") + "/chat/completions"
     return _chat_completion(url, key, name, prompt, pictures, schema, budget)
