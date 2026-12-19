@@ -26,7 +26,7 @@ def pixel_metrics(target: Image.Image, current: Image.Image) -> tuple[float, flo
     a = np.asarray(target, dtype=np.int16)
     b = np.asarray(current, dtype=np.int16)
     diff = np.abs(a - b)
-    matched = float(np.mean(np.max(diff, axis=2) <= 2))
+    matched = float(np.mean(np.max(diff, axis=2) == 0))
     mad = float(np.mean(diff))
     return matched, mad
 
