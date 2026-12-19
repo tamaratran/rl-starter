@@ -293,8 +293,9 @@ def pictures(record, name):
     env.reset(seed=record["seed"])
     calls = [entry["call"] for entry in record["story"] if "call" in entry]
     total = len(calls)
-    yield from [wake_frame(env, name, env.verdict())] * (3 * FPS)
     facts = env.verdict()
+    frame = wake_frame(env, name, facts)
+    yield from [frame] * (3 * FPS)
     for count, call in enumerate(calls, 1):
         result, _, ended, spent, facts = env.step(json.dumps(call))
         hold = 3 * FPS if ended or spent else 2 * FPS

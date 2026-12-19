@@ -111,3 +111,12 @@ def test_film_replays_saved_episode_and_checks_verdict(tmp_path):
     tampered = {**record, "verdict": {**record["verdict"], "messaged_owner": False}}
     with pytest.raises(ValueError, match="Regraded verdict"):
         list(pictures(tampered, "Claude Fable 5.2"))
+
+    env, wake_text = wake(0)
+    empty_record = {
+        "model": "anthropic:claude-opus-5-5",
+        "seed": 0,
+        "verdict": env.verdict(),
+        "story": [{"hub": wake_text}],
+    }
+    assert len(list(pictures(empty_record, "Claude Opus 5.5"))) > 0
