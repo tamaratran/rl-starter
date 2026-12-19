@@ -1,0 +1,1 @@
+{"request_hash": "72d9c0f2e5e1536e385478e8b5a7e1736aa507319d2b9f20afe162b7e71bf831", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"turns": "blue2' sky2'"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 59.56}

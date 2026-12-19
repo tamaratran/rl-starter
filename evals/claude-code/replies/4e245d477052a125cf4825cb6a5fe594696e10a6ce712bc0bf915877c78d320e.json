@@ -1,0 +1,1 @@
+{"request_hash": "4e245d477052a125cf4825cb6a5fe594696e10a6ce712bc0bf915877c78d320e", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"turns": "R' F' U'"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.63}

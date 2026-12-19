@@ -1,4 +1,4 @@
-# Cups and Spacewalk 3D through Claude Code
+# Cups, Spacewalk 3D and the turning puzzles through Claude Code
 
 These are the 24 Cups attempts per model (four variants, six seeds each) from
 `worlds/bench/extra.py`, run through Claude Code instead of the Anthropic API:
@@ -14,6 +14,10 @@ and the same for `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`.
 Spacewalk 3D (6 walks, up to 40 calls a walk, one helmet picture per call) was run the same way
 with `--env spacewalk3d`, for `claude-opus-5-5` and `claude-fable-5-2` only.
 
+Rubik (six tiers, up to 21x21x21), Mirror and Megaminx (three tiers each, three seeds a tier, up
+to six calls a puzzle) were run the same way with `--env rubik`, `--env mirror` and
+`--env megaminx`, for all four models.
+
 How these runs differ from the API runs in `evals/extra`:
 
 - They went through Claude Code 2.1.348, signed in to a Claude Max subscription. No API key was used.
@@ -21,7 +25,9 @@ How these runs differ from the API runs in `evals/extra`:
   was the structured reply that carries the answer.
 - Claude Code chose the reply limit and the thinking settings. The benchmark's `max_tokens` is not
   passed on.
-- The system prompt is one line from the adapter asking for the structured reply.
+- The system prompt is one line from the adapter asking for the structured reply. For the turning
+  puzzles it also says that the structured reply is the prompt's `submit_plan`, because the tool
+  Claude Code offers has a different name.
 - Token cost is not billed per call, so the cost row in `results.md` reads $0.00. Usage counts
   against the subscription's 5-hour and 7-day windows instead.
 
@@ -30,5 +36,5 @@ Because of these differences the scores are not directly comparable with the API
 
 The prompts, the pictures (for Cups, every frame as its own picture) and the grading are the same
 as in `evals/extra`. `results.md` is the table; the `.jsonl` files hold one row per attempt and
-`replies/` holds the saved replies. Each saved Cups pick and each saved walk's moves were replayed
-in the simulator and gave the saved score.
+`replies/` holds the saved replies. Each saved Cups pick, each saved walk's moves and each saved
+puzzle's turns were replayed in the simulator and gave the saved score.

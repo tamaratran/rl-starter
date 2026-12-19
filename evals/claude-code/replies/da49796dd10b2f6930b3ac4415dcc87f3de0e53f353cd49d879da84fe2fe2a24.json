@@ -1,0 +1,1 @@
+{"request_hash": "da49796dd10b2f6930b3ac4415dcc87f3de0e53f353cd49d879da84fe2fe2a24", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"turns": "white yellow blue2' green2 orange' brown'"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 295.72}
