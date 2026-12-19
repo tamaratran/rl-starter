@@ -17,7 +17,7 @@ def create_server(seed):
     frame, info = env.reset(seed=seed)
     server = FastMCP(
         "concert",
-        instructions="Meet your gold-marked friend before time expires. You are teal. Walk past purple concertgoers and hurry through gaps.",
+        instructions="A camera above a concert floor. You wear the teal hoodie. The message at the top says what your friend is wearing; reach her before the set starts. Walk past people and hurry through gaps.",
     )
     lock = threading.Lock()
 

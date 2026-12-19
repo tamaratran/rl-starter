@@ -1,6 +1,6 @@
 # Concert
 
-Find your gold-marked friend from the teal entrance position. Hurry across a clear tile in one second, walk in two, or let a guest make room in three. Hurrying into a guest knocks them down and ends the episode when they punch back. Reaching the friend on the final second counts. Each seeded floor has at least one clear route.
+A camera above a concert floor shows a lit crowd of people, not markers. You wear the teal hoodie at the back; a message on your phone says what your friend is wearing, and a few strangers share her cap or her jacket. Hurry across an empty spot in one second, walk in two, or let someone make room in three. Hurrying into a person knocks them down and ends the episode. People shuffle between spots while you move. Reaching the friend on the final second counts.
 
 [Open the standalone player](https://concert-crowd--07kpn5j6.preview.devinapps.com/)
 

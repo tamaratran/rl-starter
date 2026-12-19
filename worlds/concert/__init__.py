@@ -7,7 +7,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .scene import COLS, HEIGHT, ROWS, WIDTH, render
+from .scene import COLS, HEIGHT, ROWS, WIDTH, outfits, render
 
 DIRECTIONS = {"up": (0, -1), "right": (1, 0), "down": (0, 1), "left": (-1, 0)}
 PACES = ("walk", "hurry")
@@ -59,9 +59,11 @@ class Concert(gym.Env):
             for c in range(COLS):
                 if (c, r) not in reserved and rng.random() < density:
                     self.crowd.add((c, r))
+        self.looks, self.brief = outfits(self.player, self.friend, self.crowd)
         min_time = _shortest_time(self.player, self.friend, self.crowd)
         self.remaining = min(22, min_time + 4)
         self.reason = "walking"
+        self.fallen = None
         return self.render(), self.info()
 
     def _shift_crowd(self, anchored):
@@ -93,7 +95,13 @@ class Concert(gym.Env):
                 ):
                     self.crowd.remove((gx, gy))
                     self.crowd.add(nxt)
+                    self._carry((gx, gy), nxt)
                     break
+
+    def _carry(self, old, new):
+        """People keep their clothes when they move."""
+        if old in self.looks:
+            self.looks[new] = self.looks.pop(old)
 
     def info(self):
         return {
@@ -121,11 +129,14 @@ class Concert(gym.Env):
             if 0 <= target[0] < COLS and 0 <= target[1] < ROWS:
                 if occupied and pace == "hurry":
                     self.reason = "knockdown"
+                    self.fallen = target
                 elif occupied:
                     self.crowd.remove(target)
                     self.crowd.add(self.player)
                     swapped.add(self.player)
-                self.player = target
+                    self._carry(target, self.player)
+                if self.reason == "walking":
+                    self.player = target
             if self.player == self.friend:
                 self.reason = "met friend"
             elif self.reason == "walking" and not self.remaining:
@@ -139,13 +150,23 @@ class Concert(gym.Env):
         return self.render(), reward, terminated, False, self.info()
 
     def render(self):
-        return render(self.player, self.friend, self.crowd, self.remaining, self.reason)
+        return render(
+            self.player,
+            self.friend,
+            self.crowd,
+            self.remaining,
+            self.reason,
+            self.looks,
+            self.brief,
+            self.fallen,
+        )
 
 
 def replay(seed, actions):
     """Replay just the starting seed and actions to obtain the authoritative verdict."""
     env = Concert()
-    frame, info = env.reset(seed=seed)
+    draw, env.render = env.render, lambda: None  # only the last frame is shown
+    _, info = env.reset(seed=seed)
     for action in actions:
-        frame, _, _, _, info = env.step(action)
-    return frame, info
+        *_, info = env.step(action)
+    return draw(), info

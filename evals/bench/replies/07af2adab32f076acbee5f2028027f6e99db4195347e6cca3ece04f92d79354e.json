@@ -1,1 +1,0 @@
-{"request_hash": "07af2adab32f076acbee5f2028027f6e99db4195347e6cca3ece04f92d79354e", "model": "anthropic:claude-haiku-5-5", "proposal": {"moves": ["hurry left", "hurry left", "hurry left", "hurry left", "hurry up", "hurry up", "hurry up", "hurry up", "hurry up", "hurry up"]}, "input_tokens": 928, "output_tokens": 1678, "cost": 0.0009318, "seconds": 6.67}

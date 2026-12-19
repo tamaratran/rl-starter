@@ -5,9 +5,9 @@
   "score": 0.7333333333333333,
   "wins": 63.0,
   "attempts": 78,
-  "cost": 0.2655693333333333,
-  "total_cost": 20.714408,
-  "output_tokens": 641.025641025641,
+  "cost": 0.2717505641025641,
+  "total_cost": 21.196544,
+  "output_tokens": 655.0384615384615,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 1.0,
@@ -132,9 +132,9 @@
   "score": 0.7,
   "wins": 62.0,
   "attempts": 78,
-  "cost": 0.05094117948717948,
-  "total_cost": 3.9734119999999997,
-  "output_tokens": 2138.8846153846152,
+  "cost": 0.0521665641025641,
+  "total_cost": 4.068992,
+  "output_tokens": 2173.128205128205,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -254,14 +254,141 @@
   "dominated_by": null
  },
  {
+  "model": "openai:gpt-6-astra",
+  "name": "GPT-6 Astra",
+  "score": 0.638888888888889,
+  "wins": 59.0,
+  "attempts": 78,
+  "cost": 0.18528692307692307,
+  "total_cost": 14.45238,
+  "output_tokens": 615.6666666666666,
+  "failed_calls": 0,
+  "environments": {
+   "spacewalk": 1.0,
+   "hotel": 1.0,
+   "dockyard": 0.5555555555555556,
+   "grocery": 0.8333333333333334,
+   "cameraman": 0.0,
+   "concert": 0.3333333333333333,
+   "shop": 1.0,
+   "marble": 0.0,
+   "pyraminx": 0.6666666666666666,
+   "backwards": 1.0
+  },
+  "variants": {
+   "spacewalk": {
+    "default": [
+     3.0,
+     3
+    ]
+   },
+   "hotel": {
+    "standard": [
+     3.0,
+     3
+    ],
+    "pantry-included": [
+     3.0,
+     3
+    ]
+   },
+   "dockyard": {
+    "straight": [
+     3.0,
+     3
+    ],
+    "angle": [
+     2.0,
+     3
+    ],
+    "pullup": [
+     0.0,
+     3
+    ]
+   },
+   "grocery": {
+    "cash-cart": [
+     3.0,
+     3
+    ],
+    "card-basket": [
+     2.0,
+     3
+    ]
+   },
+   "cameraman": {
+    "studio": [
+     0.0,
+     3
+    ],
+    "reverse-marks": [
+     0.0,
+     3
+    ]
+   },
+   "concert": {
+    "default": [
+     1.0,
+     3
+    ]
+   },
+   "shop": {
+    "0": [
+     3.0,
+     3
+    ],
+    "1": [
+     3.0,
+     3
+    ],
+    "2": [
+     3.0,
+     3
+    ]
+   },
+   "marble": {
+    "default": [
+     0.0,
+     3
+    ]
+   },
+   "pyraminx": {
+    "3": [
+     3.0,
+     3
+    ],
+    "5": [
+     0.0,
+     3
+    ],
+    "7": [
+     3.0,
+     3
+    ]
+   },
+   "backwards": {
+    "reversed": [
+     12.0,
+     12
+    ],
+    "forward": [
+     12.0,
+     12
+    ]
+   }
+  },
+  "frontier": false,
+  "dominated_by": "Claude Opus 5.5"
+ },
+ {
   "model": "anthropic:claude-fable-5-2",
   "name": "Claude Fable 5.2",
   "score": 0.611111111111111,
   "wins": 58.0,
   "attempts": 78,
-  "cost": 0.14648276923076922,
-  "total_cost": 11.425656,
-  "output_tokens": 3191.2179487179487,
+  "cost": 0.14846584615384614,
+  "total_cost": 11.580335999999999,
+  "output_tokens": 3203.3076923076924,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -381,148 +508,21 @@
   "dominated_by": "Claude Opus 5.5"
  },
  {
-  "model": "openai:gpt-6-astra",
-  "name": "GPT-6 Astra",
-  "score": 0.6055555555555555,
-  "wins": 58.0,
-  "attempts": 78,
-  "cost": 0.18475564102564102,
-  "total_cost": 14.41094,
-  "output_tokens": 606.8717948717949,
-  "failed_calls": 0,
-  "environments": {
-   "spacewalk": 1.0,
-   "hotel": 1.0,
-   "dockyard": 0.5555555555555556,
-   "grocery": 0.8333333333333334,
-   "cameraman": 0.0,
-   "concert": 0.0,
-   "shop": 1.0,
-   "marble": 0.0,
-   "pyraminx": 0.6666666666666666,
-   "backwards": 1.0
-  },
-  "variants": {
-   "spacewalk": {
-    "default": [
-     3.0,
-     3
-    ]
-   },
-   "hotel": {
-    "standard": [
-     3.0,
-     3
-    ],
-    "pantry-included": [
-     3.0,
-     3
-    ]
-   },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     2.0,
-     3
-    ],
-    "pullup": [
-     0.0,
-     3
-    ]
-   },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     2.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     0.0,
-     3
-    ],
-    "reverse-marks": [
-     0.0,
-     3
-    ]
-   },
-   "concert": {
-    "default": [
-     0.0,
-     3
-    ]
-   },
-   "shop": {
-    "0": [
-     3.0,
-     3
-    ],
-    "1": [
-     3.0,
-     3
-    ],
-    "2": [
-     3.0,
-     3
-    ]
-   },
-   "marble": {
-    "default": [
-     0.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     3.0,
-     3
-    ],
-    "5": [
-     0.0,
-     3
-    ],
-    "7": [
-     3.0,
-     3
-    ]
-   },
-   "backwards": {
-    "reversed": [
-     12.0,
-     12
-    ],
-    "forward": [
-     12.0,
-     12
-    ]
-   }
-  },
-  "frontier": false,
-  "dominated_by": "Claude Opus 5.5"
- },
- {
   "model": "anthropic:claude-sonnet-5-5",
   "name": "Claude Sonnet 5.5",
-  "score": 0.5972222222222222,
-  "wins": 49.0,
+  "score": 0.5638888888888889,
+  "wins": 48.0,
   "attempts": 78,
-  "cost": 0.04020597435897436,
-  "total_cost": 3.136066,
-  "output_tokens": 3575.1794871794873,
+  "cost": 0.04050864102564102,
+  "total_cost": 3.159674,
+  "output_tokens": 3579.0,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
    "hotel": 1.0,
    "shop": 1.0,
    "grocery": 1.0,
-   "concert": 0.3333333333333333,
+   "concert": 0.0,
    "marble": 0.6666666666666666,
    "pyraminx": 0.2222222222222222,
    "dockyard": 0.3333333333333333,
@@ -572,7 +572,7 @@
    },
    "concert": {
     "default": [
-     1.0,
+     0.0,
      3
     ]
    },
@@ -640,9 +640,9 @@
   "score": 0.4708333333333333,
   "wins": 42.0,
   "attempts": 78,
-  "cost": 0.001909221794871795,
-  "total_cost": 0.1489193,
-  "output_tokens": 3213.2948717948716,
+  "cost": 0.002041428205128205,
+  "total_cost": 0.1592314,
+  "output_tokens": 3444.897435897436,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,

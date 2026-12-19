@@ -35,7 +35,7 @@ WORLDS = {
     "concert": (
         "Concert",
         "worlds/concert",
-        "Reach a friend in the crowd before time runs out.",
+        "Find a friend by her cap and jacket in an overhead view of a moving crowd.",
     ),
     "pyraminx": (
         "Pyraminx",
