@@ -156,7 +156,7 @@ class Box:
     y: int
     w: int
     h: int
-    z: int
+    z: tuple[int, ...]
     clip: tuple[int, int, int, int] | None
     order_index: int
 
@@ -227,7 +227,7 @@ def _layout(
     h: int,
     clip: tuple[int, int, int, int] | None,
     boxes: list[Box],
-    parent_z: int = 0,
+    parent_z: tuple[int, ...] = (),
 ) -> None:
     st = _style_for(node, styles)
     pos = st.get("position", "static")
@@ -235,7 +235,7 @@ def _layout(
         x += _px(st.get("left"), 0) - _px(st.get("right"), 0)
         y += _px(st.get("top"), 0) - _px(st.get("bottom"), 0)
 
-    z = _px(st["z-index"], parent_z) if "z-index" in st else parent_z
+    z = parent_z + (_px(st["z-index"], 0) if "z-index" in st else 0,)
     boxes.append(Box(node, st, x, y, w, h, z, clip, len(boxes)))
 
     child_clip = (
