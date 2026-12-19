@@ -196,3 +196,8 @@ class CodexHarness(unittest.TestCase):
         }
         self.assertTrue(codex.toolless([closed]))
         self.assertFalse(codex.toolless([{"type": "turn.started"}]))
+        form = codex.strict(
+            {"type": "object", "properties": {"a": {"uniqueItems": True}}}
+        )
+        self.assertEqual(form["required"], ["a"])
+        self.assertFalse(form["additionalProperties"])

@@ -40,3 +40,15 @@ Each model saw the two pictures, sent up to 60 turns, saw the new pictures, for 
 | 4x4x4, 40 turns | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
 
 The Claude zeros are mostly not wrong solves. On every 3x3x3, Fable, Opus and Sonnet wrote out their working until the 16,384 tokens ran out and never sent a turn. In a one-off check with 40,000 tokens on one 8-turn scramble, Opus sent a first batch after 39,052 tokens and Sonnet still sent none.
+
+## The giant cube
+
+`gym.make("Whim/Rubik-v0", size=21)` is a 21x21x21: 2,646 stickers and 189 turns. Any size from 3 to 33 works. The picture is 1440x800 from five layers up. A number picks the layer counted in from the face, so `7R'` turns only the seventh layer in from the right and `11U` is the middle layer. It is mixed by 12 turns unless `depth` says otherwise, up to 1,000.
+
+GPT-6.3 Astra through Codex on a ChatGPT plan, three scrambles a row, which is not directly comparable with the API table above ([how it was run](../../evals/codex/README.md)):
+
+| Cube | GPT-6.3 Astra via Codex |
+|---|---:|
+| 21x21x21, 2 turns | 3/3 |
+| 21x21x21, 6 turns | 3/3 |
+| 21x21x21, 600 turns | 0/3 |

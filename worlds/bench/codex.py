@@ -8,7 +8,11 @@ Codex is an agent: left alone it runs shell commands, so a model can measure the
 its own code or read this repository. Here every tool is switched off, and the harness refuses to
 answer unless Codex itself reports that it cannot run anything. It is still not the API harness:
 Codex picks the reply limit and thinking settings itself, and the benchmark records no tokens or
-cost for it.
+cost for it. A model may still ask for a tool; the call fails closed and shows in the events as a
+`tool_call` that returned nothing.
+
+Needs Codex 0.179 or later. Set CODEX_LOG to a file to keep each call's token usage, one JSON line
+each.
 """
 
 import copy
@@ -34,6 +38,7 @@ OFF = (
     "sleep_tool",
     "tool_suggest",
     "defer_goal_tools",
+    "memories",
 )
 CLOSED = (
     "code-mode host is disabled"  # Codex says this when nothing it is given can run
@@ -53,9 +58,12 @@ def line(model, images, schema, out, binary="codex"):
 
 
 def strict(node):
-    """The schema as Codex accepts it."""
+    """The schema as Codex accepts it: every object closed and every field required."""
     if isinstance(node, dict):
         node.pop("uniqueItems", None)
+        if node.get("type") == "object":
+            node["additionalProperties"] = False
+            node["required"] = list(node.get("properties", {}))
         for value in node.values():
             strict(value)
     elif isinstance(node, list):
@@ -88,11 +96,15 @@ def events(text):
 
 def main():
     request = json.load(sys.stdin)
+    auth = Path.home() / ".codex" / "auth.json"
+    if not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY"):
+        sys.exit("Codex is not signed in to a ChatGPT plan alone")
     images = request["images"]
     folder = Path(images[0]).parent if images else Path.cwd()
     schema, out = folder / "schema.json", folder / "answer.json"
     schema.write_text(json.dumps(strict(copy.deepcopy(request["schema"]))))
-    quiet = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
+    keys = ("OPENAI_API_KEY", "CODEX_API_KEY")  # the subscription, not a key
+    quiet = {k: v for k, v in os.environ.items() if k not in keys}
     done = subprocess.run(
         [*line(sys.argv[1], images, schema, out), request["prompt"]],
         capture_output=True,
@@ -102,8 +114,14 @@ def main():
         stdin=subprocess.DEVNULL,
         check=False,
     )
-    if not toolless(events(done.stdout)):
+    seen = events(done.stdout)
+    if not toolless(seen):
         sys.exit("Codex did not report its tools off")
+    if os.environ.get("CODEX_LOG"):
+        with open(os.environ["CODEX_LOG"], "a") as file:
+            for event in seen:
+                if event.get("type") == "turn.completed":
+                    file.write(json.dumps(event) + "\n")
     if done.returncode or not out.exists():
         sys.exit(f"Codex failed: {(done.stderr or done.stdout)[-300:]}")
     print(json.dumps(json.loads(out.read_text())))

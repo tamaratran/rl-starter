@@ -1,5 +1,6 @@
 """Sticker permutations for every face turn of a cube with any number of layers."""
 
+import re
 from functools import cache
 
 import numpy as np
@@ -41,12 +42,30 @@ def stickers(size):
     return found
 
 
+def split(name):
+    """A turn's layers as (first, last) counted in from its face, its face, and its quarters."""
+    depth, face, how = re.fullmatch(r"(\d*)([UDLRFB])(w?['2]?)", name).groups()
+    quarter = 3 if how.endswith("'") else 2 if how.endswith("2") else 1
+    first = int(depth or 1)
+    return (1 if "w" in how else first, 2 if "w" in how else first), face, quarter
+
+
 @cache
 def moves(size):
-    """Names of the turns: U, U' and U2 for each face, then wide turns from four layers up."""
-    names = [face + how for face in "UDLRFB" for how in ("", "'", "2")]
-    if size >= 4:
-        names += [face + "w" + how for face in "UDLRFB" for how in ("", "'", "2")]
+    """Names of the turns: U, U' and U2 for each face, then wide turns on four layers.
+
+    From five layers up there are no wide turns; a number picks one layer instead,
+    counted in from the face: 3R is the third layer from the right. The middle layer
+    of an odd cube is named from U, R and F only.
+    """
+    hows = ("", "'", "2")
+    names = [face + how for face in "UDLRFB" for how in hows]
+    if size == 4:
+        names += [face + "w" + how for face in "UDLRFB" for how in hows]
+    for layer in range(2, size // 2 + 1) if size > 4 else ():
+        names += [f"{layer}{face}{how}" for face in "UDLRFB" for how in hows]
+    if size > 4 and size % 2:
+        names += [f"{size // 2 + 1}{face}{how}" for face in "URF" for how in hows]
     return tuple(names)
 
 
@@ -55,17 +74,16 @@ def turns(size):
     """One index array per move: new_stickers = old_stickers[turns[move]]."""
     all_stickers = stickers(size)
     where = {sticker: i for i, sticker in enumerate(all_stickers)}
+    places = np.array([at for at, _ in all_stickers])
     table = []
     for name in moves(size):
-        axis = np.array(FACES[name[0]][0])
-        layers = 2 if "w" in name else 1
-        quarter = 3 if name.endswith("'") else 2 if name.endswith("2") else 1
+        (first, last), face, quarter = split(name)
+        axis = np.array(FACES[face][0])
+        layer = (size - 1 - places @ axis) // 2 + 1  # 1 is the face itself
         order = np.arange(len(all_stickers))
-        for i, (at, normal) in enumerate(all_stickers):
-            if axis @ np.array(at) > (size - 1) - 2 * layers:
-                order[
-                    where[rotate(at, axis, quarter), rotate(normal, axis, quarter)]
-                ] = i
+        for i in np.flatnonzero((layer >= first) & (layer <= last)):
+            at, normal = all_stickers[i]
+            order[where[rotate(at, axis, quarter), rotate(normal, axis, quarter)]] = i
         table.append(order)
     return np.array(table)
 
