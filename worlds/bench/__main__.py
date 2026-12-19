@@ -242,9 +242,14 @@ def main(argv=None):
             ]
         path = args.output / f"{model_slug(model)}.jsonl"
         kept = []
-        if path.exists() and envs:
+        if path.exists():
+            replaced = {(r["environment"], r["variant"], r["seed"]) for r in rows}
             old = map(json.loads, path.read_text().splitlines())
-            kept = [row for row in old if row["environment"] not in envs]
+            kept = [
+                row
+                for row in old
+                if (row["environment"], row["variant"], row["seed"]) not in replaced
+            ]
         path.write_text("".join(json.dumps(r) + "\n" for r in kept + rows))
         wins = sum(r["score"] for r in rows)
         spent = sum(r.get("cost") or 0 for r in rows)

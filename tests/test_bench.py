@@ -232,6 +232,29 @@ class BenchTest(unittest.TestCase):
             self.assertEqual({row["environment"] for row in rows}, {"marble", "maze"})
             self.assertTrue((out / "results.md").exists())
 
+            # A partial rerun on one env/seed preserves the other saved attempts
+            with redirect_stdout(io.StringIO()):
+                main(
+                    [
+                        model,
+                        "--env",
+                        "marble",
+                        "--limit",
+                        "1",
+                        "--output",
+                        out_dir,
+                        "--parallel",
+                        "1",
+                    ]
+                )
+            rows_after = [
+                json.loads(line) for line in jsonl_files[0].read_text().splitlines()
+            ]
+            self.assertEqual(
+                {row["environment"] for row in rows_after}, {"marble", "maze"}
+            )
+            self.assertEqual(len(rows_after), 2)
+
             # Smoke, list and check flags work offline with no API keys
             for flag in ("--list", "--check", "--smoke"):
                 buf = io.StringIO()
