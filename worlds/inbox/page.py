@@ -32,8 +32,8 @@ def lines(puzzle, number):
     rows = [("stamp", f"Postmark {email['year']} · sent because {cause}")]
     rows.append(("body", email["opener"]))
     for index, rule in email["claims"]:
-        for k, part in enumerate(textwrap.wrap(claim(puzzle, index, rule), COLUMN - 2)):
-            rows.append(("claim", ("• " if not k else "  ") + part))
+        for part in textwrap.wrap(claim(puzzle, index, rule), COLUMN):
+            rows.append(("claim", part))
     for letter, option in enumerate(email["options"], 1):
         note = f"Reply {LETTERS[letter]}: “{option['text']}”"
         if option["quotes"] is not None:
@@ -55,7 +55,7 @@ def frame(puzzle, page, count):
     )
     d.text(
         (WIDTH - 22, TOP // 2),
-        f"Inbox · {len(puzzle['emails'])} emails · page {page} of {count}",
+        f"Inbox · {len(puzzle['emails'])} emails loaded · page {page} of {count}",
         font=sans(15),
         fill="#c9d1d9",
         anchor="rm",
@@ -88,11 +88,12 @@ def frame(puzzle, page, count):
     return image, d
 
 
-def pages(puzzle, choices=None, sent=None):
+def pages(puzzle, choices=None, sent=None, answered=None):
     """Screenshots that together show every email in full, in order.
 
     With `choices` (0 none, 1 A, 2 B per email) the picked replies are marked, and with
-    `sent` the emails that no longer exist are stamped.
+    `sent` the emails that no longer exist are stamped. With `answered`, the emails
+    after that many are tagged as new and earlier ones left alone say so.
     """
     cards = [lines(puzzle, k) for k in range(len(puzzle["emails"]))]
     groups, used = [[]], TOP + PAD
@@ -157,11 +158,22 @@ def pages(puzzle, choices=None, sent=None):
                     fill="#b42318",
                     anchor="rm",
                 )
+            old = answered is not None and number < answered
+            if answered is not None and sent is None and (not old or not picked):
+                d.text(
+                    (box[2] - 110, y + 28),
+                    "NO REPLY SENT" if old else "NEW",
+                    font=sans(15, True),
+                    fill=FAINT if old else BLUE,
+                    anchor="rm",
+                )
             for k, (style, text) in enumerate(rows):
                 color = {"stamp": STAMP, "body": FAINT, "claim": INK, "reply": BLUE}[
                     style
                 ]
-                if gone and style != "reply":
+                if (gone and style != "reply") or (
+                    old and not picked and style == "reply"
+                ):
                     color = "#b6bac2"
                 if style == "reply" and picked:
                     mine = text.startswith(f"Reply {LETTERS[picked]}")

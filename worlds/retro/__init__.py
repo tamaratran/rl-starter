@@ -1,5 +1,7 @@
 """Work out the game that led to a chess position, from a picture of the board."""
 
+import functools
+from pathlib import Path
 from typing import ClassVar
 
 import chess
@@ -15,36 +17,31 @@ WIDTH, HEIGHT = 8 * SQUARE + 2 * EDGE, 8 * SQUARE + 2 * EDGE + HEAD
 LIGHT, DARK, FRAME = (240, 217, 181), (181, 136, 99), (38, 36, 33)
 GLYPHS = dict(zip("kqrbnp", "♚♛♜♝♞♟"))
 VARIANTS = {
-    "12moves": {"plies": 24, "captures": 5},
-    "20moves": {"plies": 40, "captures": 9},
-    "30moves": {"plies": 60, "captures": 14},
+    "4moves": {"plies": 8},
+    "4.5moves": {"plies": 9},
+    "5moves": {"plies": 10},
 }
-LONGEST = 80
+LONGEST = 10
 RULES = (
     "The picture is a chess board seen from White's side: files a to h run left to right "
-    "and rank 1 is at the bottom. This position came up in a game that began from the "
-    "normal starting position, after exactly {moves} moves by White and {moves} by Black, "
-    "so it is White's turn. Find a game that reaches it. Submit all {plies} moves in order, "
-    "White's first, separated by spaces, each as the square it leaves and the square it "
-    "reaches, like e2e4, with the new piece's letter after a promotion, like a7a8q; a "
-    "castling move is the king's move, like e1g1. Every move must be legal, and after the "
-    "last one every square must hold exactly what the picture shows."
+    "and rank 1 is at the bottom. It is a proof game problem. This position was reached "
+    "from the normal starting position in exactly {plies} single moves, {white} by White "
+    "and {black} by Black, so it is {turn}'s turn, and only one game does that: find it. "
+    "Submit all {plies} moves in order, White's first, separated by spaces, each as the "
+    "square it leaves and the square it reaches, like e2e4, with the new piece's letter "
+    "after a promotion, like a7a8q; a castling move is the king's move, like e1g1. Every "
+    "move must be legal, and after the last one every square must hold exactly what the "
+    "picture shows."
 )
 
 
-def compose(rng, plies, captures):
-    """A random legal game with enough captures that the missing pieces must be explained."""
-    while True:
-        board = chess.Board()
-        for _ in range(plies):
-            moves = list(board.legal_moves)
-            weight = np.array([4.0 if board.is_capture(m) else 1.0 for m in moves])
-            board.push(moves[int(rng.choice(len(moves), p=weight / weight.sum()))])
-            if board.is_game_over():
-                break
-        taken = 32 - len(board.piece_map())
-        if len(board.move_stack) == plies and taken >= captures:
-            return board
+@functools.cache
+def book():
+    """Composed games by length, each the only game of its length to its position."""
+    games = {}
+    for line in Path(__file__).with_name("games.txt").read_text().splitlines():
+        games.setdefault(len(line.split()), []).append(line.split())
+    return games
 
 
 def draw(board, caption):
@@ -105,13 +102,11 @@ class Retro(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 1}
 
-    def __init__(self, render_mode=None, plies=24, captures=5):
-        if not (2 <= plies <= LONGEST and plies % 2 == 0):
-            raise ValueError(f"A game has an even number of moves, 2 to {LONGEST}")
-        if not 0 <= captures <= (plies - 2) // 2:  # nothing can be taken before move 2
-            raise ValueError("Too many captures for a game this short")
+    def __init__(self, render_mode=None, plies=8):
+        if plies not in book():
+            raise ValueError(f"The book has games of {sorted(book())} single moves")
         self.render_mode = render_mode
-        self.plies, self.captures = plies, captures
+        self.plies = plies
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), np.uint8)
         self.action_space = spaces.Text(
             min_length=0, max_length=6 * LONGEST, charset="abcdefgh12345678qrn "
@@ -120,13 +115,20 @@ class Retro(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        game = compose(self.np_random, self.plies, self.captures)
-        self.game = [move.uci() for move in game.move_stack]
+        games = book()[self.plies]
+        self.game = games[int(self.np_random.integers(len(games)))]
+        game = chess.Board()
+        for move in self.game:
+            game.push_uci(move)
         self.target, self.verdict = game.board_fen(), None
-        self.caption = f"White to move  ·  after {self.plies // 2} moves each"
+        white = (self.plies + 1) // 2
+        turn = "White" if game.turn else "Black"
+        self.caption = f"{turn} to move  ·  after {self.plies} single moves"
         self.frame = draw(game, self.caption)
         info = {
-            "statement": RULES.format(moves=self.plies // 2, plies=self.plies),
+            "statement": RULES.format(
+                plies=self.plies, white=white, black=self.plies - white, turn=turn
+            ),
             "plies": self.plies,
         }
         return self.frame, info

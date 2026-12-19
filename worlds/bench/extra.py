@@ -740,20 +740,27 @@ def retro(model, cache, variant, seed):
 
 
 def inbox(model, cache, variant, seed):
+    """One call per batch: each sees every email loaded so far and the replies already sent."""
     env = gym.make("Whim/Inbox-v0", **INBOX_VARIANTS[variant]).unwrapped
     _, info = env.reset(seed=seed)
-    prompt = (
-        f"{info['statement']} The {len(info['pages'])} pictures are the inbox's pages in "
-        "order. Call submit_plan with the characters in `replies`."
-    )
-    pictures = [Image.fromarray(page) for page in info["pages"]]
-    reply = ask(model, prompt, pictures, field("replies", "string"), cache)
-    sent = reply["proposal"].get("replies")
-    sent = "".join(sent.upper().split()) if isinstance(sent, str) else ""
-    if len(sent) != info["emails"] or set(sent) - set("AB-"):
-        return 0.0, "sent no replies", reply, {}
-    *_, verdict = env.step(sent)
-    return float(verdict["success"]), verdict["reason"], reply, {"replies": sent}
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    done = False
+    while not done:
+        prompt = (
+            f"{info['statement']} The {len(info['pages'])} pictures are the pages of "
+            "the inbox as it stands, with the replies you have sent marked. Call "
+            "submit_plan with the characters in `replies`."
+        )
+        pictures = [Image.fromarray(page) for page in info["pages"]]
+        reply = ask(model, prompt, pictures, field("replies", "string"), cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        sent = reply["proposal"].get("replies")
+        sent = "".join(sent.upper().split()) if isinstance(sent, str) else ""
+        reply = {"request_hash": reply.get("request_hash")} | used
+        if len(sent) != info["emails"] or set(sent) - set("AB-"):
+            return 0.0, "sent no replies", reply, {}
+        _, _, done, _, info = env.step(sent)
+    return float(info["success"]), info["reason"], reply, {"replies": env.sent}
 
 
 def pages(audio, rate, presses=()):
