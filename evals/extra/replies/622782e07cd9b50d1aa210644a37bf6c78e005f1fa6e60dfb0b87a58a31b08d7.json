@@ -1,0 +1,1 @@
+{"request_hash": "622782e07cd9b50d1aa210644a37bf6c78e005f1fa6e60dfb0b87a58a31b08d7", "model": "openai:gpt-6-astra", "proposal": {"moves": "I couldn\u2019t establish a verified legal 40-ply game reaching this position. The tool environment is also disabled, so I can\u2019t call submit_plan."}, "input_tokens": 18352, "output_tokens": 1752, "cost": 0.27112, "seconds": 45.24}

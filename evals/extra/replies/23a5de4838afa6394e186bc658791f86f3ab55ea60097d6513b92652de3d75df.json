@@ -1,0 +1,1 @@
+{"request_hash": "23a5de4838afa6394e186bc658791f86f3ab55ea60097d6513b92652de3d75df", "model": "openai:gpt-6-astra", "proposal": {"moves": "I couldn\u2019t verify a legal 60-move sequence, and the submit_plan tool is unavailable in this session."}, "input_tokens": 18335, "output_tokens": 3197, "cost": 0.3432, "seconds": 96.36}
