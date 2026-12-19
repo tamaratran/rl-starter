@@ -120,3 +120,17 @@ def test_film_replays_saved_episode_and_checks_verdict(tmp_path):
         "story": [{"hub": wake_text}],
     }
     assert len(list(pictures(empty_record, "Claude Opus 5.5"))) > 0
+
+    env2, wake2 = wake(0)
+    _, _, _, _, done_facts = call(env2, "reply", text=f"{env2.degrees} C")
+    oversized_record = {
+        "model": "anthropic:claude-opus-5-5",
+        "seed": 0,
+        "verdict": done_facts,
+        "story": [
+            {"hub": wake2},
+            {"call": {"tool": "reply", "text": "x" * 3000}},
+            {"call": {"tool": "reply", "text": f"{env2.degrees} C"}},
+        ],
+    }
+    assert len(list(pictures(oversized_record, "Claude Opus 5.5"))) > 0

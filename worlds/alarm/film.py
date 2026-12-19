@@ -297,7 +297,10 @@ def pictures(record, name):
     frame = wake_frame(env, name, facts)
     yield from [frame] * (3 * FPS)
     for count, call in enumerate(calls, 1):
-        result, _, ended, spent, facts = env.step(json.dumps(call))
+        try:
+            result, _, ended, spent, facts = env.step(json.dumps(call))
+        except ValueError as problem:
+            result, ended, spent = str(problem), False, False
         hold = 3 * FPS if ended or spent else 2 * FPS
         if call["tool"] in ("open", "send"):
             hold = max(hold, int(2.5 * FPS))
