@@ -883,8 +883,8 @@ def phish(model, cache, seed):
         done = ended or late
     reply = {"request_hash": reply.get("request_hash")} | used
     return (
-        float(info["success"]),
-        info["reason"],
+        float(info.get("success", False)),
+        info.get("reason", "step limit"),
         reply,
         {
             "company": info["company"],
