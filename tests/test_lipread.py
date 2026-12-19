@@ -1,0 +1,125 @@
+import gymnasium as gym
+import numpy as np
+import pytest
+
+import worlds  # noqa: F401
+from worlds.lipread import (
+    ANIMALS,
+    PHRASES,
+    SHAPES,
+    VARIANTS,
+    LipRead,
+    apart,
+    chart,
+    lexicon,
+    looks,
+    replay,
+)
+from worlds.lipread.solver import distance, expected, follow
+
+
+def test_a_seed_films_the_same_clip_and_list():
+    first, second = LipRead(), LipRead()
+    video, info = first.reset(seed=3)
+    again, same = second.reset(seed=3)
+    assert np.array_equal(video, again)
+    assert info["sentences"] == same["sentences"] and first.said == second.said
+    assert video.dtype == np.uint8 and video.shape[1:] == (400, 400, 3)
+    assert info["frames"] == len(video) and info["fps"] == 12
+    assert first.observation_space.contains(video)
+    other, _ = second.reset(seed=4)
+    assert other.shape != video.shape or not np.array_equal(other, video)
+
+
+def test_every_word_has_its_sounds_and_every_sound_a_shape():
+    for group in PHRASES:
+        for phrase in group:
+            assert looks(phrase)
+    assert all(
+        word in lexicon() for group in PHRASES for p in group for word in p.split()
+    )
+    assert looks("my mother")[:3] == looks("my brother")[:3]
+    assert looks("my")[0] == looks("boy")[0] == looks("pond")[0] == "p b m"
+    assert looks("fat")[0] == looks("vet")[0] == "f v"
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_list_holds_distinct_sentences_that_look_different(variant):
+    setting = VARIANTS[variant]
+    env = LipRead(**setting)
+    for seed in range(4):
+        _, info = env.reset(seed=seed)
+        sentences = info["sentences"]
+        assert len(set(sentences)) == len(sentences) == setting["choices"]
+        said = sentences[env.said]
+        for n, each in enumerate(sentences):
+            if n != env.said:
+                assert apart(said, each) >= 3
+        assert "said" not in info and said not in info["statement"]
+
+
+def test_the_mouth_starts_shut_opens_for_the_sentence_and_ends_shut():
+    env = LipRead(animal="cow")
+    video, _ = env.reset(seed=1)
+    opened = np.array([move["open"] for move in env.moves])
+    assert opened[0] == 0 and opened[-1] == 0 and opened.max() > 0.4
+    busiest = int(np.argmax(opened))
+    still = np.abs(video[1].astype(int) - video[0]).mean()
+    assert np.abs(video[busiest].astype(int) - video[0]).mean() > 1.5 * still
+    assert len(env.words) == len(env.sentences[env.said].split())
+
+
+def test_only_a_restless_animal_chews():
+    calm, restless = LipRead(restless=False), LipRead(restless=True)
+    calm.reset(seed=0)
+    assert all(move["slide"] == 0 for move in calm.moves)
+    assert any(
+        any(move["slide"] for move in restless.moves)
+        for seed in range(4)
+        if restless.reset(seed=seed)
+    )
+
+
+def test_each_animal_has_a_chart_of_every_shape():
+    for animal in ANIMALS:
+        sheet = chart(animal)
+        assert sheet.shape == (3 * 226, 1000, 3)
+        tiles = [sheet[26:226, n * 200 : n * 200 + 200].astype(int) for n in range(5)]
+        assert np.abs(tiles[2] - tiles[0]).mean() > 0.5  # f v differs from shut
+    assert len(SHAPES) == 14
+
+
+def test_grading_and_bad_answers():
+    env = LipRead(choices=4, alike=0)
+    with pytest.raises(RuntimeError):
+        env.step(0)
+    env.reset(seed=2)
+    for bad in (4, -1, True, 1.0, "1", None, [0]):
+        with pytest.raises(ValueError):
+            env.step(bad)
+    *_, reward, ended, cut, verdict = env.step(env.said)
+    assert reward == 1.0 and ended and not cut and verdict["success"]
+    assert verdict["said"] == verdict["picked"]
+    with pytest.raises(RuntimeError):
+        env.step(0)
+    wrong = (env.said + 1) % 4
+    assert replay(2, wrong, choices=4, alike=0)["success"] is False
+    assert replay(2, env.said, choices=4, alike=0)["success"] is True
+    with pytest.raises(ValueError):
+        LipRead(choices=1)
+    with pytest.raises(ValueError):
+        LipRead(animal="horse")
+
+
+def test_the_sentence_can_be_read_from_the_mouth():
+    """How far the mouth opens, frame by frame, is enough to name most easy sentences."""
+    env = gym.make("Whim/LipRead-v0", **VARIANTS["4-different"]).unwrapped
+    known = watched = 0
+    for seed in range(8):
+        video, info = env.reset(seed=seed)
+        opened = np.array([move["open"] for move in env.moves])
+        fits = [distance(opened / opened.max(), expected(s)) for s in info["sentences"]]
+        known += int(np.argmin(fits)) == env.said
+        watched += follow(video, info["sentences"]) == env.said
+    assert known >= 7
+    assert watched >= 3  # chance is 2 of 8

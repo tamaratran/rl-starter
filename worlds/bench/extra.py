@@ -30,11 +30,13 @@ from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
+from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.retro import VARIANTS as RETRO_VARIANTS
 from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
+from worlds.voicelie import VARIANTS as VOICE_VARIANTS
 
 from .models import ask
 from .site import harness, short
@@ -706,6 +708,50 @@ def cups(model, cache, trick, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def voicelie(model, cache, variant, seed):
+    env = gym.make("Whim/VoiceLie-v0", **VOICE_VARIANTS[variant]).unwrapped
+    _, info = env.reset(seed=seed)
+    said = "\n".join(
+        f"Recording {n}: {each}" for n, each in enumerate(info["statements"], 1)
+    )
+    count = len(info["statements"])
+    prompt = (
+        f"{info['statement']}\n\nWhat was said in each recording:\n{said}\n\n"
+        f"The {count} pictures are spectrograms of the recordings in order, one each, time "
+        "running left to right and pitch from 0 to 4 kHz bottom to top. "
+        "Call submit_plan with the two recording numbers in `recordings`."
+    )
+    pictures = [Image.fromarray(each) for each in env.pages()]
+    schema = field("recordings", "array", items={"type": "integer"})
+    reply = ask(model, prompt, pictures, schema, cache)
+    named = reply["proposal"].get("recordings")
+    whole = isinstance(named, list) and all(type(n) is int for n in named)
+    if not whole or len(named) != 2 or named[0] == named[1]:
+        return 0.0, "named no two recordings", reply, {}
+    if not all(1 <= n <= count for n in named):
+        return 0.0, "named no two recordings", reply, {}
+    *_, verdict = env.step([n - 1 for n in named])
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": named}
+
+
+def lipread(model, cache, variant, seed):
+    env = gym.make("Whim/LipRead-v0", **LIP_VARIANTS[variant]).unwrapped
+    video, info = env.reset(seed=seed)
+    listed = "\n".join(f"{n}. {each}" for n, each in enumerate(info["sentences"], 1))
+    prompt = (
+        f"{info['statement']}\n\n{listed}\n\nThe first picture is the chart of mouth shapes. "
+        f"The other {info['frames']} pictures are the clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the sentence's number in `sentence`."
+    )
+    pictures = [Image.fromarray(each) for each in [info["chart"], *video]]
+    reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
+    number = reply["proposal"].get("sentence")
+    if type(number) is not int or not 1 <= number <= len(info["sentences"]):
+        return 0.0, "named no sentence", reply, {}
+    *_, verdict = env.step(number - 1)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
+
+
 def eyeread(model, cache, variant, seed):
     env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -903,6 +949,17 @@ def jobs(take):
     for variant in EYE_VARIANTS:
         for seed in range(6):
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
+    for variant in LIP_VARIANTS:
+        for seed in range(6):
+            yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
+    for variant in VOICE_VARIANTS:
+        for seed in range(6):
+            yield (
+                "voicelie",
+                variant,
+                seed,
+                partial(voicelie, variant=variant, seed=seed),
+            )
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
         ("inbox", inbox, INBOX_VARIANTS),

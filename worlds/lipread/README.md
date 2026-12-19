@@ -1,0 +1,46 @@
+# LipRead
+
+Read an animal's lips. The observation is a silent phone clip of 400x400 frames at twelve per second, four to seven seconds long, of an animal saying one sentence. With it come a chart of that animal making every mouth shape and a list of sentences. The agent submits which sentence was said.
+
+![A cat's mouth moves through a sentence beside a list of eight, then the one it said is marked](preview.gif)
+
+Animals do not talk, so the simulator owns the truth: a hidden sentence drives the mouth, and the answer is graded against it.
+
+What is modelled:
+
+- **The speech.** Each word is looked up in the CMU Pronouncing Dictionary (`words.txt`) and each sound takes one of 14 mouth shapes. Sounds that look alike share a shape: p, b and m; f and v; t, d, n, s and z; k, g, ng, h and y. Stressed vowels last longer and open wider, diphthongs glide between two shapes, and the pace and how wide the animal opens its mouth change with each clip.
+- **The mouth.** The jaw drops as a piece down to the chin, the lips part, purse or spread, the upper lip lifts, and the tongue and front teeth show. Cows, goats and alpacas have no upper front teeth; the cat has both rows.
+- **The animals.** Four photographs: a cow, an alpaca, a goat and a cat. Only the mouth moves; they do not blink.
+- **The camera.** The phone drifts, rolls and zooms a little, the exposure wanders and each frame has grain. The shutter is open for most of a frame, so quick sounds blur into their neighbours.
+- **The list.** A sentence is who, did what, to what, where or when, 14 choices each. Any two sentences on a list differ by at least three visible mouth shapes.
+- **Restless animals.** On the hardest setting the animal may chew before or after it speaks, with the jaw sliding sideways, and may pause mid-sentence; the phone shakes more.
+
+```python
+env = gym.make("Whim/LipRead-v0")
+video, info = env.reset(
+    seed=1
+)  # (frames, 400, 400, 3) uint8; info["sentences"], info["chart"]
+*_, verdict = env.step(candidate)  # {"success", "reason", "picked", "said"}
+```
+
+`gym.make("Whim/LipRead-v0", choices=12, alike=3, restless=True, animal="goat")` changes how many sentences are listed (2 to 16), how many of their four phrases the others share with the one said (0 to 3), whether the animal chews and pauses, and which animal speaks (drawn by the seed if not given). `worlds.lipread.VARIANTS` names the three settings the benchmark uses. `worlds.lipread.replay(seed, candidate)` grades a saved answer on a fresh clip. A reset renders the whole clip and takes about two seconds.
+
+`worlds.lipread.solver.follow(video, sentences)` is a weak reference reader that uses the pictures alone. It steadies the camera, measures how much the mouth differs from the first frame, and names the sentence whose sounds would open and shut the mouth that way at a typical pace. It ignores lip rounding, teeth and tongue, and names 3 of 8 easy clips where chance is 2. Given the true jaw opening instead of its own measurement, the same matching names 6 of 6 on the two easier settings and 2 of 6 on the hardest.
+
+Film a model's saved answers, or redraw the preview:
+
+```
+python -m worlds.lipread.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
+python -m worlds.lipread.film --preview worlds/lipread/preview.gif
+```
+
+## Photographs
+
+| Animal | Source | Licence |
+|---|---|---|
+| Cow | [USDA, 20130712-AMS-LSC-0475](https://www.flickr.com/photos/41284017@N08/9303673707) | Public domain |
+| Goat | [Philippe Vieux-Jeanton](https://www.flickr.com/photos/11234074@N05/14578862472) | CC0 |
+| Alpaca | [rawpixel 6072672](https://www.rawpixel.com/image/6072672/free-public-domain-cc0-photo) | CC0 |
+| Cat | [rawpixel 5921892](https://www.rawpixel.com/image/5921892/photo-image-background-face-public-domain) | CC0 |
+
+The pronunciations in `words.txt` are from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), copyright 1993-2015 Carnegie Mellon University, used under its BSD licence.
