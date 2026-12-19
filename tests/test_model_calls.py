@@ -219,3 +219,84 @@ def test_frozen_worker_with_no_plan_or_no_credits_fails_plainly(net, tmp_path):
     with pytest.raises(RuntimeError, match="no credits") as error:
         worker.ask("astra", "Park.", IMAGE, SCHEMA, tmp_path)
     assert "test-secret" not in str(error.value) and len(sent) == 2
+
+
+def test_openrouter_gemini_and_ollama_providers_route_to_their_endpoints(
+    net, monkeypatch, tmp_path
+):
+    sent, queue = net
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:11434")
+
+    chat_body = BODIES["chat:local-test"]
+    content_json_body = {
+        "choices": [{"message": {"content": json.dumps(PLAN)}}],
+        "usage": {"prompt_tokens": 50, "completion_tokens": 10},
+    }
+    queue.extend([Reply(chat_body), Reply(chat_body), Reply(content_json_body)])
+
+    r1 = models.ask("openrouter:google/gemini-2.5-pro", "Go.", IMAGE, SCHEMA, tmp_path)
+    r2 = models.ask("gemini:gemini-2.5-pro", "Go.", IMAGE, SCHEMA, tmp_path)
+    r3 = models.ask("ollama:qwen2.5vl", "Go.", IMAGE, SCHEMA, tmp_path)
+
+    assert r1["proposal"] == PLAN and r2["proposal"] == PLAN and r3["proposal"] == PLAN
+    assert [s["url"] for s in sent] == [
+        "https://openrouter.ai/api/v1/chat/completions",
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "http://127.0.0.1:11434/v1/chat/completions",
+    ]
+    assert sent[0]["headers"]["Authorization"] == "Bearer or-key"
+    assert sent[1]["headers"]["Authorization"] == "Bearer gem-key"
+    assert (r3["input_tokens"], r3["output_tokens"]) == (50, 10)
+
+
+def test_command_harness_optional_usage_and_no_cache(tmp_path):
+    script = tmp_path / "h.py"
+    script.write_text(
+        "import json, sys\n"
+        "req = json.load(sys.stdin)\n"
+        "print(json.dumps({'actions': [1, 2], '_usage': {'input_tokens': 123, 'output_tokens': 45}}))\n"
+    )
+    import sys
+
+    model = f"command:{sys.executable} {script}"
+    reply = models.ask(model, "Go.", IMAGE, SCHEMA, tmp_path / "cache")
+    assert reply["proposal"] == PLAN
+    assert (reply["input_tokens"], reply["output_tokens"]) == (123, 45)
+    assert "_usage" not in reply["proposal"]
+
+    # use_cache=False re-runs the harness instead of returning the cached reply
+    script.write_text("import json\nprint(json.dumps({'actions': [9]}))\n")
+    fresh = models.ask(model, "Go.", IMAGE, SCHEMA, tmp_path / "cache", use_cache=False)
+    assert fresh["proposal"] == {"actions": [9]}
+
+
+def test_builtin_cli_harnesses_invoke_their_modules(monkeypatch, tmp_path):
+    seen = []
+
+    def fake_run(argv, prompt, pictures, schema, budget):
+        seen.append(argv)
+        return PLAN, 0, 0
+
+    monkeypatch.setattr(models, "_run_command", fake_run)
+    r1 = models.ask("claude-code:claude-sonnet-5-5", "Go.", IMAGE, SCHEMA, tmp_path)
+    r2 = models.ask("codex:gpt-6.3-astra", "Go.", IMAGE, SCHEMA, tmp_path)
+    assert r1["proposal"] == PLAN and r2["proposal"] == PLAN
+    assert seen[0][-3:] == ["-m", "worlds.bench.claude_code", "claude-sonnet-5-5"]
+    assert seen[1][-3:] == ["-m", "worlds.bench.codex", "gpt-6.3-astra"]
+
+
+def test_provider_status_lists_every_provider():
+    names = {item["provider"] for item in models.provider_status()}
+    assert names == set(models.PROVIDERS)
+
+
+def test_chat_with_custom_url_does_not_leak_openai_api_key(net, monkeypatch, tmp_path):
+    sent, queue = net
+    monkeypatch.setenv("BENCH_CHAT_KEY", "")
+    monkeypatch.setenv("BENCH_CHAT_URL", "http://custom.local/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-secret")
+    queue.append(Reply(BODIES["chat:local-test"]))
+    models.ask("chat:local-test", "Go.", IMAGE, SCHEMA, tmp_path)
+    assert sent[0]["headers"]["Authorization"] == "Bearer none"

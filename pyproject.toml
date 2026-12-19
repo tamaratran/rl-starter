@@ -15,6 +15,7 @@ agent-eval = ["mcp>=1.20,<2", "Pillow>=10.1,<14", "shapely>=2.1,<3"]
 [project.scripts]
 dockyard = "truckpark.server:main"
 worlds-serve = "worlds.server:main"
+worlds-bench = "worlds.bench.__main__:main"
 
 [build-system]
 requires = ["setuptools>=68"]

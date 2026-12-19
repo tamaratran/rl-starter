@@ -25,29 +25,51 @@ Use Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 git clone https://github.com/tamaratran/rl-starter && cd rl-starter
-uv run python -m worlds Whim/Marble-v0 --seed 7                      # play one episode
-uv run --frozen --extra bench python -m worlds.bench.run --help     # benchmark a model
+uv run python -m worlds Whim/Marble-v0 --seed 7                     # play one episode
+uv run --frozen --extra bench python -m worlds.bench --list         # list all envs and harnesses
+uv run --frozen --extra bench python -m worlds.bench --smoke        # offline harness sanity check
 uv run --frozen --all-extras --with pytest pytest -q                # run the tests
 ```
 
 ## Run any model or harness
 
-The benchmark gives a model one PNG and one prompt and expects one JSON plan. Name the model as `provider:name`:
+One command runs any model or harness across both the core and extra environments. Name each target as `provider:name`:
 
-| Provider | Example | Needs |
+| Provider / harness | Example | Needs |
 |---|---|---|
-| Anthropic | `anthropic:claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
-| OpenAI | `openai:gpt-6-astra` | `OPENAI_API_KEY` |
-| Any OpenAI-compatible server (vLLM, Ollama, OpenRouter, Gemini) | `chat:my-model` | `BENCH_CHAT_URL`, optional `BENCH_CHAT_KEY` |
-| Any program | `"command:python examples/harness.py"` | nothing |
+| Anthropic API | `anthropic:claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| OpenAI API | `openai:gpt-6.3-astra` | `OPENAI_API_KEY` |
+| OpenRouter | `openrouter:google/gemini-2.5-pro` | `OPENROUTER_API_KEY` |
+| Google Gemini | `gemini:gemini-2.5-pro` | `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) |
+| Local Ollama | `ollama:qwen2.5vl` | `OLLAMA_HOST` (default `localhost:11434`) |
+| Any OpenAI-compatible server (vLLM, LiteLLM, LM Studio) | `chat:my-model` | `BENCH_CHAT_URL` (or `OPENAI_BASE_URL`), optional `BENCH_CHAT_KEY` |
+| Claude Code CLI harness | `claude-code:claude-sonnet-5-5` | `claude` on `PATH` |
+| Codex CLI harness | `codex:gpt-6.3-astra` | `codex` on `PATH` |
+| Any custom program or agent | `"command:python examples/harness.py"` | nothing |
 
 ```sh
-uv run --frozen --extra bench python -m worlds.bench.run anthropic:claude-haiku-5-5 anthropic:claude-opus-5-5
-uv run --frozen --extra bench python -m worlds.bench.run chat:my-model --env dockyard --env shop
-uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the table, chart and website
+# Check which API keys and CLI harnesses are ready on this machine
+uv run --frozen --extra bench python -m worlds.bench --check
+
+# Compare models and harnesses on any mix of core + extra environments
+uv run --frozen --extra bench python -m worlds.bench \
+  anthropic:claude-sonnet-5-5 claude-code:claude-sonnet-5-5 codex:gpt-6.3-astra \
+  --env marble,pixeldiff --limit 2
+
+# Run the full core suite, extra suite, or everything
+uv run --frozen --extra bench python -m worlds.bench openrouter:google/gemini-2.5-pro --suite core
+uv run --frozen --extra bench python -m worlds.bench gemini:gemini-2.5-pro --suite all --limit 1
+
+# Bypass the reply cache while iterating on a harness
+uv run --frozen --extra bench python -m worlds.bench "command:python examples/harness.py" --env marble --no-cache
+
+# Rebuild the table, chart and website from evals/bench/
+uv run --frozen --extra bench python -m worlds.bench.site
 ```
 
-**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "images", "schema", "max_tokens"}` as JSON on stdin, where `image` is a PNG path (`images` lists every path when a task sends several) and `schema` is the JSON Schema of the plan, and prints the plan as JSON on its last output line. Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a 20-line template.
+You can also invoke the core and extra runners directly (`python -m worlds.bench.run` and `python -m worlds.bench.extra`), or use the `worlds-bench` script entry point.
+
+**Bring your own harness.** A `command:` model is any executable. It receives `{"prompt", "image", "images", "schema", "max_tokens"}` as JSON on stdin, where `image` is the first PNG path (`None` for text-only tasks), `images` lists every PNG path in order, and `schema` is the JSON Schema of the plan. Print the plan as JSON on the last line of stdout (optionally include `"_usage": {"input_tokens": ..., "output_tokens": ...}` to record token usage). Wrap an agent CLI, a multi-step loop or a local model this way; [examples/harness.py](examples/harness.py) is a minimal template.
 
 **Results are files.** Each run writes `evals/bench/<model>.jsonl` with one graded attempt per line: actions, verdict, tokens and cost. Replies are saved by exact request, so rerunning the same command regrades every attempt in a fresh simulator without an API key. Add a model's list price to [worlds/bench/prices.json](worlds/bench/prices.json) to place it on the chart.
 
