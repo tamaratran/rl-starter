@@ -32,7 +32,9 @@ def plan(rng, name, count, size):
     """Where the forger changes the picture and how: patches that show and do not touch."""
     before, spots = canvas(name), []
     low, high = SIZES[size]
-    for _ in range(4000):
+    for tries in range(200_000):
+        if tries % 2000 == 1999:
+            spots = []  # boxed in: start the layout over
         r = int(rng.integers(low, high + 1))
         reach = 3 * r + 2
         spot = {
@@ -46,7 +48,7 @@ def plan(rng, name, count, size):
             spot["from"] = [int(2 * r * np.cos(turn)), int(2 * r * np.sin(turn))]
         if any(
             np.hypot(s["x"] - spot["x"], s["y"] - spot["y"])
-            < 3 * (s["r"] + r) + 2 * MARGIN
+            < 2 * (s["r"] + r) + 2 * MARGIN
             for s in spots
         ):
             continue

@@ -107,3 +107,10 @@ def test_model_marks_are_graded_by_the_simulator(monkeypatch, tmp_path):
     assert seen[0][1] == (1060, 1526) and "exactly 3 places" in seen[0][0]
     names = [(job[0], job[1]) for job in extra.jobs(None)]
     assert names.count(("forgery", "8-tiny")) == 6
+
+
+def test_the_most_and_largest_changes_always_fit():
+    env = Forgery(changes=12, size="large")
+    for seed in range(8):
+        env.reset(seed=seed)
+        assert len(env.spots) == 12
