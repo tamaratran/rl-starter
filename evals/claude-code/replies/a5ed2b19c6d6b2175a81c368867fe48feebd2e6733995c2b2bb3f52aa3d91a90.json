@@ -1,0 +1,1 @@
+{"request_hash": "a5ed2b19c6d6b2175a81c368867fe48feebd2e6733995c2b2bb3f52aa3d91a90", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".sidebar {\n  order: 1;\n}\n\n.kpis {\n  flex-direction: row;\n}\n\n.bars {\n  align-items: flex-end;\n  gap: 14px;\n}"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.23}

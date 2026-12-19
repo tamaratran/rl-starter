@@ -1,0 +1,1 @@
+{"request_hash": "56e095053438884a0b26f745c0e82a8e58b490060d523cd8481abd36de0bbde3", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".ws-row {\n  width: 388px;\n  padding: 0px 5px 0px 12px;\n}\n\n.ws-act {\n  margin-left: auto;\n}\n"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.87}

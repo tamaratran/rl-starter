@@ -1,0 +1,1 @@
+{"request_hash": "f2285212dca1e6fd7e42143ba400e7b3d6ffe55c59cd6e1bbfba2dff60a7822d", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"command": "inspect 12"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.68}

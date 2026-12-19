@@ -1,0 +1,1 @@
+{"request_hash": "39aeeffcb90c6ebc348a045c05e9cd5ccfe262d0c25b780b9003525ee17de3ea", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".box {\n  box-shadow: 3px 3px 0 #cbd5e1;\n}\n"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.85}

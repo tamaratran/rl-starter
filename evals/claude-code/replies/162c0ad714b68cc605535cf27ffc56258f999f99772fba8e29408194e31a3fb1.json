@@ -1,0 +1,1 @@
+{"request_hash": "162c0ad714b68cc605535cf27ffc56258f999f99772fba8e29408194e31a3fb1", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"command": "triage AQQAQQQQAQAA"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.92}
