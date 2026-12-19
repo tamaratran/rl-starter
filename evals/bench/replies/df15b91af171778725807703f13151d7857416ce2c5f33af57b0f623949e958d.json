@@ -1,1 +1,0 @@
-{"request_hash": "df15b91af171778725807703f13151d7857416ce2c5f33af57b0f623949e958d", "model": "anthropic:claude-sonnet-5-5", "proposal": {"moves": ["hurry left", "hurry left", "hurry left", "hurry left", "hurry up", "hurry up", "hurry up", "hurry up", "hurry up", "hurry up"]}, "input_tokens": 928, "output_tokens": 877, "cost": 0.010626, "seconds": 5.87}

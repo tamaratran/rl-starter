@@ -1,0 +1,1 @@
+{"request_hash": "67cced618bf09e3d3f617118bcae0c39350356f0b137df6500cddb7cd1b611e6", "model": "anthropic:claude-opus-5-5", "proposal": {"moves": ["hurry up", "hurry up", "hurry right", "hurry up", "walk up", "hurry up", "walk right", "hurry up", "hurry right", "hurry up", "walk right"]}, "input_tokens": 4440, "output_tokens": 3125, "cost": 0.08026, "seconds": 29.73}

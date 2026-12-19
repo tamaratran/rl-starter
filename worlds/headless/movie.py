@@ -106,7 +106,7 @@ def action_frames(name, env, step, action, obs, info):
         label = label or "Yard  /  Receiving bay"
     elif name == "concert":
         pic = shots.concert(env)
-        label = label or "Teal to gold"
+        label = label or "Find Maya"
         progress = f"{info['remaining']} s left"
     elif name == "pocket-cube":
         pic = shots.cube(env, obs)

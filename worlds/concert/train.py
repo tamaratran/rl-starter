@@ -1,4 +1,8 @@
-"""Train tabular Q-learning from Gymnasium RGB observations and rewards."""
+"""Train tabular Q-learning from the floor's state and rewards.
+
+The walker is told where its friend is. Picking the friend out of the picture by their clothes is
+the part left to whoever looks at the frames.
+"""
 
 import argparse
 import json
@@ -8,19 +12,18 @@ from pathlib import Path
 import numpy as np
 
 from . import DIRECTIONS, MOVES, Concert, replay
-from .scene import CELL, CLOCK, COLS, FRIEND, GUEST, PLAYER, ROWS, TOP
+from .scene import COLS, ROWS
 
 # Values are shared by actions with the same visual features across venue layouts.
 SHAPE = (ROWS + COLS, 5, 2, 3, 2)  # distance, slack, towards/away, terrain, pace
 
 
-def features(image):
-    tiles = image[TOP + CELL // 2 :: CELL, CELL // 2 :: CELL]
-    y, x = np.argwhere((tiles == PLAYER).all(axis=2))[0]
-    fy, fx = np.argwhere((tiles == FRIEND).all(axis=2))[0]
+def features(env):
+    """What the walker knows: where it and the friend stand, the clock, who is beside it."""
+    x, y = env.player
+    fx, fy = env.friend
     distance = abs(x - fx) + abs(y - fy)
-    seconds = np.count_nonzero((image[TOP - 3, ::10] == CLOCK).all(axis=1))
-    slack = int(np.clip(seconds - distance + 1, 0, 4))
+    slack = int(np.clip(env.remaining - distance + 1, 0, 4))
     keys = []
     for dx, dy in DIRECTIONS.values():
         col, row = x + dx, y + dy
@@ -28,7 +31,7 @@ def features(image):
         terrain = (
             2
             if not (0 <= col < COLS and 0 <= row < ROWS)
-            else int(np.array_equal(tiles[row, col], GUEST))
+            else int((col, row) in env.crowd)
         )
         keys.extend((distance, slack, towards, terrain, pace) for pace in (0, 1))
     return keys
@@ -41,8 +44,9 @@ def greedy(q, keys, rng):
 
 def episode(q, seed, rng, *, learn=False, epsilon=0.0):
     env = Concert()
-    image, _ = env.reset(seed=seed)
-    keys = features(image)
+    env.render = lambda: None  # the policy reads state, so skip drawing
+    env.reset(seed=seed)
+    keys = features(env)
     actions = []
     while True:
         if learn and rng.random() < epsilon:
@@ -50,9 +54,9 @@ def episode(q, seed, rng, *, learn=False, epsilon=0.0):
         else:
             action = greedy(q, keys, rng)
         actions.append(action)
-        image, reward, terminated, truncated, info = env.step(action)
+        _, reward, terminated, truncated, info = env.step(action)
         done = terminated or truncated
-        next_keys = None if done else features(image)
+        next_keys = None if done else features(env)
         if learn:
             target = reward if done else reward + 0.95 * max(q[k] for k in next_keys)
             q[keys[action]] += 0.12 * (target - q[keys[action]])

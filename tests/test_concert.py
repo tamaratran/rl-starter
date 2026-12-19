@@ -135,3 +135,24 @@ def test_independent_origins_and_bundled_checkpoint():
     assert (
         client.post("/floor", json={"seed": 200000, "actions": [8]}).status_code == 422
     )
+
+
+def test_friend_is_only_told_apart_by_cap_and_jacket_together():
+    from worlds.concert.scene import HATS, TOPS
+
+    for seed in range(30):
+        env = Concert()
+        env.reset(seed=seed)
+        cap, jacket = env.brief.replace(" jacket", "").split(" cap and ")
+        friend = env.looks[env.friend]
+        assert (friend["hat"], friend["top"]) == (cap, TOPS[jacket])
+        others = [env.looks[cell] for cell in env.crowd]
+        assert not any(o["hat"] == cap and o["top"] == TOPS[jacket] for o in others)
+        assert any(o["hat"] == cap for o in others)
+        assert any(o["top"] == TOPS[jacket] for o in others)
+        assert cap in HATS
+        # People keep their clothes as they shuffle.
+        before = sorted(map(repr, others))
+        env.step(MOVES.index(("left", "walk")))
+        if env.reason == "walking":
+            assert sorted(repr(env.looks[cell]) for cell in env.crowd) == before
