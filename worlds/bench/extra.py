@@ -27,10 +27,12 @@ from truckpark.train import LIMIT
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
+from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
+from worlds.retro import VARIANTS as RETRO_VARIANTS
 from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
 
@@ -723,6 +725,37 @@ def eyeread(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": page}
 
 
+def retro(model, cache, variant, seed):
+    env = gym.make("Whim/Retro-v0", **RETRO_VARIANTS[variant]).unwrapped
+    frame, info = env.reset(seed=seed)
+    prompt = f"{info['statement']} Call submit_plan with the moves in `moves`."
+    reply = ask(model, prompt, Image.fromarray(frame), field("moves", "string"), cache)
+    moves = reply["proposal"].get("moves")
+    moves = " ".join(moves.lower().split()) if isinstance(moves, str) else ""
+    allowed = set(env.action_space.character_set)
+    if not moves or set(moves) - allowed or len(moves) > env.action_space.max_length:
+        return 0.0, "sent no game", reply, {}
+    *_, verdict = env.step(moves)
+    return float(verdict["success"]), verdict["reason"], reply, {"moves": moves}
+
+
+def inbox(model, cache, variant, seed):
+    env = gym.make("Whim/Inbox-v0", **INBOX_VARIANTS[variant]).unwrapped
+    _, info = env.reset(seed=seed)
+    prompt = (
+        f"{info['statement']} The {len(info['pages'])} pictures are the inbox's pages in "
+        "order. Call submit_plan with the characters in `replies`."
+    )
+    pictures = [Image.fromarray(page) for page in info["pages"]]
+    reply = ask(model, prompt, pictures, field("replies", "string"), cache)
+    sent = reply["proposal"].get("replies")
+    sent = "".join(sent.upper().split()) if isinstance(sent, str) else ""
+    if len(sent) != info["emails"] or set(sent) - set("AB-"):
+        return 0.0, "sent no replies", reply, {}
+    *_, verdict = env.step(sent)
+    return float(verdict["success"]), verdict["reason"], reply, {"replies": sent}
+
+
 def pages(audio, rate, presses=()):
     """Spectrograms of consecutive stretches, with each known key written above its click."""
     size, sheets = int(PAGE * rate), []
@@ -870,6 +903,13 @@ def jobs(take):
     for variant in EYE_VARIANTS:
         for seed in range(6):
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
+    for name, play, variants in (
+        ("retro", retro, RETRO_VARIANTS),
+        ("inbox", inbox, INBOX_VARIANTS),
+    ):
+        for variant in variants:
+            for seed in range(6):
+                yield name, variant, seed, partial(play, variant=variant, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker

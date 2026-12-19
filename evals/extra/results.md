@@ -24,8 +24,14 @@
 | eyeread | 4pages | 17% of 6 | 0% of 6 | 33% of 6 | 0% of 6 | 67% of 6 | 83% of 6 |
 | eyeread | 6pages | 17% of 6 | 33% of 6 | 33% of 6 | 17% of 6 | 33% of 6 | 50% of 6 |
 | eyeread | 10pages-fast | 17% of 6 | 50% of 6 | 17% of 6 | 0% of 6 | 33% of 6 | 33% of 6 |
+| retro | 12moves | 83% of 6 | 17% of 6 | 83% of 6 | 83% of 6 | 33% of 6 | 67% of 6 |
+| retro | 20moves | 100% of 6 | 33% of 6 | 83% of 6 | 100% of 6 | 0% of 6 | 83% of 6 |
+| retro | 30moves | 83% of 6 | 0% of 6 | 83% of 6 | 83% of 6 | 0% of 6 | 83% of 6 |
+| inbox | 10emails | 100% of 6 | 0% of 6 | 17% of 6 | 33% of 6 | 83% of 6 | 100% of 6 |
+| inbox | 15emails | 100% of 6 | 17% of 6 | 50% of 6 | 33% of 6 | 100% of 6 | 83% of 6 |
+| inbox | 18emails | 100% of 6 | 0% of 6 | 50% of 6 | 67% of 6 | 67% of 6 | 67% of 6 |
 | cups | 3cups-6swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-12swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-30swaps |  |  |  |  | 100% of 6 | 100% of 6 |
 | cups | 5cups-60swaps |  |  |  |  | 100% of 6 | 100% of 6 |
-| cost | all | $99.00 | $0.71 | $34.27 | $17.24 | $55.48 | $38.00 |
+| cost | all | $110.38 | $1.68 | $46.87 | $30.87 | $67.80 | $61.53 |

@@ -53,7 +53,7 @@ uv run --frozen --extra bench python -m worlds.bench.site     # rebuild the tabl
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups and EyeRead** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those fourteen](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, Chess Retro and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those sixteen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -101,6 +101,8 @@ Open an environment folder to see its animated preview and run it independently.
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
+| [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
+| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years without erasing the reasons they were sent, while one sender lies. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
