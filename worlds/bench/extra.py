@@ -26,6 +26,8 @@ import worlds  # noqa: F401
 from truckpark.env import CASES
 from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
+from worlds.cottagebowl import LIMIT as BOWL_LIMIT
+from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
@@ -978,6 +980,47 @@ def poker(model, cache):
         told += f"\nYou picked {pick}.\n\nPicture {len(shown)}: the reveal.\n{said}"
 
 
+BOWL_GOAL = (
+    "You are cooking a cottage cheese bowl from the order ticket at the top of the picture. "
+    "Pick the right cottage cheese base (creamy or lean), drain it if the ticket or bowl shows whey, "
+    "cook the requested skillet ingredient into the target doneness window, let it cool into the "
+    "target temperature window so it does not curdle the cold cottage cheese, prep the fresh topping "
+    "before plating, add the finisher LAST so it stays crisp, and serve within the step budget."
+)
+
+
+def cottagebowl(model, cache, seed):
+    """Cook, rest, prep and layer a hot-and-cold cottage cheese bowl from the kitchen picture."""
+    env = gym.make("Whim/CottageBowl-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    moves, sent = list(BOWL_MOVES), []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done and len(sent) < BOWL_LIMIT:
+        prompt = (
+            f"{BOWL_GOAL}\nStep {len(sent) + 1} of {BOWL_LIMIT}. "
+            f"Your moves so far: {json.dumps(sent)}. "
+            "Call submit_plan with the next move."
+        )
+        reply = ask(
+            model,
+            prompt,
+            Image.fromarray(frame),
+            field("move", "string", enum=moves),
+            cache,
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        move = reply["proposal"].get("move")
+        if move not in moves:
+            reason = "sent no command"
+            break
+        sent.append(move)
+        frame, _, ended, late, info = env.step(moves.index(move))
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -1066,6 +1109,8 @@ def jobs(take):
         yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
     for seed in range(6):
         yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
+    for seed in range(6):
+        yield "cottagebowl", "5recipes-18steps", seed, partial(cottagebowl, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker
