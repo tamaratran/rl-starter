@@ -1,10 +1,11 @@
 import gymnasium as gym
 import pytest
+from PIL import Image
 
 import worlds  # noqa: F401
-from worlds.pixeldiff import LIMIT, MATCH_THRESHOLD, PixelDiff, solve
+from worlds.pixeldiff import LIMIT, MATCH_THRESHOLD, PixelDiff, pixel_metrics, solve
 from worlds.pixeldiff.film import film
-from worlds.pixeldiff.layout import apply_patch, parse_css
+from worlds.pixeldiff.layout import Node, _padding, apply_patch, parse_css, render_tree
 
 
 def test_every_scene_starts_broken_and_solver_reaches_exact_match():
@@ -53,6 +54,67 @@ def test_css_parser_strips_comments_and_ignores_unknown_properties():
         {".modal": {"z-index": "5"}}, ".modal { z-index: 20; }"
     )
     assert count == 1 and updated[".modal"]["z-index"] == "20"
+
+
+def test_css_parser_edge_cases():
+    assert parse_css(".featured .meta { text-align: center; }") == {}
+    assert parse_css(".a, .b { gap: 8px; }") == {
+        ".a": {"gap": "8px"},
+        ".b": {"gap": "8px"},
+    }
+    assert parse_css(".modal { Z-INDEX: 20 !important; }") == {
+        ".modal": {"z-index": "20"}
+    }
+    assert _padding("10px 20px 30px") == (10, 20, 30, 20)
+
+
+def test_pixel_metrics_requires_exact_rgb_equality():
+    a = Image.new("RGB", (10, 10), (100, 100, 100))
+    b = Image.new("RGB", (10, 10), (101, 100, 100))
+    match, mad = pixel_metrics(a, b)
+    assert match == 0.0 and mad > 0.0
+
+
+def test_nested_negative_z_index_stays_inside_parent_stacking_context():
+    root = Node(
+        "root",
+        children=[
+            Node("scrim"),
+            Node("modal", children=[Node("child")]),
+        ],
+    )
+    styles = {
+        ".root": {"width": "40px", "height": "40px", "background": "#ffffff"},
+        ".scrim": {
+            "position": "absolute",
+            "top": "0px",
+            "left": "0px",
+            "width": "40px",
+            "height": "40px",
+            "background": "#000000",
+            "z-index": "10",
+        },
+        ".modal": {
+            "position": "absolute",
+            "top": "0px",
+            "left": "0px",
+            "width": "40px",
+            "height": "40px",
+            "background": "#ffffff",
+            "z-index": "20",
+        },
+        ".child": {
+            "position": "absolute",
+            "top": "0px",
+            "left": "0px",
+            "width": "40px",
+            "height": "40px",
+            "background": "#ff0000",
+            "z-index": "-1",
+        },
+    }
+    img = render_tree(root, styles, (40, 40))
+    assert img.getpixel((20, 20)) == (255, 0, 0)
 
 
 def test_film_writes_mp4(tmp_path):
