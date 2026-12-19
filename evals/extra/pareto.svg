@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 14 score against cost per attempt">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 16 score against cost per attempt">
 <rect width="820" height="470" fill="#fbfaf7"/>
-<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 14</text>
+<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 16</text>
 <rect x="443.9" y="13" width="54" height="24" rx="4" fill="#efede7"/><text x="470.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Score</text>
 <text x="509.9" y="29.5" text-anchor="middle" fill="#77736b" font-size="13">vs</text>
 <rect x="521.9" y="13" width="66" height="24" rx="4" fill="#efede7"/><text x="554.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Cost ($)</text>
@@ -18,18 +18,18 @@
 <line x1="790.0" x2="790.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="790.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$1</text>
 <rect x="634" y="412" width="156" height="20" rx="3" fill="#efede7"/><text x="712.0" y="425.5" text-anchor="middle" fill="#77736b" font-size="11" font-weight="500">Avg cost (USD) per attempt</text>
-<polyline points="389.4,145.3 790.0,145.3" fill="none" stroke="#1c1b19" stroke-opacity="0.45" stroke-width="1.75" stroke-dasharray="5 4"/>
-<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6 Astra: 53.1%, 83.2/134 wins, $0.414 avg cost, $55.48 total, 3,353 avg output tokens, Dominated by GPT-6.3 Astra" data-name="GPT-6 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="53.1%" data-wins="83.2/134" data-cost="$0.414" data-total-cost="$55.48" data-tokens="3,353" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
-<line x1="509.7" y1="248.2" x2="521.7" y2="258.2" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="509.7" cy="248.2" r="7.0" fill="#fbfaf7"/><circle cx="509.7" cy="248.2" r="5.5" fill="#5FC780"/>
-<rect x="521.7" y="258.2" width="124.0" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="583.6" y="272.5" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6 Astra<tspan font-weight="500" fill-opacity="0.78"> 53.1%</tspan></text>
+<polyline points="464.5,119.2 790.0,119.2" fill="none" stroke="#1c1b19" stroke-opacity="0.45" stroke-width="1.75" stroke-dasharray="5 4"/>
+<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6 Astra: 51.7%, 98.2/170 wins, $0.398 avg cost, $67.66 total, 3,001 avg output tokens, Dominated by GPT-6.3 Astra" data-name="GPT-6 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="51.7%" data-wins="98.2/170" data-cost="$0.398" data-total-cost="$67.66" data-tokens="3,001" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
+<line x1="497.1" y1="263.0" x2="509.1" y2="273.0" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="497.1" cy="263.0" r="7.0" fill="#fbfaf7"/><circle cx="497.1" cy="263.0" r="5.5" fill="#5FC780"/>
+<rect x="509.1" y="273.0" width="123.9" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="571.1" y="287.3" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6 Astra<tspan font-weight="500" fill-opacity="0.78"> 51.7%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 63.1%, 92/134 wins, $0.284 avg cost, $38.00 total, 1,564 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="63.1%" data-wins="92/134" data-cost="$0.284" data-total-cost="$38.00" data-tokens="1,564" data-frontier="true" data-dominated-by="">
-<line x1="389.4" y1="145.3" x2="377.4" y2="139.3" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="389.4" cy="145.3" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="389.4" cy="145.3" r="7.0" fill="#fbfaf7"/><circle cx="389.4" cy="145.3" r="5.5" fill="#5FC780"/>
-<rect x="240.7" y="118.3" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="309.0" y="132.6" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 63.1%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 65.6%, 122/170 wins, $0.359 avg cost, $61.07 total, 1,496 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="65.6%" data-wins="122/170" data-cost="$0.359" data-total-cost="$61.07" data-tokens="1,496" data-frontier="true" data-dominated-by="">
+<line x1="464.5" y1="119.2" x2="452.5" y2="113.2" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="464.5" cy="119.2" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="464.5" cy="119.2" r="7.0" fill="#fbfaf7"/><circle cx="464.5" cy="119.2" r="5.5" fill="#5FC780"/>
+<rect x="315.9" y="92.2" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="384.2" y="106.5" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 65.6%</tspan></text>
 </g>
 <circle cx="63.0" cy="446.5" r="5.8" fill="#fbfaf7"/><circle cx="63.0" cy="446.5" r="4.3" fill="#5FC780"/>
 <text x="73.0" y="450.0" fill="#77736b" font-size="11.5">OpenAI</text>

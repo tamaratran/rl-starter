@@ -793,6 +793,8 @@ EXTRA_NAMES = {
     "concert3d": "Concert 3D",
     "dockyard3d": "Dockyard 3D",
     "eyeread": "EyeRead",
+    "inbox": "Time-Travel Inbox",
+    "retro": "Chess Retro",
     "keysound": "Keysound",
     "maze": "Maze",
     "poker": "Poker",
