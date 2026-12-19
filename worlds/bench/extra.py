@@ -1093,11 +1093,22 @@ def attempt(model, cache, job):
 
 def table(folder):
     """Mean score per model and variant from every saved run, as Markdown."""
+    saved = [
+        json.loads(line)
+        for path in sorted(Path(folder).glob("*.jsonl"))
+        for line in path.read_text().splitlines()
+        if line.strip()
+    ]
+    by_short = defaultdict(set)
+    for row in saved:
+        by_short[short(row["model"])].add(row["model"])
     runs = {}
-    for path in sorted(Path(folder).glob("*.jsonl")):
-        for row in map(json.loads, path.read_text().splitlines()):
-            column = runs.setdefault((row["environment"], row["variant"]), {})
-            column.setdefault(short(row["model"]), []).append(row)
+    for row in saved:
+        label = short(row["model"])
+        if len(by_short[label]) > 1:
+            label = row["model"]
+        column = runs.setdefault((row["environment"], row["variant"]), {})
+        column.setdefault(label, []).append(row)
     models = sorted({m for column in runs.values() for m in column})
     lines = ["| Environment | Variant | " + " | ".join(models) + " |"]
     lines.append("|---|---|" + "---:|" * len(models))

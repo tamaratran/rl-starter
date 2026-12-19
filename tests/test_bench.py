@@ -262,6 +262,29 @@ class BenchTest(unittest.TestCase):
                     main([flag])
                 self.assertTrue(buf.getvalue().strip())
 
+    def test_table_separates_same_model_name_across_different_providers(self):
+        from worlds.bench.extra import table
+
+        with tempfile.TemporaryDirectory() as folder:
+            for slug, model_id, score in (
+                ("gemini", "gemini:gemini-2.5-pro", 1.0),
+                ("chat", "chat:gemini-2.5-pro", 0.0),
+            ):
+                row = {
+                    "model": model_id,
+                    "environment": "marble",
+                    "variant": "default",
+                    "seed": 0,
+                    "score": score,
+                    "cost": 0.0,
+                }
+                (Path(folder) / f"{slug}.jsonl").write_text(json.dumps(row) + "\n")
+            md = table(folder)
+        self.assertIn("gemini:gemini-2.5-pro", md)
+        self.assertIn("chat:gemini-2.5-pro", md)
+        self.assertIn("100% of 1", md)
+        self.assertIn("0% of 1", md)
+
 
 if __name__ == "__main__":
     unittest.main()
