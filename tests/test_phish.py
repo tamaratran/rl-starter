@@ -100,3 +100,11 @@ def test_step_limit_truncates():
 def test_film_writes_mp4(tmp_path):
     out = film(tmp_path / "phish.mp4", seed=0)
     assert out.exists() and out.stat().st_size > 10_000
+
+
+@pytest.mark.parametrize("count", [5, 6, 7, 8])
+def test_smaller_inboxes_reset_cleanly(count):
+    env = Phish(count=count)
+    _, info = env.reset(seed=0)
+    assert info["total"] == count
+    assert len(env.emails) == count
