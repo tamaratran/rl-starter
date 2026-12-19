@@ -1,0 +1,1 @@
+{"request_hash": "405fbe40e94cba06f2421504ead6bc809b7f9f77188c1d7e3da787090b8c59bf", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"turns": "white' red green2 purple sky' yellow2' blue orange' lime2 pink brown' grey2"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.67}

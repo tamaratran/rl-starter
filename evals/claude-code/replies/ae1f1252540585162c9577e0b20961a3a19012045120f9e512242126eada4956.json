@@ -1,0 +1,1 @@
+{"request_hash": "ae1f1252540585162c9577e0b20961a3a19012045120f9e512242126eada4956", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"turns": "U R U' R' F D F' D' L2 B2 U2 R2 D2 F2"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.86}

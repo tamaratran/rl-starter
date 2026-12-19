@@ -5,4 +5,16 @@
 | cups | 5cups-30swaps | 83% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
 | cups | 5cups-60swaps | 100% of 6 | 0% of 6 | 17% of 6 | 50% of 6 |
 | spacewalk3d | 8 panels | 17% of 6 |  | 0% of 6 |  |
+| rubik | 3x3-8turns | 100% of 3 | 0% of 3 | 100% of 3 | 0% of 3 |
+| rubik | 3x3-25turns | 100% of 3 | 0% of 3 | 100% of 3 | 0% of 3 |
+| rubik | 4x4-40turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| rubik | 21x21-2turns | 100% of 3 | 0% of 3 | 100% of 3 | 67% of 3 |
+| rubik | 21x21-6turns | 100% of 3 | 0% of 3 | 67% of 3 | 0% of 3 |
+| rubik | 21x21-600turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| mirror | 2turns | 100% of 3 | 0% of 3 | 100% of 3 | 0% of 3 |
+| mirror | 6turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| mirror | 25turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
+| megaminx | 2turns | 100% of 3 | 0% of 3 | 100% of 3 | 0% of 3 |
+| megaminx | 6turns | 100% of 3 | 0% of 3 | 33% of 3 | 0% of 3 |
+| megaminx | 40turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |

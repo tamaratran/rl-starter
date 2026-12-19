@@ -1,0 +1,1 @@
+{"request_hash": "876fd45436beaf65945377f591db806b38a83453ca0984c293ce9355b951c5b8", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"turns": "orange' sky2"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.93}

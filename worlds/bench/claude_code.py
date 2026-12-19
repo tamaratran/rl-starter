@@ -57,7 +57,7 @@ def main():
         "--no-session-persistence",
         "--no-chrome",
         "--system-prompt",
-        "Call the structured output tool with your answer.",
+        "Answer by calling the StructuredOutput tool. It is the request's submit_plan.",
         "--json-schema",
         json.dumps(request["schema"]),
     ]

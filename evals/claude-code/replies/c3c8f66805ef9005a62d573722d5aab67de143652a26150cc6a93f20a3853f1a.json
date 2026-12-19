@@ -1,0 +1,1 @@
+{"request_hash": "c3c8f66805ef9005a62d573722d5aab67de143652a26150cc6a93f20a3853f1a", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"turns": "sky' orange2' purple green"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.86}
