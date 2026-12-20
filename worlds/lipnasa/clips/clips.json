@@ -1,0 +1,1466 @@
+[
+ {
+  "file": "00.webp",
+  "frames": 50,
+  "said": "as much as i love exploring space",
+  "from": 196.56,
+  "to": 199.85,
+  "words": [
+   [
+    "as",
+    0.07,
+    0.35
+   ],
+   [
+    "much",
+    0.35,
+    0.59
+   ],
+   [
+    "as",
+    0.59,
+    0.83
+   ],
+   [
+    "i",
+    0.83,
+    1.03
+   ],
+   [
+    "love",
+    1.03,
+    1.43
+   ],
+   [
+    "exploring",
+    1.43,
+    2.39
+   ],
+   [
+    "space",
+    2.39,
+    2.99
+   ]
+  ]
+ },
+ {
+  "file": "01.webp",
+  "frames": 27,
+  "said": "going into the frontier",
+  "from": 200.08,
+  "to": 201.85,
+  "words": [
+   [
+    "going",
+    0.07,
+    0.45
+   ],
+   [
+    "into",
+    0.45,
+    0.73
+   ],
+   [
+    "the",
+    0.73,
+    0.97
+   ],
+   [
+    "frontier",
+    0.97,
+    1.47
+   ]
+  ]
+ },
+ {
+  "file": "02.webp",
+  "frames": 46,
+  "said": "and making observations and doing the mission",
+  "from": 202.14,
+  "to": 205.21,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.53
+   ],
+   [
+    "making",
+    0.53,
+    0.89
+   ],
+   [
+    "observations",
+    0.89,
+    1.61
+   ],
+   [
+    "and",
+    1.61,
+    1.95
+   ],
+   [
+    "doing",
+    1.95,
+    2.17
+   ],
+   [
+    "the",
+    2.17,
+    2.43
+   ],
+   [
+    "mission",
+    2.43,
+    2.85
+   ]
+  ]
+ },
+ {
+  "file": "03.webp",
+  "frames": 36,
+  "said": "some people can roll off a shuttle flight",
+  "from": 271.65,
+  "to": 274.05,
+  "words": [
+   [
+    "some",
+    0.2,
+    0.4
+   ],
+   [
+    "people",
+    0.4,
+    0.7
+   ],
+   [
+    "can",
+    0.7,
+    0.9
+   ],
+   [
+    "roll",
+    0.9,
+    1.14
+   ],
+   [
+    "off",
+    1.14,
+    1.36
+   ],
+   [
+    "a",
+    1.36,
+    1.56
+   ],
+   [
+    "shuttle",
+    1.56,
+    1.78
+   ],
+   [
+    "flight",
+    1.78,
+    2.24
+   ]
+  ]
+ },
+ {
+  "file": "04.webp",
+  "frames": 48,
+  "said": "and they're ready to go out and have a pizza dance",
+  "from": 274.05,
+  "to": 277.22,
+  "words": [
+   [
+    "and",
+    0.16,
+    0.2
+   ],
+   [
+    "they're",
+    0.2,
+    0.6
+   ],
+   [
+    "ready",
+    0.6,
+    0.78
+   ],
+   [
+    "to",
+    0.78,
+    1.02
+   ],
+   [
+    "go",
+    1.02,
+    1.16
+   ],
+   [
+    "out",
+    1.16,
+    1.32
+   ],
+   [
+    "and",
+    1.32,
+    1.46
+   ],
+   [
+    "have",
+    1.46,
+    1.68
+   ],
+   [
+    "a",
+    1.68,
+    2.08
+   ],
+   [
+    "pizza",
+    2.08,
+    2.46
+   ],
+   [
+    "dance",
+    2.46,
+    3.0
+   ]
+  ]
+ },
+ {
+  "file": "05.webp",
+  "frames": 58,
+  "said": "and i probably act more like a little kid than a grown up",
+  "from": 367.04,
+  "to": 370.91,
+  "words": [
+   [
+    "and",
+    0.17,
+    0.41
+   ],
+   [
+    "i",
+    0.41,
+    0.57
+   ],
+   [
+    "probably",
+    0.57,
+    1.03
+   ],
+   [
+    "act",
+    1.03,
+    1.41
+   ],
+   [
+    "more",
+    1.41,
+    1.87
+   ],
+   [
+    "like",
+    1.87,
+    2.13
+   ],
+   [
+    "a",
+    2.13,
+    2.27
+   ],
+   [
+    "little",
+    2.27,
+    2.45
+   ],
+   [
+    "kid",
+    2.45,
+    2.71
+   ],
+   [
+    "than",
+    2.71,
+    2.99
+   ],
+   [
+    "a",
+    2.99,
+    3.11
+   ],
+   [
+    "grown",
+    3.11,
+    3.39
+   ],
+   [
+    "up",
+    3.39,
+    3.71
+   ]
+  ]
+ },
+ {
+  "file": "06.webp",
+  "frames": 38,
+  "said": "god i can't even get up from the floor anymore",
+  "from": 424.0,
+  "to": 426.51,
+  "words": [
+   [
+    "god",
+    0.23,
+    0.27
+   ],
+   [
+    "i",
+    0.39,
+    0.45
+   ],
+   [
+    "can't",
+    0.45,
+    0.67
+   ],
+   [
+    "even",
+    0.67,
+    0.77
+   ],
+   [
+    "get",
+    0.77,
+    0.97
+   ],
+   [
+    "up",
+    0.97,
+    1.11
+   ],
+   [
+    "from",
+    1.11,
+    1.25
+   ],
+   [
+    "the",
+    1.25,
+    1.43
+   ],
+   [
+    "floor",
+    1.43,
+    1.71
+   ],
+   [
+    "anymore",
+    1.71,
+    2.21
+   ]
+  ]
+ },
+ {
+  "file": "07.webp",
+  "frames": 37,
+  "said": "and it's humbling for one",
+  "from": 427.66,
+  "to": 430.1,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.77
+   ],
+   [
+    "it's",
+    0.77,
+    1.29
+   ],
+   [
+    "humbling",
+    1.29,
+    1.71
+   ],
+   [
+    "for",
+    1.71,
+    1.95
+   ],
+   [
+    "one",
+    1.95,
+    2.27
+   ]
+  ]
+ },
+ {
+  "file": "08.webp",
+  "frames": 57,
+  "said": "and ready to do your mission work so i love being on orbit",
+  "from": 612.83,
+  "to": 616.57,
+  "words": [
+   [
+    "and",
+    0.19,
+    0.33
+   ],
+   [
+    "ready",
+    0.33,
+    0.67
+   ],
+   [
+    "to",
+    0.67,
+    0.95
+   ],
+   [
+    "do",
+    0.95,
+    1.09
+   ],
+   [
+    "your",
+    1.09,
+    1.23
+   ],
+   [
+    "mission",
+    1.23,
+    1.51
+   ],
+   [
+    "work",
+    1.51,
+    1.81
+   ],
+   [
+    "so",
+    1.95,
+    2.07
+   ],
+   [
+    "i",
+    2.07,
+    2.45
+   ],
+   [
+    "love",
+    2.45,
+    2.71
+   ],
+   [
+    "being",
+    2.71,
+    3.05
+   ],
+   [
+    "on",
+    3.05,
+    3.31
+   ],
+   [
+    "orbit",
+    3.31,
+    3.59
+   ]
+  ]
+ },
+ {
+  "file": "09.webp",
+  "frames": 29,
+  "said": "but don't tell that to chelsea",
+  "from": 655.53,
+  "to": 657.44,
+  "words": [
+   [
+    "but",
+    0.17,
+    0.57
+   ],
+   [
+    "don't",
+    0.57,
+    0.77
+   ],
+   [
+    "tell",
+    0.77,
+    0.95
+   ],
+   [
+    "that",
+    0.95,
+    1.15
+   ],
+   [
+    "to",
+    1.15,
+    1.31
+   ],
+   [
+    "chelsea",
+    1.31,
+    1.61
+   ]
+  ]
+ },
+ {
+  "file": "10.webp",
+  "frames": 39,
+  "said": "but what do you do during your off duty time",
+  "from": 684.11,
+  "to": 686.69,
+  "words": [
+   [
+    "but",
+    0.13,
+    0.49
+   ],
+   [
+    "what",
+    0.49,
+    0.81
+   ],
+   [
+    "do",
+    0.81,
+    0.91
+   ],
+   [
+    "you",
+    0.91,
+    1.03
+   ],
+   [
+    "do",
+    1.03,
+    1.23
+   ],
+   [
+    "during",
+    1.23,
+    1.45
+   ],
+   [
+    "your",
+    1.45,
+    1.65
+   ],
+   [
+    "off",
+    1.65,
+    1.83
+   ],
+   [
+    "duty",
+    1.83,
+    1.99
+   ],
+   [
+    "time",
+    1.99,
+    2.39
+   ]
+  ]
+ },
+ {
+  "file": "11.webp",
+  "frames": 44,
+  "said": "and then two different kinds of surfactants",
+  "from": 782.79,
+  "to": 785.7,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.31
+   ],
+   [
+    "then",
+    0.31,
+    0.51
+   ],
+   [
+    "two",
+    0.51,
+    1.13
+   ],
+   [
+    "different",
+    1.13,
+    1.41
+   ],
+   [
+    "kinds",
+    1.41,
+    1.63
+   ],
+   [
+    "of",
+    1.63,
+    1.89
+   ],
+   [
+    "surfactants",
+    1.89,
+    2.61
+   ]
+  ]
+ },
+ {
+  "file": "12.webp",
+  "frames": 46,
+  "said": "and in terms of the end of space station",
+  "from": 1122.37,
+  "to": 1125.4,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.27
+   ],
+   [
+    "in",
+    0.27,
+    1.09
+   ],
+   [
+    "terms",
+    1.09,
+    1.29
+   ],
+   [
+    "of",
+    1.29,
+    1.57
+   ],
+   [
+    "the",
+    1.57,
+    1.71
+   ],
+   [
+    "end",
+    1.71,
+    1.91
+   ],
+   [
+    "of",
+    1.91,
+    2.07
+   ],
+   [
+    "space",
+    2.07,
+    2.25
+   ],
+   [
+    "station",
+    2.25,
+    2.73
+   ]
+  ]
+ },
+ {
+  "file": "13.webp",
+  "frames": 35,
+  "said": "getting to the different styles",
+  "from": 1360.17,
+  "to": 1362.44,
+  "words": [
+   [
+    "getting",
+    0.11,
+    0.43
+   ],
+   [
+    "to",
+    0.43,
+    0.69
+   ],
+   [
+    "the",
+    0.69,
+    0.87
+   ],
+   [
+    "different",
+    0.87,
+    1.45
+   ],
+   [
+    "styles",
+    1.45,
+    1.97
+   ]
+  ]
+ },
+ {
+  "file": "14.webp",
+  "frames": 29,
+  "said": "i like to do ceramics",
+  "from": 1371.51,
+  "to": 1373.44,
+  "words": [
+   [
+    "i",
+    0.25,
+    0.43
+   ],
+   [
+    "like",
+    0.43,
+    0.61
+   ],
+   [
+    "to",
+    0.61,
+    0.77
+   ],
+   [
+    "do",
+    0.77,
+    0.97
+   ],
+   [
+    "ceramics",
+    0.97,
+    1.63
+   ]
+  ]
+ },
+ {
+  "file": "15.webp",
+  "frames": 36,
+  "said": "you can talk to my family about that",
+  "from": 1553.65,
+  "to": 1555.99,
+  "words": [
+   [
+    "you",
+    0.25,
+    0.65
+   ],
+   [
+    "can",
+    0.65,
+    0.75
+   ],
+   [
+    "talk",
+    0.75,
+    0.91
+   ],
+   [
+    "to",
+    0.91,
+    1.03
+   ],
+   [
+    "my",
+    1.03,
+    1.17
+   ],
+   [
+    "family",
+    1.17,
+    1.47
+   ],
+   [
+    "about",
+    1.47,
+    1.85
+   ],
+   [
+    "that",
+    1.85,
+    2.19
+   ]
+  ]
+ },
+ {
+  "file": "16.webp",
+  "frames": 34,
+  "said": "they may want me around a little bit longer",
+  "from": 1555.99,
+  "to": 1558.22,
+  "words": [
+   [
+    "they",
+    0.15,
+    0.37
+   ],
+   [
+    "may",
+    0.37,
+    0.57
+   ],
+   [
+    "want",
+    0.57,
+    0.81
+   ],
+   [
+    "me",
+    0.81,
+    0.95
+   ],
+   [
+    "around",
+    0.95,
+    1.21
+   ],
+   [
+    "a",
+    1.21,
+    1.31
+   ],
+   [
+    "little",
+    1.31,
+    1.45
+   ],
+   [
+    "bit",
+    1.45,
+    1.59
+   ],
+   [
+    "longer",
+    1.59,
+    1.93
+   ]
+  ]
+ },
+ {
+  "file": "17.webp",
+  "frames": 45,
+  "said": "if you look at humanity going back through",
+  "from": 1638.29,
+  "to": 1641.23,
+  "words": [
+   [
+    "if",
+    0.18,
+    0.24
+   ],
+   [
+    "you",
+    0.24,
+    0.48
+   ],
+   [
+    "look",
+    0.48,
+    1.02
+   ],
+   [
+    "at",
+    1.02,
+    1.18
+   ],
+   [
+    "humanity",
+    1.18,
+    1.66
+   ],
+   [
+    "going",
+    1.66,
+    1.98
+   ],
+   [
+    "back",
+    1.98,
+    2.32
+   ],
+   [
+    "through",
+    2.32,
+    2.64
+   ]
+  ]
+ },
+ {
+  "file": "18.webp",
+  "frames": 57,
+  "said": "there's always some kind of music some kind of rhythm",
+  "from": 1644.22,
+  "to": 1647.97,
+  "words": [
+   [
+    "there's",
+    0.25,
+    0.59
+   ],
+   [
+    "always",
+    0.59,
+    0.85
+   ],
+   [
+    "some",
+    0.85,
+    1.57
+   ],
+   [
+    "kind",
+    1.57,
+    1.81
+   ],
+   [
+    "of",
+    1.81,
+    1.99
+   ],
+   [
+    "music",
+    1.99,
+    2.35
+   ],
+   [
+    "some",
+    2.55,
+    2.67
+   ],
+   [
+    "kind",
+    2.67,
+    2.89
+   ],
+   [
+    "of",
+    2.89,
+    3.07
+   ],
+   [
+    "rhythm",
+    3.07,
+    3.45
+   ]
+  ]
+ },
+ {
+  "file": "19.webp",
+  "frames": 40,
+  "said": "and the same thing is in space",
+  "from": 1648.58,
+  "to": 1651.2,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.25
+   ],
+   [
+    "the",
+    0.25,
+    1.21
+   ],
+   [
+    "same",
+    1.21,
+    1.43
+   ],
+   [
+    "thing",
+    1.43,
+    1.63
+   ],
+   [
+    "is",
+    1.63,
+    1.85
+   ],
+   [
+    "in",
+    1.85,
+    1.99
+   ],
+   [
+    "space",
+    1.99,
+    2.41
+   ]
+  ]
+ },
+ {
+  "file": "20.webp",
+  "frames": 38,
+  "said": "on my first flight i flew a didgeridoo",
+  "from": 1657.3,
+  "to": 1659.81,
+  "words": [
+   [
+    "on",
+    0.21,
+    0.45
+   ],
+   [
+    "my",
+    0.45,
+    0.59
+   ],
+   [
+    "first",
+    0.59,
+    0.81
+   ],
+   [
+    "flight",
+    0.81,
+    1.09
+   ],
+   [
+    "i",
+    1.19,
+    1.19
+   ],
+   [
+    "flew",
+    1.19,
+    1.39
+   ],
+   [
+    "a",
+    1.39,
+    1.57
+   ],
+   [
+    "didgeridoo",
+    1.57,
+    2.21
+   ]
+  ]
+ },
+ {
+  "file": "21.webp",
+  "frames": 27,
+  "said": "it was designed for that",
+  "from": 1670.5,
+  "to": 1672.29,
+  "words": [
+   [
+    "it",
+    0.13,
+    0.33
+   ],
+   [
+    "was",
+    0.33,
+    0.51
+   ],
+   [
+    "designed",
+    0.51,
+    1.09
+   ],
+   [
+    "for",
+    1.09,
+    1.33
+   ],
+   [
+    "that",
+    1.33,
+    1.61
+   ]
+  ]
+ },
+ {
+  "file": "22.webp",
+  "frames": 39,
+  "said": "i just used the vacuum cleaner hose",
+  "from": 1689.38,
+  "to": 1691.98,
+  "words": [
+   [
+    "i",
+    0.23,
+    0.63
+   ],
+   [
+    "just",
+    0.63,
+    0.83
+   ],
+   [
+    "used",
+    0.83,
+    1.13
+   ],
+   [
+    "the",
+    1.13,
+    1.33
+   ],
+   [
+    "vacuum",
+    1.33,
+    1.65
+   ],
+   [
+    "cleaner",
+    1.65,
+    1.93
+   ],
+   [
+    "hose",
+    1.93,
+    2.37
+   ]
+  ]
+ },
+ {
+  "file": "23.webp",
+  "frames": 34,
+  "said": "and i like going into these",
+  "from": 1694.9,
+  "to": 1697.13,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.31
+   ],
+   [
+    "i",
+    0.31,
+    0.71
+   ],
+   [
+    "like",
+    0.71,
+    0.91
+   ],
+   [
+    "going",
+    0.91,
+    1.21
+   ],
+   [
+    "into",
+    1.21,
+    1.57
+   ],
+   [
+    "these",
+    1.57,
+    1.95
+   ]
+  ]
+ },
+ {
+  "file": "24.webp",
+  "frames": 45,
+  "said": "and the acoustics in there is just amazing",
+  "from": 1703.29,
+  "to": 1706.27,
+  "words": [
+   [
+    "and",
+    0.1,
+    0.34
+   ],
+   [
+    "the",
+    0.34,
+    0.48
+   ],
+   [
+    "acoustics",
+    0.48,
+    1.1
+   ],
+   [
+    "in",
+    1.1,
+    1.32
+   ],
+   [
+    "there",
+    1.32,
+    1.5
+   ],
+   [
+    "is",
+    1.5,
+    1.76
+   ],
+   [
+    "just",
+    1.76,
+    2.24
+   ],
+   [
+    "amazing",
+    2.24,
+    2.8
+   ]
+  ]
+ },
+ {
+  "file": "25.webp",
+  "frames": 50,
+  "said": "what do astronauts do what is your job",
+  "from": 1777.13,
+  "to": 1780.45,
+  "words": [
+   [
+    "what",
+    0.2,
+    0.42
+   ],
+   [
+    "do",
+    0.42,
+    1.0
+   ],
+   [
+    "astronauts",
+    1.0,
+    1.62
+   ],
+   [
+    "do",
+    1.62,
+    2.02
+   ],
+   [
+    "what",
+    2.16,
+    2.3
+   ],
+   [
+    "is",
+    2.3,
+    2.56
+   ],
+   [
+    "your",
+    2.56,
+    2.78
+   ],
+   [
+    "job",
+    2.78,
+    3.1
+   ]
+  ]
+ },
+ {
+  "file": "26.webp",
+  "frames": 41,
+  "said": "and one of the brushes had burned through",
+  "from": 1838.41,
+  "to": 1841.13,
+  "words": [
+   [
+    "and",
+    0.16,
+    0.32
+   ],
+   [
+    "one",
+    0.32,
+    0.56
+   ],
+   [
+    "of",
+    0.56,
+    0.68
+   ],
+   [
+    "the",
+    0.68,
+    0.8
+   ],
+   [
+    "brushes",
+    0.8,
+    1.18
+   ],
+   [
+    "had",
+    1.18,
+    1.48
+   ],
+   [
+    "burned",
+    1.48,
+    1.94
+   ],
+   [
+    "through",
+    1.94,
+    2.42
+   ]
+  ]
+ },
+ {
+  "file": "27.webp",
+  "frames": 40,
+  "said": "and they learn about human physiology",
+  "from": 2056.34,
+  "to": 2058.97,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.25
+   ],
+   [
+    "they",
+    0.25,
+    0.65
+   ],
+   [
+    "learn",
+    0.65,
+    0.85
+   ],
+   [
+    "about",
+    0.85,
+    1.21
+   ],
+   [
+    "human",
+    1.21,
+    1.55
+   ],
+   [
+    "physiology",
+    1.55,
+    2.33
+   ]
+  ]
+ },
+ {
+  "file": "28.webp",
+  "frames": 29,
+  "said": "oftentimes a hard way",
+  "from": 2059.02,
+  "to": 2060.93,
+  "words": [
+   [
+    "oftentimes",
+    0.25,
+    0.81
+   ],
+   [
+    "a",
+    0.81,
+    1.09
+   ],
+   [
+    "hard",
+    1.09,
+    1.31
+   ],
+   [
+    "way",
+    1.31,
+    1.61
+   ]
+  ]
+ },
+ {
+  "file": "29.webp",
+  "frames": 48,
+  "said": "bone density loss eye retinal issues",
+  "from": 2099.93,
+  "to": 2103.08,
+  "words": [
+   [
+    "bone",
+    -0.03,
+    0.39
+   ],
+   [
+    "density",
+    0.39,
+    0.85
+   ],
+   [
+    "loss",
+    0.85,
+    1.45
+   ],
+   [
+    "eye",
+    1.75,
+    1.85
+   ],
+   [
+    "retinal",
+    1.85,
+    2.23
+   ],
+   [
+    "issues",
+    2.23,
+    2.89
+   ]
+  ]
+ },
+ {
+  "file": "30.webp",
+  "frames": 52,
+  "said": "and there's always been people willing to do that",
+  "from": 2144.61,
+  "to": 2148.02,
+  "words": [
+   [
+    "and",
+    0.25,
+    0.25
+   ],
+   [
+    "there's",
+    0.25,
+    1.15
+   ],
+   [
+    "always",
+    1.15,
+    1.37
+   ],
+   [
+    "been",
+    1.37,
+    1.65
+   ],
+   [
+    "people",
+    1.65,
+    2.03
+   ],
+   [
+    "willing",
+    2.03,
+    2.41
+   ],
+   [
+    "to",
+    2.41,
+    2.67
+   ],
+   [
+    "do",
+    2.67,
+    2.85
+   ],
+   [
+    "that",
+    2.85,
+    3.17
+   ]
+  ]
+ }
+]
