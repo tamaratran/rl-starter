@@ -181,6 +181,13 @@ def test_sparse_target_still_guarantees_unique_solution():
     assert sols[0] == p.solution
 
 
+def test_whisper_fallback_populates_hard_seed():
+    env = Sudoku()
+    _, info = env.reset(seed=2110)
+    assert info["whispers"] >= 1
+    assert info["arrows"] >= 1
+
+
 def test_unseeded_resets_vary():
     env = Sudoku()
     env.reset()

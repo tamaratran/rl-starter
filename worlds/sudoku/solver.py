@@ -623,35 +623,38 @@ def _carve_whispers(
     """Carve non-overlapping orthogonal German Whisper lines (adjacent |a-b| >= 5)."""
     used = set(blocked)
     lines: list[tuple[int, ...]] = []
-    starts = [i for i in range(81) if i not in used and sol[i] != 5]
-    rng.shuffle(starts)
-    for start in starts:
+    for min_len in (4, 3, 2):
         if len(lines) >= count:
             break
-        if start in used:
-            continue
-        path = [start]
-        target_len = int(rng.integers(4, 6))
-        while len(path) < target_len:
-            cur = path[-1]
-            r, c = divmod(cur, 9)
-            nxt: list[int] = []
-            for dr, dc in ORTHO_DELTAS:
-                nr, nc = r + dr, c + dc
-                if 0 <= nr < 9 and 0 <= nc < 9:
-                    ni = nr * 9 + nc
-                    if (
-                        ni not in used
-                        and ni not in path
-                        and abs(sol[ni] - sol[cur]) >= 5
-                    ):
-                        nxt.append(ni)
-            if not nxt:
+        starts = [i for i in range(81) if i not in used and sol[i] != 5]
+        rng.shuffle(starts)
+        for start in starts:
+            if len(lines) >= count:
                 break
-            path.append(int(nxt[int(rng.integers(0, len(nxt)))]))
-        if len(path) >= 4:
-            lines.append(tuple(path))
-            used.update(path)
+            if start in used:
+                continue
+            path = [start]
+            target_len = max(min_len, int(rng.integers(4, 6)))
+            while len(path) < target_len:
+                cur = path[-1]
+                r, c = divmod(cur, 9)
+                nxt: list[int] = []
+                for dr, dc in ORTHO_DELTAS:
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < 9 and 0 <= nc < 9:
+                        ni = nr * 9 + nc
+                        if (
+                            ni not in used
+                            and ni not in path
+                            and abs(sol[ni] - sol[cur]) >= 5
+                        ):
+                            nxt.append(ni)
+                if not nxt:
+                    break
+                path.append(int(nxt[int(rng.integers(0, len(nxt)))]))
+            if len(path) >= min_len:
+                lines.append(tuple(path))
+                used.update(path)
     return tuple(lines)
 
 
