@@ -1,3 +1,5 @@
+from collections import Counter
+
 import gymnasium as gym
 import numpy as np
 import pytest
@@ -10,6 +12,7 @@ from worlds.lipread import (
     VARIANTS,
     LipRead,
     apart,
+    candidates,
     chart,
     lexicon,
     looks,
@@ -107,6 +110,9 @@ def test_grading_and_bad_answers():
     assert replay(2, env.said, choices=4, alike=0)["success"] is True
     with pytest.raises(ValueError):
         LipRead(choices=1)
+    assert len(LipRead(choices=14, alike=3).reset(seed=0)[1]["sentences"]) == 14
+    with pytest.raises(ValueError):
+        LipRead(choices=15, alike=3)
     with pytest.raises(ValueError):
         LipRead(animal="horse")
 
@@ -123,3 +129,21 @@ def test_the_sentence_can_be_read_from_the_mouth():
         watched += follow(video, info["sentences"]) == env.said
     assert known >= 7
     assert watched >= 3  # chance is 2 of 8
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_list_alone_does_not_point_to_the_sentence(variant):
+    """Naming the sentence that shares most words with the rest does no better than chance."""
+    setting = VARIANTS[variant]
+    hits = 0
+    for seed in range(120):
+        sentences, said = candidates(
+            np.random.default_rng(seed), setting["choices"], setting["alike"]
+        )
+        count = Counter(word for each in sentences for word in set(each.split()))
+        middle = max(
+            range(len(sentences)),
+            key=lambda n: sum(count[word] for word in sentences[n].split()),
+        )
+        hits += middle == said
+    assert hits <= 2.5 * 120 / setting["choices"]
