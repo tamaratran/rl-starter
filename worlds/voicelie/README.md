@@ -33,3 +33,13 @@ pictures = (
 `worlds.voicelie.solver.listen(recordings, statements)` is a reference listener that uses the audio alone. It measures each call's pitch and average spectrum, pairs the calls so the voices differ least, and names the pair whose sentences disagree. Across seeds 0 to 29 it finds 30 of 30 liars among four distinct voices, 16 of 30 among six mixed voices and 7 of 30 among six alike voices on a bad line.
 
 `python -m worlds.voicelie.build` records the voices again; its docstring has the steps. The voice model, `en_US-libritts_r-medium`, was trained on [LibriTTS-R](http://www.openslr.org/141/) (CC BY 4.0).
+
+## Model results
+
+Wins of six seeds a tier. The Claude models ran through Claude Code on a Max plan and the Astra models through Codex on a ChatGPT plan, with every tool off, so compare across the two with care. The saved attempts are in [evals/claude-code](../../evals/claude-code/) and [evals/codex](../../evals/codex/); all regrade to the same score with `replay`.
+
+| Setting | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---:|---:|---:|---:|---:|---:|
+| `4-callers-distinct` | 0 | 5 | 5 | 6 | 5 | 6 |
+| `6-callers-mixed` | 0 | 3 | 2 | 2 | 0 | 2 |
+| `6-callers-alike` | 1 | 3 | 2 | 2 | 2 | 3 |
