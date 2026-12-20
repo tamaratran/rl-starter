@@ -82,8 +82,8 @@ def test_movie_decodes_and_reports_the_same_grade(tmp_path):
     ffmpeg = pytest.importorskip("imageio_ffmpeg")
     from worlds.headless.movie import write_movie
 
-    trace = collect("concert")
-    movie = tmp_path / "concert.mp4"
+    trace = collect("spacewalk")
+    movie = tmp_path / "spacewalk.mp4"
     assert write_movie(movie, trace) == replay(trace)
     frames = ffmpeg.read_frames(str(movie))
     try:

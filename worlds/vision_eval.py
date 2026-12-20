@@ -11,7 +11,6 @@ from PIL import Image, ImageDraw
 from truckpark.tool import DRIVE_TOOL, GOAL, image_url
 from truckpark.train import LIMIT as DRIVE_LIMIT
 from worlds.cameraman import HIGH, LOW
-from worlds.concert import MOVES as CONCERT_MOVES
 from worlds.headless import SCENARIOS, native, replay
 from worlds.headless.shots import marble, shop
 from worlds.pyraminx import GOAL as PYRAMINX_GOAL
@@ -22,7 +21,6 @@ from worlds.spacewalk import GOAL as EVA_GOAL
 
 CONTROLS = {
     "spacewalk": ACTIONS,
-    "concert": [f"{pace} {direction}" for direction, pace in CONCERT_MOVES],
     "pyraminx": TWISTS,
     "hotel": ("leave", "pack"),
     "shop": [a.name.lower() for a in Action],
@@ -32,7 +30,6 @@ GOALS = {
     "dockyard": GOAL + " Negative speed reverses. Speed changes gradually.",
     "grocery": "Inspect your basket, payment method, and the five checkout lanes. List every open lane that accepts both, estimate wait times from the queues, cart fullness, baggers, self-checkout speed, and any amber ASSIST light, then join the fastest eligible lane. Lane numbers run from 1 to 5.",
     "cameraman": "Film six cuts. Match the lead dancer's position and size in the original (left) using the camera (right). Pan increases rightward across the stage, tilt increases downward, zoom increases magnification. Preview settings or record the current shot. Record all six before running out of calls.",
-    "concert": "A camera above a concert floor, stage at the top. You are the person in the teal hoodie at the back. The message at the top says what your friend is wearing; other people wear the same cap or the same jacket, only she wears both. Reach the spot where she stands before the set starts. The floor is 9 standing spots wide and 10 deep, and each move takes you one spot. Walking into a spot where someone stands costs three seconds while they make room; hurrying into one knocks them over and ends your run. An empty spot costs one second at a hurry or two walking. People shuffle to neighbouring spots while you move.",
     "hotel": "Read your departure card. Pack every item you may take home for free at this rate. Leave everything else.",
     "pyraminx": PYRAMINX_GOAL,
     "shop": "Order the New, in-stock kettle with the lowest total price (item price after any coupon rounded to the nearest dollar, plus shipping) that arrives within two days, then finish.",
