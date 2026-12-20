@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import ClassVar
 
@@ -155,76 +157,84 @@ def detach_clip(
 
     src = Path(source)
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    audio_path = out / "audio.m4a"
-    reveal_path = out / "reveal.m4a"
+    out.parent.mkdir(parents=True, exist_ok=True)
 
-    # 1. Audio-only observation clip cut strictly before the verdict/reveal.
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-ss",
-            f"{start:.3f}",
-            "-t",
-            f"{end - start:.3f}",
-            "-i",
-            str(src),
-            "-vn",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "64k",
-            str(audio_path),
-        ],
-        check=True,
-    )
-    if _audio_stream_count(audio_path) == 0 or _video_stream_count(audio_path) != 0:
-        raise RuntimeError(f"Observation clip must be audio-only: {audio_path}")
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        stage = Path(tmp)
+        audio_path = stage / "audio.m4a"
+        reveal_path = stage / "reveal.m4a"
+        manifest_path = stage / "clip.json"
 
-    # 2. Detached reveal/verdict audio kept strictly as the ground-truth answer key.
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-ss",
-            f"{reveal_start:.3f}",
-            "-t",
-            f"{reveal_end - reveal_start:.3f}",
-            "-i",
-            str(src),
-            "-vn",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "64k",
-            str(reveal_path),
-        ],
-        check=True,
-    )
-    if _audio_stream_count(reveal_path) == 0:
-        raise RuntimeError(f"Failed to detach reveal audio: {reveal_path}")
+        # 1. Audio-only observation clip cut strictly before the verdict/reveal.
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(src),
+                "-ss",
+                f"{start:.3f}",
+                "-t",
+                f"{end - start:.3f}",
+                "-vn",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "64k",
+                str(audio_path),
+            ],
+            check=True,
+        )
+        if _audio_stream_count(audio_path) == 0 or _video_stream_count(audio_path) != 0:
+            raise RuntimeError(f"Observation clip must be audio-only: {audio_path}")
 
-    manifest = {
-        "clip_id": out.name,
-        "task": task,
-        "statements": statements,
-        "answer": answer,
-        "transcript": transcript,
-        "speaker": speaker,
-        "source_url": source_url,
-        "start": start,
-        "end": end,
-        "reveal_start": reveal_start,
-        "reveal_end": reveal_end,
-        "audio": audio_path.name,
-        "reveal": reveal_path.name,
-    }
-    (out / "clip.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        # 2. Detached reveal/verdict audio kept strictly as the ground-truth answer key.
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(src),
+                "-ss",
+                f"{reveal_start:.3f}",
+                "-t",
+                f"{reveal_end - reveal_start:.3f}",
+                "-vn",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "64k",
+                str(reveal_path),
+            ],
+            check=True,
+        )
+        if _audio_stream_count(reveal_path) == 0:
+            raise RuntimeError(f"Failed to detach reveal audio: {reveal_path}")
+
+        manifest = {
+            "clip_id": out.name,
+            "task": task,
+            "statements": statements,
+            "answer": answer,
+            "transcript": transcript,
+            "speaker": speaker,
+            "source_url": source_url,
+            "start": start,
+            "end": end,
+            "reveal_start": reveal_start,
+            "reveal_end": reveal_end,
+            "audio": audio_path.name,
+            "reveal": reveal_path.name,
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+        out.mkdir(parents=True, exist_ok=True)
+        for staged in (audio_path, reveal_path, manifest_path):
+            os.replace(staged, out / staged.name)
     return out
 
 

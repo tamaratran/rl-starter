@@ -53,6 +53,12 @@ def test_voicelie_real_hides_answer_and_grades_correctly():
     _, reward, ended, cut, verdict = env.step(wrong)
     assert reward == 0.0 and ended and not cut and not verdict["success"]
 
+    # Sampling action 2 from Discrete(3) on a 2-option clip returns 0.0 instead of crashing.
+    env.reset(seed=2, options={"clip_index": 2})
+    assert len(env.clip["statements"]) == 2
+    _, reward, ended, cut, verdict = env.step(2)
+    assert reward == 0.0 and ended and not cut and not verdict["success"]
+
 
 def test_detach_voicelie_clip_roundtrip(tmp_path):
     src = tmp_path / "interview.mp4"
@@ -111,3 +117,19 @@ def test_detach_voicelie_clip_roundtrip(tmp_path):
     assert info["clip_id"] == "qa1"
     _, reward, *_, verdict = env.step(1)
     assert reward == 1.0 and verdict["success"]
+
+    # Failed recut (reveal past EOF) preserves existing audio and manifest.
+    orig_audio = (out / "audio.m4a").read_bytes()
+    with pytest.raises(RuntimeError):
+        detach_clip(
+            src,
+            out,
+            start=0.0,
+            end=1.0,
+            reveal_start=10.0,
+            reveal_end=11.0,
+            statements=["Truth", "Deception"],
+            answer=0,
+            task="truth_or_lie",
+        )
+    assert (out / "audio.m4a").read_bytes() == orig_audio
