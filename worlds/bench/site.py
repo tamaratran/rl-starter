@@ -207,11 +207,6 @@ EXTRA_WORLDS = {
         "worlds/eyeread",
         "Tell which page of a book someone is reading from a webcam clip of their eyes.",
     ),
-    "lipnasa": (
-        "LipReadNASA",
-        "worlds/lipnasa",
-        "Read a real speaker's lips to pick the phrase said in a silent close-up.",
-    ),
     "poker": (
         "Poker Showdown",
         "worlds/poker",
