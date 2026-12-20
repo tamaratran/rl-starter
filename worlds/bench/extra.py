@@ -1050,48 +1050,74 @@ def cottagebowl(model, cache, seed):
 
 
 PANDEMIC_GOAL = (
-    "You are playing cooperative 2-specialist Pandemic across a 20-city world map to cure all "
-    "4 diseases (blue, yellow, black, red) before 5 outbreaks occur, any color runs out of cubes, "
-    "or the player deck runs out. Specialists alternate every 4 actions (Medic [M] and Scientist [S]). "
-    "Medic's `treat` removes ALL cubes of the highest-cube color in their city and auto-clears cured "
-    "cubes on entry; Medic needs 3 matching cards at a Research Station (`R`) to cure. Scientist's "
-    "`treat` removes 1 cube (or all if cured) and needs only 2 matching cards at a Research Station "
-    "to cure. `move_<city>` drives to an adjacent city (dashed lines wrap trans-Pacific TOK<->NYC "
-    "and LIM<->SYD), shuttles between Research Stations, or direct-flies by discarding that city's "
-    "card. `build` discards the current city card to place a station. `share` transfers a needed "
-    "uncured-color card when both specialists are in the same city. Red rings mark 3-cube cities "
-    "that will outbreak if infected again."
+    "You are playing full 48-city, 3-specialist cooperative Pandemic to cure all "
+    "4 diseases (blue, yellow, black, red) before 8 outbreaks occur, any color runs out "
+    "of its 24 cubes, or the 43-card player deck (with 4 Epidemics) runs out. "
+    "Specialists rotate every 4 actions: Medic [M] -> Scientist [S] -> Researcher [R]. "
+    "Medic's `treat` removes ALL cubes of the highest-cube color in their city and "
+    "auto-clears cured cubes on entry; Medic needs 4 matching cards at a Research Station (`R`) "
+    "to cure. Scientist's `treat` removes 1 cube (or all if cured) and needs only 3 matching "
+    "cards at a station to cure. Researcher can `share` ANY card in their hand when co-located "
+    "with a teammate (Medic and Scientist can only `share` the card matching their current city), "
+    "and needs 4 matching cards to cure. `move_<city>` drives along an edge (dashed lines wrap "
+    "trans-Pacific SFO<->TOK, SFO<->MAN, LAX<->SYD), shuttles between Research Stations "
+    "(starting hubs: ATL, IST, HKG), direct-flies (discarding `<city>`), or charter-flies "
+    "(discarding the current city's card). `build` discards the current city card to place a "
+    "station (max 6). Red rings mark 3-cube cities that will outbreak if infected again."
 )
 
 
 def pandemic(model, cache, seed):
-    """Coordinate a Medic and Scientist to cure all 4 diseases from the Pandemic board picture."""
+    """Coordinate Medic, Scientist, and Researcher across the 48-city Pandemic board."""
     env = gym.make("Whim/Pandemic-v0").unwrapped
     frame, info = env.reset(seed=seed)
     moves, sent = list(PANDEMIC_MOVES), []
+    turn_schema = {
+        "type": "object",
+        "properties": {
+            "actions": {
+                "type": "array",
+                "items": {"type": "string", "enum": moves},
+                "minItems": 1,
+                "maxItems": 4,
+            },
+        },
+        "required": ["actions"],
+        "additionalProperties": False,
+    }
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done and len(sent) < PANDEMIC_LIMIT:
+        need = min(env.actions_left, PANDEMIC_LIMIT - len(sent))
         prompt = (
-            f"{PANDEMIC_GOAL}\nAction {len(sent) + 1} of {PANDEMIC_LIMIT}. "
-            f"Actions so far: {json.dumps(sent[-12:])}. "
-            "Call submit_plan with the next move."
+            f"{PANDEMIC_GOAL}\nTurn action {len(sent) + 1}/{PANDEMIC_LIMIT}. "
+            f"Active specialist: {env.active_role.upper()} with {need} action(s) left this turn. "
+            f"Recent actions: {json.dumps(sent[-12:])}. "
+            f"Call submit_plan with `actions`: a list of up to {need} valid moves for this turn "
+            "(player card draws and city infections happen only after all 4 actions of the turn)."
         )
         reply = ask(
             model,
             prompt,
             Image.fromarray(frame),
-            field("move", "string", enum=moves),
+            turn_schema,
             cache,
         )
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        move = reply["proposal"].get("move")
-        if move not in moves:
+        batch = reply["proposal"].get("actions")
+        if not isinstance(batch, list) or not batch:
             reason = "sent no command"
             break
-        sent.append(move)
-        frame, _, ended, late, info = env.step(moves.index(move))
-        done = ended or late
+        for move in batch[:need]:
+            if move not in moves:
+                reason = f"invalid move {move!r}"
+                done = True
+                break
+            sent.append(move)
+            frame, _, ended, late, info = env.step(moves.index(move))
+            if ended or late:
+                done = True
+                break
     reply = {"request_hash": reply.get("request_hash")} | used
     return (
         float(info.get("success", False)),
@@ -1248,7 +1274,7 @@ def jobs(take):
     for seed in range(6):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
-        yield "pandemic", "20cities-4diseases", seed, partial(pandemic, seed=seed)
+        yield "pandemic", "48cities-3roles-4epidemics", seed, partial(pandemic, seed=seed)
     for seed in range(6):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
     for part in ("sentences", "random") if take else ():
