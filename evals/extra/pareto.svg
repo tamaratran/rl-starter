@@ -1,67 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 17 score against cost per attempt">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 12 score against cost per attempt">
 <rect width="820" height="470" fill="#fbfaf7"/>
-<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 17</text>
+<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 12</text>
 <rect x="443.9" y="13" width="54" height="24" rx="4" fill="#efede7"/><text x="470.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Score</text>
 <text x="509.9" y="29.5" text-anchor="middle" fill="#77736b" font-size="13">vs</text>
 <rect x="521.9" y="13" width="66" height="24" rx="4" fill="#efede7"/><text x="554.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Cost ($)</text>
 <rect x="14" y="44" width="60" height="20" rx="3" fill="#efede7"/><text x="44" y="57.5" text-anchor="middle" fill="#77736b" font-size="11" font-weight="500">Score (%)</text>
 <line x1="58" x2="790" y1="384.0" y2="384.0" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="388.0" text-anchor="end" fill="#77736b" font-size="11.5">10</text>
-<line x1="58" x2="790" y1="332.3" y2="332.3" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="336.3" text-anchor="end" fill="#77736b" font-size="11.5">20</text>
-<line x1="58" x2="790" y1="280.7" y2="280.7" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="284.7" text-anchor="end" fill="#77736b" font-size="11.5">30</text>
+<text x="48" y="388.0" text-anchor="end" fill="#77736b" font-size="11.5">0</text>
+<line x1="58" x2="790" y1="306.5" y2="306.5" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
+<text x="48" y="310.5" text-anchor="end" fill="#77736b" font-size="11.5">20</text>
 <line x1="58" x2="790" y1="229.0" y2="229.0" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="48" y="233.0" text-anchor="end" fill="#77736b" font-size="11.5">40</text>
-<line x1="58" x2="790" y1="177.3" y2="177.3" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="181.3" text-anchor="end" fill="#77736b" font-size="11.5">50</text>
-<line x1="58" x2="790" y1="125.7" y2="125.7" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="129.7" text-anchor="end" fill="#77736b" font-size="11.5">60</text>
+<line x1="58" x2="790" y1="151.5" y2="151.5" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
+<text x="48" y="155.5" text-anchor="end" fill="#77736b" font-size="11.5">60</text>
 <line x1="58" x2="790" y1="74.0" y2="74.0" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="48" y="78.0" text-anchor="end" fill="#77736b" font-size="11.5">70</text>
+<text x="48" y="78.0" text-anchor="end" fill="#77736b" font-size="11.5">80</text>
 <line x1="58.0" x2="58.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="58.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$0.01</text>
-<line x1="424.0" x2="424.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="424.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$0.1</text>
+<line x1="302.0" x2="302.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
+<text x="302.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$0.1</text>
+<line x1="546.0" x2="546.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
+<text x="546.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$1</text>
 <line x1="790.0" x2="790.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
-<text x="790.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$1</text>
+<text x="790.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$10</text>
 <rect x="634" y="412" width="156" height="20" rx="3" fill="#efede7"/><text x="712.0" y="425.5" text-anchor="middle" fill="#77736b" font-size="11" font-weight="500">Avg cost (USD) per attempt</text>
-<polyline points="142.8,318.0 547.6,255.3 616.7,207.6 696.1,98.0" fill="none" stroke="#1c1b19" stroke-opacity="0.52" stroke-width="1.75" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6 Astra: 53.2%, 103.2/188 wins, $0.619 avg cost, $116.41 total, 3,249 avg output tokens, Dominated by GPT-6.3 Astra" data-name="GPT-6 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="53.2%" data-wins="103.2/188" data-cost="$0.619" data-total-cost="$116.41" data-tokens="3,249" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
-<line x1="713.8" y1="161.0" x2="701.8" y2="155.0" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="713.8" cy="161.0" r="7.0" fill="#fbfaf7"/><circle cx="713.8" cy="161.0" r="5.5" fill="#5FC780"/>
-<rect x="577.9" y="134.0" width="124.0" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="639.8" y="148.3" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6 Astra<tspan font-weight="500" fill-opacity="0.78"> 53.2%</tspan></text>
+<polyline points="154.7,291.6 411.8,245.0 464.4,211.8 482.4,122.1" fill="none" stroke="#1c1b19" stroke-opacity="0.52" stroke-width="1.75" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6 Astra: 56.9%, 60/106 wins, $0.762 avg cost, $80.75 total, 4,606 avg output tokens, Dominated by GPT-6.3 Astra" data-name="GPT-6 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="56.9%" data-wins="60/106" data-cost="$0.762" data-total-cost="$80.75" data-tokens="4,606" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
+<line x1="517.2" y1="163.3" x2="539.2" y2="143.3" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="517.2" cy="163.3" r="7.0" fill="#fbfaf7"/><circle cx="517.2" cy="163.3" r="5.5" fill="#5FC780"/>
+<rect x="539.2" y="122.3" width="124.0" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="601.1" y="136.6" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6 Astra<tspan font-weight="500" fill-opacity="0.78"> 56.9%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Fable 5.2: 57.3%, 117/188 wins, $0.814 avg cost, $153.08 total, 15,081 avg output tokens, Dominated by GPT-6.3 Astra" data-name="Claude Fable 5.2" data-provider="Anthropic" data-color="#EC6442" data-score="57.3%" data-wins="117/188" data-cost="$0.814" data-total-cost="$153.08" data-tokens="15,081" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
-<line x1="757.3" y1="139.8" x2="757.3" y2="175.8" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
-<polygon points="757.3,132.9 763.7,144.7 751.0,144.7" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="757.3,132.9 763.7,144.7 751.0,144.7" fill="#EC6442"/>
-<rect x="630.3" y="175.8" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="708.1" y="190.1" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Fable 5.2<tspan font-weight="500" fill-opacity="0.78"> 57.3%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Fable 5.2: 58.8%, 63/106 wins, $1.141 avg cost, $120.97 total, 21,481 avg output tokens, Dominated by GPT-6.3 Astra" data-name="Claude Fable 5.2" data-provider="Anthropic" data-color="#EC6442" data-score="58.8%" data-wins="63/106" data-cost="$1.141" data-total-cost="$120.97" data-tokens="21,481" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
+<line x1="560.0" y1="156.2" x2="572.0" y2="166.2" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
+<polygon points="560.0,149.3 566.3,161.1 553.7,161.1" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="560.0,149.3 566.3,161.1 553.7,161.1" fill="#EC6442"/>
+<rect x="572.0" y="166.2" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="649.8" y="180.5" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Fable 5.2<tspan font-weight="500" fill-opacity="0.78"> 58.8%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Haiku 5.5: 22.8%, 46/188 wins, $0.017 avg cost, $3.20 total, 29,145 avg output tokens, On Pareto frontier" data-name="Claude Haiku 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="22.8%" data-wins="46/188" data-cost="$0.017" data-total-cost="$3.20" data-tokens="29,145" data-frontier="true" data-dominated-by="">
-<line x1="142.8" y1="318.0" x2="142.8" y2="305.0" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="142.8" cy="318.0" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="142.8,311.1 149.1,322.9 136.5,322.9" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="142.8,311.1 149.1,322.9 136.5,322.9" fill="#EC6442"/>
-<rect x="64.9" y="284.0" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="142.8" y="298.3" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Haiku 5.5<tspan font-weight="500" fill-opacity="0.78"> 22.8%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Haiku 5.5: 23.8%, 26/106 wins, $0.025 avg cost, $2.64 total, 43,282 avg output tokens, On Pareto frontier" data-name="Claude Haiku 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="23.8%" data-wins="26/106" data-cost="$0.025" data-total-cost="$2.64" data-tokens="43,282" data-frontier="true" data-dominated-by="">
+<line x1="154.7" y1="291.6" x2="166.7" y2="301.6" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="154.7" cy="291.6" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="154.7,284.7 161.0,296.6 148.4,296.6" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="154.7,284.7 161.0,296.6 148.4,296.6" fill="#EC6442"/>
+<rect x="166.7" y="301.6" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="244.6" y="315.9" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Haiku 5.5<tspan font-weight="500" fill-opacity="0.78"> 23.8%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Sonnet 5.5: 34.9%, 74/188 wins, $0.218 avg cost, $40.92 total, 16,656 avg output tokens, On Pareto frontier" data-name="Claude Sonnet 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="34.9%" data-wins="74/188" data-cost="$0.218" data-total-cost="$40.92" data-tokens="16,656" data-frontier="true" data-dominated-by="">
-<line x1="547.6" y1="255.3" x2="535.6" y2="249.3" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="547.6" cy="255.3" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="547.6,248.5 553.9,260.3 541.3,260.3" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="547.6,248.5 553.9,260.3 541.3,260.3" fill="#EC6442"/>
-<rect x="373.6" y="228.3" width="162.0" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="454.6" y="242.6" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Sonnet 5.5<tspan font-weight="500" fill-opacity="0.78"> 34.9%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Sonnet 5.5: 35.9%, 43/106 wins, $0.282 avg cost, $29.87 total, 21,268 avg output tokens, On Pareto frontier" data-name="Claude Sonnet 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="35.9%" data-wins="43/106" data-cost="$0.282" data-total-cost="$29.87" data-tokens="21,268" data-frontier="true" data-dominated-by="">
+<line x1="411.8" y1="245.0" x2="399.8" y2="239.0" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="411.8" cy="245.0" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="411.8,238.1 418.1,249.9 405.5,249.9" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="411.8,238.1 418.1,249.9 405.5,249.9" fill="#EC6442"/>
+<rect x="237.7" y="218.0" width="162.0" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="318.8" y="232.3" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Sonnet 5.5<tspan font-weight="500" fill-opacity="0.78"> 35.9%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Opus 5.5: 44.1%, 92/188 wins, $0.336 avg cost, $63.19 total, 11,507 avg output tokens, On Pareto frontier" data-name="Claude Opus 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="44.1%" data-wins="92/188" data-cost="$0.336" data-total-cost="$63.19" data-tokens="11,507" data-frontier="true" data-dominated-by="">
-<line x1="616.7" y1="207.6" x2="604.7" y2="201.6" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="616.7" cy="207.6" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="616.7,200.8 623.0,212.6 610.4,212.6" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="616.7,200.8 623.0,212.6 610.4,212.6" fill="#EC6442"/>
-<rect x="455.3" y="180.6" width="149.4" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="530.0" y="194.9" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Opus 5.5<tspan font-weight="500" fill-opacity="0.78"> 44.1%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Opus 5.5: 44.4%, 50/106 wins, $0.463 avg cost, $49.08 total, 15,907 avg output tokens, On Pareto frontier" data-name="Claude Opus 5.5" data-provider="Anthropic" data-color="#EC6442" data-score="44.4%" data-wins="50/106" data-cost="$0.463" data-total-cost="$49.08" data-tokens="15,907" data-frontier="true" data-dominated-by="">
+<line x1="464.4" y1="211.8" x2="452.4" y2="205.8" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="464.4" cy="211.8" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><polygon points="464.4,204.9 470.7,216.7 458.1,216.7" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="464.4,204.9 470.7,216.7 458.1,216.7" fill="#EC6442"/>
+<rect x="303.0" y="184.8" width="149.4" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="377.7" y="199.1" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Opus 5.5<tspan font-weight="500" fill-opacity="0.78"> 44.4%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 65.4%, 131/188 wins, $0.554 avg cost, $104.15 total, 1,581 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="65.4%" data-wins="131/188" data-cost="$0.554" data-total-cost="$104.15" data-tokens="1,581" data-frontier="true" data-dominated-by="">
-<line x1="696.1" y1="98.0" x2="683.1" y2="98.0" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="696.1" cy="98.0" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="696.1" cy="98.0" r="7.0" fill="#fbfaf7"/><circle cx="696.1" cy="98.0" r="5.5" fill="#5FC780"/>
-<rect x="546.5" y="87.5" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="614.8" y="101.8" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 65.4%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 67.6%, 71/106 wins, $0.549 avg cost, $58.17 total, 2,039 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="67.6%" data-wins="71/106" data-cost="$0.549" data-total-cost="$58.17" data-tokens="2,039" data-frontier="true" data-dominated-by="">
+<line x1="482.4" y1="122.1" x2="470.4" y2="116.1" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="482.4" cy="122.1" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="482.4" cy="122.1" r="7.0" fill="#fbfaf7"/><circle cx="482.4" cy="122.1" r="5.5" fill="#5FC780"/>
+<rect x="333.8" y="95.1" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="402.1" y="109.4" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 67.6%</tspan></text>
 </g>
 <polygon points="63.0,441.1 67.9,450.4 58.1,450.4" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="63.0,441.1 67.9,450.4 58.1,450.4" fill="#EC6442"/>
 <text x="73.0" y="450.0" fill="#77736b" font-size="11.5">Anthropic</text>
