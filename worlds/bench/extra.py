@@ -10,7 +10,9 @@ carries the earlier hands and their reveals.
 import argparse
 import json
 import math
+import os
 import subprocess
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -24,20 +26,26 @@ import worlds  # noqa: F401
 from truckpark.env import CASES
 from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
+from worlds.cottagebowl import LIMIT as BOWL_LIMIT
+from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
+from worlds.lipread import VARIANTS as LIP_VARIANTS
+from worlds.phish import LIMIT as PHISH_LIMIT
+from worlds.pixeldiff import LIMIT as PIXELDIFF_LIMIT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.retro import VARIANTS as RETRO_VARIANTS
 from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
+from worlds.voicelie import VARIANTS as VOICE_VARIANTS
 
 from .models import ask
-from .site import harness, short
+from .site import model_slug, short
 
 TRICKS = (
     {"cups": 3, "swaps": 6, "pace": 4},
@@ -706,6 +714,50 @@ def cups(model, cache, trick, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def voicelie(model, cache, variant, seed):
+    env = gym.make("Whim/VoiceLie-v0", **VOICE_VARIANTS[variant]).unwrapped
+    _, info = env.reset(seed=seed)
+    said = "\n".join(
+        f"Recording {n}: {each}" for n, each in enumerate(info["statements"], 1)
+    )
+    count = len(info["statements"])
+    prompt = (
+        f"{info['statement']}\n\nWhat was said in each recording:\n{said}\n\n"
+        f"The {count} pictures are spectrograms of the recordings in order, one each, time "
+        "running left to right and pitch from 0 to 4 kHz bottom to top. "
+        "Call submit_plan with the two recording numbers in `recordings`."
+    )
+    pictures = [Image.fromarray(each) for each in env.pages()]
+    schema = field("recordings", "array", items={"type": "integer"})
+    reply = ask(model, prompt, pictures, schema, cache)
+    named = reply["proposal"].get("recordings")
+    whole = isinstance(named, list) and all(type(n) is int for n in named)
+    if not whole or len(named) != 2 or named[0] == named[1]:
+        return 0.0, "named no two recordings", reply, {}
+    if not all(1 <= n <= count for n in named):
+        return 0.0, "named no two recordings", reply, {}
+    *_, verdict = env.step([n - 1 for n in named])
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": named}
+
+
+def lipread(model, cache, variant, seed):
+    env = gym.make("Whim/LipRead-v0", **LIP_VARIANTS[variant]).unwrapped
+    video, info = env.reset(seed=seed)
+    listed = "\n".join(f"{n}. {each}" for n, each in enumerate(info["sentences"], 1))
+    prompt = (
+        f"{info['statement']}\n\n{listed}\n\nThe first picture is the chart of mouth shapes. "
+        f"The other {info['frames']} pictures are the clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the sentence's number in `sentence`."
+    )
+    pictures = [Image.fromarray(each) for each in [info["chart"], *video]]
+    reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
+    number = reply["proposal"].get("sentence")
+    if type(number) is not int or not 1 <= number <= len(info["sentences"]):
+        return 0.0, "named no sentence", reply, {}
+    *_, verdict = env.step(number - 1)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
+
+
 def eyeread(model, cache, variant, seed):
     env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -761,6 +813,97 @@ def inbox(model, cache, variant, seed):
             return 0.0, "sent no replies", reply, {}
         _, _, done, _, info = env.step(sent)
     return float(info["success"]), info["reason"], reply, {"replies": env.sent}
+
+
+def pixeldiff(model, cache, seed):
+    """Fix 6 planted CSS bugs to match the target UI mockup in at most 3 CSS patches."""
+    env = gym.make("Whim/PixelDiff-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done = {}, False
+    while not done and len(sent) < PIXELDIFF_LIMIT:
+        prompt = (
+            f'Left is the Target Mockup and right is the Current Render for "{info["title"]}". '
+            f"Current pixel match: {info['pixel_match'] * 100:.1f}% "
+            f"(try {len(sent) + 1} of {PIXELDIFF_LIMIT}).\n\n"
+            f"HTML:\n{info['html']}\n\n"
+            f"Current CSS:\n{info['stylesheet']}\n\n"
+            f"Your patches so far: {json.dumps(sent)}.\n"
+            "Return a CSS patch (one or more selector blocks) that fixes every remaining visual "
+            "difference so the Current Render matches the Target Mockup pixel-for-pixel. "
+            "Call submit_plan with the CSS string in `patch`."
+        )
+        reply = ask(
+            model, prompt, Image.fromarray(frame), field("patch", "string"), cache
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        patch = reply["proposal"].get("patch")
+        if not isinstance(patch, str) or not patch.strip():
+            info = info | {"reason": "sent no patch"}
+            break
+        patch = patch[: env.action_space.max_length]
+        sent.append(patch)
+        frame, _, ended, late, info = env.step(patch)
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return (
+        float(info["success"]),
+        info["reason"],
+        reply,
+        {
+            "scene": info["scene"],
+            "pixel_match": info["pixel_match"],
+            "actions": sent,
+        },
+    )
+
+
+def phish(model, cache, seed):
+    """Triage 12 corporate emails with 6 header/hover-URL inspections."""
+    env = gym.make("Whim/Phish-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done = {}, False
+    while not done and len(sent) < PHISH_LIMIT:
+        prompt = (
+            f"{info['statement']}\n\n"
+            f"Company: {info['company']} (@{info['domain']}), Analyst: {info['analyst']}.\n"
+            f"Step {len(sent) + 1} of {PHISH_LIMIT} | "
+            f"Inspections left: {info['inspections_left']}/{env.inspect_budget} | "
+            f"Triaged: {info['triaged']}/{info['total']}.\n\n"
+            f"Inbox (uninspected emails hide SMTP headers and hover URLs):\n"
+            f"{json.dumps(info['emails'], indent=2)}\n\n"
+            f"Your commands so far: {json.dumps(sent)}.\n"
+            "Valid commands: `open <id>`, `inspect <id>`, `approve <id>`, `quarantine <id>`, "
+            "`submit`, or `triage <12-char A/Q string>` (one shot to triage and submit all 12).\n"
+            "Call submit_plan with the next command in `command`."
+        )
+        reply = ask(
+            model, prompt, Image.fromarray(frame), field("command", "string"), cache
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        cmd = reply["proposal"].get("command")
+        if not isinstance(cmd, str) or not cmd.strip():
+            info = info | {"reason": "sent no command"}
+            break
+        cmd = cmd.strip()[: env.action_space.max_length]
+        sent.append(cmd)
+        frame, _, ended, late, info = env.step(cmd)
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return (
+        float(info.get("success", False)),
+        info.get("reason", "step limit"),
+        reply,
+        {
+            "company": info["company"],
+            "precision": info.get("precision"),
+            "recall": info.get("recall"),
+            "actions": sent,
+        },
+    )
 
 
 def pages(audio, rate, presses=()):
@@ -844,6 +987,47 @@ def poker(model, cache):
         told += f"\nYou picked {pick}.\n\nPicture {len(shown)}: the reveal.\n{said}"
 
 
+BOWL_GOAL = (
+    "You are cooking a cottage cheese bowl from the order ticket at the top of the picture. "
+    "Pick the right cottage cheese base (creamy or lean), drain it if the ticket or bowl shows whey, "
+    "cook the requested skillet ingredient into the target doneness window, let it cool into the "
+    "target temperature window so it does not curdle the cold cottage cheese, prep the fresh topping "
+    "before plating, add the finisher LAST so it stays crisp, and serve within the step budget."
+)
+
+
+def cottagebowl(model, cache, seed):
+    """Cook, rest, prep and layer a hot-and-cold cottage cheese bowl from the kitchen picture."""
+    env = gym.make("Whim/CottageBowl-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    moves, sent = list(BOWL_MOVES), []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done and len(sent) < BOWL_LIMIT:
+        prompt = (
+            f"{BOWL_GOAL}\nStep {len(sent) + 1} of {BOWL_LIMIT}. "
+            f"Your moves so far: {json.dumps(sent)}. "
+            "Call submit_plan with the next move."
+        )
+        reply = ask(
+            model,
+            prompt,
+            Image.fromarray(frame),
+            field("move", "string", enum=moves),
+            cache,
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        move = reply["proposal"].get("move")
+        if move not in moves:
+            reason = "sent no command"
+            break
+        sent.append(move)
+        frame, _, ended, late, info = env.step(moves.index(move))
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -910,6 +1094,17 @@ def jobs(take):
     for variant in EYE_VARIANTS:
         for seed in range(6):
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
+    for variant in LIP_VARIANTS:
+        for seed in range(6):
+            yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
+    for variant in VOICE_VARIANTS:
+        for seed in range(6):
+            yield (
+                "voicelie",
+                variant,
+                seed,
+                partial(voicelie, variant=variant, seed=seed),
+            )
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
         ("inbox", inbox, INBOX_VARIANTS),
@@ -917,6 +1112,12 @@ def jobs(take):
         for variant in variants:
             for seed in range(6):
                 yield name, variant, seed, partial(play, variant=variant, seed=seed)
+    for seed in range(6):
+        yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
+    for seed in range(6):
+        yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
+    for seed in range(6):
+        yield "cottagebowl", "5recipes-18steps", seed, partial(cottagebowl, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker
@@ -944,11 +1145,22 @@ def attempt(model, cache, job):
 
 def table(folder):
     """Mean score per model and variant from every saved run, as Markdown."""
+    saved = [
+        json.loads(line)
+        for path in sorted(Path(folder).glob("*.jsonl"))
+        for line in path.read_text().splitlines()
+        if line.strip()
+    ]
+    by_short = defaultdict(set)
+    for row in saved:
+        by_short[short(row["model"])].add(row["model"])
     runs = {}
-    for path in sorted(Path(folder).glob("*.jsonl")):
-        for row in map(json.loads, path.read_text().splitlines()):
-            column = runs.setdefault((row["environment"], row["variant"]), {})
-            column.setdefault(short(row["model"]), []).append(row)
+    for row in saved:
+        label = short(row["model"])
+        if len(by_short[label]) > 1:
+            label = row["model"]
+        column = runs.setdefault((row["environment"], row["variant"]), {})
+        column.setdefault(label, []).append(row)
     models = sorted({m for column in runs.values() for m in column})
     lines = ["| Environment | Variant | " + " | ".join(models) + " |"]
     lines.append("|---|---|" + "---:|" * len(models))
@@ -977,22 +1189,33 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("evals/extra"))
     parser.add_argument("--env", action="append", help="limit to these environments")
     parser.add_argument(
+        "--limit", type=int, help="run at most N attempts per environment"
+    )
+    parser.add_argument(
+        "--no-cache", action="store_true", help="ignore cached replies and call live"
+    )
+    parser.add_argument(
         "--take", type=Path, help="a Keysound take; skipped without one"
     )
     parser.add_argument("--parallel", type=int, default=4)
     args = parser.parse_args()
+    if args.no_cache:
+        os.environ["BENCH_NO_CACHE"] = "1"
     todo = [job for job in jobs(args.take) if not args.env or job[0] in args.env]
+    if args.limit is not None:
+        seen = defaultdict(int)
+        capped = []
+        for job in todo:
+            if seen[job[0]] < args.limit:
+                seen[job[0]] += 1
+                capped.append(job)
+        todo = capped
     args.output.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         play = partial(attempt, model, args.output / "replies")
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = [row for rows in pool.map(play, todo) for row in rows]
-        words = model.partition(":")[2].split()
-        name = model
-        if len(words) > 1:  # a command's file is named by its harness and last word
-            name = f"command:{harness(model)}:{words[-1]}"
-        slug = name.replace(":", "-").replace("/", "-").replace(" ", "-")
-        path = args.output / f"{slug}.jsonl"
+        path = args.output / f"{model_slug(model)}.jsonl"
         kept = []
         if path.exists() and args.env:
             old = map(json.loads, path.read_text().splitlines())

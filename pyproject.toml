@@ -15,6 +15,7 @@ agent-eval = ["mcp>=1.20,<2", "Pillow>=10.1,<14", "shapely>=2.1,<3"]
 [project.scripts]
 dockyard = "truckpark.server:main"
 worlds-serve = "worlds.server:main"
+worlds-bench = "worlds.bench.__main__:main"
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -41,5 +42,7 @@ worlds = ["web/*"]
 "worlds.dockyard3d" = ["web/*"]
 "worlds.eyeread" = ["book.txt"]
 "worlds.forgery" = ["paintings/*.jpg"]
+"worlds.lipread" = ["animals/*.jpg", "words.txt"]
+"worlds.voicelie" = ["voices.npz"]
 "worlds.poker" = ["web/*", "assets/hsd3/*.json", "assets/hsd3/*/*"]
 "worlds.bench" = ["prices.json"]

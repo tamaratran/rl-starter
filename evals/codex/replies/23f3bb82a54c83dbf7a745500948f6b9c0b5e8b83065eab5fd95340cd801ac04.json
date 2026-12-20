@@ -1,0 +1,1 @@
+{"request_hash": "23f3bb82a54c83dbf7a745500948f6b9c0b5e8b83065eab5fd95340cd801ac04", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"command": "triage QQQQAAQAAAQQ"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.0}
