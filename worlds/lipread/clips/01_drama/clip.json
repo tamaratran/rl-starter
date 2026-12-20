@@ -1,0 +1,22 @@
+{
+  "clip_id": "01_drama",
+  "transcript": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
+  "distractors": [
+    "After being rejected by two drama schools, you talked your way into getting an audition for Pride and Prejudice.",
+    "After being rejected by three acting schools, you worked your way into getting an audition for Sense and Sensibility.",
+    "Before being accepted by three drama schools, you networked your way into landing an audition for Pride and Prejudice.",
+    "After being rejected by three drama schools, you begged your way into getting a callback for Pride and Prejudice.",
+    "After being turned down by three drama schools, you found your way into getting an audition for Pride and Prejudice.",
+    "After being rejected by four drama schools, you networked your way into getting a meeting for Pride and Prejudice.",
+    "After being rejected by three drama schools, you wrote your way into getting an audition for Pride and Prejudice."
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Oscar Isaac",
+  "start_s": 15.7,
+  "duration_s": 6.6,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

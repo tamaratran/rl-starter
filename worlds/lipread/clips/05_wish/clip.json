@@ -1,0 +1,22 @@
+{
+  "clip_id": "05_wish",
+  "transcript": "So, do you wish you went to Juilliard?",
+  "distractors": [
+    "So, do you wish you went to drama school?",
+    "So, did you wish to go to Juilliard?",
+    "So, do you think you missed Juilliard?",
+    "So, do you wish you got into Juilliard?",
+    "So, do you regret not going to Juilliard?",
+    "So, do you wish you stayed at Juilliard?",
+    "So, do you know who went to Juilliard?"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Oscar Isaac",
+  "start_s": 51.5,
+  "duration_s": 1.6,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}
