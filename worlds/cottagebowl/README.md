@@ -19,3 +19,21 @@ Cook, interleave, rest, prep and layer a **2-bowl** hot-and-cold cottage cheese 
 ```sh
 uv run --frozen --extra bench python -m worlds.bench claude-code:claude-sonnet-5-5 --env cottagebowl
 ```
+
+## Real footage (`Whim/CottageBowlReal-v0`)
+
+Put shuffled stills from a real video of a cottage cheese bowl being made back in the order they were cooked. The observation is 4, 6 or 8 stills of 384x480, all from one video, in a shuffled order. The agent submits the stills' numbers from the first thing that happened to the last, once. Naming a still twice loses.
+
+```python
+env = gym.make("Whim/CottageBowlReal-v0", stills=6)
+pictures, info = env.reset(seed=0)   # (6, 480, 384, 3) and the task wording
+_, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
+```
+
+**The footage is not in this repository.** `real/clips.json` holds three TikTok addresses, the time of each still and which stills come before which. The video is fetched with yt-dlp the first time a clip is needed, the stills are cut with ffmpeg, and they are kept in `~/.cache/whim/cottagebowl` (set `WHIM_CLIPS` to move it). Install both with `pip install 'whimsical-rl[cottage]'`, and fetch all three ahead of time with `python -m worlds.cottagebowl.real`. The videos belong to their makers: [chelseasmessyapron](https://www.tiktok.com/@chelseasmessyapron/video/7480918762871409951), [noaawilliams_](https://www.tiktok.com/@cookingwithnoa/video/7483094511825014036) and [ketorecipes](https://www.tiktok.com/@ketorecipes/video/7501131669794032942). If one is taken down or changed, that clip stops working; each still is checked against a recorded 64-bit fingerprint, and a mismatch is refused.
+
+**The order is the cooking, not the video.** These videos open with the finished bowl and show the steps out of order, so a still's time in the video does not settle anything. `real/clips.json` instead lists chains that the food itself fixes: sweet potato is raw, then seasoned, then roasted, then in the bowl; beef is raw, then browned, then in the bowl; the bowl gains one topping at a time. Two stills on different chains, such as raw beef and raw sweet potato, may come in either order, and any answer that keeps every fixed pair wins. Rounds are redrawn until at most one order in 24 would win, so a round of four stills always has exactly one right order.
+
+**Scoring.** The reward is 1 for an order that keeps every fixed pair and 0 otherwise. The verdict also gives the share of fixed pairs kept. `worlds.cottagebowl.real.replay(seed, order, stills=6)` grades a saved answer on the same stills.
+
+**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions. No model has run on it, and it is not in the benchmark harness yet.

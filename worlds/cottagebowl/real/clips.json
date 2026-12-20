@@ -1,0 +1,182 @@
+{
+  "chelsea": {
+    "url": "https://www.tiktok.com/@chelseasmessyapron/video/7480918762871409951",
+    "by": "chelseasmessyapron",
+    "seconds": 20.8,
+    "crop": [
+      0.15,
+      0.853
+    ],
+    "stills": {
+      "raw_cubes": 13.3,
+      "seasoned_cubes": 15.0,
+      "roasted_cubes": 17.6,
+      "raw_beef": 18.6,
+      "beef_breaking": 19.1,
+      "beef_browned": 20.2,
+      "bowl_potato": 7.6,
+      "bowl_beef": 9.1,
+      "bowl_cheese": 9.6,
+      "bowl_avocado": 10.0,
+      "bowl_honey": 11.3
+    },
+    "before": [
+      [
+        "raw_cubes",
+        "seasoned_cubes",
+        "roasted_cubes",
+        "bowl_potato",
+        "bowl_beef",
+        "bowl_cheese",
+        "bowl_avocado",
+        "bowl_honey"
+      ],
+      [
+        "raw_beef",
+        "beef_breaking",
+        "beef_browned",
+        "bowl_beef"
+      ]
+    ],
+    "marks": {
+      "raw_cubes": "ff0f000b07d6d713",
+      "seasoned_cubes": "ff033c3e0706d153",
+      "roasted_cubes": "96818f37b10e65a7",
+      "raw_beef": "03303c3e1fc6e0f7",
+      "beef_breaking": "00f8f018383f9fcf",
+      "beef_browned": "c1041d4ed7c3e96d",
+      "bowl_potato": "78f8f81c0080fe7f",
+      "bowl_beef": "fcfffc0c000081ff",
+      "bowl_cheese": "fcff3f0f0000807f",
+      "bowl_avocado": "fcff2f2f0000807f",
+      "bowl_honey": "7e777f3f000000df"
+    }
+  },
+  "noa": {
+    "url": "https://www.tiktok.com/@cookingwithnoa/video/7483094511825014036",
+    "by": "noaawilliams_",
+    "seconds": 13.2,
+    "crop": [
+      0.25,
+      0.953
+    ],
+    "stills": {
+      "whole_potato": 4.45,
+      "cubes_on_board": 5.6,
+      "cubes_to_basket": 6.6,
+      "beef_seasoning": 7.0,
+      "beef_stirred": 7.6,
+      "avocado_halves": 8.6,
+      "avocado_diced": 9.1,
+      "bowl_potato": 9.6,
+      "bowl_beef": 10.6,
+      "bowl_avocado": 11.1,
+      "bowl_cheese": 11.6,
+      "bowl_honey": 12.6
+    },
+    "before": [
+      [
+        "whole_potato",
+        "cubes_on_board",
+        "cubes_to_basket",
+        "bowl_potato",
+        "bowl_beef",
+        "bowl_avocado",
+        "bowl_cheese",
+        "bowl_honey"
+      ],
+      [
+        "beef_seasoning",
+        "beef_stirred",
+        "bowl_beef"
+      ],
+      [
+        "avocado_halves",
+        "avocado_diced",
+        "bowl_avocado"
+      ]
+    ],
+    "marks": {
+      "whole_potato": "d730307071e783cf",
+      "cubes_on_board": "f0f0e0e0ffed600c",
+      "cubes_to_basket": "ffe04603f280c0ff",
+      "beef_seasoning": "fe3fb988881183c7",
+      "beef_stirred": "ff3f910080dd83c7",
+      "avocado_halves": "405013fb8303f9ff",
+      "avocado_diced": "405041eba103ffff",
+      "bowl_potato": "703c70f0f03f071f",
+      "bowl_beef": "787f0300c0631fff",
+      "bowl_avocado": "fcff710020011fbf",
+      "bowl_cheese": "fcffff8700000387",
+      "bowl_honey": "fcffe1801c0903cf"
+    }
+  },
+  "keto": {
+    "url": "https://www.tiktok.com/@ketorecipes/video/7501131669794032942",
+    "by": "ketorecipes",
+    "seconds": 29.1,
+    "crop": [
+      0.0,
+      0.703
+    ],
+    "stills": {
+      "potato_on_plate": 11.0,
+      "potato_slit": 12.6,
+      "potato_open": 13.1,
+      "tub_opened": 14.6,
+      "potato_one_scoop": 15.6,
+      "potato_two_scoops": 16.1,
+      "potato_beef": 18.2,
+      "avocado_whole": 19.6,
+      "avocado_halves": 20.6,
+      "avocado_sliced": 21.6,
+      "potato_avocado": 23.0,
+      "sauce_unblended": 23.6,
+      "sauce_blended": 26.1,
+      "potato_sauce": 28.2
+    },
+    "before": [
+      [
+        "potato_on_plate",
+        "potato_slit",
+        "potato_open",
+        "potato_one_scoop",
+        "potato_two_scoops",
+        "potato_beef",
+        "potato_avocado",
+        "potato_sauce"
+      ],
+      [
+        "tub_opened",
+        "potato_one_scoop"
+      ],
+      [
+        "avocado_whole",
+        "avocado_halves",
+        "avocado_sliced",
+        "potato_avocado"
+      ],
+      [
+        "sauce_unblended",
+        "sauce_blended",
+        "potato_sauce"
+      ]
+    ],
+    "marks": {
+      "potato_on_plate": "fbfaf0801870e1e3",
+      "potato_slit": "f8c01767e3e3e0e0",
+      "potato_open": "f8c03fe7c7c78081",
+      "tub_opened": "ece8e8e00c3c7c7c",
+      "potato_one_scoop": "fbf8f0b83243c1c1",
+      "potato_two_scoops": "fbf8f0801a5bd9c0",
+      "potato_beef": "fbfcf0800143d9d9",
+      "avocado_whole": "fff9f0c040e1f038",
+      "avocado_halves": "ffffe0d000701c0f",
+      "avocado_sliced": "ffe9f1e0163c1818",
+      "potato_avocado": "83c2f0c83effa1c1",
+      "sauce_unblended": "f8f8fcfee0e04041",
+      "sauce_blended": "fdfcfde2847c0040",
+      "potato_sauce": "007ce3f8f5ff3400"
+    }
+  }
+}
