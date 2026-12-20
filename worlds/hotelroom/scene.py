@@ -1,10 +1,16 @@
-"""Draw a hotel room wall by wall, with everything lying around in it."""
+"""Trace a hotel room in 3D, one wall at a time, with everything lying around in it."""
 
+from itertools import pairwise
+
+import numpy as np
 from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
+from .solid import FINE, FOCAL, MIDDLE, box, can, rod, shadow
+
 WIDTH, ROOM, HEIGHT = 960, 540, 640
+WALL, FLOOR, CEILING, SIDE = 1200.0, 190.0, -270.0, 520.0  # the room, from the eye
 VIEWS = ("desk", "bed", "bathroom", "wardrobe")
 COLORS = {
     "red": "#c8362e",
@@ -63,7 +69,7 @@ SLOTS = {
     "bed": [
         *((x, 352, "s") for x in (60, 110, 160, 800, 850, 900)),
         (330, 392, "m"),
-        (480, 400, "m"),
+        (480, 392, "m"),
         (640, 392, "m"),
         (170, 520, "m"),
         (460, 525, "m"),
@@ -74,7 +80,7 @@ SLOTS = {
         (640, 186, "m"),
         (790, 186, "m"),
         (60, 120, "h"),
-        (900, 250, "h"),
+        (925, 236, "h"),
         (250, 515, "m"),
         (700, 515, "m"),
     ],
@@ -82,7 +88,7 @@ SLOTS = {
         *((x, 134, "h") for x in (270, 400, 530, 660)),
         (300, 96, "m"),
         (600, 96, "m"),
-        *((x, 452, "m") for x in (290, 460, 630)),
+        *((x, 430, "m") for x in (290, 460, 630)),
         (820, 330, "s"),
         (880, 330, "s"),
         (90, 515, "m"),
@@ -91,396 +97,555 @@ SLOTS = {
 }
 
 
-def shade(color, by):
-    rgb = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{max(0, min(255, round(c * by))):02x}" for c in rgb)
+def rgb(color, by=1.0):
+    return np.array([int(color[i : i + 2], 16) for i in (1, 3, 5)], float) * by
 
 
-def cloth(image, points, color, striped, gap=14):
-    """Fill a shape, with pale stripes across it when the fabric is striped."""
-    mask = Image.new("L", image.size, 0)
-    ImageDraw.Draw(mask).polygon(points, fill=255)
-    layer = Image.new("RGB", image.size, color)
-    if striped:
-        pale = "#f6f1e4" if color != COLORS["white"] else "#8d8f96"
-        d = ImageDraw.Draw(layer)
-        top = int(min(y for _, y in points))
-        for y in range(top + gap // 2, int(max(y for _, y in points)), gap):
-            d.rectangle((0, y, image.width, y + gap // 3), fill=pale)
-    image.paste(layer, (0, 0), mask)
-    ImageDraw.Draw(image).line([*points, points[0]], fill=LINE, width=2)
+def striped(color, axis, gap, start=0.0):
+    """A fabric with pale bands across one direction of the room."""
+    pale = rgb("#f6f1e4" if color != COLORS["white"] else "#8d8f96")
+    base = rgb(color)
+
+    def tint(spot):
+        band = np.floor((spot[:, axis] - start) / gap) % 2 == 0
+        return np.where(band[:, None], base, pale)
+
+    return tint
 
 
-def thing(image, kind, color, striped, x, y, k=1.0):
-    """Draw one thing standing on (x, y), or hanging from it."""
-    d = ImageDraw.Draw(image)
-    w, h, place, _ = KINDS[kind]
-    w, h = w * k, h * k
-    left = x - w / 2
-    top = y if place == "h" else y - h
-    dark = shade(color, 0.7)
+def stand(view, x, y, place):
+    """Where a slot is in the room: the point a thing stands on, or hangs from."""
+    if place != "h" and y > 440:  # on the floor, nearer the further down the picture
+        deep = WALL - (y - 440) * 5
+        return np.array([(x - 480) * deep / WALL, FLOOR, deep])
+    if place == "h":
+        deep = WALL - 60 if view == "wardrobe" else WALL - 16
+    else:
+        deep = WALL - 110 if view == "bed" and place == "m" else WALL - 60
+    return np.array([x - 480.0, y - 250.0, deep])
 
-    def box(a, b, c, e, fill=color, radius=0):
-        d.rounded_rectangle(
-            (left + a * w, top + b * h, left + c * w, top + e * h),
-            radius * k,
-            fill=fill,
-            outline=LINE,
-            width=2,
+
+def parts(kind, color, stripes, at):
+    """The solids a thing is made of, in the room. `at` is its foot, or its hook."""
+    _, h, place, _ = KINDS[kind]
+    foot = at + (0, h, 0) if place == "h" else at
+    main, dark = rgb(color), rgb(color, 0.62)
+    ink, pale, metal = rgb("#26282d"), rgb("#f4f1e8"), rgb("#b9bec4")
+    out = []
+
+    def p(x, up, z=0.0):
+        return foot + (x, -up, z)
+
+    def slab(x0, u0, z0, x1, u1, z1, tint=main):
+        out.append((box, p(x0, u0, z0), p(x1, u1, z1), tint))
+
+    def bar(a, b, radius, tint=main):
+        out.append((rod, p(*a), p(*b), radius, tint))
+
+    def tin(x, z, u0, u1, wide, narrow, tint=main):
+        spot = p(x, 0, z)
+        out.append(
+            (can, spot[0], spot[2], foot[1] - u0, foot[1] - u1, wide, narrow, tint)
         )
 
-    def at(px, py):
-        return (left + px * w, top + py * h)
+    def bands(axis, gap):
+        return striped(color, axis, gap, foot[axis]) if stripes else main
 
     if kind == "toothbrush":
-        box(0.05, 0.45, 0.95, 1, fill="#dfe7ea", radius=3)
-        d.line([at(0.35, 0.7), at(0.65, 0.08)], fill=color, width=max(3, round(5 * k)))
-        d.rectangle((*at(0.5, 0), *at(0.86, 0.16)), fill="#ffffff", outline=LINE)
+        tin(0, 0, 0, 34, 12, 14, rgb("#dfe7ea"))
+        bar((-3, 6, 0), (7, 56, 0), 2.6)
+        slab(3, 52, -3, 12, 62, 3, pale)
     elif kind == "bottle":
-        box(0.3, 0, 0.7, 0.2, fill="#d9d9d9")
-        box(0, 0.18, 1, 1, radius=6)
-        box(0.12, 0.45, 0.88, 0.75, fill="#ffffff")
+        tin(0, 0, 0, 54, 14, 14)
+        tin(0, 0, 18, 38, 14.6, 14.6, pale)
+        tin(0, 0, 54, 60, 14, 6)
+        tin(0, 0, 60, 70, 6, 6, rgb("#d9d9d9"))
     elif kind == "mug":
-        d.arc(
-            (*at(0.6, 0.2), *at(1, 0.8)), 270, 90, fill=LINE, width=max(2, round(4 * k))
-        )
-        box(0, 0, 0.78, 1, radius=4)
+        tin(-5, 0, 0, 40, 16, 17)
+        tin(-5, 0, 40, 40.5, 14, 14, rgb(color, 0.45))
+        for a, b in (
+            ((11, 30, 0), (20, 26, 0)),
+            ((20, 26, 0), (20, 14, 0)),
+            ((20, 14, 0), (11, 9, 0)),
+        ):
+            bar(a, b, 3)
     elif kind == "phone":
-        box(0, 0, 1, 1, radius=6)
-        box(0.1, 0.08, 0.9, 0.86, fill="#1c2733", radius=3)
+        slab(-17, 0, -3, 17, 60, 3)
+        slab(-14, 5, -4.5, 14, 55, -3, rgb("#1c2733"))
     elif kind == "sunglasses":
-        for a in (0, 0.56):
-            d.ellipse((*at(a, 0), *at(a + 0.44, 1)), fill=color, outline=LINE, width=2)
-        d.line([at(0.44, 0.4), at(0.56, 0.4)], fill=LINE, width=3)
+        for x in (-19, 19):
+            bar((x, 12, 0), (x, 12, 0), 12)
+            bar((x * 1.5, 14, 4), (x * 1.6, 14, 34), 1.8, ink)
+        bar((-7, 15, 0), (7, 15, 0), 2.2, ink)
     elif kind == "passport":
-        box(0, 0, 1, 1, radius=3)
-        d.ellipse((*at(0.3, 0.25), *at(0.7, 0.58)), outline="#e9d9a0", width=2)
-        d.line([at(0.25, 0.76), at(0.75, 0.76)], fill="#e9d9a0", width=2)
+        slab(-20, 0, -3, 20, 52, 3)
+        bar((0, 32, -3), (0, 32, -3), 7, rgb("#e9d9a0"))
+        slab(-10, 10, -4, 10, 13, -3, rgb("#e9d9a0"))
     elif kind == "charger":
-        d.arc(
-            (*at(0.2, 0.1), *at(1, 1.2)),
-            180,
-            340,
-            fill=color,
-            width=max(3, round(4 * k)),
-        )
-        box(0, 0.45, 0.42, 1, radius=4)
-        d.line([at(0.12, 0.45), at(0.12, 0.25)], fill=LINE, width=3)
-        d.line([at(0.3, 0.45), at(0.3, 0.25)], fill=LINE, width=3)
+        slab(-29, 0, -9, -5, 22, 9)
+        for x in (-22, -12):
+            bar((x, 22, 0), (x, 34, 0), 1.6, metal)
+        for a, b in (
+            ((-5, 8, 0), (8, 4, -6)),
+            ((8, 4, -6), (20, 4, 6)),
+            ((20, 4, 6), (29, 4, -4)),
+        ):
+            bar(a, b, 2.4)
     elif kind == "notepad":
-        box(0, 0.2, 0.8, 1, fill="#fbfaf2")
-        box(0, 0.2, 0.8, 0.42)
-        d.line([at(0.55, 0.9), at(1, 0.1)], fill=color, width=max(3, round(4 * k)))
+        slab(-27, 0, -18, 17, 8, 18, pale)
+        slab(-27, 8, -18, 17, 9, -8)
+        bar((-6, 12, -12), (27, 12, 10), 2.6)
     elif kind == "remote":
-        box(0, 0, 1, 1, radius=5)
+        slab(-12, 0, -4, 12, 62, 4)
         for row in range(4):
-            for col in (0.3, 0.7):
-                cx, cy = at(col, 0.22 + row * 0.19)
-                d.ellipse(
-                    (cx - 2 * k, cy - 2 * k, cx + 2 * k, cy + 2 * k), fill="#e8e8e8"
-                )
-        cx, cy = at(0.5, 0.09)
-        d.ellipse((cx - 3 * k, cy - 3 * k, cx + 3 * k, cy + 3 * k), fill="#d0342c")
+            for x in (-5, 5):
+                bar((x, 14 + row * 10, -4), (x, 14 + row * 10, -4), 2.4, rgb("#e8e8e8"))
+        bar((0, 55, -4), (0, 55, -4), 3, rgb("#d0342c"))
     elif kind == "book":
-        box(0, 0.3, 1, 1, fill="#f4efe2")
-        box(0, 0, 1, 0.72, radius=2)
-        box(0.12, 0.16, 0.6, 0.4, fill=shade(color, 1.35))
+        slab(-30, 3, -21, 30, 15, 21, pale)
+        slab(-32, 0, -23, 32, 3, 23)
+        slab(-32, 15, -23, 32, 18, 23)
+        slab(-32, 0, 21, 32, 18, 23)
+        slab(-32, 0, -23, -29, 18, 23)
+        slab(-22, 18, -14, 4, 18.6, 2, rgb(color, 1.3).clip(0, 255))
     elif kind == "wallet":
-        box(0, 0, 1, 1, radius=5)
-        d.line([at(0, 0.38), at(1, 0.38)], fill=LINE, width=2)
-        box(0.72, 0.28, 0.9, 0.52, fill="#d9b24a", radius=2)
+        slab(-24, 0, -5, 24, 30, 5)
+        slab(-24, 18, -6, 24, 19.5, -5, dark)
+        slab(11, 13, -7, 19, 22, -5, rgb("#d9b24a"))
     elif kind == "towel":
-        for n in range(3):
-            a = n / 3
-            pts = [at(0, a), at(1, a), at(1, a + 0.33), at(0, a + 0.33)]
-            cloth(image, pts, color, striped, gap=max(6, round(9 * k)))
+        for layer in range(3):
+            slab(
+                -55 + layer,
+                layer * 16.5,
+                -34,
+                55 - layer,
+                layer * 16.5 + 15,
+                34,
+                bands(0, 11),
+            )
     elif kind == "laptop":
-        box(0.08, 0, 0.92, 0.84, radius=4)
-        box(0.13, 0.06, 0.87, 0.76, fill="#22303f")
-        d.polygon(
-            [at(0, 1), at(0.08, 0.84), at(0.92, 0.84), at(1, 1)],
-            fill=dark,
-            outline=LINE,
-        )
+        slab(-60, 0, -40, 60, 5, 34)
+        slab(-48, 5, -30, 48, 5.6, 6, rgb("#3a4654"))
+        slab(-60, 5, 34, 60, 74, 38)
+        slab(-54, 10, 32.5, 54, 69, 34, rgb("#22303f"))
     elif kind == "backpack":
-        d.arc(
-            (*at(0.3, -0.08), *at(0.7, 0.3)),
-            180,
-            360,
-            fill=LINE,
-            width=max(3, round(5 * k)),
-        )
-        box(0, 0.1, 1, 1, radius=22)
-        box(0.14, 0.5, 0.86, 0.9, fill=dark, radius=8)
-        d.line([at(0.14, 0.34), at(0.86, 0.34)], fill=LINE, width=2)
+        slab(-44, 0, -20, 44, 92, 20)
+        bar((-26, 92, 0), (26, 92, 0), 19)
+        slab(-32, 8, -27, 32, 50, -20, dark)
+        for a, b in (
+            ((-12, 108, 0), (-8, 116, 0)),
+            ((-8, 116, 0), (8, 116, 0)),
+            ((8, 116, 0), (12, 108, 0)),
+        ):
+            bar(a, b, 3, ink)
     elif kind == "shoes":
-        for a in (0, 0.5):
-            pts = [
-                at(a + 0.02, 1),
-                at(a + 0.02, 0.2),
-                at(a + 0.2, 0.2),
-                at(a + 0.26, 0.55),
-                at(a + 0.46, 0.7),
-                at(a + 0.46, 1),
-            ]
-            d.polygon(pts, fill=color, outline=LINE)
-            d.rectangle(
-                (*at(a + 0.02, 0.86), *at(a + 0.46, 1)), fill="#f3f3f3", outline=LINE
-            )
+        for x in (-40, 14):
+            slab(x - 14, 0, -13, x + 40, 6, 13, pale)
+            bar((x - 2, 18, 0), (x + 28, 15, 0), 12)
+            tin(x - 2, 0, 6, 46, 13, 12)
+            tin(x - 2, 0, 46, 46.5, 10, 10, ink)
     elif kind == "hat":
-        pts = [at(0.22, 0.75), at(0.28, 0.1), at(0.72, 0.1), at(0.78, 0.75)]
-        d.ellipse((*at(0, 0.55), *at(1, 1)), fill=dark, outline=LINE, width=2)
-        cloth(image, pts, color, striped, gap=max(6, round(10 * k)))
+        tin(0, 0, 0, 5, 52, 51, dark)
+        tin(0, 0, 5, 50, 31, 26, bands(1, 9))
     elif kind == "kettle":
-        d.arc(
-            (*at(0.55, 0.2), *at(1.05, 0.8)),
-            270,
-            90,
-            fill=LINE,
-            width=max(3, round(6 * k)),
-        )
-        d.polygon(
-            [at(0.1, 0.3), at(-0.05, 0.2), at(0.1, 0.45)], fill=color, outline=LINE
-        )
-        box(0.08, 0.12, 0.8, 0.9, radius=10)
-        box(0.02, 0.88, 0.86, 1, fill="#3a3d44", radius=3)
-        box(0.3, 0, 0.58, 0.14, fill="#3a3d44", radius=3)
+        tin(0, 0, 0, 7, 33, 33, ink)
+        tin(0, 0, 7, 70, 31, 23)
+        tin(0, 0, 70, 76, 23, 16, ink)
+        bar((0, 80, 0), (0, 80, 0), 6, ink)
+        bar((-24, 46, 0), (-39, 64, 0), 5)
+        for a, b in (
+            ((22, 64, 0), (37, 60, 0)),
+            ((37, 60, 0), (37, 26, 0)),
+            ((37, 26, 0), (28, 16, 0)),
+        ):
+            bar(a, b, 4, ink)
     elif kind == "hair dryer":
-        box(0, 0.05, 0.78, 0.5, radius=14)
-        box(0.72, 0.12, 1, 0.43, fill="#3a3d44")
-        d.polygon(
-            [at(0.2, 0.48), at(0.46, 0.48), at(0.38, 1), at(0.18, 1)],
-            fill=dark,
-            outline=LINE,
-        )
+        bar((-26, 56, 0), (22, 56, 0), 19)
+        slab(22, 42, -14, 48, 70, 14, ink)
+        bar((-16, 40, 0), (-8, 8, 0), 9)
+        bar((-8, 8, 0), (-8, 2, 0), 9, dark)
     elif kind == "headphones":
-        d.arc(
-            (*at(0.1, 0), *at(0.9, 1.1)),
-            180,
-            360,
-            fill=color,
-            width=max(4, round(8 * k)),
-        )
-        box(0, 0.45, 0.28, 1, radius=8)
-        box(0.72, 0.45, 1, 1, radius=8)
-    elif kind == "umbrella":
-        pts = [at(0.14, 0.15), at(0.9, 0.3), at(0.9, 0.7), at(0.14, 0.85)]
-        cloth(image, pts, color, striped, gap=max(5, round(8 * k)))
-        d.line([at(0.9, 0.5), at(1, 0.5)], fill=LINE, width=3)
-        d.arc(
-            (*at(-0.02, 0.2), *at(0.16, 1.1)),
-            90,
-            270,
-            fill="#6b4a2b",
-            width=max(3, round(5 * k)),
-        )
-    elif kind == "slippers":
-        for a in (0, 0.52):
-            d.rounded_rectangle(
-                (*at(a, 0.35), *at(a + 0.46, 1)), 8 * k, fill="#f7f4ec", outline=LINE
-            )
-            d.rounded_rectangle(
-                (*at(a + 0.2, 0.1), *at(a + 0.46, 0.8)), 8 * k, fill=color, outline=LINE
-            )
-    elif place == "h":
-        d.line([at(0.5, 0), at(0.5, 0.06)], fill=LINE, width=3)
-        if kind == "tote bag":
-            d.arc(
-                (*at(0.25, 0.02), *at(0.75, 0.7)),
-                180,
-                360,
-                fill=dark,
-                width=max(3, round(5 * k)),
-            )
-            pts = [at(0.02, 0.36), at(0.98, 0.36), at(0.9, 1), at(0.1, 1)]
-            cloth(image, pts, color, striped)
-            return
-        d.line([at(0.14, 0.14), at(0.5, 0.06), at(0.86, 0.14)], fill="#8a6a44", width=4)
-        long = {"shirt": 0.42, "jacket": 0.5, "bathrobe": 0.55}[kind]
-        pts = [
-            at(0.36, 0.08),
-            at(0.64, 0.08),
-            at(0.9, 0.16),
-            at(1, long),
-            at(0.84, long + 0.04),
-            at(0.8, 0.3),
-            at(0.8, 1),
-            at(0.2, 1),
-            at(0.2, 0.3),
-            at(0.16, long + 0.04),
-            at(0, long),
-            at(0.1, 0.16),
+        arc = [
+            (34 * np.cos(a), 44 + 30 * np.sin(a), 0) for a in np.linspace(0, np.pi, 9)
         ]
-        cloth(image, pts, color, striped)
-        d.polygon(
-            [at(0.36, 0.08), at(0.5, 0.26), at(0.64, 0.08)], fill=dark, outline=LINE
-        )
-        if kind != "shirt":
-            d.line([at(0.5, 0.26), at(0.5, 1)], fill=LINE, width=2)
-        if kind == "bathrobe":
-            box(0.2, 0.52, 0.8, 0.57, fill=dark)
-        if kind == "jacket":
-            box(0.26, 0.66, 0.42, 0.8, fill=dark)
-            box(0.58, 0.66, 0.74, 0.8, fill=dark)
+        for a, b in pairwise(arc):
+            bar(a, b, 3.5, ink)
+        for x in (-33, 33):
+            bar((x, 14, 0), (x, 34, 0), 13)
+    elif kind == "umbrella":
+        out.append((rod, p(-36, 17, 0), p(48, 17, 0), 14, bands(0, 12)))
+        bar((48, 17, 0), (63, 17, 0), 3, metal)
+        for a, b in (((-50, 17, 0), (-60, 17, 0)), ((-60, 17, 0), (-62, 8, 0))):
+            bar(a, b, 4.5, ink)
+    elif kind == "slippers":
+        for x in (-25, 25):
+            slab(x - 19, 0, -34, x + 19, 6, 34, pale)
+            bar((x, 16, -2), (x, 14, 20), 16)
+    else:
+        cloth = bands(1, 16)
+        wide = {"jacket": 42, "shirt": 38, "bathrobe": 45, "tote bag": 45}[kind]
+        if kind == "tote bag":
+            arc = [
+                (22 * np.cos(a), h - 52 + 46 * np.sin(a), 0)
+                for a in np.linspace(0, np.pi, 9)
+            ]
+            for a, b in pairwise(arc):
+                bar(a, b, 3, ink)
+            out.append((box, p(-wide, 0, -10), p(wide, h - 50, 10), cloth))
+        else:
+            bar((-wide, h - 12, 0), (wide, h - 12, 0), 3, rgb("#8a6a44"))  # hanger
+            bar((0, h - 12, 0), (0, h, 0), 2, metal)
+            out.append((box, p(-wide, 0, -10), p(wide, h - 14, 10), cloth))
+            reach = {"jacket": 0.55, "shirt": 0.3, "bathrobe": 0.6}[kind] * h
+            for side in (-1, 1):
+                out.append(
+                    (
+                        rod,
+                        p(side * (wide - 4), h - 26, 0),
+                        p(side * (wide + 8), h - 26 - reach, 0),
+                        12,
+                        cloth,
+                    )
+                )
+            if kind == "shirt":
+                slab(-14, h - 22, -12, 14, h - 12, 10, pale)
+                slab(-1.5, 0, -11.5, 1.5, h - 22, -10, pale)
+            elif kind == "jacket":
+                slab(-3, 0, -12, 3, h - 14, -10, dark)
+                for x in (-30, 12):
+                    slab(x, 22, -12, x + 18, 46, -10, dark)
+            else:
+                slab(-wide - 1, h * 0.48, -12, wide + 1, h * 0.54, 11, dark)
+                slab(-10, h - 60, -12, 10, h - 14, -10, pale)
+    return out
+
+
+def corners(part):
+    """Points that bound one solid."""
+    kind = part[0]
+    if kind is box:
+        low, high = part[1], part[2]
+        return [
+            (x, y, z)
+            for x in (low[0], high[0])
+            for y in (low[1], high[1])
+            for z in (low[2], high[2])
+        ]
+    if kind is rod:
+        a, b, r = part[1], part[2], part[3]
+        return [end + (i, j, 0) for end in (a, b) for i in (-r, r) for j in (-r, r)]
+    _, x, z, foot, top, wide, narrow, _ = part
+    r = max(wide, narrow)
+    return [(x + i, y, z - r) for i in (-r, r) for y in (foot, top)] + [
+        (x + i, foot, z + r) for i in (-r, r)
+    ]
+
+
+BOUNDS = {}
+
+
+def depth(item):
+    """How far from the eye a thing is."""
+    return float(stand(item["view"], item["x"], item["y"], KINDS[item["kind"]][2])[2])
 
 
 def bounds(item):
     """The rectangle a thing covers in its picture."""
-    w, h, place, _ = KINDS[item["kind"]]
-    x, y = item["x"], item["y"]
-    top = y if place == "h" else y - h
-    return (x - w / 2, top, x + w / 2, top + h)
-
-
-def floor(d, wall, boards, skirting="#efe9dc"):
-    d.rectangle((0, 0, WIDTH, 440), fill=wall)
-    d.rectangle((0, 440, WIDTH, ROOM), fill=boards)
-    for x in range(-600, WIDTH + 600, 120):
-        d.line(
-            [(WIDTH / 2 + (x - WIDTH / 2) * 0.55, 440), (x, ROOM)],
-            fill=shade(boards, 0.86),
-            width=2,
+    key = (item["kind"], item["view"], item["x"], item["y"])
+    if key not in BOUNDS:
+        place = KINDS[item["kind"]][2]
+        made = parts(
+            item["kind"],
+            "#000000",
+            False,
+            stand(item["view"], item["x"], item["y"], place),
         )
-    d.rectangle((0, 428, WIDTH, 442), fill=skirting, outline=shade(skirting, 0.8))
+        points = np.array([c for part in made for c in corners(part)], float)
+        spots = points[:, :2] / points[:, 2:] * FOCAL + MIDDLE
+        BOUNDS[key] = (*spots.min(axis=0), *spots.max(axis=0))
+    left, top, right, base = BOUNDS[key]
+    return (float(left), float(top), float(right), float(base))
 
 
-def wood(d, box, color="#9a6b43", radius=4):
-    d.rounded_rectangle(box, radius, fill=color, outline=shade(color, 0.6), width=2)
+def planks(color, wide):
+    base = rgb(color)
 
-
-def desk(d):
-    floor(d, "#d9cdb8", "#b98f63")
-    d.rectangle(
-        (40, 60, 150, 300), fill="#bfe0f2", outline="#f4f1ea", width=8
-    )  # window
-    d.line([(95, 60), (95, 300)], fill="#f4f1ea", width=5)
-    d.polygon([(20, 50), (60, 50), (48, 330), (20, 330)], fill="#8b5d6b")
-    d.polygon([(130, 50), (172, 50), (172, 330), (144, 330)], fill="#8b5d6b")
-    wood(d, (190, 196, 730, 212))  # shelf
-    wood(d, (170, 338, 750, 360))  # desk top
-    for x in (182, 716):
-        wood(d, (x, 360, x + 22, 470), "#7d5535")
-    wood(d, (560, 360, 716, 420), "#8a5f3b")
-    d.ellipse((630, 384, 646, 396), fill="#d9b24a")
-    d.rounded_rectangle(
-        (250, 232, 420, 320), 4, fill="#20242b", outline="#0f1114", width=4
-    )  # tv
-    d.rectangle((325, 320, 345, 338), fill="#0f1114")
-    d.polygon(
-        [(440, 250), (480, 250), (492, 290), (428, 290)], fill="#f3dfa3", outline=LINE
-    )  # lamp
-    d.line([(460, 290), (460, 336)], fill=LINE, width=4)
-    for x in (790, 850):
-        d.ellipse((x - 7, 138, x + 7, 152), fill="#b9a36a", outline=LINE)
-    d.rounded_rectangle(
-        (400, 400, 520, 418), 6, fill="#5c6f88", outline=LINE, width=2
-    )  # chair
-    d.rounded_rectangle((410, 300, 510, 404), 10, fill="#6c82a0", outline=LINE, width=2)
-    for x in (410, 504):
-        d.line([(x, 418), (x, 490)], fill=LINE, width=5)
-
-
-def bed(d):
-    floor(d, "#cfd6cf", "#b98f63")
-    d.rounded_rectangle(
-        (390, 60, 570, 170), 4, fill="#e9e3d2", outline="#8a6a44", width=6
-    )  # picture
-    d.polygon(
-        [(410, 150), (460, 95), (500, 130), (530, 105), (552, 150)], fill="#7fa58a"
-    )
-    wood(d, (230, 190, 730, 330), "#7d5535", 14)  # headboard
-    d.rounded_rectangle(
-        (220, 320, 740, 420), 12, fill="#f6f4ee", outline="#b9b6ab", width=2
-    )
-    for x in (260, 500):
-        d.rounded_rectangle(
-            (x, 286, x + 200, 344), 22, fill="#ffffff", outline="#b9b6ab", width=2
+    def tint(spot):
+        board = np.floor(spot[:, 0] / wide)
+        along = np.floor((spot[:, 2] + board * 173) / 420)
+        seam = (np.abs(spot[:, 0] / wide - board - 0.5) > 0.47) | (
+            np.abs((spot[:, 2] + board * 173) / 420 - along - 0.5) > 0.495
         )
-    d.rounded_rectangle(
-        (210, 392, 750, 470), 10, fill="#7c8fa8", outline="#56667c", width=2
-    )
-    d.rectangle((228, 470, 732, 486), fill="#5a4630")
-    for x in (30, 770):
-        wood(d, (x, 352, x + 160, 450), "#8a5f3b")
-        d.line([(x, 400), (x + 160, 400)], fill="#5a3d24", width=2)
-        for y in (376, 425):
-            d.ellipse((x + 74, y - 5, x + 86, y + 5), fill="#d9b24a")
-    for x in (110, 850):  # wall lights
-        d.polygon(
-            [(x - 22, 230), (x + 22, 230), (x + 14, 262), (x - 14, 262)],
-            fill="#f3dfa3",
-            outline=LINE,
+        tone = 0.93 + 0.14 * ((board * 7 + along * 13) % 5) / 4
+        return base * np.where(seam, 0.72, tone)[:, None]
+
+    return tint
+
+
+def tiles(color, size, grout=0.8):
+    base = rgb(color)
+
+    def tint(spot):
+        lines = (np.abs(spot[:, 0] / size % 1 - 0.5) > 0.47) | (
+            np.abs((spot[:, 1] + spot[:, 2]) / size % 1 - 0.5) > 0.47
+        )
+        return base * np.where(lines, grout, 1.0)[:, None]
+
+    return tint
+
+
+def shell(canvas, depth, wall, floor):
+    box(canvas, depth, (-SIDE, CEILING, WALL), (SIDE, FLOOR, WALL + 10), wall)
+    wing = wall if callable(wall) else rgb("#000000") + np.asarray(wall) * 0.93
+    box(canvas, depth, (-SIDE - 10, CEILING, 1), (-SIDE, FLOOR, WALL), wing)
+    box(canvas, depth, (SIDE, CEILING, 1), (SIDE + 10, FLOOR, WALL), wing)
+    box(canvas, depth, (-SIDE, CEILING - 10, 1), (SIDE, CEILING, WALL), rgb("#f3f0e8"))
+    box(canvas, depth, (-SIDE, FLOOR, 1), (SIDE, FLOOR + 10, WALL), floor)
+
+
+def skirting(canvas, depth, color="#efe9dc"):
+    box(canvas, depth, (-SIDE, FLOOR - 14, WALL - 4), (SIDE, FLOOR, WALL), rgb(color))
+    for side in (-1, 1):
+        box(
+            canvas,
+            depth,
+            (side * SIDE, FLOOR - 14, 1),
+            (side * (SIDE - 4), FLOOR, WALL),
+            rgb(color),
         )
 
 
-def bathroom(d):
-    d.rectangle((0, 0, WIDTH, 440), fill="#dfeaea")
-    for x in range(0, WIDTH, 60):
-        d.line([(x, 0), (x, 440)], fill="#c9d8d8")
-    for y in range(20, 440, 60):
-        d.line([(0, y), (WIDTH, y)], fill="#c9d8d8")
-    d.rectangle((0, 440, WIDTH, ROOM), fill="#8f9aa0")
-    for x in range(-600, WIDTH + 600, 150):
-        d.line(
-            [(WIDTH / 2 + (x - WIDTH / 2) * 0.55, 440), (x, ROOM)],
-            fill="#7b868c",
-            width=2,
+def desk(c, z):
+    wood, deep = rgb("#9a6b43"), rgb("#7d5535")
+    shell(c, z, rgb("#d9cdb8"), planks("#b98f63", 70))
+    skirting(c, z)
+    box(c, z, (-440, -190, WALL - 3), (-330, 50, WALL), rgb("#bfe0f2"))  # window
+    for a, b in (
+        ((-446, -196), (-324, -190)),
+        ((-446, 50), (-324, 58)),
+        ((-446, -196), (-440, 58)),
+        ((-330, -196), (-324, 58)),
+        ((-388, -190), (-383, 50)),
+    ):
+        box(c, z, (a[0], a[1], WALL - 9), (b[0], b[1], WALL), rgb("#f4f1ea"))
+    for x in (-452, -326):
+        for fold in range(4):
+            rod(
+                c,
+                z,
+                (x + fold * 9, -200, WALL - 22),
+                (x + fold * 9, 80, WALL - 22),
+                7,
+                rgb("#8b5d6b"),
+            )
+    box(c, z, (-290, -54, WALL - 105), (250, -40, WALL), wood)  # shelf
+    box(c, z, (-310, 88, WALL - 150), (270, 106, WALL), wood)  # desk top
+    for x in (-304, 248):
+        for deepness in (WALL - 146, WALL - 22):
+            box(c, z, (x, 106, deepness), (x + 18, FLOOR, deepness + 18), deep)
+    box(c, z, (80, 106, WALL - 144), (246, 150, WALL - 10), rgb("#8a5f3b"))
+    rod(c, z, (163, 128, WALL - 146), (163, 128, WALL - 146), 6, rgb("#d9b24a"))
+    box(c, z, (-230, -18, WALL - 26), (-60, 74, WALL - 18), rgb("#15181d"))  # tv
+    box(c, z, (-224, -12, WALL - 27), (-66, 68, WALL - 26), rgb("#232a35"))
+    box(c, z, (-155, 74, WALL - 34), (-135, 88, WALL - 14), rgb("#15181d"))
+    can(c, z, -20, WALL - 40, 88, 82, 16, 14, rgb("#6b5a3c"))  # lamp
+    rod(c, z, (-20, 82, WALL - 40), (-20, 40, WALL - 40), 2.5, rgb("#3a3530"))
+    can(c, z, -20, WALL - 40, 42, 2, 32, 20, rgb("#f6e6b4"))
+    for x in (310, 370):
+        rod(c, z, (x, -105, WALL), (x, -105, WALL - 12), 5, rgb("#b9a36a"))
+    seat, back = rgb("#5c6f88"), rgb("#6c82a0")  # chair
+    box(c, z, (-70, 140, WALL - 250), (40, 152, WALL - 150), seat)
+    box(c, z, (-70, 98, WALL - 258), (40, 140, WALL - 248), back)
+    for x in (-66, 32):
+        for deepness in (WALL - 254, WALL - 158):
+            box(c, z, (x, 152, deepness), (x + 6, FLOOR, deepness + 6), rgb("#33302c"))
+
+
+def bed(c, z):
+    shell(c, z, rgb("#cfd6cf"), planks("#b98f63", 70))
+    skirting(c, z)
+    box(c, z, (-96, -196, WALL - 8), (96, -76, WALL), rgb("#8a6a44"))  # picture
+    box(c, z, (-84, -184, WALL - 9), (84, -88, WALL - 8), rgb("#e9e3d2"))
+    for x, tall, wide in ((-30, 56, 46), (30, 44, 40)):
+        can(c, z, x, WALL - 8.5, -96, -96 - tall, wide, 1, rgb("#7fa58a"))
+    box(c, z, (-250, -60, WALL - 16), (250, 150, WALL), rgb("#7d5535"))  # headboard
+    box(c, z, (-258, 165, WALL - 330), (258, FLOOR, WALL - 16), rgb("#5a4630"))
+    box(c, z, (-262, 142, WALL - 336), (262, 166, WALL - 16), rgb("#f6f4ee"))
+    box(c, z, (-266, 139, WALL - 340), (266, 176, WALL - 170), rgb("#7c8fa8"))
+    for x in (-125, 125):
+        rod(
+            c, z, (x - 72, 122, WALL - 40), (x + 72, 122, WALL - 40), 21, rgb("#ffffff")
         )
-    d.rounded_rectangle(
-        (300, 70, 540, 300), 6, fill="#c4dde6", outline="#f5f5f5", width=8
-    )  # mirror
-    d.line([(330, 250), (420, 110)], fill="#e3f0f4", width=10)
-    d.rounded_rectangle(
-        (90, 342, 870, 368), 4, fill="#f4f2ee", outline="#b8b4ab", width=2
-    )
-    wood(d, (110, 368, 850, 470), "#6f7f86")
-    d.line([(480, 368), (480, 470)], fill="#4f5c62", width=2)
-    d.ellipse((340, 332, 440, 352), fill="#d5dcdf", outline="#9aa3a7", width=2)  # basin
-    d.line([(390, 332), (390, 306), (410, 306)], fill="#a8b0b4", width=7)
-    d.rounded_rectangle(
-        (570, 186, 860, 200), 3, fill="#f4f2ee", outline="#b8b4ab", width=2
-    )
-    for x in (60, 900):
-        y = 110 if x == 60 else 240
-        d.ellipse((x - 7, y - 4, x + 7, y + 10), fill="#b8bec2", outline=LINE)
+    for x in (-450, 290):
+        box(c, z, (x, 102, WALL - 110), (x + 160, FLOOR, WALL), rgb("#8a5f3b"))
+        box(c, z, (x + 4, 144, WALL - 111), (x + 156, 147, WALL - 110), rgb("#5a3d24"))
+        for y in (124, 168):
+            rod(
+                c,
+                z,
+                (x + 80, y, WALL - 112),
+                (x + 80, y, WALL - 112),
+                5,
+                rgb("#d9b24a"),
+            )
+    for x in (-370, 370):  # wall lights
+        rod(c, z, (x, 0, WALL), (x, 0, WALL - 22), 3, rgb("#8a8172"))
+        can(c, z, x, WALL - 24, 12, -22, 14, 22, rgb("#f6e6b4"))
 
 
-def wardrobe(d):
-    floor(d, "#d9cdb8", "#b98f63")
-    wood(d, (190, 30, 740, 470), "#8a5f3b")
-    d.rectangle((208, 46, 722, 456), fill="#4a3524")
-    wood(d, (208, 96, 722, 108), "#a87a4e", 0)  # top shelf
-    d.line([(208, 130), (722, 130)], fill="#c9ccd1", width=6)  # rail
-    wood(d, (208, 452, 722, 462), "#a87a4e", 0)
-    wood(d, (120, 30, 196, 470), "#9a6b43")  # open doors
-    wood(d, (734, 30, 760, 470), "#9a6b43")
-    wood(d, (790, 330, 920, 440), "#6f6f73")  # safe on a stand
-    d.ellipse((842, 370, 868, 396), fill="#2c2d30", outline="#b9b9bd", width=3)
-    d.rounded_rectangle(
-        (800, 150, 910, 290), 6, fill="#f1ead6", outline="#8a6a44", width=4
+def bathroom(c, z):
+    shell(c, z, tiles("#dfeaea", 60, 0.88), tiles("#8f9aa0", 150, 0.84))
+    box(c, z, (-186, -186, WALL - 8), (66, 56, WALL), rgb("#f5f5f5"))  # mirror
+    box(
+        c,
+        z,
+        (-178, -178, WALL - 9),
+        (58, 48, WALL - 8),
+        lambda spot: (
+            rgb("#c4dde6")
+            * (1 + 0.1 * (np.abs((spot[:, 0] + spot[:, 1] + 60) / 90 % 2 - 1) < 0.12))[
+                :, None
+            ]
+        ),
     )
-    for y in range(175, 280, 18):
-        d.line([(814, y), (896, y)], fill="#9c9684", width=2)
+    box(c, z, (-390, 92, WALL - 150), (374, 106, WALL), rgb("#f4f2ee"))  # counter
+    box(c, z, (-370, 106, WALL - 140), (358, FLOOR - 12, WALL), rgb("#6f7f86"))
+    box(c, z, (-1, 106, WALL - 141), (1, FLOOR - 12, WALL - 140), rgb("#4f5c62"))
+    for x in (-40, 40):
+        rod(c, z, (x, 130, WALL - 142), (x, 150, WALL - 142), 2.5, rgb("#c9ced2"))
+    can(c, z, -90, WALL - 76, 92.4, 92, 50, 50, rgb("#cdd5d9"))  # basin
+    can(c, z, -90, WALL - 76, 92.3, 91.8, 40, 40, rgb("#aab4b9"))
+    rod(c, z, (-90, 92, WALL - 16), (-90, 62, WALL - 16), 4, rgb("#b4bcc0"))
+    rod(c, z, (-90, 62, WALL - 16), (-90, 64, WALL - 52), 4, rgb("#b4bcc0"))
+    box(c, z, (90, -64, WALL - 105), (380, -52, WALL), rgb("#f4f2ee"))  # shelf
+    for x, y in ((-420, -138), (445, -22)):
+        rod(c, z, (x, y, WALL), (x, y, WALL - 14), 5, rgb("#b8bec2"))
+
+
+def wardrobe(c, z):
+    wood, inner, edge = rgb("#8a5f3b"), rgb("#4a3524"), rgb("#a87a4e")
+    shell(c, z, rgb("#d9cdb8"), planks("#b98f63", 70))
+    skirting(c, z)
+    front = WALL - 130
+    box(c, z, (-290, -220, WALL - 4), (260, 170, WALL), inner)  # back
+    for x in (-290, 244):
+        box(c, z, (x, -220, front), (x + 16, FLOOR, WALL), wood)
+    box(c, z, (-290, -236, front), (260, -220, WALL), wood)
+    box(c, z, (-274, 180, front), (244, FLOOR, WALL), edge)
+    box(c, z, (-274, -154, front + 8), (244, -142, WALL), edge)  # top shelf
+    rod(
+        c, z, (-274, -120, WALL - 60), (244, -120, WALL - 60), 4, rgb("#c9ccd1")
+    )  # rail
+    box(
+        c, z, (-298, -236, front - 150), (-290, FLOOR, front), rgb("#9a6b43")
+    )  # open doors
+    box(c, z, (260, -236, front - 150), (268, FLOOR, front), rgb("#9a6b43"))
+    box(c, z, (310, 80, WALL - 120), (440, FLOOR, WALL), rgb("#6f6f73"))  # safe
+    rod(c, z, (375, 135, WALL - 122), (375, 135, WALL - 122), 14, rgb("#2c2d30"))
+    box(c, z, (320, -100, WALL - 5), (430, 40, WALL), rgb("#8a6a44"))  # notice
+    box(
+        c,
+        z,
+        (326, -94, WALL - 6),
+        (424, 34, WALL - 5),
+        lambda spot: (
+            rgb("#f1ead6")
+            * np.where(
+                (np.abs(spot[:, 1] % 18 - 9) < 1.2) & (np.abs(spot[:, 0] - 375) < 40),
+                0.66,
+                1.0,
+            )[:, None]
+        ),
+    )
 
 
 ROOMS = {"desk": desk, "bed": bed, "bathroom": bathroom, "wardrobe": wardrobe}
+EMPTY, THUMBS = {}, {}
+
+
+def empty(view):
+    """A wall with its furniture and nothing lying on it, traced once."""
+    if view not in EMPTY:
+        canvas = np.zeros((HEIGHT * FINE, WIDTH * FINE, 3), np.float32)
+        depth = np.full(canvas.shape[:2], np.inf, np.float32)
+        ROOMS[view](canvas, depth)
+        EMPTY[view] = canvas, depth
+    return EMPTY[view]
+
+
+def lay(canvas, depth, made, place, at):
+    """Trace a thing's solids, after the shadow it throws on what it rests against."""
+    points = np.array([c for part in made for c in corners(part)], float)
+    low, high = points.min(axis=0), points.max(axis=0)
+    if place == "h":
+        middle = ((low[0] + high[0]) / 2 + 8, (low[1] + high[1]) / 2 + 8)
+        shadow(
+            canvas,
+            depth,
+            2,
+            at[2] + 16 if abs(at[2] + 16 - WALL) < 1 else WALL - 4,
+            middle,
+            ((high[0] - low[0]) / 2 + 4, (high[1] - low[1]) / 2),
+            0.3,
+        )
+    else:
+        middle = ((low[0] + high[0]) / 2 + 5, (low[2] + high[2]) / 2)
+        shadow(
+            canvas,
+            depth,
+            1,
+            at[1],
+            middle,
+            ((high[0] - low[0]) / 2 + 6, (high[2] - low[2]) / 2 + 8),
+        )
+    for trace, *rest in made:
+        trace(canvas, depth, *rest)
+
+
+def thumb(kind, color, stripes):
+    """A thing on its own, cut out for the suitcase."""
+    key = (kind, color, stripes)
+    if key not in THUMBS:
+        _, h, place, _ = KINDS[kind]
+        at = np.array([0.0, -h / 2 if place == "h" else h / 2, 1000.0])
+        made = parts(kind, COLORS[color], stripes, at)
+        canvas = np.empty((HEIGHT * FINE, WIDTH * FINE, 3), np.float32)
+        canvas[:] = rgb("#b7a78d")
+        depth = np.full(canvas.shape[:2], np.inf, np.float32)
+        for trace, *rest in made:
+            trace(canvas, depth, *rest)
+        points = np.array([c for part in made for c in corners(part)], float)
+        spots = (points[:, :2] / points[:, 2:] * FOCAL + MIDDLE) * FINE
+        x0, y0 = np.floor(spots.min(axis=0)).astype(int)
+        x1, y1 = np.ceil(spots.max(axis=0)).astype(int)
+        cut = Image.fromarray(canvas[y0:y1, x0:x1].astype(np.uint8))
+        k = min(104 / cut.width, 104 / cut.height, 1) / 2
+        THUMBS[key] = cut.resize(
+            (
+                max(1, round(cut.width * k * 2 / FINE)),
+                max(1, round(cut.height * k * 2 / FINE)),
+            ),
+            Image.Resampling.LANCZOS,
+        )
+    return THUMBS[key]
 
 
 def draw(state):
     """The wall the guest is facing, with the open suitcase along the bottom."""
-    image = Image.new("RGB", (WIDTH, HEIGHT), "#22201d")
-    d = ImageDraw.Draw(image)
-    ROOMS[state["view"]](d)
+    room, far = empty(state["view"])
+    canvas, depth = room.copy(), far.copy()
     here = [i for i in state["items"] if i["view"] == state["view"] and not i["packed"]]
-    for item in sorted(here, key=lambda i: (KINDS[i["kind"]][2] != "h", i["y"])):
-        thing(
-            image,
-            item["kind"],
-            COLORS[item["color"]],
-            item["striped"],
-            item["x"],
-            item["y"],
-        )
+    for item in sorted(
+        here, key=lambda i: -stand(i["view"], i["x"], i["y"], KINDS[i["kind"]][2])[2]
+    ):
+        place = KINDS[item["kind"]][2]
+        at = stand(item["view"], item["x"], item["y"], place)
+        made = parts(item["kind"], COLORS[item["color"]], item["striped"], at)
+        lay(canvas, depth, made, place, at)
+    image = Image.fromarray(canvas.astype(np.uint8)).resize(
+        (WIDTH, HEIGHT), Image.Resampling.LANCZOS
+    )
+    d = ImageDraw.Draw(image)
     d.rectangle((0, ROOM, WIDTH, HEIGHT), fill="#2b2622")
     d.rounded_rectangle(
         (8, ROOM + 8, WIDTH - 8, HEIGHT - 8),
@@ -502,11 +667,14 @@ def draw(state):
     )
     for item in state["items"]:
         if item["packed"]:
-            w, h, _, _ = KINDS[item["kind"]]
-            k = min(52 / w, 52 / h, 1)
-            x = cell(item["packed"])
-            y = ROOM + 34 if KINDS[item["kind"]][2] == "h" else ROOM + 90
-            thing(image, item["kind"], COLORS[item["color"]], item["striped"], x, y, k)
+            cut = thumb(item["kind"], item["color"], item["striped"])
+            image.paste(
+                cut,
+                (
+                    round(cell(item["packed"]) - cut.width / 2),
+                    ROOM + 64 - cut.height // 2,
+                ),
+            )
     return image
 
 

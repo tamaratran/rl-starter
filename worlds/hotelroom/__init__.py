@@ -6,7 +6,19 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .scene import COLORS, HEIGHT, KINDS, ROOM, SLOTS, VIEWS, WIDTH, bounds, cell, draw
+from .scene import (
+    COLORS,
+    HEIGHT,
+    KINDS,
+    ROOM,
+    SLOTS,
+    VIEWS,
+    WIDTH,
+    bounds,
+    cell,
+    depth,
+    draw,
+)
 
 MOVES = ("look left", "look right", "take", "check out")
 LIMIT = 60
@@ -68,7 +80,7 @@ def place(rng, items):
 class HotelRoom(gym.Env):
     """Look round the four walls of a hotel room and click what to pack.
 
-    The observation is a 960x640 picture: the wall you face, and your open suitcase along
+    The observation is a 960x640 picture: the 3D room seen facing one wall, and your open suitcase along
     the bottom. An action is (move, x, y): look left, look right, take the thing at (x, y)
     or put it back if it is in the suitcase, or check out. You win by checking out with
     every thing you brought and nothing else.
@@ -132,18 +144,17 @@ class HotelRoom(gym.Env):
             thing["packed"] = min(spots)
 
     def under(self, x, y, wall=None):
-        """The thing drawn on top at a point of the wall, else the nearest within 8."""
+        """The nearest thing whose outline covers a point of the wall, else the closest within 8."""
         near, on = [], []
         wall = wall or VIEWS[self.view]
         here = [i for i in self.items if i["view"] == wall and not i["packed"]]
-        for item in sorted(here, key=lambda i: (KINDS[i["kind"]][2] != "h", i["y"])):
+        for item in sorted(here, key=depth, reverse=True):
             left, top, right, base = bounds(item)
             if left <= x <= right and top <= y <= base:
                 on.append(item)
-            if left - 8 <= x <= right + 8 and top - 8 <= y <= base + 8:
-                near.append(
-                    (abs((left + right) / 2 - x) + abs((top + base) / 2 - y), item)
-                )
+            gap = max(left - x, x - right, 0) + max(top - y, y - base, 0)
+            if gap <= 8:
+                near.append((gap, item))
         if on:
             return on[-1]
         return min(near, key=lambda pair: pair[0])[1] if near else None
