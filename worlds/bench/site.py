@@ -814,6 +814,7 @@ EXTRA_NAMES = {
     "eyeread": "EyeRead",
     "inbox": "Time-Travel Inbox",
     "retro": "Chess Retro",
+    "proofgame": "Proof Game",
     "keysound": "Keysound",
     "maze": "Maze",
     "poker": "Poker",

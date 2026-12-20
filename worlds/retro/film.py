@@ -72,7 +72,7 @@ def film(row, name, path):
     )
 
 
-def preview(path, seed=0, variant="5moves"):
+def preview(path, seed=0, variant="20moves"):
     """The game the position was made from, as a small GIF."""
     env = Retro(**VARIANTS[variant])
     env.reset(seed=seed)

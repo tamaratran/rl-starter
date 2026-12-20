@@ -39,6 +39,7 @@ from worlds.phish import LIMIT as PHISH_LIMIT
 from worlds.pixeldiff import LIMIT as PIXELDIFF_LIMIT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
+from worlds.proofgame import VARIANTS as PROOF_VARIANTS
 from worlds.retro import VARIANTS as RETRO_VARIANTS
 from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
@@ -777,8 +778,9 @@ def eyeread(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": page}
 
 
-def retro(model, cache, variant, seed):
-    env = gym.make("Whim/Retro-v0", **RETRO_VARIANTS[variant]).unwrapped
+def moves(world, variants, model, cache, variant, seed):
+    """One call: the picture of the board, answered with the whole game."""
+    env = gym.make(world, **variants[variant]).unwrapped
     frame, info = env.reset(seed=seed)
     prompt = f"{info['statement']} Call submit_plan with the moves in `moves`."
     reply = ask(model, prompt, Image.fromarray(frame), field("moves", "string"), cache)
@@ -789,6 +791,14 @@ def retro(model, cache, variant, seed):
         return 0.0, "sent no game", reply, {}
     *_, verdict = env.step(moves)
     return float(verdict["success"]), verdict["reason"], reply, {"moves": moves}
+
+
+def retro(model, cache, variant, seed):
+    return moves("Whim/Retro-v0", RETRO_VARIANTS, model, cache, variant, seed)
+
+
+def proofgame(model, cache, variant, seed):
+    return moves("Whim/ProofGame-v0", PROOF_VARIANTS, model, cache, variant, seed)
 
 
 def inbox(model, cache, variant, seed):
@@ -1107,6 +1117,7 @@ def jobs(take):
             )
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
+        ("proofgame", proofgame, PROOF_VARIANTS),
         ("inbox", inbox, INBOX_VARIANTS),
     ):
         for variant in variants:
