@@ -18,6 +18,7 @@ from worlds.hotelroom.scene import (
     bounds,
     cell,
     depth,
+    seen,
 )
 
 LEFT, RIGHT, TAKE, OUT = (MOVES.index(m) for m in MOVES)
@@ -113,8 +114,9 @@ def test_taking_putting_back_and_clicks_on_nothing():
     assert sum(bool(i["packed"]) for i in env.items) == 1
     back, *_ = env.step((TAKE, cell(1), ROOM + 60))
     assert item["packed"] == 0 and np.array_equal(first, back)
-    _, _, right, base = bounds(item)
-    env.step((TAKE, min(WIDTH - 1, round(right + 3)), round(base)))
+    rows, columns = np.nonzero(seen(env.state())[:ROOM] == env.items.index(item))
+    edge = int(columns.argmax())
+    env.step((TAKE, min(WIDTH - 1, int(columns[edge]) + 3), int(rows[edge])))
     assert item["packed"] == 1
 
 
@@ -242,8 +244,27 @@ def test_the_room_is_seen_in_depth():
     tall = [bounds(item)[3] - bounds(item)[1] for item in (far, near)]
     assert depth(near) < depth(far) and tall[1] > 1.2 * tall[0]
     env = HotelRoom()
-    frame, _ = env.reset(seed=1)
+    env.reset(seed=1)
     kettle = next(i for i in env.items if i["kind"] == "kettle")
     env.view = VIEWS.index(kettle["view"])
     lit = env.render()[round(bounds(kettle)[1]) : round(bounds(kettle)[3])]
     assert len(np.unique(lit.reshape(-1, 3), axis=0)) > 500  # shaded, not flat fills
+
+
+def test_a_click_takes_the_thing_that_shows_at_that_pixel():
+    for seed in (2, 4):
+        env = HotelRoom()
+        env.reset(seed=seed)
+        shown = seen(env.state())[:ROOM]
+        for index in np.unique(shown[shown >= 0]):
+            rows, columns = np.nonzero(shown == index)
+            for k in (0, len(rows) // 2, len(rows) - 1):
+                assert env.under(int(columns[k]), int(rows[k])) is env.items[index]
+
+
+def test_reference_guest_packs_things_whose_outlines_are_covered():
+    env = HotelRoom()
+    env.reset(seed=141)
+    for action in solve(env):
+        *_, info = env.step(action)
+    assert info["success"]

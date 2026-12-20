@@ -614,6 +614,24 @@ def lay(canvas, depth, made, place, at):
         trace(canvas, depth, *rest)
 
 
+def seen(state, wall=None):
+    """Which thing shows at every pixel of a wall: its index in the room's items, or -1."""
+    wall = wall or state["view"]
+    _, far = empty(wall)
+    canvas, depth = np.zeros((*far.shape, 3), np.float32), far.copy()
+    owner = np.full(far.shape, -1, np.int16)
+    for index, item in enumerate(state["items"]):
+        if item["view"] != wall or item["packed"]:
+            continue
+        place = KINDS[item["kind"]][2]
+        at = stand(item["view"], item["x"], item["y"], place)
+        before = depth.copy()
+        for trace, *rest in parts(item["kind"], "#000000", False, at):
+            trace(canvas, depth, *rest)
+        owner[depth < before] = index
+    return owner[::FINE, ::FINE]
+
+
 def thumb(kind, color, stripes):
     """A thing on its own, cut out for the suitcase."""
     key = (kind, color, stripes)

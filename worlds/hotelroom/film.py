@@ -36,7 +36,9 @@ def pictures(row, name):
         if at:
             x, y = at
             d.ellipse((x - 14, y - 14, x + 14, y + 14), outline="#ff3b6b", width=4)
-        for k, line in enumerate(textwrap.wrap(info["brief"].partition(". ")[0] + ".", 125)[:2]):
+        for k, line in enumerate(
+            textwrap.wrap(info["brief"].partition(". ")[0] + ".", 125)[:2]
+        ):
             d.text(
                 (16, HEIGHT + 18 + k * 22),
                 line,
