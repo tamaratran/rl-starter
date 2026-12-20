@@ -22,7 +22,7 @@ from worlds.sudoku.solver import (
     solve_variant,
 )
 
-TARGET_GIVENS = 15
+TARGET_GIVENS = 3
 
 
 class Sudoku(gym.Env):
@@ -62,6 +62,8 @@ class Sudoku(gym.Env):
             "cages": len(self.puzzle.cages),
             "thermos": len(self.puzzle.thermos),
             "kropki": len(self.puzzle.kropki),
+            "whispers": len(self.puzzle.whispers),
+            "arrows": len(self.puzzle.arrows),
             "success": False,
             "reason": "",
         }
@@ -101,6 +103,8 @@ def solve(env: Sudoku) -> np.ndarray:
         env.puzzle.cages,
         env.puzzle.thermos,
         env.puzzle.kropki,
+        env.puzzle.whispers,
+        env.puzzle.arrows,
         limit=1,
     )
     if not sols:
