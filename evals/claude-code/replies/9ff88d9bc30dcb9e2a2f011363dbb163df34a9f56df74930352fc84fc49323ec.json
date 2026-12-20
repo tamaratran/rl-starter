@@ -1,0 +1,1 @@
+{"request_hash": "9ff88d9bc30dcb9e2a2f011363dbb163df34a9f56df74930352fc84fc49323ec", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"transcript": "[Unable to determine \u2014 the speech cannot be reliably read from these frames]"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.55}

@@ -1,0 +1,1 @@
+{"request_hash": "e6c88b88bea302be43e3db08faba6b93e8763e91a988e6c866b6a6a188b8edd1", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"transcript": "So I'm going to ask you a series of questions, and I just want you to answer yes or no."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.47}

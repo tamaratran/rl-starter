@@ -1,0 +1,1 @@
+{"request_hash": "e8b4fa0d7c5afad064cb2d7442609d4b625e2ee3db9e885511c5ed568015c697", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"transcript": "I don't know, I think she's lying."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.03}

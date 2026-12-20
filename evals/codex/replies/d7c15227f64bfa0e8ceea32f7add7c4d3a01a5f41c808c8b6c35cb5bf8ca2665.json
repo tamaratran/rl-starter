@@ -1,0 +1,1 @@
+{"request_hash": "d7c15227f64bfa0e8ceea32f7add7c4d3a01a5f41c808c8b6c35cb5bf8ca2665", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"transcript": "I can\u2019t reliably determine the exact words spoken from these silent frames."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.37}

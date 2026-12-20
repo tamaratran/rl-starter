@@ -1,0 +1,1 @@
+{"request_hash": "da030c9d32e48cc8636da3db82ccbc51cbba0832e56f777814655dd1e3b32e66", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"transcript": "I think it's one of those things where you just have to trust the process"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.79}
