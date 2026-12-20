@@ -132,3 +132,20 @@ def test_benchmark_sends_pages_then_frames_and_refuses_other_numbers(monkeypatch
             extra, "ask", lambda *a, bad=bad, **k: {"proposal": {"page": bad}}
         )
         assert extra.eyeread("x:y", None, "4pages", 0)[:2] == (0.0, "named no page")
+
+
+def test_real_srijit_clip_grades_page_6_and_films():
+    env = make(**VARIANTS["real-srijit"])
+    video, info = env.reset(seed=0)
+    assert video.shape == (72, 360, 640, 3)
+    assert info["numbers"] == [2, 3, 4, 5, 6, 7]
+    assert info["numbers"][env.read] == 6
+    assert info["pages"].shape[0] == 6
+    _, reward, ended, _, verdict = env.step(env.read)
+    assert (reward, ended, verdict["success"], verdict["page"]) == (1.0, True, True, 6)
+    board = env.render()
+    assert board.shape == (360, 640, 3)
+    row = {"seed": 0, "variant": "real-srijit", "picked": 6, "score": 1.0}
+    assert len(list(pictures(row, "m"))) == len(video) + 3 + 9
+    with pytest.raises(ValueError):
+        EyeRead(clip="unknown")
