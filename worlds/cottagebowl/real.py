@@ -2,7 +2,8 @@
 
 The footage is not in this repository. ``real/clips.json`` holds each video's address, the
 times of the stills and which stills must come before which; the video is fetched with
-yt-dlp the first time it is needed and the cut stills are kept in a cache folder.
+yt-dlp the first time it is needed and the cut stills are kept in a cache folder. The
+finer rounds show stills from inside one unbroken take, whose only order is their time.
 
     python -m worlds.cottagebowl.real          # fetch every clip and check its stills
 """
@@ -28,6 +29,8 @@ VARIANTS = {
     "4-stills": {"stills": 4},
     "6-stills": {"stills": 6},
     "8-stills": {"stills": 8},
+    "6-finer": {"stills": 6, "finer": True},
+    "8-finer": {"stills": 8, "finer": True},
 }
 CHANCE = 1 / 24  # a round is redrawn until guessing wins no more often than this
 RULES = (
@@ -37,6 +40,13 @@ RULES = (
     "cooked, cooked before it goes in the dish, and the dish gains toppings one at a time. "
     "Give the stills' numbers from the first thing that happened to the last. Where two "
     "steps could have happened in either order, either is accepted."
+)
+FINER = (
+    "These stills were cut from one unbroken shot in a video of someone making a bowl with "
+    "cottage cheese, a fraction of a second apart, and are shown in a shuffled order. "
+    "Nothing was edited inside the shot, so order them by how far along the work is: what "
+    "has been poured, added or cut so far. Give the stills' numbers from the first moment "
+    "to the last. Only one order is right."
 )
 
 
@@ -58,6 +68,17 @@ def earlier(clip):
         if middle in after[first] and later in after[middle]:
             after[first].add(later)
     return frozenset((first, later) for first in names for later in after[first])
+
+
+def times(clip):
+    """Every still of a clip by name with its time, the takes' stills as ``take.0`` on."""
+    spec = library()[clip]
+    within = {
+        f"{take}.{n}": at
+        for take, moments in spec.get("takes", {}).items()
+        for n, at in enumerate(moments)
+    }
+    return {**spec["stills"], **within}
 
 
 def cache():
@@ -120,13 +141,11 @@ def stills(clip):
     kept = cache() / f"{clip}.npz"
     if kept.exists():
         with np.load(kept) as saved:
-            if set(saved.files) == set(spec["stills"]):
-                return {name: saved[name] for name in spec["stills"]}
+            if set(saved.files) == set(times(clip)):
+                return {name: saved[name] for name in times(clip)}
     with tempfile.TemporaryDirectory() as folder:
         video = fetch(clip, folder)
-        found = {
-            name: cut(video, at, spec["crop"]) for name, at in spec["stills"].items()
-        }
+        found = {name: cut(video, at, spec["crop"]) for name, at in times(clip).items()}
     marks = spec.get("marks", {})
     wrong = [name for name in marks if apart(mark(found[name]), marks[name]) > 12]
     if wrong:
@@ -167,16 +186,33 @@ def draw(rng, count):
             return clip, shown
 
 
+def moments(rng, count):
+    """One unbroken take and stills from inside it, in shown order: (clip, names, pairs)."""
+    takes = [
+        (clip, take)
+        for clip in sorted(library())
+        for take, at in sorted(library()[clip].get("takes", {}).items())
+        if len(at) >= count
+    ]
+    clip, take = takes[int(rng.integers(len(takes)))]
+    length = len(library()[clip]["takes"][take])
+    picked = sorted(int(n) for n in rng.permutation(length)[:count])
+    names = [f"{take}.{n}" for n in picked]
+    shown = [names[n] for n in rng.permutation(count)]
+    return clip, shown, frozenset(itertools.combinations(names, 2))
+
+
 class CottageBowlReal(gym.Env):
     """Look at shuffled stills of a real bowl being made, then give their cooking order."""
 
     metadata: ClassVar = {"render_modes": ["rgb_array"]}
 
-    def __init__(self, render_mode=None, stills=6):
+    def __init__(self, render_mode=None, stills=6, finer=False):
         if type(stills) is not int or not 4 <= stills <= 8:
             raise ValueError("Use 4 to 8 stills")
         self.render_mode = render_mode
         self.count = stills
+        self.finer = bool(finer)
         self.observation_space = spaces.Box(
             0, 255, (stills, HEIGHT, WIDTH, 3), np.uint8
         )
@@ -185,16 +221,21 @@ class CottageBowlReal(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        self.clip, self.shown = draw(self.np_random, self.count)
+        if self.finer:
+            self.clip, self.shown, pairs = moments(self.np_random, self.count)
+        else:
+            self.clip, self.shown = draw(self.np_random, self.count)
+            pairs = earlier(self.clip)
         pictures = stills(self.clip)
         self.pictures = np.stack([pictures[name] for name in self.shown])
         self.fixed = [
             (self.shown.index(first), self.shown.index(later))
-            for first, later in sorted(earlier(self.clip))
+            for first, later in sorted(pairs)
             if first in self.shown and later in self.shown
         ]
         self.verdict = None
-        return self.pictures, {"statement": RULES, "stills": self.count}
+        statement = FINER if self.finer else RULES
+        return self.pictures, {"statement": statement, "stills": self.count}
 
     def step(self, action):
         if self.verdict is not None:

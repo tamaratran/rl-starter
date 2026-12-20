@@ -34,11 +34,13 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 
 **The order is the cooking, not the video.** These videos open with the finished bowl and show the steps out of order, so a still's time in the video does not settle anything. `real/clips.json` instead lists chains that the food itself fixes: sweet potato is raw, then seasoned, then roasted, then in the bowl; beef is raw, then browned, then in the bowl; the bowl gains one topping at a time. Two stills on different chains, such as raw beef and raw sweet potato, may come in either order, and any answer that keeps every fixed pair wins. Rounds are redrawn until at most one order in 24 would win, so a round of four stills always has exactly one right order.
 
-**Scoring.** The reward is 1 for an order that keeps every fixed pair and 0 otherwise. The verdict also gives the share of fixed pairs kept. `worlds.cottagebowl.real.replay(seed, order, stills=6)` grades a saved answer on the same stills.
+**Finer rounds (`finer=True`).** These show 6 or 8 stills from inside one unbroken take, a fraction of a second apart: roasted cubes piling into a bowl, raw cubes poured on a tray and then oiled and spiced, sweet potato and then beef spooned in, toppings added, a baked sweet potato slit open, an avocado twisted in half. Nothing is edited inside a take, so here the stills' times are the order and exactly one order wins. `real/clips.json` lists six takes of eight moments each, two per video, spanning 1.2 to 2.4 seconds. This asks how far along a pour or a cut is; it does not ask about doneness, because none of the three videos shows food cooking over time.
 
-**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions.
+**Scoring.** The reward is 1 for an order that keeps every fixed pair and 0 otherwise. The verdict also gives the share of fixed pairs kept. `worlds.cottagebowl.real.replay(seed, order, stills=6)` grades a saved answer on the same stills (add `finer=True` for a finer round).
 
-**Benchmark.** `python -m worlds.bench` runs it as `cottagebowl_real`: three tiers (4, 6 and 8 stills) of six rounds each, with seeds chosen so every tier draws each video twice. The model gets the task text and the stills as pictures numbered from 1, has no tools, and answers once with a list of the numbers. A list that is not each number exactly once scores 0.
+**Limits.** There are three videos, 37 stills and 48 moments inside takes, and I chose them and wrote the chains by eye. Some neighbouring moments differ only by a few cubes or the angle of a spoon, and nobody else has checked that a person can order them. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions.
+
+**Benchmark.** `python -m worlds.bench` runs it as `cottagebowl_real`: three tiers (4, 6 and 8 stills) of six rounds each, with seeds chosen so every tier draws each video twice, and two finer tiers (`6-finer`, `8-finer`) of six rounds each, one per take. The model gets the task text and the stills as pictures numbered from 1, has no tools, and answers once with a list of the numbers. A list that is not each number exactly once scores 0.
 
 **How models do.** Six rounds a tier, every tool off, the Claude models through Claude Code and the Astra models through Codex ([evals/claude-code](../../evals/claude-code/), [evals/codex](../../evals/codex/)). Wins of six:
 
@@ -48,4 +50,4 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 | `6-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 | `8-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 
-Every model wins every round, so as built the game is solved and tells no two models apart. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24. The Claude runs and the Astra runs fetched the videos on different machines.
+Every model wins every round, so those three tiers are solved and tell no two models apart. No model has been run on the finer tiers. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24. The Claude runs and the Astra runs fetched the videos on different machines.

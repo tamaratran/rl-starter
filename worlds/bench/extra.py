@@ -767,10 +767,13 @@ def lipnasa(model, cache, variant, seed):
 
 
 # Seeds that draw each of the three videos twice per tier, never the same seed in two tiers.
+# The finer tiers' seeds draw each of the six unbroken takes once.
 BOWL_REAL_SEEDS = {
     "4-stills": (0, 1, 8, 9, 10, 24),
     "6-stills": (2, 3, 6, 11, 12, 13),
     "8-stills": (4, 5, 14, 16, 19, 21),
+    "6-finer": (30, 31, 32, 36, 38, 44),
+    "8-finer": (33, 34, 40, 50, 51, 54),
 }
 
 

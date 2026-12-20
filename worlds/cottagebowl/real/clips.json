@@ -38,6 +38,28 @@
         "bowl_beef"
       ]
     ],
+    "takes": {
+      "pile": [
+        7.1,
+        7.27,
+        7.6,
+        7.77,
+        7.93,
+        8.1,
+        8.27,
+        8.43
+      ],
+      "tray": [
+        13.0,
+        13.27,
+        13.54,
+        14.08,
+        14.34,
+        14.61,
+        14.88,
+        15.42
+      ]
+    },
     "marks": {
       "raw_cubes": "ff0f000b07d6d713",
       "seasoned_cubes": "ff033c3e0706d153",
@@ -49,7 +71,23 @@
       "bowl_beef": "fcfffc0c000081ff",
       "bowl_cheese": "fcff3f0f0000807f",
       "bowl_avocado": "fcff2f2f0000807f",
-      "bowl_honey": "7e777f3f000000df"
+      "bowl_honey": "7e777f3f000000df",
+      "pile.0": "30d0080c3cfefe3f",
+      "pile.1": "78c088fc0486fe7f",
+      "pile.2": "78f8f81c0080fe7f",
+      "pile.3": "78f8f81c0202de7f",
+      "pile.4": "f8f8fc000202df7f",
+      "pile.5": "fcf8fc0002029f7f",
+      "pile.6": "fcfc3c0002069f7f",
+      "pile.7": "fcfc3c0002069f7f",
+      "tray.0": "030fb803070f3f7f",
+      "tray.1": "ff0320295d35963b",
+      "tray.2": "bf930c0f0f0ed153",
+      "tray.3": "df030c3f0f0ed153",
+      "tray.4": "ff03342e0f0ed153",
+      "tray.5": "ff7f44161f064113",
+      "tray.6": "ff033c3e0706d153",
+      "tray.7": "ff771d8a83413603"
     }
   },
   "noa": {
@@ -96,6 +134,28 @@
         "bowl_avocado"
       ]
     ],
+    "takes": {
+      "spoon": [
+        9.56,
+        9.74,
+        9.93,
+        10.29,
+        10.47,
+        10.66,
+        10.84,
+        11.02
+      ],
+      "top": [
+        11.12,
+        11.34,
+        11.79,
+        12.23,
+        12.45,
+        12.68,
+        12.9,
+        13.12
+      ]
+    },
     "marks": {
       "whole_potato": "d730307071e783cf",
       "cubes_on_board": "f0f0e0e0ffed600c",
@@ -108,7 +168,23 @@
       "bowl_beef": "787f0300c0631fff",
       "bowl_avocado": "fcff710020011fbf",
       "bowl_cheese": "fcffff8700000387",
-      "bowl_honey": "fcffe1801c0903cf"
+      "bowl_honey": "fcffe1801c0903cf",
+      "spoon.0": "703c70f0f03f071f",
+      "spoon.1": "707860f0f03b0f9f",
+      "spoon.2": "703c60f0f0310fff",
+      "spoon.3": "787c70f0e0010fff",
+      "spoon.4": "78ff0100c0631fff",
+      "spoon.5": "787f0300c0631fff",
+      "spoon.6": "783f0301c0631fff",
+      "spoon.7": "783f0301c0631fff",
+      "top.0": "fcff730000011fbf",
+      "top.1": "fcff312000018fff",
+      "top.2": "fcfff3801c0003cf",
+      "top.3": "f8ffe1901c0c03cf",
+      "top.4": "fcffe1801c0c03cf",
+      "top.5": "fcffe1801c0903cf",
+      "top.6": "fcffe1801c0903cf",
+      "top.7": "fcfff1801c0103cf"
     }
   },
   "keto": {
@@ -162,6 +238,28 @@
         "potato_sauce"
       ]
     ],
+    "takes": {
+      "slit": [
+        11.16,
+        11.75,
+        11.95,
+        12.15,
+        12.35,
+        12.54,
+        12.74,
+        12.94
+      ],
+      "halve": [
+        19.75,
+        20.01,
+        20.14,
+        20.27,
+        20.4,
+        20.53,
+        20.66,
+        20.92
+      ]
+    },
     "marks": {
       "potato_on_plate": "fbfaf0801870e1e3",
       "potato_slit": "f8c01767e3e3e0e0",
@@ -176,7 +274,23 @@
       "potato_avocado": "83c2f0c83effa1c1",
       "sauce_unblended": "f8f8fcfee0e04041",
       "sauce_blended": "fdfcfde2847c0040",
-      "potato_sauce": "007ce3f8f5ff3400"
+      "potato_sauce": "007ce3f8f5ff3400",
+      "slit.0": "fcf48632f0f0e0f0",
+      "slit.1": "fde00674f0e1e0f1",
+      "slit.2": "fce20073f6e2e0e1",
+      "slit.3": "f8e00073f7e2e2e1",
+      "slit.4": "f8c01870f7e3e3e0",
+      "slit.5": "f8c01767e3e3e0e0",
+      "slit.6": "f8c03767e3e1e0e0",
+      "slit.7": "f8c03fe7e7c38081",
+      "halve.0": "fff9c0e060e17838",
+      "halve.1": "fffff2c000781138",
+      "halve.2": "fffdf7e000003b18",
+      "halve.3": "fff9f9f00000033f",
+      "halve.4": "fff9fde00000131f",
+      "halve.5": "fffde0c030381f06",
+      "halve.6": "fff0c0d82a701c1f",
+      "halve.7": "efe0fad204707c1c"
     }
   }
 }
