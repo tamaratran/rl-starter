@@ -149,10 +149,9 @@ class CottageBowl(gym.Env):
         self.recipes: list[dict] = [dict(RECIPES[0]), dict(RECIPES[2])]
         self.bowls: list[dict] = [_empty_bowl(True), _empty_bowl(False)]
         self.active_bowl = 0
-        self._reset_state(0)
+        self._reset_state(np.random.default_rng(0))
 
-    def _reset_state(self, seed: int) -> None:
-        rng = np.random.default_rng(seed)
+    def _reset_state(self, rng: np.random.Generator) -> None:
         idxs = rng.choice(len(RECIPES), size=2, replace=False)
         self.recipes = [dict(RECIPES[int(idxs[0])]), dict(RECIPES[int(idxs[1])])]
         watery_flags = [bool(rng.integers(0, 2)), bool(rng.integers(0, 2))]
@@ -195,7 +194,7 @@ class CottageBowl(gym.Env):
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         super().reset(seed=seed)
         self._ready = True
-        self._reset_state(0 if seed is None else int(seed))
+        self._reset_state(self.np_random)
         return self._frame(), {
             "recipes": [r["name"] for r in self.recipes],
             "watery": [b["watery"] for b in self.bowls],
