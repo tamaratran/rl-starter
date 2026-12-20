@@ -7,6 +7,7 @@ import pytest
 import worlds  # noqa: F401
 from worlds.lipread import (
     ANIMALS,
+    CLOSE,
     PHRASES,
     SHAPES,
     VARIANTS,
@@ -16,9 +17,10 @@ from worlds.lipread import (
     chart,
     lexicon,
     looks,
+    perform,
     replay,
 )
-from worlds.lipread.solver import distance, expected, follow
+from worlds.lipread.solver import POSE, distance, expected, follow, posed
 
 
 def test_a_seed_films_the_same_clip_and_list():
@@ -35,11 +37,14 @@ def test_a_seed_films_the_same_clip_and_list():
 
 
 def test_every_word_has_its_sounds_and_every_sound_a_shape():
-    for group in PHRASES:
+    for group in (*PHRASES, *CLOSE):
         for phrase in group:
             assert looks(phrase)
     assert all(
-        word in lexicon() for group in PHRASES for p in group for word in p.split()
+        word in lexicon()
+        for group in (*PHRASES, *CLOSE)
+        for p in group
+        for word in p.split()
     )
     assert looks("my mother")[:3] == looks("my brother")[:3]
     assert looks("my")[0] == looks("boy")[0] == looks("pond")[0] == "p b m"
@@ -57,7 +62,7 @@ def test_the_list_holds_distinct_sentences_that_look_different(variant):
         said = sentences[env.said]
         for n, each in enumerate(sentences):
             if n != env.said:
-                assert apart(said, each) >= 3
+                assert apart(said, each) >= (1 if env.near else 3)
         assert "said" not in info and said not in info["statement"]
 
 
@@ -138,7 +143,10 @@ def test_the_list_alone_does_not_point_to_the_sentence(variant):
     hits = 0
     for seed in range(120):
         sentences, said = candidates(
-            np.random.default_rng(seed), setting["choices"], setting["alike"]
+            np.random.default_rng(seed),
+            setting["choices"],
+            setting["alike"],
+            setting.get("close", False),
         )
         count = Counter(word for each in sentences for word in set(each.split()))
         middle = max(
@@ -147,3 +155,44 @@ def test_the_list_alone_does_not_point_to_the_sentence(variant):
         )
         hits += middle == said
     assert hits <= 2.5 * 120 / setting["choices"]
+
+
+def test_look_alike_phrases_differ_by_a_shape_or_two():
+    for group, plain in zip(CLOSE, PHRASES):
+        assert len({looks(phrase) for phrase in group}) == len(group) >= 16
+        gaps = [apart(a, b) for n, a in enumerate(group) for b in group[:n]]
+        assert max(gaps) <= 4 and np.mean(gaps) < 2.6
+        assert np.mean(gaps) < np.mean(
+            [apart(a, b) for n, a in enumerate(plain) for b in plain[:n]]
+        )
+    env = LipRead(**VARIANTS["12-look-alike"])
+    _, info = env.reset(seed=0)
+    assert "mumbles" in info["statement"]
+    assert "look much alike" in info["statement"]
+    assert "mumbles" not in LipRead().reset(seed=0)[1]["statement"]
+    only = LipRead(choices=4, alike=0, mumble=True).reset(seed=0)[1]["statement"]
+    assert "mumbles" in only and "look much alike" not in only
+    with pytest.raises(ValueError):
+        LipRead(choices=16, alike=3)
+    assert LipRead(choices=16, alike=3, close=True).reset(seed=0)
+
+
+def test_a_mumbling_mouth_opens_half_as_far_and_can_still_be_read():
+    """Given the true mouth shapes, look-alike sentences are told apart far above chance."""
+    loud = max(
+        m["open"] for m in perform(np.random.default_rng(5), "the vet ate", False)[0]
+    )
+    soft = max(
+        m["open"]
+        for m in perform(np.random.default_rng(5), "the vet ate", False, True)[0]
+    )
+    assert soft == pytest.approx(loud / 2, rel=0.05)
+    read = 0
+    for seed in range(30):
+        rng = np.random.default_rng(seed)
+        sentences, said = candidates(rng, 12, 3, True)
+        moves, _ = perform(rng, sentences[said], True, True)
+        seen = np.array([[move[name] for name in POSE] for move in moves])
+        fits = [distance(seen, posed(each, 0.45)) for each in sentences]
+        read += int(np.argmin(fits)) == said
+    assert read >= 12  # chance is 2.5 of 30

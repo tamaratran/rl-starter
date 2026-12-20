@@ -1,8 +1,8 @@
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| GPT-6.3 Astra | 83.3% | 69/78 | $0.399 | yes |
-| Claude Opus 5.5 | 70.0% | 62/78 | $0.097 | yes |
-| GPT-6 Astra | 63.9% | 59/78 | $0.372 |  |
-| Claude Fable 5.2 | 61.1% | 58/78 | $0.249 |  |
-| Claude Sonnet 5.5 | 56.4% | 48/78 | $0.073 | yes |
-| Claude Haiku 5.5 | 47.1% | 42/78 | $0.0048 | yes |
+| GPT-6.3 Astra | 88.9% | 68/75 | $0.406 | yes |
+| Claude Opus 5.5 | 74.1% | 61/75 | $0.098 | yes |
+| Claude Fable 5.2 | 67.9% | 58/75 | $0.255 |  |
+| GPT-6 Astra | 67.3% | 58/75 | $0.382 |  |
+| Claude Sonnet 5.5 | 62.7% | 48/75 | $0.075 | yes |
+| Claude Haiku 5.5 | 52.3% | 42/75 | $0.0048 | yes |

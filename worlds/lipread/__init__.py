@@ -18,6 +18,13 @@ VARIANTS = {
     "4-different": {"choices": 4, "alike": 0, "restless": False},
     "8-similar": {"choices": 8, "alike": 2, "restless": False},
     "12-one-word": {"choices": 12, "alike": 3, "restless": True},
+    "12-look-alike": {
+        "choices": 12,
+        "alike": 3,
+        "restless": True,
+        "close": True,
+        "mumble": True,
+    },
 }
 # A sentence takes one phrase from each list, in this order.
 PHRASES = (
@@ -40,6 +47,33 @@ PHRASES = (
         "by the river", "on thursday", "after the rain", "near the pond", "at midnight",
         "inside the shed", "over the fence", "this morning", "beside the tractor",
         "during the storm",
+    ),
+)  # fmt: skip
+# Look-alike phrases for each place in the sentence: the same lips but for a shape or two.
+CLOSE = (
+    (
+        "the baker", "the banker", "the barber", "the painter", "the pilot", "the miller",
+        "the porter", "the butler", "the mayor", "the boxer", "the potter", "the piper",
+        "the member", "the miner", "the mother", "the builder", "the banner", "the butcher",
+        "the bather", "the biker",
+    ),
+    (
+        "packed", "picked", "poked", "parked", "patched", "pushed", "passed", "missed",
+        "boiled", "bought", "mopped", "mapped", "bumped", "moved", "paved", "baked",
+        "biked", "booked", "peeled", "pulled", "mailed", "mended", "painted", "posted",
+        "burned",
+    ),
+    (
+        "the boots", "the beans", "the bats", "the pots", "the buns", "the bowls",
+        "the books", "the bags", "the maps", "the mops", "the pies", "the bells",
+        "the balls", "the pears", "the pipes", "the moths", "the bulbs",
+    ),
+    (
+        "near the pond", "near the barn", "near the bench", "near the bank",
+        "near the bins", "near the path", "near the bush", "near the mill", "near the pool",
+        "near the pier", "near the bay", "near the beach", "near the boats",
+        "near the bikes", "near the pub", "near the mall", "near the bar", "near the birch",
+        "near the bog", "near the marsh", "near the moor", "near the park", "near the port",
     ),
 )  # fmt: skip
 # Sounds that look alike on the lips share a shape; the chart shows one picture for each.
@@ -86,6 +120,11 @@ RULES = (
     "The jaw only ever slides sideways when the animal is chewing, which is not speech. "
     "Pick the sentence it said from the list."
 )
+MUMBLE = (
+    " This animal mumbles: its jaw drops about half as far as the chart shows, "
+    "while its lips still lift, purse and spread as they do there."
+)
+ALIKE = " The sentences on the list look much alike on the lips."
 
 
 @lru_cache
@@ -125,15 +164,19 @@ def apart(one, other):
     return row[-1]
 
 
-def candidates(rng, choices, alike):
+def candidates(rng, choices, alike, close=False):
     """Sentences that share ``alike`` of their four phrases, and which one is said.
 
     The list is built first and the said sentence drawn from it afterwards, so nothing about
     the list (such as which sentence most resembles the rest) points to the answer.
+    With ``close`` the phrases that differ are look-alikes, a shape or two apart.
     """
+    bank = CLOSE if close else PHRASES
 
     def words(pick):
-        return " ".join(group[n] for group, n in zip(PHRASES, pick))
+        return " ".join(
+            (bank if slot in loose else PHRASES)[slot][n] for slot, n in enumerate(pick)
+        )
 
     while True:
         base = [int(rng.integers(len(group))) for group in PHRASES]
@@ -141,7 +184,7 @@ def candidates(rng, choices, alike):
         # Each loose slot gets a few phrases; the list is drawn from their combinations.
         each = int(np.ceil(choices ** (1 / len(loose)))) if alike else len(PHRASES[0])
         pools = {
-            slot: rng.permutation(len(PHRASES[slot]))[:each].tolist() for slot in loose
+            slot: rng.permutation(len(bank[slot]))[:each].tolist() for slot in loose
         }
         grid = [[]]
         for slot in loose:
@@ -156,7 +199,9 @@ def candidates(rng, choices, alike):
             picks.append(words(pick))
         # Two sentences on the list always differ by lips that can be seen.
         if all(
-            apart(one, other) >= 3 for n, one in enumerate(picks) for other in picks[:n]
+            apart(one, other) >= (1 if close else 3)
+            for n, one in enumerate(picks)
+            for other in picks[:n]
         ):
             return picks, int(rng.integers(choices))
 
@@ -169,10 +214,12 @@ def smooth(rng, count, size, slow):
     return size * wander / max(np.std(wander), 1e-6)
 
 
-def perform(rng, sentence, restless):
+def perform(rng, sentence, restless, mumble=False):
     """The mouth's shape in every frame of the clip, and when each word was said."""
     pace = float(rng.uniform(0.9, 1.2)) * (0.9 if restless else 1.0)
     wide = float(rng.uniform(0.8, 1.0))  # how far this animal opens its mouth
+    if mumble:
+        wide *= 0.5
     keys = [(0.0, mouth.REST)]  # a time and the shape the mouth has reached by then
     now = float(rng.uniform(0.3, 0.5))
 
@@ -241,9 +288,9 @@ def perform(rng, sentence, restless):
     return frames, words
 
 
-def shoot(rng, animal, sentence, restless):
+def shoot(rng, animal, sentence, restless, mumble=False):
     """Every frame of the clip, the mouth's shape in each, and when each word was said."""
-    moves, words = perform(rng, sentence, restless)
+    moves, words = perform(rng, sentence, restless, mumble)
     count = len(moves)
     sway = 7.0 if restless else 3.0
     drift = np.stack([smooth(rng, count, sway, 14) for _ in range(2)], axis=1)
@@ -298,15 +345,23 @@ class LipRead(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": FPS}
 
     def __init__(
-        self, render_mode=None, choices=8, alike=2, restless=False, animal=None
+        self,
+        render_mode=None,
+        choices=8,
+        alike=2,
+        restless=False,
+        animal=None,
+        close=False,
+        mumble=False,
     ):
         if not 2 <= choices <= 16 or alike not in range(4):
             raise ValueError(
                 "Use 2 to 16 sentences that share 0 to 3 of their four phrases"
             )
-        if alike == 3 and choices > min(len(group) for group in PHRASES):
+        most = min(len(group) for group in (CLOSE if close else PHRASES))
+        if alike == 3 and choices > most:
             # Only one phrase varies, so the list cannot be longer than its options.
-            raise ValueError("Sentences that share 3 phrases come 14 at most")
+            raise ValueError(f"Sentences that share 3 phrases come {most} at most")
         if animal is not None and animal not in ANIMALS:
             raise ValueError(f"Use one of {', '.join(ANIMALS)}")
         self.render_mode = render_mode
@@ -316,6 +371,7 @@ class LipRead(gym.Env):
             restless,
             animal,
         )
+        self.near, self.mumble = bool(close), bool(mumble)
         self.observation_space = spaces.Sequence(
             spaces.Box(0, 255, (SIZE, SIZE, 3), np.uint8), stack=True
         )
@@ -326,13 +382,15 @@ class LipRead(gym.Env):
         super().reset(seed=seed)
         rng = self.np_random
         self.speaker = self.animal or str(rng.choice(list(ANIMALS)))
-        self.sentences, self.said = candidates(rng, self.choices, self.alike)
+        self.sentences, self.said = candidates(rng, self.choices, self.alike, self.near)
         self.video, self.moves, self.words = shoot(
-            rng, self.speaker, self.sentences[self.said], self.restless
+            rng, self.speaker, self.sentences[self.said], self.restless, self.mumble
         )
         self.verdict = None
         info = {
-            "statement": RULES,
+            "statement": RULES
+            + (MUMBLE if self.mumble else "")
+            + (ALIKE if self.near else ""),
             "animal": self.speaker,
             "sentences": list(self.sentences),
             "chart": chart(self.speaker),

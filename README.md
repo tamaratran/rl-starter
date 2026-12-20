@@ -7,15 +7,15 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 <!-- results -->
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| GPT-6.3 Astra | 83.3% | 69/78 | $0.399 | yes |
-| Claude Opus 5.5 | 70.0% | 62/78 | $0.097 | yes |
-| GPT-6 Astra | 63.9% | 59/78 | $0.372 |  |
-| Claude Fable 5.2 | 61.1% | 58/78 | $0.249 |  |
-| Claude Sonnet 5.5 | 56.4% | 48/78 | $0.073 | yes |
-| Claude Haiku 5.5 | 47.1% | 42/78 | $0.0048 | yes |
+| GPT-6.3 Astra | 88.9% | 68/75 | $0.406 | yes |
+| Claude Opus 5.5 | 74.1% | 61/75 | $0.098 | yes |
+| Claude Fable 5.2 | 67.9% | 58/75 | $0.255 |  |
+| GPT-6 Astra | 67.3% | 58/75 | $0.382 |  |
+| Claude Sonnet 5.5 | 62.7% | 48/75 | $0.075 | yes |
+| Claude Haiku 5.5 | 52.3% | 42/75 | $0.0048 | yes |
 <!-- /results -->
 
-Score is the win rate averaged over ten environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 78 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
+Score is the win rate averaged over nine environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 75 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
 
 **Website.** `index.html` at the repository root shows the chart, the per-environment results and a preview of every environment. Open it locally with `python -m http.server` from the repository root, or publish it with GitHub Pages from the `main` branch root.
 
