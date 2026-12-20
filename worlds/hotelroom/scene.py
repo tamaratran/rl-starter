@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-from .solid import FINE, FOCAL, MIDDLE, box, can, rod, shadow
+from .solid import FINE, FOCAL, MIDDLE, box, can, egg, rod, shadow
 
 WIDTH, ROOM, HEIGHT = 960, 540, 640
 WALL, FLOOR, CEILING, SIDE = 1200.0, 190.0, -270.0, 520.0  # the room, from the eye
@@ -148,6 +148,9 @@ def parts(kind, color, stripes, at):
             (can, spot[0], spot[2], foot[1] - u0, foot[1] - u1, wide, narrow, tint)
         )
 
+    def blob(x, up, z, rx, ry, rz, tint=main):
+        out.append((egg, p(x, up, z), (rx, ry, rz), tint))
+
     def bands(axis, gap):
         return striped(color, axis, gap, foot[axis]) if stripes else main
 
@@ -173,10 +176,11 @@ def parts(kind, color, stripes, at):
         slab(-17, 0, -3, 17, 60, 3)
         slab(-14, 5, -4.5, 14, 55, -3, rgb("#1c2733"))
     elif kind == "sunglasses":
-        for x in (-19, 19):
-            bar((x, 12, 0), (x, 12, 0), 12)
-            bar((x * 1.5, 14, 4), (x * 1.6, 14, 34), 1.8, ink)
-        bar((-7, 15, 0), (7, 15, 0), 2.2, ink)
+        for x in (-17, 17):
+            blob(x, 12, 0, 14, 12, 2.5)
+            blob(x, 12, -1.2, 11, 9, 2.5, rgb("#2b3138"))
+            bar((x * 1.75, 16, 2), (x * 1.85, 14, 36), 1.8)
+        bar((-5, 17, 0), (5, 17, 0), 2.2)
     elif kind == "passport":
         slab(-20, 0, -3, 20, 52, 3)
         bar((0, 32, -3), (0, 32, -3), 7, rgb("#e9d9a0"))
@@ -192,9 +196,13 @@ def parts(kind, color, stripes, at):
         ):
             bar(a, b, 2.4)
     elif kind == "notepad":
-        slab(-27, 0, -18, 17, 8, 18, pale)
-        slab(-27, 8, -18, 17, 9, -8)
-        bar((-6, 12, -12), (27, 12, 10), 2.6)
+        slab(-27, 0, -4, 13, 30, 4, pale)
+        slab(-27, 24, -5, 13, 30, 5)
+        for line in (7, 12, 17):
+            slab(-21, line, -4.6, 7, line + 1, -4, rgb("#9aa6b8"))
+        for ring in range(-23, 12, 7):
+            bar((ring, 29, -5), (ring, 31, -5), 1.2, metal)
+        bar((20, 3, -3), (27, 29, 0), 2.6)
     elif kind == "remote":
         slab(-12, 0, -4, 12, 62, 4)
         for row in range(4):
@@ -202,12 +210,13 @@ def parts(kind, color, stripes, at):
                 bar((x, 14 + row * 10, -4), (x, 14 + row * 10, -4), 2.4, rgb("#e8e8e8"))
         bar((0, 55, -4), (0, 55, -4), 3, rgb("#d0342c"))
     elif kind == "book":
-        slab(-30, 3, -21, 30, 15, 21, pale)
-        slab(-32, 0, -23, 32, 3, 23)
-        slab(-32, 15, -23, 32, 18, 23)
-        slab(-32, 0, 21, 32, 18, 23)
-        slab(-32, 0, -23, -29, 18, 23)
-        slab(-22, 18, -14, 4, 18.6, 2, rgb(color, 1.3).clip(0, 255))
+        slab(-30, 2, -21, 32, 34, 3, pale)
+        slab(-32, 0, -23, 31, 2, 4)
+        slab(-32, 34, -23, 31, 36, 4)
+        slab(-32, 0, -23, -27, 36, 4)
+        slab(-32, 0, -24, 31, 36, -22)
+        slab(-18, 22, -25, 18, 28, -24, pale)
+        slab(-10, 8, -25, 10, 11, -24, pale)
     elif kind == "wallet":
         slab(-24, 0, -5, 24, 30, 5)
         slab(-24, 18, -6, 24, 19.5, -5, dark)
@@ -227,7 +236,7 @@ def parts(kind, color, stripes, at):
         slab(-60, 0, -40, 60, 5, 34)
         slab(-48, 5, -30, 48, 5.6, 6, rgb("#3a4654"))
         slab(-60, 5, 34, 60, 74, 38)
-        slab(-54, 10, 32.5, 54, 69, 34, rgb("#22303f"))
+        slab(-48, 16, 32.5, 48, 63, 34, rgb("#9fc2e6"))
     elif kind == "backpack":
         slab(-44, 0, -20, 44, 92, 20)
         bar((-26, 92, 0), (26, 92, 0), 19)
@@ -279,8 +288,8 @@ def parts(kind, color, stripes, at):
             bar(a, b, 4.5, ink)
     elif kind == "slippers":
         for x in (-25, 25):
-            slab(x - 19, 0, -34, x + 19, 6, 34, pale)
-            bar((x, 16, -2), (x, 14, 20), 16)
+            slab(x - 17, 0, -34, x + 17, 5, 34, rgb("#e9e2d0"))
+            blob(x, 5, -16, 18, 13, 20)
     else:
         cloth = bands(1, 16)
         wide = {"jacket": 42, "shirt": 38, "bathrobe": 45, "tote bag": 45}[kind]
@@ -331,6 +340,9 @@ def corners(part):
             for y in (low[1], high[1])
             for z in (low[2], high[2])
         ]
+    if kind is egg:
+        middle, radii = np.asarray(part[1]), np.asarray(part[2])
+        return [middle + radii * (i, j, 0) for i in (-1, 1) for j in (-1, 1)]
     if kind is rod:
         a, b, r = part[1], part[2], part[3]
         return [end + (i, j, 0) for end in (a, b) for i in (-r, r) for j in (-r, r)]

@@ -115,6 +115,30 @@ def rod(canvas, depth, a, b, radius, color):
     paint(canvas, depth, patch, reach, skin, color)
 
 
+def egg(canvas, depth, middle, radii, color):
+    """A ball squashed or stretched along the room's three directions."""
+    middle, radii = np.asarray(middle, float), np.asarray(radii, float)
+    corners = [
+        middle + radii * (i, j, k) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)
+    ]
+    patch = window(corners)
+    if patch is None:
+        return
+    way = WAY[patch].astype(float) / radii
+    off = -middle / radii
+    a = (way * way).sum(axis=-1)
+    b = way @ off
+    inside = b * b - a * (off @ off - 1)
+    reach = np.where(inside > 0, (-b - np.sqrt(np.abs(inside))) / a, np.inf)
+    reach = np.where(reach > 0, reach, np.inf)
+
+    def skin(spot):
+        normal = (spot - middle) / radii**2
+        return normal / np.linalg.norm(normal, axis=1, keepdims=True)
+
+    paint(canvas, depth, patch, reach, skin, color)
+
+
 def can(canvas, depth, x, z, foot, top, wide, narrow, color):
     """An upright can standing at height `foot`, `wide` there and `narrow` at `top`."""
     rim = max(wide, narrow)

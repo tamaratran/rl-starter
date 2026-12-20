@@ -1,6 +1,6 @@
 # Hotel Room
 
-Pack your own things from a cluttered hotel room and leave everything else. About 33 things lie around four walls (desk, bed, bathroom, wardrobe). Ten are yours; many of the rest are the same kind of thing in another colour, or the same colour without the stripes. [Hotel checkout](../hotel/) showed six labelled items one at a time.
+Pack your own things from a cluttered hotel room and leave everything else. About 33 things lie around four walls (desk, bed, bathroom, wardrobe). Ten are yours; many of the rest are the same kind of thing in another colour, or the same colour without the stripes. The room is a 3D scene: each view looks at one wall from inside the room, with the furniture, the floor and every thing ray-traced as solids with shading and shadows, so things on the floor near you look larger than things on the far shelf. [Hotel checkout](../hotel/) showed six labelled items one at a time.
 
 ![The reference guest packing their own things](preview.gif)
 
