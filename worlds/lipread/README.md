@@ -14,7 +14,7 @@ What is modelled:
 - **The camera.** The phone drifts, rolls and zooms a little, the exposure wanders and each frame has grain. The shutter is open for most of a frame, so quick sounds blur into their neighbours.
 - **The list.** A sentence is who, did what, to what, where or when, 14 choices each. Any two sentences on a list differ by at least three visible mouth shapes.
 - **Look-alike lists.** With `close=True` the phrases that differ come from look-alike sets (`CLOSE`): "packed", "picked", "patched", "pushed"; "the boots", "the books", "the bats". Two sentences then differ by one to four mouth shapes, usually two, in a single phrase.
-- **Mumbling.** With `mumble=True` the mouth opens about half as far as the chart shows, and the task says so.
+- **Mumbling.** With `mumble=True` the jaw drops about half as far as the chart shows while the lips move as before, and the task says so.
 - **Restless animals.** On the two hardest settings the animal may chew before or after it speaks, with the jaw sliding sideways, and may pause mid-sentence; the phone shakes more.
 
 ```python

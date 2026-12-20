@@ -120,7 +120,10 @@ RULES = (
     "The jaw only ever slides sideways when the animal is chewing, which is not speech. "
     "Pick the sentence it said from the list."
 )
-MUMBLE = " This animal mumbles: its mouth opens about half as far as the chart shows."
+MUMBLE = (
+    " This animal mumbles: its jaw drops about half as far as the chart shows, "
+    "while its lips still lift, purse and spread as they do there."
+)
 ALIKE = " The sentences on the list look much alike on the lips."
 
 
