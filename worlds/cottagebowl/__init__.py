@@ -199,6 +199,8 @@ class CottageBowl(gym.Env):
             "recipes": [r["name"] for r in self.recipes],
             "watery": [b["watery"] for b in self.bowls],
             "moves": list(MOVES),
+            "success": False,
+            "reason": "",
         }
 
     def _passive_pan_tick(self) -> None:

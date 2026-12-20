@@ -1022,7 +1022,12 @@ def cottagebowl(model, cache, seed):
         frame, _, ended, late, info = env.step(moves.index(move))
         done = ended or late
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    return (
+        float(info.get("success", False)),
+        reason or info.get("reason", ""),
+        reply,
+        {"actions": sent},
+    )
 
 
 def jobs(take):
