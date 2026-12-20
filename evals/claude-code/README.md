@@ -58,3 +58,5 @@ The same models were run on the three settings each of LipRead and VoiceLie, six
 LipRead `12-look-alike` was added later and run the same way, six seeds a model. No call failed, timed out or was refused.
 
 LipRead `12-mumbled` and `12-look-alike-clear` were added after that and run the same way. No call failed, timed out or was refused.
+
+LipReadNASA was run the same way with `--env lipnasa`, six seeds on each of its four settings. No call failed, timed out or was refused. `write` scores the share of words right, so its row in [results.md](results.md) is a mean score, not a share of wins.
