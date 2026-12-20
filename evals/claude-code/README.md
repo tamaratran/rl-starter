@@ -61,4 +61,4 @@ LipRead `12-mumbled` and `12-look-alike-clear` were added after that and run the
 
 LipReadNASA was run the same way with `--env lipnasa`, six seeds on each of its four settings. No call failed, timed out or was refused. `write` scores the share of words right, so its row in [results.md](results.md) is a mean score, not a share of wins.
 
-CottageBowlReal was run the same way with `--env cottagebowl_real`, six seeds on each of its three tiers. No call failed, timed out or was refused, and every model won every round.
+CottageBowlReal was run the same way with `--env cottagebowl_real`, six seeds on each of its five tiers. No call failed, timed out or was refused. Every model won every round on the three coarse tiers; the two finer tiers are in `results.md`.
