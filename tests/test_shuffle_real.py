@@ -108,3 +108,29 @@ def test_detach_shuffle_clip_roundtrip(tmp_path):
     assert info["clip_id"] == "round1"
     _, reward, *_, verdict = env.step(2)
     assert reward == 1.0 and verdict["success"]
+
+    # Over-length clip is rejected instead of silently truncating the ending.
+    with pytest.raises(ValueError, match="MAX_FRAMES"):
+        detach_clip(
+            src,
+            tmp_path / "too_long",
+            start=0.0,
+            end=30.0,
+            reveal_start=31.0,
+            reveal_end=33.0,
+            answer=0,
+        )
+
+    # Failed rebuild (reveal past EOF) preserves the existing valid clip.
+    orig_video = (out / "video.mp4").read_bytes()
+    with pytest.raises(RuntimeError):
+        detach_clip(
+            src,
+            out,
+            start=0.0,
+            end=1.0,
+            reveal_start=10.0,
+            reveal_end=11.0,
+            answer=0,
+        )
+    assert (out / "video.mp4").read_bytes() == orig_video

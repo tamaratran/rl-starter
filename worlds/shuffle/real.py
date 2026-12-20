@@ -103,7 +103,11 @@ def _decode_frames(
     if not raw or len(raw) % frame_bytes != 0:
         raise ValueError(f"Failed to decode frames from {video}")
     frames = np.frombuffer(raw, dtype=np.uint8).reshape(-1, h, w, 3).copy()
-    return frames[:MAX_FRAMES]
+    if len(frames) > MAX_FRAMES:
+        raise ValueError(
+            f"Clip {video} has {len(frames)} frames, exceeding MAX_FRAMES={MAX_FRAMES}"
+        )
+    return frames
 
 
 def detach_clip(
@@ -129,6 +133,10 @@ def detach_clip(
         raise ValueError("end must be greater than start for both clip and reveal")
     if reveal_start < end:
         raise ValueError("reveal_start must be >= end so the reveal never leaks into the clip")
+    if (end - start) * fps > MAX_FRAMES:
+        raise ValueError(
+            f"Clip duration {end - start:.2f}s at {fps} fps exceeds MAX_FRAMES={MAX_FRAMES}"
+        )
 
     src = Path(source)
     out = Path(out_dir)
