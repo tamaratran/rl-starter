@@ -992,6 +992,7 @@ EXTRA_NAMES = {
     "grocery3d": "Grocery 3D",
     "hotelroom": "Hotel Room",
     "inbox": "Time-Travel Inbox",
+    "cottagebowl_real": "Cottage Bowl (Real Video)",
     "keysound": "Keysound",
     "keysound_real": "Keysound (Real Audio)",
     "lipread_real": "LipRead (Real Video)",

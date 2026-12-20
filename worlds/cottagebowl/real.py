@@ -134,11 +134,12 @@ def stills(clip):
             f"The video at {spec['url']} has changed: {wrong} do not match"
         )
     kept.parent.mkdir(parents=True, exist_ok=True)
-    partial = kept.with_name(f"{clip}.{os.getpid()}.part.npz")
-    np.savez_compressed(partial, **found)
-    os.replace(
-        partial, kept
-    )  # a write cut short never leaves a broken file in its place
+    # Written under its own name and moved into place, so a write cut short or two at once
+    # never leave a broken file where the stills are read from.
+    handle, partial = tempfile.mkstemp(".part.npz", f"{clip}.", kept.parent)
+    with os.fdopen(handle, "wb") as out:
+        np.savez_compressed(out, **found)
+    os.replace(partial, kept)
     return found
 
 
