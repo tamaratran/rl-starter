@@ -1,0 +1,22 @@
+{
+  "clip_id": "03_wasted",
+  "transcript": "So, do you think I wasted my time going to Juilliard?",
+  "distractors": [
+    "So, do you think I wasted my money going to Juilliard?",
+    "So, do you think you wasted your time going to Juilliard?",
+    "Do you really think I wasted my time going to Juilliard?",
+    "So, do you feel I wasted my time going to drama school?",
+    "So, do you think I spent too much time going to Juilliard?",
+    "So, do you think I wasted my years going to Juilliard?",
+    "So, do you think I missed my chance going to Juilliard?"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Oscar Isaac",
+  "start_s": 33.8,
+  "duration_s": 2.4,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

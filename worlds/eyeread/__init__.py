@@ -1,5 +1,6 @@
 """Tell which page of a book someone is reading from a webcam clip of their eyes."""
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar
@@ -7,7 +8,7 @@ from typing import ClassVar
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from ..fonts import sans, serif
 from . import camera
@@ -23,7 +24,9 @@ VARIANTS = {
     "4pages": {"pages": 4, "lines": 14, "pace": 0.26, "zoom": 2.1},
     "6pages": {"pages": 6, "lines": 14, "pace": 0.24, "zoom": 1.6},
     "10pages-fast": {"pages": 10, "lines": 16, "pace": 0.2, "zoom": 1.6},
+    "real-srijit": {"pages": 6, "clip": "srijit"},
 }
+REAL_CLIPS = ("srijit",)
 RULES = (
     "A webcam recorded someone reading one page of a book. You can see their face and the "
     "book's cover but never the page. The clip is not mirrored, so the reader's left is on "
@@ -32,6 +35,13 @@ RULES = (
     "for about a quarter of a second, skip short ones, sometimes go back, and return to the "
     "left for each new line; the reader blinks, and the head moves. The candidate pages are "
     "consecutive pages of that book. Name the one they read."
+)
+REAL_RULES = (
+    "A real webcam recorded someone reading one page of Quantum Computing Since Democritus "
+    "(sped up 4x). You can see their face and the edge of the book but never the page. The "
+    "clip is not mirrored, so the reader's left is on the right of the picture. They read "
+    "the page once from its first line to its last. The candidate pages are consecutive pages "
+    "of that book. Name the one they read."
 )
 
 
@@ -110,6 +120,52 @@ def print_page(page, number):
     foot = page_height(len(page)) - FOOT // 2
     draw.text((PAGE_W // 2, foot), str(number), INK, serif(11), anchor="mm")
     return np.asarray(image)
+
+
+def print_real_page(lines, number, title, chapter):
+    """Render a real book page with exact line breaks, paragraph indents, and blank lines."""
+    pitch, top, foot, margin, indent = 11, 28, 22, 18, 12
+    height = top + 34 * pitch + foot
+    image = Image.new("RGB", (PAGE_W, height), PAPER)
+    draw = ImageDraw.Draw(image)
+    header = f"{number}  {title}" if number % 2 == 0 else f"{chapter}  {number}"
+    draw.text((PAGE_W // 2, 13), header, (120, 116, 108), serif(7), anchor="mm")
+    face = serif(7)
+    for row, entry in enumerate(lines):
+        text = entry["text"]
+        if not text:
+            continue
+        x = margin + (indent if entry["indent"] else 0)
+        draw.text((x, top + row * pitch), text, INK, face)
+    draw.text(
+        (PAGE_W // 2, height - foot // 2), str(number), INK, serif(10), anchor="mm"
+    )
+    return np.asarray(image)
+
+
+@lru_cache
+def load_real(name):
+    """Load a real webcam filmstrip and its ground-truth candidate pages."""
+    folder = Path(__file__).with_name("real")
+    meta = json.loads((folder / f"{name}_pages.json").read_text(encoding="utf-8"))
+    strip = Image.open(folder / f"{name}.jpg").convert("RGB")
+    cols, count = meta["cols"], meta["frames"]
+    frames = np.stack(
+        [
+            np.asarray(
+                strip.crop(
+                    (
+                        (i % cols) * WIDTH,
+                        (i // cols) * HEIGHT,
+                        (i % cols + 1) * WIDTH,
+                        (i // cols + 1) * HEIGHT,
+                    )
+                )
+            )
+            for i in range(count)
+        ]
+    )
+    return frames, meta
 
 
 def spans(page):
@@ -287,7 +343,11 @@ class EyeRead(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 3}
 
-    def __init__(self, render_mode=None, pages=6, lines=14, pace=0.24, zoom=1.6):
+    def __init__(
+        self, render_mode=None, pages=6, lines=14, pace=0.24, zoom=1.6, clip=None
+    ):
+        if clip is not None and clip not in REAL_CLIPS:
+            raise ValueError(f"Unknown real clip {clip!r}; use one of {REAL_CLIPS}")
         if not 2 <= pages <= 12 or not 8 <= lines <= 16:
             raise ValueError("Use 2 to 12 candidate pages of 8 to 16 lines")
         if not 0.18 <= pace <= 0.4 or not 1.2 <= zoom <= 2.4:
@@ -296,6 +356,7 @@ class EyeRead(gym.Env):
             )
         self.render_mode = render_mode
         self.pages, self.lines, self.pace, self.zoom = pages, lines, pace, zoom
+        self.clip = clip
         self.observation_space = spaces.Sequence(
             spaces.Box(0, 255, (HEIGHT, WIDTH, 3), np.uint8), stack=True
         )
@@ -305,6 +366,39 @@ class EyeRead(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
+        if self.clip is not None:
+            frames, meta = load_real(self.clip)
+            available = sorted(int(k) for k in meta["pages"])
+            if self.pages > len(available):
+                raise ValueError(
+                    f"Clip {self.clip!r} only has {len(available)} candidate pages"
+                )
+            answer = int(meta["answer"])
+            ans_pos = available.index(answer)
+            lo = max(0, ans_pos - self.pages + 1)
+            hi = min(ans_pos, len(available) - self.pages)
+            start = int(rng.integers(lo, hi + 1)) if hi > lo else lo
+            self.numbers = available[start : start + self.pages]
+            self.book = [meta["pages"][str(n)] for n in self.numbers]
+            self.sheets = np.stack(
+                [
+                    print_real_page(page, n, meta["title"], meta["chapter"])
+                    for page, n in zip(self.book, self.numbers)
+                ]
+            )
+            self.read = self.numbers.index(answer)
+            self.video = frames.copy()
+            self.gaze = np.empty((0, 2))
+            self.stops = []
+            self.verdict = None
+            info = {
+                "statement": REAL_RULES,
+                "pages": self.sheets,
+                "numbers": self.numbers,
+                "frames": len(self.video),
+                "fps": int(meta["fps"]),
+            }
+            return self.video, info
         self.book, first = typeset(rng, self.pages, self.lines)
         self.numbers = list(range(first, first + self.pages))
         self.sheets = np.stack(
@@ -348,7 +442,10 @@ class EyeRead(gym.Env):
         draw = ImageDraw.Draw(board)
         for column, index, label in ((0, picked, "Named"), (1, self.read, "Read")):
             left = column * (WIDTH // 2)
-            board.paste(Image.fromarray(self.sheets[index]), (left, 34))
+            sheet = Image.fromarray(self.sheets[index])
+            if sheet.height > HEIGHT - 34:
+                sheet = ImageOps.contain(sheet, (PAGE_W, HEIGHT - 34))
+            board.paste(sheet, (left + (PAGE_W - sheet.width) // 2, 34))
             good = index == self.read
             draw.text(
                 (left + PAGE_W // 2, 17),

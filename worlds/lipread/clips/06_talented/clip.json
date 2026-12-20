@@ -1,0 +1,22 @@
+{
+  "clip_id": "06_talented",
+  "transcript": "So, you think I'm talented?",
+  "distractors": [
+    "So, you think I'm funny?",
+    "So, you think you're talented?",
+    "Do you think I'm talented?",
+    "So, you know I'm talented?",
+    "So, you think I'm charming?",
+    "So, you feel I'm talented?",
+    "So, you think I'm modest?"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Oscar Isaac",
+  "start_s": 57.2,
+  "duration_s": 1.5,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

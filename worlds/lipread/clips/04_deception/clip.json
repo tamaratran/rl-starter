@@ -1,0 +1,22 @@
+{
+  "clip_id": "04_deception",
+  "transcript": "I see some deception here.",
+  "distractors": [
+    "I see no deception here.",
+    "I see a reaction here.",
+    "I see some tension here.",
+    "I see some hesitation here.",
+    "We have some deception here.",
+    "I see a deception there.",
+    "I see some nerves in here."
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Jimmy (polygraph operator)",
+  "start_s": 39.1,
+  "duration_s": 2.3,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}
