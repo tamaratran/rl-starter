@@ -1408,10 +1408,8 @@ def jobs(take):
                 yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
     for seed in range(6):
         yield "cups_real", "real-cup-shuffle", seed, partial(cups_real, seed=seed)
-    for variant, cfg in EYE_VARIANTS.items():
-        seeds = (0,) if cfg.get("clip") else range(6)
-        for seed in seeds:
-            yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
+    for variant in EYE_VARIANTS:
+        yield "eyeread", variant, 0, partial(eyeread, variant=variant, seed=0)
     for variant in LIP_VARIANTS:
         for seed in range(6):
             yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)

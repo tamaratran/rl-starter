@@ -1,6 +1,6 @@
 """Film a saved reading with the model's page and check it grades as it was recorded.
 
-python -m worlds.eyeread.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
+python -m worlds.eyeread.film evals/codex/command-codex-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
 python -m worlds.eyeread.film --preview worlds/eyeread/preview.gif
 """
 
@@ -16,7 +16,6 @@ from worlds.headless.views import AMBER, INK, chip
 
 from . import HEIGHT, VARIANTS, WIDTH, EyeRead, load_real
 
-FPS = 3
 SIZE = (WIDTH * 2, HEIGHT * 2)
 
 
@@ -54,8 +53,7 @@ def pictures(row, name):
 
 
 def clip_fps(variant):
-    clip = VARIANTS[variant].get("clip")
-    return int(load_real(clip)[1]["fps"]) if clip else FPS
+    return int(load_real(VARIANTS[variant]["clip"])[1]["fps"])
 
 
 def film(row, name, path):
@@ -66,12 +64,12 @@ def film(row, name, path):
 
 
 def preview(path, seed=0):
-    """One reading with the right page named at the end, as a small GIF."""
+    """The clip with the right page named at the end, as a small GIF."""
     env = EyeRead()
     _, info = env.reset(seed=seed)
     row = {
         "seed": seed,
-        "variant": "6pages",
+        "variant": "real-srijit",
         "picked": info["numbers"][env.read],
         "score": 1.0,
     }
@@ -80,7 +78,11 @@ def preview(path, seed=0):
         for p in pictures(row, "Answer")
     ]
     shots[0].save(
-        path, save_all=True, append_images=shots[1:], duration=1000 // FPS, loop=0
+        path,
+        save_all=True,
+        append_images=shots[1:],
+        duration=1000 // info["fps"],
+        loop=0,
     )
     return path
 
