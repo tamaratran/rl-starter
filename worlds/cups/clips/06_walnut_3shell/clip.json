@@ -1,0 +1,18 @@
+{
+  "clip_id": "06_walnut_3shell",
+  "cups": 3,
+  "answer": 0,
+  "target": "white pea",
+  "source_url": "https://www.youtube.com/watch?v=EbZ75yWYo7U",
+  "creator": "Beanbag Billiards",
+  "start": 0.0,
+  "end": 17.0,
+  "reveal_start": 17.2,
+  "reveal_end": 19.2,
+  "fps": 4,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "reveal": "reveal.mp4",
+  "crop": "iw:ih*0.64:0:0"
+}

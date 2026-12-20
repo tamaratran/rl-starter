@@ -764,6 +764,25 @@ def shuffle_real(model, cache, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
+def cups_real(model, cache, seed):
+    env = gym.make("Whim/CupsReal-v0").unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    frames = video[: info["frames"]]
+    prompt = (
+        f"{info['statement']} There are {info['cups']} cups/shells (numbered 0 to {info['cups'] - 1} "
+        f"from left to right) hiding a {info['target']}. The {info['frames']} pictures are the "
+        f"muted clip's frames in order, {info['fps']} per second. Call submit_plan with the final "
+        "0-based place in `place`."
+    )
+    pictures = [Image.fromarray(each) for each in frames]
+    reply = ask(model, prompt, pictures, field("place", "integer"), cache)
+    place = reply["proposal"].get("place")
+    if type(place) is not int or not 0 <= place < info["cups"]:
+        return 0.0, "named no place", reply, {}
+    *_, verdict = env.step(place)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
+
+
 def voicelie(model, cache, variant, seed):
     env = gym.make("Whim/VoiceLie-v0", **VOICE_VARIANTS[variant]).unwrapped
     _, info = env.reset(seed=seed)
@@ -1356,6 +1375,8 @@ def jobs(take):
         name = f"{trick['cups']}cups-{trick['swaps']}swaps"
         for seed in range(6):
             yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
+    for seed in range(6):
+        yield "cups_real", "real-cup-shuffle", seed, partial(cups_real, seed=seed)
     for variant, cfg in EYE_VARIANTS.items():
         seeds = (0,) if cfg.get("clip") else range(6)
         for seed in seeds:

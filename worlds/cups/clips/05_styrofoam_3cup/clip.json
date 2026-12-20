@@ -1,0 +1,17 @@
+{
+  "clip_id": "05_styrofoam_3cup",
+  "cups": 3,
+  "answer": 2,
+  "target": "candy bar",
+  "source_url": "https://www.youtube.com/watch?v=bgpKhDprUsw",
+  "creator": "Norma Jay",
+  "start": 4.5,
+  "end": 19.5,
+  "reveal_start": 22.2,
+  "reveal_end": 25.5,
+  "fps": 4,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "reveal": "reveal.mp4"
+}
