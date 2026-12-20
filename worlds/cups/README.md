@@ -1,6 +1,6 @@
 # Cups
 
-Follow the ball while two hands slide cups around a table. The observation is a short video of 480x300 frames: one of five red cups is lifted to show a yellow ball, put back, and then the hands swap cups twelve times, three frames per slide. A frame never catches a slide at rest. The agent submits the place (0 at the left) where the cup with the ball ends up.
+Follow the ball while two hands slide cups around a table. The scene is 3D: the cups, ball, wooden table and the dealer's arms are ray-traced with shadows and seen from a seat at the table, so far cups look smaller and near ones hide them. The observation is a short video of 480x300 frames: one of five red cups is lifted to show a yellow ball, put back, and then the hands swap cups twelve times, three frames per slide. A frame never catches a slide at rest. The agent submits the place (0 at the left) where the cup with the ball ends up.
 
 ![A cup is lifted to show the ball, the hands slide the cups, and the right cup is lifted](preview.gif)
 
