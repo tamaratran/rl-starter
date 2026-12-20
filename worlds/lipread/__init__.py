@@ -120,10 +120,8 @@ RULES = (
     "The jaw only ever slides sideways when the animal is chewing, which is not speech. "
     "Pick the sentence it said from the list."
 )
-MUMBLE = (
-    " This animal mumbles: its mouth opens about half as far as the chart shows, "
-    "and the sentences on the list look much alike on the lips."
-)
+MUMBLE = " This animal mumbles: its mouth opens about half as far as the chart shows."
+ALIKE = " The sentences on the list look much alike on the lips."
 
 
 @lru_cache
@@ -387,7 +385,9 @@ class LipRead(gym.Env):
         )
         self.verdict = None
         info = {
-            "statement": RULES + (MUMBLE if self.mumble else ""),
+            "statement": RULES
+            + (MUMBLE if self.mumble else "")
+            + (ALIKE if self.near else ""),
             "animal": self.speaker,
             "sentences": list(self.sentences),
             "chart": chart(self.speaker),

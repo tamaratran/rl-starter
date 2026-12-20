@@ -168,7 +168,10 @@ def test_look_alike_phrases_differ_by_a_shape_or_two():
     env = LipRead(**VARIANTS["12-look-alike"])
     _, info = env.reset(seed=0)
     assert "mumbles" in info["statement"]
+    assert "look much alike" in info["statement"]
     assert "mumbles" not in LipRead().reset(seed=0)[1]["statement"]
+    only = LipRead(choices=4, alike=0, mumble=True).reset(seed=0)[1]["statement"]
+    assert "mumbles" in only and "look much alike" not in only
     with pytest.raises(ValueError):
         LipRead(choices=16, alike=3)
     assert LipRead(choices=16, alike=3, close=True).reset(seed=0)
