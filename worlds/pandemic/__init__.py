@@ -452,12 +452,23 @@ class Pandemic(gym.Env):
                         col: sum(1 for c in dst if CITIES[c]["color"] == col)
                         for col in COLORS
                     }
+                    src_counts = {
+                        col: sum(1 for c in src if CITIES[c]["color"] == col)
+                        for col in COLORS
+                    }
                     uncured = [c for c in src if not self.cured[CITIES[c]["color"]]]
                     if not uncured:
                         return None
                     dst_need = CURE_COST[dst_role]
+                    src_need = CURE_COST[src_role]
                     candidates = [
-                        c for c in uncured if dst_counts[CITIES[c]["color"]] < dst_need
+                        c
+                        for c in uncured
+                        if dst_counts[CITIES[c]["color"]] < dst_need
+                        and not (
+                            src_counts[CITIES[c]["color"]] == src_need
+                            and dst_counts[CITIES[c]["color"]] + 1 < dst_need
+                        )
                     ]
                     if len(dst) >= HAND_LIMIT and not any(
                         self.cured[CITIES[c]["color"]] for c in dst
@@ -635,10 +646,20 @@ def _choose_action(env: Pandemic) -> str:
                 return f"move_{path[0]}"
 
     # 3. Opportunistic card share if both specialists are already in the same city
-    # and Medic holds an uncured-color card Scientist can use
+    # and Medic holds an uncured-color card Scientist still needs for a cure
     if env.pos[other] == cur:
-        m_uncured = [c for c in env.hands["medic"] if not env.cured[CITIES[c]["color"]]]
-        if m_uncured and len(env.hands["scientist"]) < HAND_LIMIT:
+        s_need = CURE_COST["scientist"]
+        s_counts = {
+            col: sum(1 for c in env.hands["scientist"] if CITIES[c]["color"] == col)
+            for col in COLORS
+        }
+        m_needed = [
+            c
+            for c in env.hands["medic"]
+            if not env.cured[CITIES[c]["color"]]
+            and s_counts[CITIES[c]["color"]] < s_need
+        ]
+        if m_needed and len(env.hands["scientist"]) < HAND_LIMIT:
             return "share"
 
     # 4. Emergency outbreak prevention: if current city has 3 cubes (or 2+ for Medic), treat!
