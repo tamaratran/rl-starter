@@ -1101,6 +1101,57 @@ def pandemic(model, cache, seed):
     )
 
 
+SUDOKU_GOAL = (
+    "Solve the 9x9 Variant Sudoku shown in the image. Every puzzle has a unique "
+    "solution satisfying ALL FIVE rules simultaneously:\n"
+    "1. Classic 9x9 Sudoku: digits 1-9 appear once in every row (R1-R9), column "
+    "(C1-C9), and 3x3 box.\n"
+    "2. Anti-Knight: equal digits cannot be separated by a chess knight's move "
+    "(+-1, +-2 or +-2, +-1).\n"
+    "3. Killer Cages: inside each dashed blue cage (with a subtle tinted fill), "
+    "digits are distinct and sum to the small number in its top-left corner.\n"
+    "4. Thermometers: along each gray thermometer, digits strictly increase from "
+    "the circular bulb to the tip.\n"
+    "5. Kropki Dots: cells separated by a white dot are consecutive (|a-b|=1); "
+    "cells separated by a black dot have a 2:1 ratio (a=2b or b=2a).\n"
+    "Return the completed 9x9 grid via submit_plan as `rows`: a list of 9 strings, "
+    "each containing 9 digits '1'-'9' for R1 through R9 (left to right, C1-C9)."
+)
+SUDOKU_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 9,
+            "maxItems": 9,
+        },
+    },
+    "required": ["rows"],
+    "additionalProperties": False,
+}
+
+
+def sudoku(model, cache, seed):
+    """Solve a visual 9x9 Variant Sudoku (Anti-Knight + Killer + Thermo + Kropki)."""
+    env = gym.make("Whim/Sudoku-v0").unwrapped
+    frame, _ = env.reset(seed=seed)
+    reply = ask(model, SUDOKU_GOAL, Image.fromarray(frame), SUDOKU_SCHEMA, cache)
+    rows = reply["proposal"].get("rows")
+    if (
+        not isinstance(rows, list)
+        or len(rows) != 9
+        or any(
+            not isinstance(r, str) or len(r) != 9 or any(ch not in "123456789" for ch in r)
+            for r in rows
+        )
+    ):
+        return 0.0, "invalid grid format", reply, {"rows": rows}
+    action = [int(ch) - 1 for r in rows for ch in r]
+    _, reward, _, _, info = env.step(action)
+    return float(reward), info["reason"], reply, {"rows": rows}
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -1194,6 +1245,8 @@ def jobs(take):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
         yield "pandemic", "20cities-4diseases", seed, partial(pandemic, seed=seed)
+    for seed in range(6):
+        yield "sudoku", "9x9-4variants", seed, partial(sudoku, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker
