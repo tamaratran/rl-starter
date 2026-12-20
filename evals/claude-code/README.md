@@ -56,3 +56,5 @@ No call failed, timed out or was refused. The scores are in [results.md](results
 The same models were run on the three settings each of LipRead and VoiceLie, six seeds a setting, with `--env lipread --env voicelie`. No saved call failed or timed out. The scores are in [results.md](results.md) and in the two worlds' READMEs.
 
 LipRead `12-look-alike` was added later and run the same way, six seeds a model. No call failed, timed out or was refused.
+
+LipRead `12-mumbled` and `12-look-alike-clear` were added after that and run the same way. No call failed, timed out or was refused.
