@@ -18,7 +18,6 @@
 | rubik | 4x4-40turns | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
 | grocery3d | 8 lanes | 67% of 6 | 33% of 6 | 67% of 6 | 33% of 6 | 67% of 6 | 83% of 6 |
 | store | 24 listings | 100% of 6 | 67% of 6 | 100% of 6 | 67% of 6 | 100% of 6 | 100% of 6 |
-| hotelroom | 4 walls | 83% of 6 | 0% of 6 | 83% of 6 | 83% of 6 | 50% of 6 | 100% of 6 |
 | labyrinth | 8x6 board | 100% of 6 | 0% of 6 | 33% of 6 | 33% of 6 | 83% of 6 | 100% of 6 |
 | spacewalk3d | 8 panels | 50% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 | 67% of 6 |
 | eyeread | 4pages | 17% of 6 | 0% of 6 | 33% of 6 | 0% of 6 | 67% of 6 | 83% of 6 |
@@ -37,4 +36,5 @@
 | cups | 5cups-12swaps | 83% of 6 | 17% of 6 | 83% of 6 | 33% of 6 | 100% of 6 | 100% of 6 |
 | cups | 5cups-30swaps | 100% of 6 | 0% of 6 | 17% of 6 | 0% of 6 | 100% of 6 | 100% of 6 |
 | cups | 5cups-60swaps | 67% of 6 | 0% of 6 | 0% of 6 | 17% of 6 | 67% of 6 | 67% of 6 |
-| cost | all | $135.16 | $3.15 | $62.48 | $41.28 | $98.64 | $92.85 |
+| hotelroom | 4 walls | 100% of 6 | 17% of 6 | 83% of 6 | 83% of 6 | 100% of 6 | 100% of 6 |
+| cost | all | $138.39 | $3.26 | $63.56 | $41.92 | $112.45 | $102.92 |

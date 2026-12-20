@@ -237,8 +237,8 @@ def grocery3d(model, cache, seed):
 
 ROOM_GOAL = (
     "You are packing to check out of a hotel room. {brief} The picture is 960 pixels wide "
-    "and 640 tall, with x counted from the left edge and y from the top: the wall you are "
-    "facing, and your open suitcase along the bottom. The room has four walls. Moves: "
+    "and 640 tall, with x counted from the left edge and y from the top: the room as you "
+    "face one wall, and your open suitcase along the bottom. The room has four walls. Moves: "
     '"look left" and "look right" turn you to the next wall; "take" with x and y picks up '
     "the thing at that point and puts it in the suitcase, or puts a thing back in the room "
     'if the point is on it in the suitcase; "check out" ends the stay. You win by checking '
@@ -1205,7 +1205,9 @@ def sudoku(model, cache, seed):
         not isinstance(rows, list)
         or len(rows) != 9
         or any(
-            not isinstance(r, str) or len(r) != 9 or any(ch not in "123456789" for ch in r)
+            not isinstance(r, str)
+            or len(r) != 9
+            or any(ch not in "123456789" for ch in r)
             for r in rows
         )
     ):
