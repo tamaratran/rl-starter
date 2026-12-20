@@ -10,7 +10,7 @@ from worlds.fonts import sans, typeface
 
 from .corpus import Company, Email
 
-WIDTH, HEIGHT = 960, 620
+WIDTH, HEIGHT = 960, 740
 
 TOP_BG = (17, 24, 39)
 SIDEBAR_BG = (248, 250, 252)
