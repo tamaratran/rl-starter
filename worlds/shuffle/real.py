@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import ClassVar
 
@@ -130,95 +132,103 @@ def detach_clip(
 
     src = Path(source)
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    video_path = out / "video.mp4"
-    reveal_path = out / "reveal.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
     w, h = size
     vf = (
         f"fps={fps},scale={w}:{h}:force_original_aspect_ratio=decrease,"
         f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2"
     )
 
-    # 1. Muted observation clip cut strictly before the reveal (output-side seek for frame accuracy).
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(src),
-            "-ss",
-            f"{start:.3f}",
-            "-t",
-            f"{end - start:.3f}",
-            "-an",
-            "-vf",
-            vf,
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            "28",
-            "-movflags",
-            "+faststart",
-            str(video_path),
-        ],
-        check=True,
-    )
-    if _audio_stream_count(video_path) != 0:
-        raise RuntimeError(f"Muted shuffle clip still contains audio: {video_path}")
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        stage = Path(tmp)
+        video_path = stage / "video.mp4"
+        reveal_path = stage / "reveal.mp4"
+        manifest_path = stage / "clip.json"
 
-    # 2. Detached reveal clip kept strictly as the verifiable ground-truth answer key.
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(src),
-            "-ss",
-            f"{reveal_start:.3f}",
-            "-t",
-            f"{reveal_end - reveal_start:.3f}",
-            "-an",
-            "-vf",
-            vf,
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            "28",
-            "-movflags",
-            "+faststart",
-            str(reveal_path),
-        ],
-        check=True,
-    )
-    if _video_stream_count(reveal_path) == 0:
-        raise RuntimeError(f"Failed to create reveal clip: {reveal_path}")
+        # 1. Muted observation clip cut strictly before the reveal (output-side seek for frame accuracy).
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(src),
+                "-ss",
+                f"{start:.3f}",
+                "-t",
+                f"{end - start:.3f}",
+                "-an",
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "28",
+                "-movflags",
+                "+faststart",
+                str(video_path),
+            ],
+            check=True,
+        )
+        if _audio_stream_count(video_path) != 0 or _video_stream_count(video_path) == 0:
+            raise RuntimeError(f"Invalid muted shuffle clip: {video_path}")
 
-    manifest = {
-        "clip_id": out.name,
-        "cards": cards,
-        "answer": answer,
-        "target_card": target_card,
-        "source_url": source_url,
-        "dealer": dealer,
-        "start": start,
-        "end": end,
-        "reveal_start": reveal_start,
-        "reveal_end": reveal_end,
-        "fps": fps,
-        "width": w,
-        "height": h,
-        "video": video_path.name,
-        "reveal": reveal_path.name,
-    }
-    (out / "clip.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        # 2. Detached reveal clip kept strictly as the verifiable ground-truth answer key.
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(src),
+                "-ss",
+                f"{reveal_start:.3f}",
+                "-t",
+                f"{reveal_end - reveal_start:.3f}",
+                "-an",
+                "-vf",
+                vf,
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "28",
+                "-movflags",
+                "+faststart",
+                str(reveal_path),
+            ],
+            check=True,
+        )
+        if _video_stream_count(reveal_path) == 0:
+            raise RuntimeError(f"Failed to create reveal clip: {reveal_path}")
+
+        manifest = {
+            "clip_id": out.name,
+            "cards": cards,
+            "answer": answer,
+            "target_card": target_card,
+            "source_url": source_url,
+            "dealer": dealer,
+            "start": start,
+            "end": end,
+            "reveal_start": reveal_start,
+            "reveal_end": reveal_end,
+            "fps": fps,
+            "width": w,
+            "height": h,
+            "video": video_path.name,
+            "reveal": reveal_path.name,
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+        out.mkdir(parents=True, exist_ok=True)
+        for staged in (video_path, reveal_path, manifest_path):
+            os.replace(staged, out / staged.name)
     return out
 
 
