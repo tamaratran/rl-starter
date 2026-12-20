@@ -100,7 +100,8 @@ class Concert3D(gym.Env):
         people["hat_color"][self.friend] = hat
         people["top"][self.friend] = top
         people["phone"][self.friend] = True
-        self.look = f"{names[hat]} beanie and a {names[top]} jacket"
+        article = "an" if names[top][0] in "aeiou" else "a"
+        self.look = f"{names[hat]} beanie and {article} {names[top]} jacket"
         gap = hypot(*(spots[self.friend] - self.spot))
         self.remaining = round(25 + 4 * gap, 1)
         self.elapsed, self.bumps, self.reason = 0.0, 0, "searching"
