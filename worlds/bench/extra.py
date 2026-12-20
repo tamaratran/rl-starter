@@ -761,6 +761,39 @@ def lipread(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
 
 
+def lipread_real(model, cache, mode, seed):
+    env = gym.make("Whim/LipReadReal-v0", mode=mode).unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    frames = video[: info["frames"]]
+    pictures = [Image.fromarray(each) for each in frames]
+    if mode == "choice":
+        listed = "\n".join(
+            f"{n}. {each}" for n, each in enumerate(info["sentences"], 1)
+        )
+        prompt = (
+            f"{info['statement']}\n\n{listed}\n\n"
+            f"The {info['frames']} pictures are the muted clip's frames in order, "
+            f"{info['fps']} per second. Call submit_plan with the sentence's number in `sentence`."
+        )
+        reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
+        number = reply["proposal"].get("sentence")
+        if type(number) is not int or not 1 <= number <= len(info["sentences"]):
+            return 0.0, "named no sentence", reply, {}
+        *_, verdict = env.step(number - 1)
+        return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
+    prompt = (
+        f"{info['statement']}\n\n"
+        f"The {info['frames']} pictures are the muted clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the exact words spoken in `transcript`."
+    )
+    reply = ask(model, prompt, pictures, field("transcript", "string"), cache)
+    spoken = reply["proposal"].get("transcript")
+    if not isinstance(spoken, str) or not spoken.strip():
+        return 0.0, "submitted no transcript", reply, {}
+    _, reward, *_, verdict = env.step(spoken)
+    return float(reward), verdict["reason"], reply, {"predicted": spoken}
+
+
 def eyeread(model, cache, variant, seed):
     env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -1251,6 +1284,14 @@ def jobs(take):
     for variant in LIP_VARIANTS:
         for seed in range(6):
             yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
+    for mode in ("choice", "transcribe"):
+        for seed in range(6):
+            yield (
+                "lipread_real",
+                mode,
+                seed,
+                partial(lipread_real, mode=mode, seed=seed),
+            )
     for variant in VOICE_VARIANTS:
         for seed in range(6):
             yield (
