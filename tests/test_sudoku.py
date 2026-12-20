@@ -11,6 +11,7 @@ from worlds.bench import extra
 from worlds.sudoku import Sudoku, solve
 from worlds.sudoku.solver import (
     KNIGHT_PEERS,
+    Arrow,
     Cage,
     KropkiDot,
     VariantPuzzle,
@@ -24,10 +25,12 @@ def test_reference_solver_clears_all_benchmark_seeds():
     for seed in range(6):
         obs, info = env.reset(seed=seed)
         assert env.observation_space.contains(obs)
-        assert info["givens"] <= 20
-        assert info["cages"] >= 5
-        assert info["thermos"] >= 3
-        assert info["kropki"] >= 5
+        assert info["givens"] <= 8
+        assert info["cages"] >= 4
+        assert info["thermos"] >= 2
+        assert info["kropki"] >= 4
+        assert info["whispers"] >= 2
+        assert info["arrows"] >= 2
 
         action = solve(env)
         obs2, reward, terminated, truncated, step_info = env.step(action)
@@ -45,7 +48,9 @@ def test_generated_puzzles_are_unique_only_with_variant_rules():
         p = env.puzzle
         assert p is not None
         # Exactly one solution under full variant constraints
-        var_sols = solve_variant(p.givens, p.cages, p.thermos, p.kropki, limit=2)
+        var_sols = solve_variant(
+            p.givens, p.cages, p.thermos, p.kropki, p.whispers, p.arrows, limit=2
+        )
         assert len(var_sols) == 1
         assert var_sols[0] == p.solution
         # Under-constrained under classic 9x9 rules alone
@@ -134,6 +139,35 @@ def test_grade_grid_catches_every_constraint_violation():
     ok, reason = grade_grid(sol, wrong_kropki)
     assert not ok and "white kropki" in reason
 
+    # 8. German Whisper violation fails
+    close_pair = next(
+        (i, i + 1) for i in range(80) if i % 9 != 8 and abs(sol[i] - sol[i + 1]) < 5
+    )
+    wrong_whisper = VariantPuzzle(
+        solution=p.solution,
+        givens=(0,) * 81,
+        cages=(),
+        thermos=(),
+        kropki=(),
+        whispers=(close_pair,),
+    )
+    ok, reason = grade_grid(sol, wrong_whisper)
+    assert not ok and "german whisper" in reason
+
+    # 9. Arrow sum violation fails
+    wrong_arrow = VariantPuzzle(
+        solution=p.solution,
+        givens=(0,) * 81,
+        cages=(),
+        thermos=(),
+        kropki=(),
+        arrows=(Arrow(circle=0, shaft=(1, 2)),)
+        if sol[0] != sol[1] + sol[2]
+        else (Arrow(circle=0, shaft=(1, 9)),),
+    )
+    ok, reason = grade_grid(sol, wrong_arrow)
+    assert not ok and "arrow" in reason
+
 
 def test_sparse_target_still_guarantees_unique_solution():
     env = Sudoku(target_givens=4)
@@ -141,7 +175,7 @@ def test_sparse_target_still_guarantees_unique_solution():
     p = env.puzzle
     assert p is not None
     sols = solve_variant(
-        p.givens, p.cages, p.thermos, p.kropki, limit=2, max_nodes=200_000
+        p.givens, p.cages, p.thermos, p.kropki, p.whispers, p.arrows, limit=2, max_nodes=200_000
     )
     assert len(sols) == 1
     assert sols[0] == p.solution
