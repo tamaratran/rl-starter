@@ -1,0 +1,1 @@
+{"request_hash": "7b919f250e5b49ae675eaab81322eaf224cda0f64772471796aebf4708d0cf2e", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"words": "and so we've had many of them"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.31}

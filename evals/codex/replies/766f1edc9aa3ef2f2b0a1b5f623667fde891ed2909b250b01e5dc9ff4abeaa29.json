@@ -1,0 +1,1 @@
+{"request_hash": "766f1edc9aa3ef2f2b0a1b5f623667fde891ed2909b250b01e5dc9ff4abeaa29", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"words": "im very happy to see you"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 23.36}
