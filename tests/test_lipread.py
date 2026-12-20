@@ -110,8 +110,9 @@ def test_grading_and_bad_answers():
     assert replay(2, env.said, choices=4, alike=0)["success"] is True
     with pytest.raises(ValueError):
         LipRead(choices=1)
+    assert len(LipRead(choices=14, alike=3).reset(seed=0)[1]["sentences"]) == 14
     with pytest.raises(ValueError):
-        LipRead(choices=13, alike=3)
+        LipRead(choices=15, alike=3)
     with pytest.raises(ValueError):
         LipRead(animal="horse")
 

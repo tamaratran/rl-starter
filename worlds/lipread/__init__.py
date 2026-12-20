@@ -304,9 +304,9 @@ class LipRead(gym.Env):
             raise ValueError(
                 "Use 2 to 16 sentences that share 0 to 3 of their four phrases"
             )
-        if alike == 3 and choices > 12:
-            # One loose phrase has 14 options, and not all of them look different.
-            raise ValueError("Sentences that share 3 phrases come 12 at most")
+        if alike == 3 and choices > min(len(group) for group in PHRASES):
+            # Only one phrase varies, so the list cannot be longer than its options.
+            raise ValueError("Sentences that share 3 phrases come 14 at most")
         if animal is not None and animal not in ANIMALS:
             raise ValueError(f"Use one of {', '.join(ANIMALS)}")
         self.render_mode = render_mode
