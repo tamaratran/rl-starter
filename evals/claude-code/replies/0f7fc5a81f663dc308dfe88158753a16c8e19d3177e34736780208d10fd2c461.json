@@ -1,0 +1,1 @@
+{"request_hash": "0f7fc5a81f663dc308dfe88158753a16c8e19d3177e34736780208d10fd2c461", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"words": "i think we need to be clear about that"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.66}
