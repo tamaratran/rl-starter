@@ -134,7 +134,11 @@ def stills(clip):
             f"The video at {spec['url']} has changed: {wrong} do not match"
         )
     kept.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(kept, **found)
+    partial = kept.with_name(f"{clip}.{os.getpid()}.part.npz")
+    np.savez_compressed(partial, **found)
+    os.replace(
+        partial, kept
+    )  # a write cut short never leaves a broken file in its place
     return found
 
 
@@ -196,7 +200,9 @@ class CottageBowlReal(gym.Env):
             raise RuntimeError("The order has already been given")
         order = list(action) if isinstance(action, (list, tuple, np.ndarray)) else []
         if len(order) != self.count or any(
-            isinstance(n, (bool, float, np.floating)) or n not in range(self.count)
+            type(n) is not int
+            and not isinstance(n, np.integer)
+            or n not in range(self.count)
             for n in order
         ):
             raise ValueError(f"Give {self.count} numbers from 0 to {self.count - 1}")

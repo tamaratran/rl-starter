@@ -94,7 +94,17 @@ def test_a_wrong_order_loses_with_the_share_of_pairs_kept():
 def test_answers_that_are_not_an_order_are_refused():
     env = CottageBowlReal(stills=4)
     env.reset(seed=0)
-    for bad in ([0, 1, 2], [0, 1, 2, 4], [0.0, 1, 2, 3], [True, 0, 2, 3], 3, "0123"):
+    for bad in (
+        [0, 1, 2],
+        [0, 1, 2, 4],
+        [0.0, 1, 2, 3],
+        np.array([[0], [1], [2], [3]]),
+        [np.True_, 0, 2, 3],
+        np.array([1.0, 0, 2, 3]),
+        [True, 0, 2, 3],
+        3,
+        "0123",
+    ):
         with pytest.raises(ValueError):
             env.step(bad)
     assert env.verdict is None
