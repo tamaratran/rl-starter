@@ -25,7 +25,7 @@ video, info = env.reset(
 *_, verdict = env.step(candidate)  # {"success", "reason", "picked", "said"}
 ```
 
-`gym.make("Whim/LipRead-v0", choices=12, alike=3, restless=True, animal="goat")` changes how many sentences are listed (2 to 16, or 14 when they share three phrases), how many of their four phrases every listed sentence shares (0 to 3; the sentence said is drawn from the finished list, so the list alone does not point to it), whether the animal chews and pauses, whether the differing phrases are look-alikes (`close`), whether it mumbles (`mumble`), and which animal speaks (drawn by the seed if not given). With `close=True` up to 16 sentences can share three phrases. `worlds.lipread.VARIANTS` names the four settings the benchmark uses. `worlds.lipread.replay(seed, candidate)` grades a saved answer on a fresh clip. A reset renders the whole clip and takes about two seconds.
+`gym.make("Whim/LipRead-v0", choices=12, alike=3, restless=True, animal="goat")` changes how many sentences are listed (2 to 16, or 14 when they share three phrases), how many of their four phrases every listed sentence shares (0 to 3; the sentence said is drawn from the finished list, so the list alone does not point to it), whether the animal chews and pauses, whether the differing phrases are look-alikes (`close`), whether it mumbles (`mumble`), and which animal speaks (drawn by the seed if not given). With `close=True` up to 16 sentences can share three phrases. `worlds.lipread.VARIANTS` names the six settings the benchmark uses; `12-mumbled` is `12-one-word` with the mumbling, and `12-look-alike-clear` is `12-look-alike` without it. `worlds.lipread.replay(seed, candidate)` grades a saved answer on a fresh clip. A reset renders the whole clip and takes about two seconds.
 
 `worlds.lipread.solver.follow(video, sentences)` is a weak reference reader that uses the pictures alone. It steadies the camera, measures how much the mouth differs from the first frame, and names the sentence whose sounds would open and shut the mouth that way at a typical pace. It ignores lip rounding, teeth and tongue, and on seeds 0 to 7 names 5 of 8 clips on each of the two easier settings and 1 of 8 on the hardest. Given the true jaw opening instead of its own measurement, the same matching names 8, 7 and 4 of 8.
 
@@ -58,8 +58,10 @@ Wins of six seeds a tier. The Claude models ran through Claude Code on a Max pla
 | `4-different` | 1 | 3 | 5 | 4 | 6 | 6 |
 | `8-similar` | 0 | 2 | 5 | 6 | 5 | 5 |
 | `12-one-word` | 0 | 2 | 1 | 1 | 3 | 6 |
+| `12-mumbled` | 0 | 0 | 1 | 1 | 2 | 5 |
+| `12-look-alike-clear` | 0 | 0 | 0 | 1 | 3 | 6 |
 | `12-look-alike` | 1 | 0 | 0 | 1 | 1 | 1 |
 
 Shown a frozen clip, or another clip of the same animal, GPT-6.3 Astra named 0 of 6 on `12-one-word`, so its wins come from the mouth.
 
-On `12-look-alike` every model is at chance (half a win in six is expected from guessing), so this setting does not yet tell the models apart.
+On `12-look-alike` every model is at chance (half a win in six is expected from guessing). Taken one at a time, its two changes cost GPT-6.3 Astra at most one clip: 5 of 6 with the mumbling alone (`12-mumbled`) and 6 of 6 with the look-alike sentences alone (`12-look-alike-clear`). Only the two together bring it down to chance.
