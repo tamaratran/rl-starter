@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/tamaratran/rl-starter/tree/main/"
+SITE_EXCLUDED = frozenset({"concert"})
+
 WORLDS = {
     "dockyard": (
         "Dockyard",
@@ -32,11 +34,6 @@ WORLDS = {
         "worlds/cameraman",
         "Film six dancers to match the original shots.",
     ),
-    "concert": (
-        "Concert",
-        "worlds/concert",
-        "Find a friend by her cap and jacket in an overhead view of a moving crowd.",
-    ),
     "pyraminx": (
         "Pyraminx",
         "worlds/pyraminx",
@@ -53,6 +50,159 @@ WORLDS = {
         "Backwards",
         "worlds/backwards",
         "Write a working Python function last character first.",
+    ),
+}
+
+EXTRA_WORLDS = {
+    "sudoku": (
+        "Variant Sudoku",
+        "worlds/sudoku",
+        "Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots.",
+    ),
+    "pandemic": (
+        "Pandemic",
+        "worlds/pandemic",
+        "Coordinate a Medic and Scientist across 20 cities to cure all 4 diseases before outbreaks run out.",
+    ),
+    "cottagebowl": (
+        "Cottage Bowl",
+        "worlds/cottagebowl",
+        "Cook, rest, prep, and layer two hot-and-cold cottage cheese bowls from visual cues.",
+    ),
+    "pixeldiff": (
+        "Pixel Diff",
+        "worlds/pixeldiff",
+        "Spot subtle layout and visual regressions across rendered UI screenshots.",
+    ),
+    "phish": (
+        "Phish",
+        "worlds/phish",
+        "Triage an inbox of emails by inspecting headers and links to catch phishing attempts.",
+    ),
+    "alarm": (
+        "Last Alarm",
+        "worlds/alarm",
+        "Wake after three years to a weather alarm on a quiet internet and investigate what happened.",
+    ),
+    "concert3d": (
+        "Concert 3D",
+        "worlds/concert3d",
+        "Find a friend by their clothes in a 3D hall of 330 people, from eye level.",
+    ),
+    "dockyard3d": (
+        "Dockyard 3D",
+        "worlds/dockyard3d",
+        "Reverse a tractor-trailer into the bay in 3D using only the side mirrors.",
+    ),
+    "grocery3d": (
+        "Grocery 3D",
+        "worlds/grocery3d",
+        "Walk the checkout lanes in 3D and pick the fastest eligible register.",
+    ),
+    "spacewalk3d": (
+        "Spacewalk 3D",
+        "worlds/spacewalk3d",
+        "Navigate outside a 3D space station to repair a failed panel and return to the airlock.",
+    ),
+    "retro": (
+        "Chess Retro",
+        "worlds/retro",
+        "Work out the exact game that led to a chess position from a picture of the board.",
+    ),
+    "proofgame": (
+        "Proof Game",
+        "worlds/proofgame",
+        "Find the unique shortest game reaching a chess position in the stated number of moves.",
+    ),
+    "inbox": (
+        "Time-Travel Inbox",
+        "worlds/inbox",
+        "Answer emails arriving from different years before it is clear which senders lie.",
+    ),
+    "hotelroom": (
+        "Hotel Room",
+        "worlds/hotelroom",
+        "Inspect all four walls of a hotel room and pack only the complimentary items.",
+    ),
+    "store": (
+        "Store",
+        "worlds/store",
+        "Browse a multi-page web store, pick the right options, and place the order.",
+    ),
+    "labyrinth": (
+        "Labyrinth",
+        "worlds/labyrinth",
+        "Tilt a wooden labyrinth board to guide a marble past holes to the goal.",
+    ),
+    "rubik": (
+        "Rubik's Cube",
+        "worlds/rubik",
+        "Unscramble an N×N×N Rubik's cube from rendered faces.",
+    ),
+    "mirror": (
+        "Mirror Cube",
+        "worlds/mirror",
+        "Solve a shape-shifting 3×3 mirror cube where piece sizes replace colors.",
+    ),
+    "megaminx": (
+        "Megaminx",
+        "worlds/megaminx",
+        "Solve a 12-faced dodecahedral twisty puzzle.",
+    ),
+    "pocket_cube": (
+        "Pocket Cube",
+        "worlds/pocket_cube",
+        "Solve a scrambled 2×2×2 pocket cube in minimal turns.",
+    ),
+    "bags": (
+        "Bags",
+        "worlds/bags",
+        "Match luggage across airport carousel frames.",
+    ),
+    "forgery": (
+        "Forgery",
+        "worlds/forgery",
+        "Spot manipulated regions in paired images.",
+    ),
+    "maze": (
+        "Maze",
+        "worlds/maze",
+        "Navigate a grid maze from text observations alone.",
+    ),
+    "shuffle": (
+        "Shuffle",
+        "worlds/shuffle",
+        "Track cards through a sequence of swaps.",
+    ),
+    "cups": (
+        "Cups",
+        "worlds/cups",
+        "Follow the hidden ball across rapid cup swaps.",
+    ),
+    "eyeread": (
+        "EyeRead",
+        "worlds/eyeread",
+        "Tell which page of a book someone is reading from a webcam clip of their eyes.",
+    ),
+    "lipread": (
+        "LipRead",
+        "worlds/lipread",
+        "Read an animal's lips to pick the sentence spoken in a silent clip.",
+    ),
+    "voicelie": (
+        "VoiceLie",
+        "worlds/voicelie",
+        "Find the caller who changed their story by matching anonymous voices.",
+    ),
+    "keysound": (
+        "Keysound",
+        "worlds/keysound",
+        "Recover typed characters from keyboard audio spectrograms.",
+    ),
+    "poker": (
+        "Poker Showdown",
+        "worlds/poker",
+        "Predict the showdown winner of a poker broadcast with hole cards hidden.",
     ),
 }
 INK, MUTED, LINE, ACCENT = "#1c1b19", "#77736b", "#dedad2", "#c2410c"
@@ -115,8 +265,9 @@ def model_slug(model):
     return name.replace(":", "-").replace("/", "-").replace(" ", "-")
 
 
-def summarize(folder, require_all_envs=False):
+def summarize(folder, require_all_envs=False, exclude=()):
     """One entry per model. Every environment counts equally toward the score."""
+    excluded = set(exclude)
     folders = [folder] if isinstance(folder, Path) else list(folder)
     grouped = defaultdict(list)
     for directory in folders:
@@ -124,7 +275,8 @@ def summarize(folder, require_all_envs=False):
             for line in path.read_text().splitlines():
                 if line.strip():
                     row = json.loads(line)
-                    grouped[row["model"]].append(row)
+                    if row["environment"] not in excluded:
+                        grouped[row["model"]].append(row)
     if require_all_envs and grouped:
         expected_envs = {
             row["environment"] for rows in grouped.values() for row in rows
@@ -604,8 +756,12 @@ def table(models):
     return "\n".join(lines)
 
 
-def best_line(top, name):
-    rate = top["environments"].get(name, 0)
+def best_line(pool, name):
+    evaluated = [m for m in pool if name in m["environments"]]
+    if not evaluated:
+        return "Run via worlds.bench"
+    top = max(evaluated, key=lambda m: m["environments"][name])
+    rate = top["environments"][name]
     return (
         f"Best: {html.escape(top['name'])} · {rate:.0%}"
         if rate
@@ -613,7 +769,7 @@ def best_line(top, name):
     )
 
 
-def page(models, svg, suites=None):
+def page(models, svg, suites=None, extra_models=None):
     best = models[0]
     heads = "".join(
         f"<th>{html.escape(WORLDS[name][0].split()[0])}</th>" for name in WORLDS
@@ -634,23 +790,30 @@ def page(models, svg, suites=None):
             cells += f'<td style="{shade}" title="{html.escape(detail)}">{"–" if rate is None else f"{rate:.0%}"}</td>'
         star = " ★" if m["frontier"] else ""
         body += f"<tr><th>{html.escape(m['name'])}{star}</th><td><b>{m['score']:.1%}</b></td><td>{money(m['cost'])}</td>{cells}</tr>"
+    score_pool = list(models) + list(extra_models or ())
+    demo_worlds = {**EXTRA_WORLDS, **WORLDS}
     cards = ""
-    for name, (title, folder, blurb) in WORLDS.items():
-        pictures = (p for p in (ROOT / folder).glob("preview.*") if p.suffix != ".py")
-        preview = next(pictures).relative_to(ROOT)
-        top = max(models, key=lambda m: m["environments"].get(name, -1))
+    for name, (title, folder, blurb) in demo_worlds.items():
+        pictures = (
+            p for p in sorted((ROOT / folder).glob("preview.*")) if p.suffix != ".py"
+        )
+        preview_path = next(pictures, None)
+        if preview_path is None:
+            continue
+        preview = preview_path.relative_to(ROOT)
         cards += (
-            f'<a class="card" href="{REPO}{folder}"><img loading="lazy" src="{preview}" alt="{title} preview">'
-            f"<h3>{title}</h3><p>{blurb}</p>"
-            f'<p class="best">{best_line(top, name)}</p></a>'
+            f'<a class="card" href="{REPO}{folder}"><img loading="lazy" src="{preview}" alt="{html.escape(title)} preview">'
+            f"<h3>{html.escape(title)}</h3><p>{html.escape(blurb)}</p>"
+            f'<p class="best">{best_line(score_pool, name)}</p></a>'
         )
 
     if not suites:
+        core_n = len(WORLDS)
         suites = [
             (
                 "core",
-                "Core 10",
-                "Ten one-image worlds (78 attempts per model).",
+                f"Core {core_n}",
+                f"{core_n} one-image worlds ({models[0]['attempts']} attempts per model).",
                 svg,
             )
         ]
@@ -717,7 +880,7 @@ th:first-child{{text-align:left}}thead th{{color:var(--muted);font-weight:500}}
 pre{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font-size:13.5px}}
 </style></head><body><main>
 <h1>Whimsical RL</h1>
-<p class="lede">Ten small simulated worlds behind one Gymnasium interface. A model sees one image, submits one plan, and the simulator grades it. {html.escape(best["name"])} leads at {best["score"]:.1%}.</p>
+<p class="lede">{len(demo_worlds)} simulated worlds behind one Gymnasium interface. A model sees the board or camera feed, submits a plan, and the simulator grades it. {html.escape(best["name"])} leads the core suite at {best["score"]:.1%}.</p>
 
 <h2>Score against cost</h2>
 <div class="pareto-wrap">
@@ -731,7 +894,7 @@ pre{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px
 <div class="tooltip" id="pareto-tooltip" role="status" aria-live="polite"></div>
 
 <h2>Results by environment</h2>
-<p class="note">Each model plays the same {models[0]["attempts"]} attempts: three seeds for each of 18 task variants, plus 12 Backwards exercises written forward and reversed. ★ marks the frontier. Hover a cell for its variants.</p>
+<p class="note">Each model plays the same {models[0]["attempts"]} attempts: three seeds for each of 17 task variants, plus 12 Backwards exercises written forward and reversed. ★ marks the frontier. Hover a cell for its variants.</p>
 <div class="scroll"><table><thead><tr><th>Model</th><th>Score</th><th>Cost</th>{heads}</tr></thead><tbody>{body}</tbody></table></div>
 
 <h2>Demos</h2>
@@ -809,16 +972,25 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 
 
 EXTRA_NAMES = {
+    "alarm": "Last Alarm",
     "concert3d": "Concert 3D",
+    "cottagebowl": "Cottage Bowl",
     "dockyard3d": "Dockyard 3D",
     "eyeread": "EyeRead",
+    "grocery3d": "Grocery 3D",
+    "hotelroom": "Hotel Room",
     "inbox": "Time-Travel Inbox",
-    "retro": "Chess Retro",
-    "proofgame": "Proof Game",
     "keysound": "Keysound",
     "maze": "Maze",
+    "pandemic": "Pandemic",
+    "phish": "Phish",
+    "pixeldiff": "Pixel Diff",
     "poker": "Poker",
+    "proofgame": "Proof Game",
+    "retro": "Chess Retro",
     "shuffle": "Shuffle",
+    "spacewalk3d": "Spacewalk 3D",
+    "sudoku": "Variant Sudoku",
 }
 
 
@@ -826,7 +998,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=ROOT / "evals/bench")
     args = parser.parse_args()
-    models = summarize(args.results)
+    models = summarize(args.results, exclude=SITE_EXCLUDED)
     svg = chart(models, title="Whimsical RL")
     core_n = len(models[0]["environments"]) if models else len(WORLDS)
     core_attempts = models[0]["attempts"] if models else 0
@@ -839,11 +1011,14 @@ def main():
         )
     ]
     extra_dir = ROOT / "evals/extra"
+    extra_models = []
     if args.results.resolve() == (ROOT / "evals/bench").resolve() and list(
         extra_dir.glob("*.jsonl")
     ):
-        extra_models = summarize(extra_dir, require_all_envs=True)
-        all_models = summarize([args.results, extra_dir], require_all_envs=True)
+        extra_models = summarize(extra_dir, require_all_envs=True, exclude=SITE_EXCLUDED)
+        all_models = summarize(
+            [args.results, extra_dir], require_all_envs=True, exclude=SITE_EXCLUDED
+        )
         if extra_models:
             extra_envs = sorted(extra_models[0]["environments"])
             extra_n = len(extra_envs)
@@ -876,7 +1051,9 @@ def main():
     (args.results / "results.json").write_text(json.dumps(models, indent=1) + "\n")
     (args.results / "pareto.svg").write_text(svg + "\n")
     (args.results / "results.md").write_text(table(models) + "\n")
-    (ROOT / "index.html").write_text(page(models, svg, suites=suites))
+    (ROOT / "index.html").write_text(
+        page(models, svg, suites=suites, extra_models=extra_models)
+    )
     readme = ROOT / "README.md"
     before, _, rest = readme.read_text().partition("<!-- results -->")
     readme.write_text(
