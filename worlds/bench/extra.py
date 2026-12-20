@@ -981,11 +981,15 @@ def poker(model, cache):
 
 
 BOWL_GOAL = (
-    "You are cooking a cottage cheese bowl from the order ticket at the top of the picture. "
-    "Pick the right cottage cheese base (creamy or lean), drain it if the ticket or bowl shows whey, "
-    "cook the requested skillet ingredient into the target doneness window, let it cool into the "
-    "target temperature window so it does not curdle the cold cottage cheese, prep the fresh topping "
-    "before plating, add the finisher LAST so it stays crisp, and serve within the step budget."
+    "You are cooking a 2-bowl cottage cheese ticket from visual kitchen cues only (no numeric "
+    "thermometer or doneness bars). For EACH bowl (#1 and #2, toggled with switch_bowl): scoop "
+    "the requested base (creamy or lean), drain_bowl if you see a pale-yellow whey puddle along "
+    "the bowl edge, cook its skillet item (pan_item_1 or pan_item_2) to a golden sear with sear "
+    "stripes without smoking/burning, plate_pan only while steam is soft white-gray (red-orange "
+    "heat waves/sparks are scalding and will curdle the cottage cheese!), prep_fresh then "
+    "plate_fresh, and add_finish LAST. Any non-heat action turns the burner off, cools the pan "
+    "passively, and adds carryover doneness if the pan was scalding — interleave prep/bowl moves "
+    "instead of wasting rest_pan steps so you finish both bowls and serve within the tight budget."
 )
 
 
@@ -1110,7 +1114,7 @@ def jobs(take):
     for seed in range(6):
         yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
     for seed in range(6):
-        yield "cottagebowl", "5recipes-18steps", seed, partial(cottagebowl, seed=seed)
+        yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker
