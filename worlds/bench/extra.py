@@ -35,6 +35,8 @@ from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipread import VARIANTS as LIP_VARIANTS
+from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
+from worlds.pandemic import MOVES as PANDEMIC_MOVES
 from worlds.phish import LIMIT as PHISH_LIMIT
 from worlds.pixeldiff import LIMIT as PIXELDIFF_LIMIT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
@@ -1021,6 +1023,58 @@ def cottagebowl(model, cache, seed):
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
 
+PANDEMIC_GOAL = (
+    "You are playing cooperative 2-specialist Pandemic across a 20-city world map to cure all "
+    "4 diseases (blue, yellow, black, red) before 5 outbreaks occur, any color runs out of cubes, "
+    "or the player deck runs out. Specialists alternate every 4 actions (Medic [M] and Scientist [S]). "
+    "Medic's `treat` removes ALL cubes of the highest-cube color in their city and auto-clears cured "
+    "cubes on entry; Medic needs 3 matching cards at a Research Station (`R`) to cure. Scientist's "
+    "`treat` removes 1 cube (or all if cured) and needs only 2 matching cards at a Research Station "
+    "to cure. `move_<city>` drives to an adjacent city (dashed lines wrap trans-Pacific TOK<->NYC "
+    "and LIM<->SYD), shuttles between Research Stations, or direct-flies by discarding that city's "
+    "card. `build` discards the current city card to place a station. `share` transfers a needed "
+    "uncured-color card when both specialists are in the same city. Red rings mark 3-cube cities "
+    "that will outbreak if infected again."
+)
+
+
+def pandemic(model, cache, seed):
+    """Coordinate a Medic and Scientist to cure all 4 diseases from the Pandemic board picture."""
+    env = gym.make("Whim/Pandemic-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    moves, sent = list(PANDEMIC_MOVES), []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done and len(sent) < PANDEMIC_LIMIT:
+        prompt = (
+            f"{PANDEMIC_GOAL}\nAction {len(sent) + 1} of {PANDEMIC_LIMIT}. "
+            f"Actions so far: {json.dumps(sent[-12:])}. "
+            "Call submit_plan with the next move."
+        )
+        reply = ask(
+            model,
+            prompt,
+            Image.fromarray(frame),
+            field("move", "string", enum=moves),
+            cache,
+        )
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        move = reply["proposal"].get("move")
+        if move not in moves:
+            reason = "sent no command"
+            break
+        sent.append(move)
+        frame, _, ended, late, info = env.step(moves.index(move))
+        done = ended or late
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return (
+        float(info.get("success", False)),
+        reason or info.get("reason", ""),
+        reply,
+        {"actions": sent},
+    )
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -1111,6 +1165,8 @@ def jobs(take):
         yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
     for seed in range(6):
         yield "cottagebowl", "5recipes-18steps", seed, partial(cottagebowl, seed=seed)
+    for seed in range(6):
+        yield "pandemic", "20cities-4diseases", seed, partial(pandemic, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker
