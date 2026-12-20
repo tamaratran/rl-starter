@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 import worlds  # noqa: F401
-from worlds.cups import BALL, HEIGHT, WIDTH, Cups, places, replay, schedule, shoot
+from worlds.cups import HEIGHT, WIDTH, Cups, places, replay, schedule, shoot
 from worlds.cups.film import pictures, trick
 
 
@@ -14,7 +14,8 @@ def table(seed=0, **kwargs):
 
 
 def yellow(frame):
-    return int((np.abs(frame.astype(int) - BALL).sum(axis=2) < 40).sum())
+    red, green, blue = frame.astype(int).transpose(2, 0, 1)
+    return int(((red > 150) & (green > 0.75 * red) & (blue < 0.35 * red)).sum())
 
 
 def test_same_seed_gives_the_same_video_and_other_seeds_differ():

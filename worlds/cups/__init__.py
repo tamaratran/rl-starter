@@ -5,25 +5,15 @@ from typing import ClassVar
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from PIL import Image, ImageDraw
 
-WIDTH, HEIGHT = 480, 300
-FINE = 2  # drawn this many times larger, then shrunk, for smooth edges
+from .scene import HEIGHT, LIFT, SPACING, WIDTH, render
+
 MOST = 5  # cups that fit on the table
-GAP = 84  # between the centres of neighbouring places
-ROW = 190  # where a resting cup's base sits
+GAP = 84  # between the centres of neighbouring places, in schedule units
 REACH = 34  # how far a sliding cup comes toward you or goes away
 SHOWN = 3  # opening frames with the cup lifted off the ball
 FEINTS = 4  # one slide that goes nowhere for every this many swaps
-WALL, CUP, SHADE, RIM, BALL, SKIN, CUFF = (
-    (38, 34, 44),
-    (196, 44, 48),
-    (150, 28, 34),
-    (226, 92, 92),
-    (246, 214, 60),
-    (224, 172, 138),
-    (52, 60, 84),
-)
+SWING = 5.2  # the same reach on the table, in centimetres
 RULES = (
     "The video shows cups upside down on a table. One cup is lifted at the start to show a "
     "ball under it, then put back, and two hands slide the cups around. Some slides swap two "
@@ -48,84 +38,18 @@ def schedule(rng, cups, swaps):
     return beats
 
 
-def size(depth):
-    """How large a cup looks when it is `depth` pixels nearer than the row."""
-    return 1 + depth / 150
-
-
-def cup(draw, x, y, scale):
-    wide, narrow, tall = 30 * scale, 21 * scale, 68 * scale
-    draw.ellipse(
-        (x - wide - 4, y - 7 * scale, x + wide + 8, y + 9 * scale), (86, 56, 34)
-    )
-    draw.ellipse((x - wide, y - 8 * scale, x + wide, y + 8 * scale), CUP)
-    draw.polygon(
-        [(x - wide, y), (x - narrow, y - tall), (x + narrow, y - tall), (x + wide, y)],
-        CUP,
-    )
-    draw.polygon(
-        [
-            (x + wide * 0.35, y + 6 * scale),
-            (x + narrow * 0.35, y - tall),
-            (x + narrow, y - tall),
-            (x + wide, y),
-        ],
-        SHADE,
-    )
-    draw.ellipse(
-        (x - narrow, y - tall - 5 * scale, x + narrow, y - tall + 5 * scale), RIM
-    )
-
-
-def hand(draw, x, y, scale, side):
-    """A hand gripping the top of the cup at (x, y), on an arm from the near edge."""
-    top = y - 68 * scale
-    middle = WIDTH * FINE / 2
-    elbow = (middle + side * 150 * FINE + (x - middle) * 0.5, (HEIGHT + 40) * FINE)
-    wrist = (x + side * 14 * scale, top + 6 * scale)
-    reach = np.array(wrist) - elbow
-    cuff = tuple(elbow + reach * 0.55)
-    draw.line([elbow, cuff], CUFF, round(46 * scale))
-    draw.line([cuff, wrist], SKIN, round(34 * scale))
-    draw.ellipse(
-        (x - 30 * scale, top - 16 * scale, x + 30 * scale, top + 26 * scale), SKIN
-    )
-    for finger in (-18, -6, 6, 18):
-        at = x + finger * scale
-        draw.rounded_rectangle(
-            (at - 5 * scale, top + 8 * scale, at + 5 * scale, top + 40 * scale),
-            5 * scale,
-            SKIN,
-            (186, 136, 106),
-        )
-
-
 def table(spots, held=(), ball=None, lifted=()):
     """One frame. `spots` are (x, depth) per cup, `held` maps a cup to the side of its hand."""
-    image = Image.new("RGB", (WIDTH * FINE, HEIGHT * FINE), WALL)
-    draw = ImageDraw.Draw(image)
-    edge = 96 * FINE
-    for y in range(edge, HEIGHT * FINE, FINE):
-        tone = (y - edge) / (HEIGHT * FINE - edge)
-        colour = tuple(round(c * (0.72 + 0.28 * tone)) for c in (168, 118, 72))
-        draw.rectangle((0, y, WIDTH * FINE, y + FINE), colour)
-    if ball is not None:
-        x, y = ball * FINE, ROW * FINE
-        draw.ellipse((x - 22, y - 30, x + 22, y + 14), BALL, (176, 140, 20), 2)
-    order = sorted(range(len(spots)), key=lambda c: spots[c][1])
-    for c in order:
-        x, depth = spots[c]
-        rise = 78 if c in lifted else 0
-        cup(draw, x * FINE, (ROW + depth - rise) * FINE, size(depth) * FINE)
-    for c in order:
-        if c in held:
-            x, depth = spots[c]
-            rise = 78 if c in lifted else 0
-            hand(
-                draw, x * FINE, (ROW + depth - rise) * FINE, size(depth) * FINE, held[c]
-            )
-    small = image.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-    return np.asarray(small)
+    cups = [
+        (
+            (x - WIDTH / 2) / GAP * SPACING,
+            -depth / REACH * SWING,
+            LIFT if c in lifted else 0.0,
+        )
+        for c, (x, depth) in enumerate(spots)
+    ]
+    under = None if ball is None else ((ball - WIDTH / 2) / GAP * SPACING, 0.0)
+    return render(cups, list(dict(held).items()), under)
 
 
 def shoot(order, beats, pace, target):
