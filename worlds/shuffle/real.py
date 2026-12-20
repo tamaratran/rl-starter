@@ -133,7 +133,7 @@ def detach_clip(
         raise ValueError("end must be greater than start for both clip and reveal")
     if reveal_start < end:
         raise ValueError("reveal_start must be >= end so the reveal never leaks into the clip")
-    if (end - start) * fps > MAX_FRAMES:
+    if round((end - start) * fps, 6) > MAX_FRAMES:
         raise ValueError(
             f"Clip duration {end - start:.2f}s at {fps} fps exceeds MAX_FRAMES={MAX_FRAMES}"
         )
