@@ -141,7 +141,7 @@ def generate_solution(rng: np.random.Generator) -> tuple[int, ...]:
     return tuple(grid)
 
 
-def solve_variant(
+def _solve_variant_checked(
     givens: tuple[int, ...] | list[int],
     cages: tuple[Cage, ...],
     thermos: tuple[tuple[int, ...], ...],
@@ -150,8 +150,8 @@ def solve_variant(
     limit: int = 2,
     anti_knight: bool = True,
     max_nodes: int = 50_000,
-) -> list[tuple[int, ...]]:
-    """Find up to `limit` valid solutions for a Variant Sudoku puzzle."""
+) -> tuple[list[tuple[int, ...]], bool]:
+    """Find up to `limit` solutions and report whether search finished before `max_nodes`."""
     peers = ALL_PEERS if anti_knight else CLASSIC_PEERS
 
     # Build per-cell constraint lookup tables
@@ -312,15 +312,19 @@ def solve_variant(
         if val != 0:
             trail: list[tuple[int, int]] = []
             if not assign(idx, int(val), trail):
-                return []
+                return [], True
             filled += 1
 
     solutions: list[tuple[int, ...]] = []
     nodes = 0
+    capped = False
 
     def search(n_filled: int) -> None:
-        nonlocal nodes
-        if len(solutions) >= limit or nodes >= max_nodes:
+        nonlocal nodes, capped
+        if len(solutions) >= limit:
+            return
+        if nodes >= max_nodes:
+            capped = True
             return
         if n_filled == 81:
             solutions.append(tuple(grid))
@@ -350,10 +354,36 @@ def solve_variant(
             if assign(best, d, trail):
                 search(n_filled + 1)
             unassign(best, d, trail)
-            if len(solutions) >= limit or nodes >= max_nodes:
+            if len(solutions) >= limit:
+                return
+            if nodes >= max_nodes:
+                capped = True
                 return
 
     search(filled)
+    return solutions, not capped
+
+
+def solve_variant(
+    givens: tuple[int, ...] | list[int],
+    cages: tuple[Cage, ...],
+    thermos: tuple[tuple[int, ...], ...],
+    kropki: tuple[KropkiDot, ...],
+    *,
+    limit: int = 2,
+    anti_knight: bool = True,
+    max_nodes: int = 50_000,
+) -> list[tuple[int, ...]]:
+    """Find up to `limit` valid solutions for a Variant Sudoku puzzle."""
+    solutions, _ = _solve_variant_checked(
+        givens,
+        cages,
+        thermos,
+        kropki,
+        limit=limit,
+        anti_knight=anti_knight,
+        max_nodes=max_nodes,
+    )
     return solutions
 
 
@@ -499,8 +529,10 @@ def generate_puzzle(
             break
         backup = givens[idx]
         givens[idx] = 0
-        sols = solve_variant(givens, cages, thermos, kropki, limit=2, max_nodes=8_000)
-        if len(sols) == 1:
+        sols, exhausted = _solve_variant_checked(
+            givens, cages, thermos, kropki, limit=2, max_nodes=8_000
+        )
+        if exhausted and len(sols) == 1:
             remaining -= 1
         else:
             givens[idx] = backup

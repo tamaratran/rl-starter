@@ -135,6 +135,18 @@ def test_grade_grid_catches_every_constraint_violation():
     assert not ok and "white kropki" in reason
 
 
+def test_sparse_target_still_guarantees_unique_solution():
+    env = Sudoku(target_givens=4)
+    env.reset(seed=189)
+    p = env.puzzle
+    assert p is not None
+    sols = solve_variant(
+        p.givens, p.cages, p.thermos, p.kropki, limit=2, max_nodes=200_000
+    )
+    assert len(sols) == 1
+    assert sols[0] == p.solution
+
+
 def test_unseeded_resets_vary():
     env = Sudoku()
     env.reset()
