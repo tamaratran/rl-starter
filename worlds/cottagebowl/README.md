@@ -49,5 +49,7 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 | `4-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 | `6-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 | `8-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
+| `6-finer` | 1 | 2 | 1 | 6 | 6 | 6 |
+| `8-finer` | 0 | 1 | 3 | 5 | 4 | 6 |
 
-Every model wins every round, so those three tiers are solved and tell no two models apart. No model has been run on the finer tiers. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24. The Claude runs and the Astra runs fetched the videos on different machines.
+Every model wins every round on the three coarse tiers, so they are solved and tell no two models apart. The finer tiers separate Haiku, Sonnet and Opus from the rest, but GPT-6.3 Astra wins all 12 rounds and Fable 5.2 wins 11. Most losses are close: the order usually has one or two neighbouring stills swapped. No call failed, timed out or was refused, and all 180 saved attempts regrade to the same score. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24 on the coarse tiers, one in 720 on `6-finer` and one in 40,320 on `8-finer`. The Claude runs and the Astra runs fetched the videos on different machines.

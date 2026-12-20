@@ -50,4 +50,6 @@
 | cottagebowl_real | 4-stills | 100% of 6 | 100% of 6 | 100% of 6 | 100% of 6 |
 | cottagebowl_real | 6-stills | 100% of 6 | 100% of 6 | 100% of 6 | 100% of 6 |
 | cottagebowl_real | 8-stills | 100% of 6 | 100% of 6 | 100% of 6 | 100% of 6 |
+| cottagebowl_real | 6-finer | 100% of 6 | 17% of 6 | 17% of 6 | 33% of 6 |
+| cottagebowl_real | 8-finer | 83% of 6 | 0% of 6 | 50% of 6 | 17% of 6 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |
