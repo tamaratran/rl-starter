@@ -1,0 +1,1 @@
+{"request_hash": "072dec55e75e35d1c87d514815d2b5bd80993dc7fc444de1e7b2f29f58f0f577", "model": "openai:gpt-6-astra", "proposal": {"replies": "I couldn\u2019t reliably determine the seven replies, and the submit_plan tool is unavailable in this session."}, "input_tokens": 26402, "output_tokens": 2146, "cost": 0.37132, "seconds": 68.47}

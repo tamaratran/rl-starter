@@ -75,7 +75,7 @@ You can also invoke the core and extra runners directly (`python -m worlds.bench
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those eighteen](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro, Proof Game and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those nineteen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -126,7 +126,8 @@ Open an environment folder to see its animated preview and run it independently.
 | [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
 | [VoiceLie](worlds/voicelie/) | Find the caller who changed their story by telling which anonymous calls share a voice. |
 | [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
-| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years without erasing the reasons they were sent, while one sender lies. |
+| [Proof Game](worlds/proofgame/) | Find the only game that reaches a chess position in the stated number of moves, from a picture of the board. |
+| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years as they load, each reply final, before it is clear which two senders lie. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Cottage Bowl](worlds/cottagebowl/) | Cook, rest, prep and layer a hot-and-cold cottage cheese bowl without curdling or burning it. |
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |

@@ -15,7 +15,7 @@ from worlds.dockyard3d.film import encode
 from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
 
-from . import LETTERS, VARIANTS, Inbox
+from . import LETTERS, VARIANTS, Inbox, view
 from .page import HEIGHT, WIDTH, pages
 
 FPS = 1
@@ -24,16 +24,21 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 
 def pictures(row, name):
-    """The inbox as it arrived, then the same pages with the replies and what they erased."""
+    """Each batch as it loaded and was answered, then the whole inbox and what was erased."""
     env = Inbox(**VARIANTS[row["variant"]])
-    env.reset(seed=row["seed"])
-    verdict = env.step(row["replies"])[4]
+    _, info = env.reset(seed=row["seed"])
+    loaded, low, replies = [], 0, row["replies"]
+    for size in env.size[2]:
+        loaded.append((info["pages"], low, replies[low : low + size]))
+        low += size
+        *_, info = env.step(replies[low - size : low])
+    verdict = info
     if float(verdict["success"]) != row["score"]:
         raise ValueError(
             f"The replies regraded as {verdict['success']}, saved as {row['score']}"
         )
     puzzle = env.puzzle
-    choices = [LETTERS.index(c) for c in row["replies"]]
+    choices = [LETTERS.index(c) for c in replies]
     sent = [verdict["happened"][email["cause"]] for email in puzzle["emails"]]
 
     def shot(page, note, color=INK):
@@ -52,13 +57,20 @@ def pictures(row, name):
         )
         return image
 
-    before = pages(puzzle)
-    for page in before:
-        yield from [shot(page, "The inbox as it arrived")] * 2
+    seen = 0
+    for number, (shots, low, reply) in enumerate(loaded, 1):
+        note = f"Batch {number} of {len(loaded)} loads"
+        for page in shots[max(seen - 1, 0) :]:
+            yield from [shot(page, note)] * 2
+        seen = len(shots)
+        answered = pages(
+            view(puzzle, low + len(reply)), choices, answered=low + len(reply)
+        )
+        yield shot(answered[-1], f"Batch {number} answered {reply}, for good")
     end = verdict["reason"].capitalize()
     color = "#a7dbb5" if verdict["success"] else AMBER
     for page in pages(puzzle, choices, sent):
-        yield from [shot(page, f"Replies {row['replies']}  ·  {end}"[:95], color)] * 3
+        yield from [shot(page, f"Replies {replies}  ·  {end}"[:95], color)] * 3
 
 
 def film(row, name, path):
@@ -67,7 +79,7 @@ def film(row, name, path):
     )
 
 
-def preview(path, seed=0, variant="10emails"):
+def preview(path, seed=0, variant="12emails"):
     """A set of replies that keeps the timeline whole, as a small GIF."""
     env = Inbox(**VARIANTS[variant])
     env.reset(seed=seed)
