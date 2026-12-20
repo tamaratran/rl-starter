@@ -117,3 +117,51 @@ def test_detach_validation_and_atomic_preservation(tmp_path):
 
     assert (out / "video.mp4").read_bytes() == original_video
     assert (out / "clip.json").read_text() == original_manifest
+
+
+def test_detach_fractional_cut_does_not_leak_reveal_frames(tmp_path):
+    from worlds.cups.real import _decode_frames
+
+    src = tmp_path / "split.mp4"
+    # Black for [0.0, 1.1), bright red for [1.1, 2.0) at 25 fps.
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=64x64:r=25:d=1.1",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=red:s=64x64:r=25:d=0.9",
+            "-filter_complex",
+            "[0:v][1:v]concat=n=2:v=1:a=0[v]",
+            "-map",
+            "[v]",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            str(src),
+        ],
+        check=True,
+    )
+    out = tmp_path / "clipped"
+    detach_clip(
+        src,
+        out,
+        start=0.0,
+        end=1.1,
+        reveal_start=1.1,
+        reveal_end=2.0,
+        answer=0,
+        cups=3,
+    )
+    obs_frames = _decode_frames(out / "video.mp4")
+    reveal_frames = _decode_frames(out / "reveal.mp4")
+    assert obs_frames[..., 0].max() < 30
+    assert reveal_frames[:, 90, 160, 0].min() > 180

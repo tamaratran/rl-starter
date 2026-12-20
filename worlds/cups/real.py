@@ -145,17 +145,19 @@ def detach_clip(
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     w, h = size
-    filters = []
+    tail_filters = []
     if crop:
-        filters.append(f"crop={crop}")
-    filters.extend(
+        tail_filters.append(f"crop={crop}")
+    tail_filters.extend(
         [
             f"fps={fps}",
             f"scale={w}:{h}:force_original_aspect_ratio=decrease",
             f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2",
         ]
     )
-    vf = ",".join(filters)
+    tail_vf = ",".join(tail_filters)
+    clip_vf = f"trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS,{tail_vf}"
+    reveal_vf = f"trim=start={reveal_start:.3f}:end={reveal_end:.3f},setpts=PTS-STARTPTS,{tail_vf}"
 
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
@@ -163,7 +165,7 @@ def detach_clip(
         reveal_path = stage / "reveal.mp4"
         manifest_path = stage / "clip.json"
 
-        # 1. Muted observation clip cut strictly before the reveal (output-side seek for frame accuracy).
+        # 1. Muted observation clip trimmed strictly to [start, end) before fps resampling.
         subprocess.run(
             [
                 "ffmpeg",
@@ -172,13 +174,9 @@ def detach_clip(
                 "error",
                 "-i",
                 str(src),
-                "-ss",
-                f"{start:.3f}",
-                "-t",
-                f"{end - start:.3f}",
                 "-an",
                 "-vf",
-                vf,
+                clip_vf,
                 "-c:v",
                 "libx264",
                 "-pix_fmt",
@@ -203,13 +201,9 @@ def detach_clip(
                 "error",
                 "-i",
                 str(src),
-                "-ss",
-                f"{reveal_start:.3f}",
-                "-t",
-                f"{reveal_end - reveal_start:.3f}",
                 "-an",
                 "-vf",
-                vf,
+                reveal_vf,
                 "-c:v",
                 "libx264",
                 "-pix_fmt",
