@@ -36,6 +36,16 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 
 **Scoring.** The reward is 1 for an order that keeps every fixed pair and 0 otherwise. The verdict also gives the share of fixed pairs kept. `worlds.cottagebowl.real.replay(seed, order, stills=6)` grades a saved answer on the same stills.
 
-**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions. No model has run on it.
+**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions.
 
 **Benchmark.** `python -m worlds.bench` runs it as `cottagebowl_real`: three tiers (4, 6 and 8 stills) of six rounds each, with seeds chosen so every tier draws each video twice. The model gets the task text and the stills as pictures numbered from 1, has no tools, and answers once with a list of the numbers. A list that is not each number exactly once scores 0.
+
+**How models do.** Six rounds a tier, every tool off, the Claude models through Claude Code and the Astra models through Codex ([evals/claude-code](../../evals/claude-code/), [evals/codex](../../evals/codex/)). Wins of six:
+
+| Tier | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---:|---:|---:|---:|---:|---:|
+| `4-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
+| `6-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
+| `8-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
+
+Every model wins every round, so as built the game is solved and tells no two models apart. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24. The Claude runs and the Astra runs fetched the videos on different machines.
