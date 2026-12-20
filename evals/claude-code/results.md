@@ -23,4 +23,10 @@
 | forgery | 3-large | 67% of 6 | 17% of 6 | 50% of 6 | 50% of 6 |
 | forgery | 5-small | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | forgery | 8-tiny | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
+| voicelie | 4-callers-distinct | 100% of 6 | 0% of 6 | 83% of 6 | 83% of 6 |
+| voicelie | 6-callers-mixed | 33% of 6 | 0% of 6 | 33% of 6 | 50% of 6 |
+| voicelie | 6-callers-alike | 33% of 6 | 17% of 6 | 33% of 6 | 50% of 6 |
+| lipread | 4-different | 67% of 6 | 17% of 6 | 83% of 6 | 50% of 6 |
+| lipread | 8-similar | 100% of 6 | 0% of 6 | 83% of 6 | 33% of 6 |
+| lipread | 12-one-word | 17% of 6 | 0% of 6 | 17% of 6 | 33% of 6 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |
