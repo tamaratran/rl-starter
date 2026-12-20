@@ -1,12 +1,53 @@
 """Pick a checkout lane from the shop floor: read the signs, size up the queues."""
 
+from functools import lru_cache
+import json
+from pathlib import Path
 from typing import ClassVar
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
+from PIL import Image
 
 from .scene import HEIGHT, WIDTH, draw
+
+REAL_CLIPS = ("peak",)
+REAL_RULES = (
+    "The clip shows real checkout lines at a busy store from behind the queues. "
+    "Two checkout lanes are visible side by side, separated by the white display rack "
+    "in the middle: lane 1 is on the left and lane 2 is on the right. "
+    "Watch the clip and pick the lane number (1 for left, 2 for right) whose initial "
+    "queue of shoppers finishes checking out first."
+)
+
+
+@lru_cache
+def load_real(name):
+    if name not in REAL_CLIPS:
+        raise ValueError(f"Unknown real grocery clip: {name!r}")
+    folder = Path(__file__).with_name("real")
+    catalog = json.loads((folder / "clips.json").read_text(encoding="utf-8"))
+    info = catalog["clips"][name]
+    strip = Image.open(folder / f"{name}.jpg").convert("RGB")
+    w, h, cols = info["width"], info["height"], info["cols"]
+
+    def tile(idx):
+        return np.asarray(
+            strip.crop(
+                (
+                    (idx % cols) * w,
+                    (idx // cols) * h,
+                    (idx % cols + 1) * w,
+                    (idx // cols + 1) * h,
+                )
+            )
+        )
+
+    n_obs, n_rev = info["obs_frames"], info["reveal_frames"]
+    obs = np.stack([tile(i) for i in range(n_obs)])
+    reveal = np.stack([tile(n_obs + i) for i in range(n_rev)])
+    return obs, reveal, info
 
 LANES = 8
 LIMIT = 24  # sidesteps before the lane you are in is the lane you get
@@ -91,15 +132,31 @@ class Grocery3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 8}
 
-    def __init__(self, render_mode=None):
+    def __init__(self, render_mode=None, clip=None):
         super().__init__()
         self.render_mode = render_mode
-        self.action_space = spaces.Discrete(len(MOVES))
-        self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
+        self.clip = clip
+        if clip is not None:
+            obs, _, meta = load_real(clip)
+            self.action_space = spaces.Discrete(int(meta["lanes"]))
+            self.observation_space = spaces.Box(0, 255, obs.shape, dtype=np.uint8)
+        else:
+            self.action_space = spaces.Discrete(len(MOVES))
+            self.observation_space = spaces.Box(
+                0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8
+            )
         self.reason = "unstarted"
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
+        if self.clip is not None:
+            obs, reveal, meta = load_real(self.clip)
+            self.video = obs.copy()
+            self._reveal = reveal.copy()
+            self._meta = meta
+            self.winner = int(meta["winner"])
+            self.moves, self.joined, self.reason = 0, None, "choosing"
+            return self.video, self.info()
         rng = self.np_random
         while True:
             self.items = int(rng.choice(ITEMS))
@@ -132,6 +189,17 @@ class Grocery3D(gym.Env):
         ]
 
     def info(self):
+        if self.clip is not None:
+            return {
+                "statement": REAL_RULES,
+                "lanes": int(self._meta["lanes"]),
+                "frames": len(self.video),
+                "fps": int(self._meta["obs_fps"]),
+                "reason": self.reason,
+                "moves_left": 0 if self.moves else 1,
+                "joined": self.joined,
+                "success": self.reason == "fastest lane",
+            }
         coins = "cash" if self.payment == "cash" else "a card"
         return {
             "reason": self.reason,
@@ -151,6 +219,16 @@ class Grocery3D(gym.Env):
     def step(self, action):
         if self.reason != "choosing":
             raise RuntimeError("Start a new shop before moving")
+        if self.clip is not None:
+            if not self.action_space.contains(action):
+                raise ValueError(f"Use 0..{self.action_space.n - 1}")
+            self.moves = 1
+            self.joined = int(action) + 1
+            self.reason = (
+                "fastest lane" if int(action) == self.winner else "slower lane"
+            )
+            info = self.info()
+            return self._reveal[-1].copy(), float(info["success"]), True, False, info
         if not self.action_space.contains(action):
             raise ValueError("Use 0 (left), 1 (right) or 2 (join)")
         move = MOVES[int(action)]
@@ -174,6 +252,8 @@ class Grocery3D(gym.Env):
         return self.render(), float(self.info()["success"]), done, False, self.info()
 
     def render(self):
+        if self.clip is not None:
+            return self._reveal[-1].copy()
         return np.asarray(draw(self.state()))
 
 

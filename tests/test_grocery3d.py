@@ -168,3 +168,62 @@ def test_film_of_a_shop_with_no_command_names_no_lane(tmp_path, monkeypatch):
     row = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no command"}
     assert film(row, "Test", tmp_path / "shop.mp4").exists()
     assert notes[-1] == "Sent no command"
+
+
+def test_real_peak_clip_grades_and_films(tmp_path, monkeypatch):
+    env = gym.make("Whim/Grocery3D-v0", clip="peak").unwrapped
+    video, info = env.reset(seed=0)
+    assert info["lanes"] == 2
+    assert info["fps"] == 2
+    assert video.shape == (24, 360, 640, 3)
+    reveal, reward, done, _, verdict = env.step(0)
+    assert (reward, done, verdict["success"], verdict["joined"], verdict["reason"]) == (
+        1.0,
+        True,
+        True,
+        1,
+        "fastest lane",
+    )
+    assert reveal.shape == (360, 640, 3)
+    assert np.array_equal(reveal, env.render())
+
+    env.reset(seed=0)
+    _, reward, done, _, verdict = env.step(1)
+    assert (reward, done, verdict["success"], verdict["joined"], verdict["reason"]) == (
+        0.0,
+        True,
+        False,
+        2,
+        "slower lane",
+    )
+
+    with pytest.raises(ValueError):
+        Grocery3D(clip="unknown")
+
+    row = {
+        "seed": 0,
+        "variant": "real-peak",
+        "picked": 1,
+        "score": 1.0,
+        "reason": "fastest lane",
+    }
+    path = film(row, "Test", tmp_path / "peak.mp4")
+    assert path.stat().st_size > 1000
+    with pytest.raises(ValueError):
+        film(row | {"score": 0.0}, "Test", tmp_path / "bad.mp4")
+
+    def fake_ask(model, prompt, images, schema, cache, **_):
+        assert len(images) == 24
+        assert schema["properties"]["lane"]["type"] == "integer"
+        return {
+            "proposal": {"lane": 1},
+            "request_hash": "h",
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", fake_ask)
+    score, reason, _, more = extra.grocery3d("m", None, 0, clip="peak")
+    assert (score, reason, more) == (1.0, "fastest lane", {"picked": 1})

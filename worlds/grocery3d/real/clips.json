@@ -1,0 +1,24 @@
+{
+  "source": "https://www.youtube.com/watch?v=bAaqK2_2qUs",
+  "clips": {
+    "peak": {
+      "title": "Packed Checkout Lines During Peak Shopping Hours",
+      "youtube_start_s": 90,
+      "width": 640,
+      "height": 360,
+      "cols": 6,
+      "obs_frames": 24,
+      "obs_fps": 2,
+      "reveal_frames": 24,
+      "reveal_step_s": 3,
+      "lanes": 2,
+      "winner": 0,
+      "lane_names": [
+        "left",
+        "right"
+      ],
+      "left_cleared_s": 55,
+      "right_still_waiting_s": 85
+    }
+  }
+}
