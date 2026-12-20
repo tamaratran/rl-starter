@@ -312,3 +312,50 @@ class CodexHarness(unittest.TestCase):
         )
         self.assertEqual(form["required"], ["a"])
         self.assertFalse(form["additionalProperties"])
+
+
+def test_cameraman_looks_through_the_viewfinder_before_recording(monkeypatch, tmp_path):
+    from worlds.bench import run
+    from worlds.cameraman.scene import reference_camera
+
+    asked = []
+
+    def right(model, prompt, image, schema, cache):
+        asked.append((prompt, len(image)))
+        cut = int(prompt.split("frame of cut ")[1][0]) - 1
+        pan, tilt, zoom = reference_camera(cut, mirrored=True).tolist()
+        plan = {
+            "pan": pan,
+            "tilt": tilt,
+            "zoom": zoom,
+            "record": "first look" not in prompt,
+        }
+        usage = {"input_tokens": 1, "output_tokens": 1, "cost": 0.5, "seconds": 1.0}
+        return {"request_hash": "h", "proposal": plan} | usage
+
+    monkeypatch.setattr(run, "ask", right)
+    job = ("cameraman", {"case": "reverse-marks"}, 3)
+    row = run.attempt("x:y", job, tmp_path)
+    assert (row["score"], row["reason"]) == (1.0, "matched framing")
+    assert row["looks"] == [2] * 6 and len(row["actions"]) == 6 and row["cost"] == 6.0
+    assert "This is your last look" not in asked[1][0]
+    assert [n for _, n in asked[:3]] == [1, 2, 1]
+    assert "Earlier cuts were recorded at" in asked[2][0]
+
+    def never(model, prompt, image, schema, cache):
+        return right(model, prompt, image, schema, cache) | {
+            "proposal": {"pan": 2.0, "tilt": 0.0, "zoom": 1.0, "record": False}
+        }
+
+    monkeypatch.setattr(run, "ask", never)
+    row = run.attempt("x:y", job, tmp_path)  # the last look is recorded regardless
+    assert (row["score"], row["looks"]) == (0.0, [run.LOOKS] * 6)
+
+    def wild(model, prompt, image, schema, cache):
+        return right(model, prompt, image, schema, cache) | {
+            "proposal": {"pan": 99, "tilt": 0, "zoom": 1, "record": True}
+        }
+
+    monkeypatch.setattr(run, "ask", wild)
+    row = run.attempt("x:y", job, tmp_path)
+    assert (row["reason"], row["actions"]) == ("sent no camera", [])

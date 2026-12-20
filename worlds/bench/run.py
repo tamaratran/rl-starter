@@ -10,12 +10,14 @@ from functools import partial
 from pathlib import Path
 
 import gymnasium as gym
+import numpy as np
 import requests
 from PIL import Image
 
 import worlds  # noqa: F401
 from worlds.backwards import MODES
 from worlds.backwards.tasks import EXERCISES
+from worlds.cameraman import HIGH, LOW
 from worlds.orchestration.tasks import case_id, cases, task_for
 
 from .models import ask
@@ -53,6 +55,91 @@ def label(name, options):
     return "-".join(str(v) for v in options.values()) or "default"
 
 
+LOOKS = 8  # camera settings the model may try on each cut; the last one is recorded
+CAMERA = {
+    "type": "object",
+    "properties": {
+        "pan": {"type": "number"},
+        "tilt": {"type": "number"},
+        "zoom": {"type": "number"},
+        "record": {"type": "boolean"},
+    },
+    "required": ["pan", "tilt", "zoom", "record"],
+    "additionalProperties": False,
+}
+VIEWFINDER = (
+    "You are filming a dance in six cuts with a camera you can pan, tilt and zoom. "
+    "Each picture shows the first frame of cut {cut} of 6: on the left the original "
+    "video, on the right what your camera saw. {pictures} Set the camera so the "
+    "drawn dancer dressed like the person who leads this cut in the original sits "
+    "in the same place and at the same size as that person. Six drawn dancers "
+    "stand side by side along a stage, each dressed like one cut's lead, in no "
+    "particular order along it. Pan runs from {low[0]} to {high[0]} "
+    "and increases to the right, one unit per dancer; tilt runs from {low[1]} to "
+    "{high[1]} and increases downward; zoom runs from {low[2]} to {high[2]} and "
+    "magnifies. The camera is at pan {now[0]}, tilt {now[1]}, zoom {now[2]}. "
+    "{recorded}Call submit_plan with the next pan, tilt and zoom. With "
+    "`record` false you are shown the camera at those settings; with `record` true "
+    "the cut is filmed with them. {left}"
+)
+
+
+def cameraman(model, options, seed, cache):
+    """A viewfinder: try settings and look, then record, cut by cut."""
+    env = gym.make("Whim/Cameraman-v0").unwrapped
+    frame, _ = env.reset(seed=seed, options=options)
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, verdict, looks = {}, {"score": 0, "reason": "sent no camera"}, []
+    for cut in range(1, 7):
+        tried, seen = [], []
+        for look in range(LOOKS):
+            last = look == LOOKS - 1
+            now = [round(float(v), 2) for v in env.camera]
+            prompt = VIEWFINDER.format(
+                cut=cut,
+                low=LOW,
+                high=HIGH,
+                now=now,
+                pictures="The pictures are your looks at this cut in order, taken at "
+                f"{tried + [now]}; the last is the camera now."
+                if tried
+                else "This is your first look at this cut.",
+                recorded=f"Earlier cuts were recorded at {env.actions}. "
+                if env.actions
+                else "",
+                left="This is your last look at this cut: these settings are recorded."
+                if last
+                else f"You may look {LOOKS - 1 - look} more times before recording.",
+            )
+            reply = ask(model, prompt, [*seen, Image.fromarray(frame)], CAMERA, cache)
+            used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+            reply = {"request_hash": reply["request_hash"]} | used | reply["proposal"]
+            sent = [reply.get(k) for k in ("pan", "tilt", "zoom")]
+            if any(type(v) not in (int, float) for v in sent):
+                return (
+                    {"score": 0, "reason": "sent no camera"},
+                    reply,
+                    env.actions,
+                    looks,
+                )
+            if not env.action_space.contains(np.array(sent, dtype=np.float64)):
+                return (
+                    {"score": 0, "reason": "sent no camera"},
+                    reply,
+                    env.actions,
+                    looks,
+                )
+            if last or reply.get("record") is True:
+                frame, *_, verdict = env.step(sent)
+                looks.append(look + 1)
+                break
+            tried.append(now)
+            seen.append(Image.fromarray(frame))
+            env.camera = np.array(sent, dtype=np.float64)
+            frame = env.render()
+    return verdict, reply, env.actions, looks
+
+
 def attempt(model, job, cache):
     name, options, seed = job
     row = {"model": model, "environment": name, "variant": label(name, options)}
@@ -69,6 +156,10 @@ def attempt(model, job, cache):
             program = reply["proposal"].get("program")
             *_, verdict = env.step(program[:4000] if isinstance(program, str) else "")
             row |= {"score": float(verdict["success"]), "reason": verdict["reason"]}
+        elif name == "cameraman":
+            verdict, reply, actions, looks = cameraman(model, options, seed, cache)
+            row |= {"score": float(verdict["score"]), "reason": verdict["reason"]}
+            row |= {"actions": actions, "looks": looks}
         else:
             task = task_for(name, options)
             case = case_id(name, options)
