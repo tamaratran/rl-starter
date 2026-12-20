@@ -92,6 +92,12 @@ EXTRA_WORLDS = {
         "Reconstruct a legal opening reaching a real wooden chessboard with detached full-game video keys.",
         "worlds/retro/real.py",
     ),
+    "cottagebowl_real": (
+        "Cottage Bowl (Real Video)",
+        "worlds/cottagebowl/real",
+        "Put shuffled stills from three real cottage cheese bowl videos back in cooking order.",
+        "worlds/cottagebowl/real.py",
+    ),
     "sudoku": (
         "Variant Sudoku",
         "worlds/sudoku",
