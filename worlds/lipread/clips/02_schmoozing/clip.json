@@ -1,0 +1,22 @@
+{
+  "clip_id": "02_schmoozing",
+  "transcript": "Would you say schmoozing is a more important skill than formal training?",
+  "distractors": [
+    "Would you say networking is a more important skill than formal training?",
+    "Would you say schmoozing is a more valuable skill than drama training?",
+    "Do you think schmoozing is a more important skill than formal training?",
+    "Would you say charm is a more important skill than formal training?",
+    "Would you say schmoozing is a less important skill than formal training?",
+    "Would you say schmoozing is a more important trait than formal schooling?",
+    "Would you say hustling is a more important skill than formal training?"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "speaker": "Oscar Isaac",
+  "start_s": 23.2,
+  "duration_s": 4.4,
+  "fps": 12,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}
