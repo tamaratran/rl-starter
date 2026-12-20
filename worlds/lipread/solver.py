@@ -62,9 +62,33 @@ def expected(sentence):
     return np.interp(np.arange(0, times[-1], 1 / FPS), times, heights)
 
 
+POSE = ("open", "round", "lift", "tongue", "bite")
+
+
+def posed(sentence, wide=0.9):
+    """The whole mouth shape in each frame at an even pace: opening, rounding and the rest."""
+    times, rows, now = [0.0], [np.zeros(len(POSE))], 0.1
+    for shape, stress, vowel, _ in shapes(sentence):
+        if shape is None:
+            now += 0.03
+            continue
+        long = (0.145 if stress else 0.085) if vowel else 0.075
+        row = np.array([SHAPES[shape].get(name, 0.0) for name in POSE])
+        row[0] *= wide * (1.0 if stress or not vowel else 0.8)
+        times.append(now + long / 2)
+        rows.append(row)
+        now += long
+    times.append(now + 0.1)
+    rows.append(np.zeros(len(POSE)))
+    grid, rows = np.arange(0, times[-1], 1 / FPS), np.array(rows)
+    return np.stack([np.interp(grid, times, column) for column in rows.T], axis=1)
+
+
 def distance(seen, wanted):
     """The cheapest way to lay the sounds along the frames in order, each on one or more."""
-    cost = np.abs(seen[:, None] - wanted[None, :])
+    seen = np.asarray(seen, float).reshape(len(seen), -1)
+    wanted = np.asarray(wanted, float).reshape(len(wanted), -1)
+    cost = np.abs(seen[:, None] - wanted[None, :]).sum(axis=-1)
     total = np.full(cost.shape, np.inf)
     total[0, 0] = cost[0, 0]
     for n in range(1, len(seen)):
