@@ -268,7 +268,7 @@ def render_kitchen(state: dict) -> Image.Image:
     cx, cy = (px0 + px1) // 2, py0 + 168
 
     # Visual steam / heat waves above the pan (ONLY cue for pan temperature!)
-    if temp >= 79:
+    if temp > pan_recipe["curdle_temp"]:
         # Scalding: 4 jagged red-orange heat waves + sizzle sparks
         for dx in (-42, -14, 14, 42):
             _draw_wave(draw, cx + dx, cy - 68, 56, 7, (224, 62, 34), width=3)
@@ -277,24 +277,24 @@ def render_kitchen(state: dict) -> Image.Image:
                 (cx + sx - 3, cy + sy - 3, cx + sx + 3, cy + sy + 3),
                 fill=(244, 148, 32),
             )
-    elif temp >= 75:
+    elif temp > pan_recipe["temp_max"]:
         # Borderline hot: 3 brisk pale-amber waves
         for dx in (-30, 0, 30):
             _draw_wave(draw, cx + dx, cy - 68, 46, 6, (224, 152, 54), width=3)
-    elif temp >= 50:
+    elif temp >= pan_recipe["temp_min"]:
         # Warm & safe to plate: 2 gentle soft white-gray steam wisps
         for dx in (-20, 20):
             _draw_wave(draw, cx + dx, cy - 68, 38, 4, (176, 186, 198), width=2)
 
     # Burner ring (glows hot red-orange if scalding even after burner turns off)
-    ring_col = (232, 76, 42) if temp >= 79 else flame_col
+    ring_col = (232, 76, 42) if temp > pan_recipe["curdle_temp"] else flame_col
     draw.ellipse((cx - 80, cy - 80, cx + 80, cy + 80), outline=ring_col, width=6)
     # Skillet handle & body
     draw.rectangle((cx + 64, cy - 9, cx + 112, cy + 9), fill=(58, 56, 54))
     draw.ellipse(
         (cx - 70, cy - 70, cx + 70, cy + 70),
         fill=(48, 48, 52),
-        outline=(212, 96, 58) if temp >= 79 else (88, 86, 84),
+        outline=(212, 96, 58) if temp > pan_recipe["curdle_temp"] else (88, 86, 84),
         width=3,
     )
 
