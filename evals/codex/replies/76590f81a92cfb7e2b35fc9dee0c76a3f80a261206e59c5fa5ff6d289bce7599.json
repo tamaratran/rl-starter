@@ -1,0 +1,1 @@
+{"request_hash": "76590f81a92cfb7e2b35fc9dee0c76a3f80a261206e59c5fa5ff6d289bce7599", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Do you wish you'd done more movies with me? No."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.88}

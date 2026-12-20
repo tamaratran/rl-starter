@@ -38,4 +38,8 @@
 | cups | real-cat-r2 | 0% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 100% of 1 | 100% of 1 |
 | grocery3d | real-peak | 0% of 1 | 100% of 1 |
+| shuffle_real | real-3card-monte | 0% of 6 | 33% of 6 |
+| lipread_real | choice | 100% of 6 | 100% of 6 |
+| lipread_real | transcribe | 0% of 6 | 8% of 6 |
+| retro_real | real-otb-chess | 50% of 6 | 100% of 6 |
 | cost | all | $0.00 | $0.00 |

@@ -1,0 +1,1 @@
+{"request_hash": "812d4982be342fb65d3f05ce76b69b9441c3eb06c302b48a5d9422d9b8898e0f", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"transcript": "Is your name Carey?"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.37}

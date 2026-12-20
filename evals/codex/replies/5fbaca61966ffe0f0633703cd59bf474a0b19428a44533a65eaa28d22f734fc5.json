@@ -1,0 +1,1 @@
+{"request_hash": "5fbaca61966ffe0f0633703cd59bf474a0b19428a44533a65eaa28d22f734fc5", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "That's a lie."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.15}

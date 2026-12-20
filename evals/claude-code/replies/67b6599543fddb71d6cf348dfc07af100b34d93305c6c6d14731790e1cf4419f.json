@@ -1,0 +1,1 @@
+{"request_hash": "67b6599543fddb71d6cf348dfc07af100b34d93305c6c6d14731790e1cf4419f", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"transcript": "So what are we doing here? I think this is a test, right? Let me read this one out. It looks like a surgical tool."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.11}

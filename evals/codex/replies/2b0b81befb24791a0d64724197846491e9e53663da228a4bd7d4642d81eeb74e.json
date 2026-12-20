@@ -1,0 +1,1 @@
+{"request_hash": "2b0b81befb24791a0d64724197846491e9e53663da228a4bd7d4642d81eeb74e", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Have you ever seen my Star Wars movies?"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.1}

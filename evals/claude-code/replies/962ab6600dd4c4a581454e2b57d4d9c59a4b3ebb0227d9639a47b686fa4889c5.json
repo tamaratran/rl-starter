@@ -1,0 +1,1 @@
+{"request_hash": "962ab6600dd4c4a581454e2b57d4d9c59a4b3ebb0227d9639a47b686fa4889c5", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"transcript": "[Could not determine: the speech can't be lip-read reliably from these frames]"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.05}
