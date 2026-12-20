@@ -1,0 +1,18 @@
+{
+  "clip_id": "04_vf_juilliard",
+  "task": "truth_or_lie",
+  "statements": [
+    "Truth",
+    "Deception"
+  ],
+  "answer": 0,
+  "transcript": "Oscar: So, do you wish you went to Juilliard? Carey: I do wish I went to Juilliard.",
+  "speaker": "Carey Mulligan (Vanity Fair Lie Detector)",
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "start": 51.3,
+  "end": 55.8,
+  "reveal_start": 55.9,
+  "reveal_end": 57.2,
+  "audio": "audio.m4a",
+  "reveal": "reveal.m4a"
+}

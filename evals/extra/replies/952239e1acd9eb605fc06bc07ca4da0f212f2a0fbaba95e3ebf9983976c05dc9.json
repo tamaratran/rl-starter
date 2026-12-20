@@ -1,0 +1,1 @@
+{"request_hash": "952239e1acd9eb605fc06bc07ca4da0f212f2a0fbaba95e3ebf9983976c05dc9", "model": "openai:gpt-6.3-astra", "proposal": {"move": "take", "x": 233, "y": 317}, "input_tokens": 17979, "output_tokens": 71, "cost": 0.146672, "seconds": 57.74}
