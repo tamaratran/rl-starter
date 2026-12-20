@@ -157,9 +157,9 @@ def detach_clip(
 
     src = Path(source)
     out = Path(out_dir)
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
         audio_path = stage / "audio.m4a"
         reveal_path = stage / "reveal.m4a"
