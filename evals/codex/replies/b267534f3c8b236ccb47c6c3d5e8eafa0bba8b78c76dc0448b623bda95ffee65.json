@@ -1,0 +1,1 @@
+{"request_hash": "b267534f3c8b236ccb47c6c3d5e8eafa0bba8b78c76dc0448b623bda95ffee65", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"words": "why did you decide to watch the launch"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 31.64}

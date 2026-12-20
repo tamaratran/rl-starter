@@ -29,4 +29,21 @@ video, info = env.reset(seed=1)  # (frames, 400, 400, 3) uint8; info["sentences"
 
 The repo also has [LipReadReal](../lipread/), which uses six clips from an interview with written near-miss sentences.
 
-Limits: the written score counts the seven uncertain small words above as wrong if the agent hears them the other way; one speaker and 31 clips, so a model that has seen many rounds could learn the clips; there is no reference reader, so whether the phrase can be read from these frames is not shown; and no model has been run on it.
+Limits: the written score counts the seven uncertain small words above as wrong if the agent hears them the other way; one speaker and 31 clips, so a model that has seen many rounds could learn the clips; and there is no reference reader.
+
+## How models do
+
+Six seeds a setting, every tool off, the Claude models through Claude Code and the Astra models through Codex ([evals/claude-code](../../evals/claude-code/), [evals/codex](../../evals/codex/)). The list settings show wins of six; `write` shows the six word scores added up.
+
+| Setting | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---:|---:|---:|---:|---:|---:|
+| `4-any-length` | 3 | 1 | 3 | 6 | 6 | 6 |
+| `8-same-length` | 0 | 0 | 1 | 0 | 5 | 6 |
+| `12-same-length` | 1 | 0 | 2 | 3 | 3 | 6 |
+| `write` | 0.00 | 0.00 | 0.12 | 0.00 | 0.29 | 0.12 |
+
+GPT-6.3 Astra names every listed phrase and writes almost none of the words: on `write` nearly every answer is a fluent sentence that shares at most a word or two with what was said. So the lists are solved by the top model and writing is beyond all six.
+
+The list wins come from the clip. Shown the clip of another phrase on the same `12-same-length` list, GPT-6.3 Astra named the phrase of the clip it was shown 6 times of 6; shown the first frame held still, it named the right phrase once in 6.
+
+`write` seeds 2 and 3 draw the same clip, so that setting covers five clips, not six.

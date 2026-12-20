@@ -1,0 +1,1 @@
+{"request_hash": "da12acf357674cb32064dde54e315820a8955bc03ce44cd03a255ffb3ee2f2e4", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"words": "and i think that's what we have to keep"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.58}

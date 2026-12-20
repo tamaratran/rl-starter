@@ -1,0 +1,17 @@
+{
+  "clip_id": "02_borgy_3cup_r2",
+  "cups": 3,
+  "answer": 0,
+  "target": "dog treat",
+  "source_url": "https://www.youtube.com/watch?v=Fbn8hEQm6Vk",
+  "creator": "Borgy the Shih tzu",
+  "start": 85.0,
+  "end": 103.0,
+  "reveal_start": 103.5,
+  "reveal_end": 111.5,
+  "fps": 4,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "reveal": "reveal.mp4"
+}
