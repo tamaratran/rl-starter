@@ -1048,7 +1048,13 @@ def main():
                 EXTRA_NAMES.get(env, env.title()) for env in extra_envs
             )
             extra_svg = chart(extra_models, title=f"Whimsical RL · Extra {extra_n}")
-            (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
+            full_extra = summarize(
+                extra_dir, require_all_envs=True, exclude=frozenset({"concert"})
+            )
+            if full_extra:
+                full_n = len(full_extra[0]["environments"])
+                full_svg = chart(full_extra, title=f"Whimsical RL · Extra {full_n}")
+                (extra_dir / "pareto.svg").write_text(full_svg + "\n")
             suites.append(
                 (
                     "extra",
