@@ -43,7 +43,11 @@ def pictures(row, name):
         d = ImageDraw.Draw(image)
         d.line((WIDTH, 24, WIDTH, HEIGHT - 24), fill=(190, 184, 170))
         d.line((34, HEIGHT, 2 * WIDTH - 34, HEIGHT), fill=INK)
-        d.text((34, HEIGHT + 40), name, font=sans(40, True), fill=INK, anchor="lm")
+        room = 2 * WIDTH - 108 - d.textlength(note, font=sans(40, True))
+        size = 40  # a long label shrinks rather than run into the verdict
+        while size > 12 and d.textlength(name, font=sans(size, True)) > room:
+            size -= 2
+        d.text((34, HEIGHT + 40), name, font=sans(size, True), fill=INK, anchor="lm")
         d.text(
             (2 * WIDTH - 34, HEIGHT + 40),
             note,
