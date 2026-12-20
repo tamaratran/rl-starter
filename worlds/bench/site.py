@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/tamaratran/rl-starter/tree/main/"
-SITE_EXCLUDED = frozenset({"concert"})
+SITE_EXCLUDED = frozenset(
+    {"concert", "cups", "shuffle", "lipread", "voicelie", "keysound", "retro"}
+)
 
 WORLDS = {
     "dockyard": (
@@ -140,11 +142,6 @@ EXTRA_WORLDS = {
         "worlds/spacewalk3d",
         "Navigate outside a 3D space station to repair a failed panel and return to the airlock.",
     ),
-    "retro": (
-        "Chess Retro",
-        "worlds/retro",
-        "Work out the exact game that led to a chess position from a picture of the board.",
-    ),
     "proofgame": (
         "Proof Game",
         "worlds/proofgame",
@@ -205,40 +202,15 @@ EXTRA_WORLDS = {
         "worlds/maze",
         "Navigate a grid maze from text observations alone.",
     ),
-    "shuffle": (
-        "Shuffle",
-        "worlds/shuffle",
-        "Track cards through a sequence of swaps.",
-    ),
-    "cups": (
-        "Cups",
-        "worlds/cups",
-        "Follow the hidden ball across rapid cup swaps.",
-    ),
     "eyeread": (
         "EyeRead",
         "worlds/eyeread",
         "Tell which page of a book someone is reading from a webcam clip of their eyes.",
     ),
-    "lipread": (
-        "LipRead",
-        "worlds/lipread",
-        "Read an animal's lips to pick the sentence spoken in a silent clip.",
-    ),
     "lipnasa": (
         "LipReadNASA",
         "worlds/lipnasa",
         "Read a real speaker's lips to pick the phrase said in a silent close-up.",
-    ),
-    "voicelie": (
-        "VoiceLie",
-        "worlds/voicelie",
-        "Find the caller who changed their story by matching anonymous voices.",
-    ),
-    "keysound": (
-        "Keysound",
-        "worlds/keysound",
-        "Recover typed characters from keyboard audio spectrograms.",
     ),
     "poker": (
         "Poker Showdown",
@@ -1034,8 +1006,7 @@ EXTRA_NAMES = {
     "pixeldiff": "Pixel Diff",
     "poker": "Poker",
     "proofgame": "Proof Game",
-    "retro": "Chess Retro",
-    "shuffle": "Shuffle",
+    "retro_real": "Chess Retro (Real Video)",
     "shuffle_real": "Shuffle (Real Video)",
     "spacewalk3d": "Spacewalk 3D",
     "sudoku": "Variant Sudoku",
@@ -1047,7 +1018,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=ROOT / "evals/bench")
     args = parser.parse_args()
-    models = summarize(args.results, exclude=SITE_EXCLUDED)
+    is_default = args.results.resolve() == (ROOT / "evals/bench").resolve()
+    models = summarize(args.results, exclude=SITE_EXCLUDED if is_default else frozenset())
     svg = chart(models, title="Whimsical RL")
     core_n = len(models[0]["environments"]) if models else len(WORLDS)
     core_attempts = models[0]["attempts"] if models else 0
@@ -1061,9 +1033,7 @@ def main():
     ]
     extra_dir = ROOT / "evals/extra"
     extra_models = []
-    if args.results.resolve() == (ROOT / "evals/bench").resolve() and list(
-        extra_dir.glob("*.jsonl")
-    ):
+    if is_default and list(extra_dir.glob("*.jsonl")):
         extra_models = summarize(
             extra_dir, require_all_envs=True, exclude=SITE_EXCLUDED
         )
@@ -1078,7 +1048,13 @@ def main():
                 EXTRA_NAMES.get(env, env.title()) for env in extra_envs
             )
             extra_svg = chart(extra_models, title=f"Whimsical RL · Extra {extra_n}")
-            (extra_dir / "pareto.svg").write_text(extra_svg + "\n")
+            full_extra = summarize(
+                extra_dir, require_all_envs=True, exclude=frozenset({"concert"})
+            )
+            if full_extra:
+                full_n = len(full_extra[0]["environments"])
+                full_svg = chart(full_extra, title=f"Whimsical RL · Extra {full_n}")
+                (extra_dir / "pareto.svg").write_text(full_svg + "\n")
             suites.append(
                 (
                     "extra",
