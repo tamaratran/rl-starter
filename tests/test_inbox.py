@@ -10,6 +10,7 @@ from worlds.inbox import (
     LETTERS,
     VARIANTS,
     Inbox,
+    book,
     claim,
     replay,
     run,
@@ -114,7 +115,7 @@ def open_ways(puzzle, number, upto, low, answer, liars):
 
 def test_each_batch_has_one_answer_safe_whoever_the_liars_are():
     env = Inbox()
-    for seed in range(2):
+    for seed in range(len(book()[12])):
         env.reset(seed=seed)
         puzzle, answer, low = env.puzzle, env.puzzle["answer"], 0
         for number, size in enumerate(puzzle["batches"]):
