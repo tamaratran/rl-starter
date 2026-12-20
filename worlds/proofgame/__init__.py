@@ -10,12 +10,13 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image, ImageDraw
 
-from ..fonts import sans
+from ..fonts import sans, serif
 
 SQUARE, EDGE, HEAD = 72, 34, 56
-WIDTH, HEIGHT = 8 * SQUARE + 2 * EDGE, 8 * SQUARE + 2 * EDGE + HEAD
-LIGHT, DARK, FRAME = (240, 217, 181), (181, 136, 99), (38, 36, 33)
+WIDTH, HEIGHT = 8 * SQUARE + 2 * EDGE, 8 * SQUARE + 2 * EDGE + HEAD + 56
+PAPER, INK, HATCH = (247, 243, 232), (26, 24, 22), (96, 92, 86)
 GLYPHS = dict(zip("kqrbnp", "♚♛♜♝♞♟"))
+HOLLOW = dict(zip("kqrbnp", "♔♕♖♗♘♙"))
 VARIANTS = {
     "4moves": {"plies": 8, "tempo": True},
     "4.5moves": {"plies": 9},
@@ -23,8 +24,9 @@ VARIANTS = {
 }
 LONGEST = 10
 RULES = (
-    "The picture is a chess board seen from White's side: files a to h run left to right "
-    "and rank 1 is at the bottom. It is a proof game problem. This position was reached "
+    "The picture is a diagram from a chess problem book, seen from White's side: files a "
+    "to h run left to right and rank 1 is at the bottom. White's men are drawn in outline, "
+    "Black's in solid ink, and the dark squares are hatched. It is a proof game problem. This position was reached "
     "from the normal starting position in exactly {plies} single moves, {white} by White "
     "and {black} by Black, so it is {turn}'s turn, and only one game does that: find it. "
     "Submit all {plies} moves in order, White's first, separated by spaces, each as the "
@@ -49,36 +51,74 @@ def book(tempo=False):
     return games
 
 
-def draw(board, caption):
-    image = Image.new("RGB", (WIDTH, HEIGHT), FRAME)
+def draw(board, caption, title=None):
+    """A page of a chess problem book: a printed diagram, its stipulation above and the
+    side to move and the count of White and Black men below."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     d = ImageDraw.Draw(image)
-    d.text((EDGE, HEAD // 2 + 4), caption, font=sans(19, True), fill=(232, 230, 225))
+    left, top = EDGE, HEAD + EDGE
+    d.text((WIDTH // 2, 34), title or caption, font=serif(27), anchor="mm", fill=INK)
+    d.line((left, 60, WIDTH - EDGE, 60), fill=INK, width=1)
     for square in chess.SQUARES:
         file, rank = chess.square_file(square), chess.square_rank(square)
-        x, y = EDGE + file * SQUARE, HEAD + EDGE + (7 - rank) * SQUARE
-        d.rectangle(
-            (x, y, x + SQUARE - 1, y + SQUARE - 1),
-            fill=LIGHT if (file + rank) % 2 else DARK,
-        )
+        x, y = left + file * SQUARE, top + (7 - rank) * SQUARE
+        if (file + rank) % 2 == 0:  # dark squares are hatched, as in print
+            for k in range(-SQUARE, SQUARE, 6):
+                start, end = max(k, 0), min(k + SQUARE, SQUARE) - 1
+                d.line((x + start, y + start - k, x + end, y + end - k), fill=HATCH)
         piece = board.piece_at(square)
         if piece:
-            white = piece.color == chess.WHITE
-            d.text(
-                (x + SQUARE // 2, y + SQUARE // 2),
-                GLYPHS[piece.symbol().lower()],
-                font=sans(54),
-                anchor="mm",
-                fill=(250, 250, 246) if white else (28, 28, 30),
-                stroke_width=2,
-                stroke_fill=(28, 28, 30) if white else (236, 236, 230),
+            centre = (x + SQUARE // 2, y + SQUARE // 2)
+            kind = piece.symbol().lower()
+            d.ellipse(
+                (centre[0] - 27, centre[1] - 27, centre[0] + 27, centre[1] + 27),
+                fill=PAPER,
             )
+            if piece.color == chess.WHITE:
+                d.text(centre, GLYPHS[kind], font=sans(56), anchor="mm", fill=PAPER)
+                d.text(centre, HOLLOW[kind], font=sans(56), anchor="mm", fill=INK)
+                if kind == "n":  # the knight's outline is hairline thin in this face
+                    d.text(
+                        (centre[0] + 1, centre[1]),
+                        HOLLOW[kind],
+                        font=sans(56),
+                        anchor="mm",
+                        fill=INK,
+                    )
+            else:
+                d.text(centre, GLYPHS[kind], font=sans(56), anchor="mm", fill=INK)
+    d.rectangle(
+        (left - 4, top - 4, left + 8 * SQUARE + 3, top + 8 * SQUARE + 3), outline=INK
+    )
+    d.rectangle(
+        (left - 1, top - 1, left + 8 * SQUARE, top + 8 * SQUARE), outline=INK, width=2
+    )
     for k in range(8):
-        across = EDGE + k * SQUARE + SQUARE // 2
-        down = HEAD + EDGE + (7 - k) * SQUARE + SQUARE // 2
-        for y in (HEAD + EDGE // 2, HEIGHT - EDGE // 2):
-            d.text((across, y), "abcdefgh"[k], font=sans(16), anchor="mm", fill=LIGHT)
-        for x in (EDGE // 2, WIDTH - EDGE // 2):
-            d.text((x, down), str(k + 1), font=sans(16), anchor="mm", fill=LIGHT)
+        across = left + k * SQUARE + SQUARE // 2
+        down = top + (7 - k) * SQUARE + SQUARE // 2
+        d.text(
+            (across, top - EDGE // 2 - 2),
+            "abcdefgh"[k],
+            font=serif(15),
+            anchor="mm",
+            fill=INK,
+        )
+        d.text((EDGE // 2 - 2, down), str(k + 1), font=serif(15), anchor="mm", fill=INK)
+    white = chess.popcount(board.occupied_co[chess.WHITE])
+    black = chess.popcount(board.occupied_co[chess.BLACK])
+    foot = top + 8 * SQUARE + 24
+    if title:
+        d.text((left, foot), caption, font=serif(17), anchor="lm", fill=INK)
+    else:
+        turn = "White" if board.turn else "Black"
+        d.text((left, foot), f"{turn} to move", font=serif(17), anchor="lm", fill=INK)
+    d.text(
+        (WIDTH - EDGE, foot),
+        f"({white}+{black})",
+        font=serif(17),
+        anchor="rm",
+        fill=INK,
+    )
     return np.asarray(image)
 
 
@@ -132,7 +172,8 @@ class ProofGame(gym.Env):
         self.target, self.verdict = game.board_fen(), None
         white = (self.plies + 1) // 2
         turn = "White" if game.turn else "Black"
-        self.caption = f"{turn} to move  ·  after {self.plies} single moves"
+        full = f"{self.plies // 2}.5" if self.plies % 2 else f"{self.plies // 2}.0"
+        self.caption = f"Proof game in {full} moves"
         self.frame = draw(game, self.caption)
         info = {
             "statement": RULES.format(

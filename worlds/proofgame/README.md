@@ -15,7 +15,7 @@ board, info = env.reset(seed=0)  # info["statement"]: the task in words
 board, reward, done, _, verdict = env.step("e2e4 e7e5 ...")
 ```
 
-- **Picture:** 644x700, the board from White's side with file and rank labels. The position is never given as text.
+- **Picture:** 644x756, a diagram as a chess problem book prints it: hatched dark squares, White's men in outline and Black's in solid ink, the stipulation above (`Proof game in 4.5 moves`), the side to move and the count of men (`(15+13)`) below. The position is never given as text.
 - **Answer:** every move of the game in order, each as the square left and the square reached (`e2e4`, `a7a8q`, castling as the king's move).
 - **Sizes:** 4, 4.5 and 5 moves each (8, 9 and 10 single moves). The 4-move ones are tempo problems.
 - **Verdict:** `reached the position`, `reached a different position`, `move N is illegal`, `sent N moves, not M` or `'x' is not a move`.

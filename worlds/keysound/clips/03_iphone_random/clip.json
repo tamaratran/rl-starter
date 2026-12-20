@@ -1,0 +1,79 @@
+{
+  "clip_id": "03_iphone_random",
+  "device": "mbp_iphone",
+  "description": "MacBook Pro via iPhone mic \u2014 random keystrokes",
+  "alphabet": "aeiorstnlc",
+  "sample_rate": 16000,
+  "duration_s": 6.132,
+  "answer": "trncleaoisnlrtca",
+  "test_presses": [
+    [
+      0.29,
+      "t"
+    ],
+    [
+      0.6555,
+      "r"
+    ],
+    [
+      1.0248,
+      "n"
+    ],
+    [
+      1.3591,
+      "c"
+    ],
+    [
+      1.7198,
+      "l"
+    ],
+    [
+      2.0439,
+      "e"
+    ],
+    [
+      2.3858,
+      "a"
+    ],
+    [
+      2.7467,
+      "o"
+    ],
+    [
+      3.0871,
+      "i"
+    ],
+    [
+      3.433,
+      "s"
+    ],
+    [
+      3.7589,
+      "n"
+    ],
+    [
+      4.1196,
+      "l"
+    ],
+    [
+      4.4644,
+      "r"
+    ],
+    [
+      4.7969,
+      "t"
+    ],
+    [
+      5.1557,
+      "c"
+    ],
+    [
+      5.5247,
+      "a"
+    ]
+  ],
+  "source_url": "https://github.com/JBFH-Dev/Keystroke-Datasets",
+  "license": "MIT",
+  "creator": "JBFH-Dev (Harrison et al., 2023)",
+  "calibration_id": "mbp_iphone"
+}

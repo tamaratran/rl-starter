@@ -1,0 +1,35 @@
+{
+  "source": "https://www.youtube.com/watch?v=4jRtK4_OgIE",
+  "width": 560,
+  "height": 300,
+  "fps": 8,
+  "clips": {
+    "cat-r1": {
+      "cups": 3,
+      "place": 1,
+      "frames": 68,
+      "reveal_index": 68,
+      "cols": 8,
+      "rows": 9,
+      "fps": 8
+    },
+    "cat-r2": {
+      "cups": 3,
+      "place": 1,
+      "frames": 51,
+      "reveal_index": 51,
+      "cols": 8,
+      "rows": 7,
+      "fps": 8
+    },
+    "cat-r3": {
+      "cups": 4,
+      "place": 0,
+      "frames": 68,
+      "reveal_index": 68,
+      "cols": 8,
+      "rows": 9,
+      "fps": 8
+    }
+  }
+}

@@ -1,10 +1,14 @@
 """Follow the ball while two hands slide cups around a table."""
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import ClassVar
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
+from PIL import Image
 
 from .scene import BALL as BALL
 from .scene import HEIGHT, LIFT, SPACING, WIDTH, render
@@ -23,6 +27,41 @@ RULES = (
     "and pull back to their original places without swapping. Places are numbered from 0 at "
     "the left. Submit the number of the place where the cup with the ball ends up."
 )
+
+
+REAL_CLIPS = ("cat-r1", "cat-r2", "cat-r3")
+REAL_RULES = (
+    "The video shows identical metal cups upside down on a floor while a cat watches. "
+    "At the start, a cup is lifted to show a small ball underneath, then set down, and "
+    "two hands rapidly slide the cups around. Places are numbered from 0 at the left. "
+    "Submit the number of the place where the cup with the ball ends up."
+)
+
+
+@lru_cache
+def load_real(name):
+    """Load a real tabletop shell-game filmstrip, its reveal frame, and metadata."""
+    folder = Path(__file__).with_name("real")
+    catalog = json.loads((folder / "cat_clips.json").read_text(encoding="utf-8"))
+    info = catalog["clips"][name]
+    strip = Image.open(folder / f"{name}.jpg").convert("RGB")
+    cols, count = info["cols"], info["frames"]
+
+    def tile(idx):
+        return np.asarray(
+            strip.crop(
+                (
+                    (idx % cols) * WIDTH,
+                    (idx // cols) * HEIGHT,
+                    (idx % cols + 1) * WIDTH,
+                    (idx // cols + 1) * HEIGHT,
+                )
+            )
+        )
+
+    frames = np.stack([tile(i) for i in range(count)])
+    reveal = tile(info["reveal_index"])
+    return frames, reveal, info
 
 
 def places(cups):
@@ -167,22 +206,43 @@ class Cups(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 10}
 
-    def __init__(self, render_mode=None, cups=MOST, swaps=24, pace=2):
-        if not 2 <= cups <= MOST:
-            raise ValueError(f"The table holds 2 to {MOST} cups")
-        if swaps < 1 or not 1 <= pace <= 6:
-            raise ValueError("Use at least one swap and 1 to 6 frames per slide")
+    def __init__(self, render_mode=None, cups=MOST, swaps=24, pace=2, clip=None):
         self.render_mode = render_mode
-        self.cups, self.swaps, self.pace = cups, swaps, pace
-        length = SHOWN + 3 + (swaps + swaps // FEINTS) * pace
+        self.clip = clip
+        if clip is not None:
+            if clip not in REAL_CLIPS:
+                raise ValueError(f"Unknown real clip {clip!r}")
+            frames, _, meta = load_real(clip)
+            self.cups, self.swaps, self.pace = int(meta["cups"]), 0, 1
+            length = len(frames)
+        else:
+            if not 2 <= cups <= MOST:
+                raise ValueError(f"The table holds 2 to {MOST} cups")
+            if swaps < 1 or not 1 <= pace <= 6:
+                raise ValueError("Use at least one swap and 1 to 6 frames per slide")
+            self.cups, self.swaps, self.pace = cups, swaps, pace
+            length = SHOWN + 3 + (swaps + swaps // FEINTS) * pace
         self.observation_space = spaces.Box(
             0, 255, (length, HEIGHT, WIDTH, 3), np.uint8
         )
-        self.action_space = spaces.Discrete(cups)
+        self.action_space = spaces.Discrete(self.cups)
         self.verdict = {}  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
+        if self.clip is not None:
+            frames, reveal, meta = load_real(self.clip)
+            self.video = frames.copy()
+            self._reveal = reveal.copy()
+            self.place = int(meta["place"])
+            self.verdict = None
+            info = {
+                "statement": REAL_RULES,
+                "cups": self.cups,
+                "frames": len(self.video),
+                "fps": int(meta["fps"]),
+            }
+            return self.video, info
         self.target = int(self.np_random.integers(self.cups))
         self.beats = schedule(self.np_random, self.cups, self.swaps, self.pace)
         self.video, order = shoot(range(self.cups), self.beats, self.pace, self.target)
@@ -214,6 +274,8 @@ class Cups(gym.Env):
         """The last frame; once a place is named, that cup and the ball's cup are lifted."""
         if not self.verdict:
             return self.video[-1]
+        if self.clip is not None:
+            return self._reveal
         xs = places(self.cups)
         picked, right = self.verdict["picked"], self.place
         away = -1 if picked < right else 1  # the arms reach in clear of the ball

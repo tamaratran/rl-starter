@@ -13,13 +13,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from worlds.dockyard3d.film import encode
-from worlds.fonts import sans
-from worlds.headless.views import AMBER, INK
+from worlds.fonts import sans, serif
 
-from . import HEIGHT, VARIANTS, WIDTH, ProofGame, draw
+from . import HEIGHT, INK, PAPER, VARIANTS, WIDTH, ProofGame, draw
+
+WON, LOST = "#1f6b3a", "#9c2f1f"
 
 FPS = 2
-BAR = 60
+BAR = 216  # the written game and the verdict, large enough to read in a small player
 SIZE = (2 * WIDTH, HEIGHT + BAR)
 
 
@@ -32,38 +33,51 @@ def pictures(row, name):
         raise ValueError(
             f"The game regraded as {verdict['success']}, saved as {row['score']}"
         )
-    board = chess.Board()
+    board, played = chess.Board(), []
 
     def shot(caption, note, color=INK):
-        image = Image.new("RGB", SIZE, "#171819")
+        image = Image.new("RGB", SIZE, PAPER)
         image.paste(Image.fromarray(target), (0, 0))
-        image.paste(Image.fromarray(draw(board, caption)), (WIDTH, 0))
+        page = draw(board, caption, title=f"{name}'s solution")
+        image.paste(Image.fromarray(page), (WIDTH, 0))
         d = ImageDraw.Draw(image)
+        d.line((WIDTH, 24, WIDTH, HEIGHT - 24), fill=(190, 184, 170))
+        d.line((34, HEIGHT, 2 * WIDTH - 34, HEIGHT), fill=INK)
+        room = 2 * WIDTH - 108 - d.textlength(note, font=sans(40, True))
+        size = 40  # a long label shrinks rather than run into the verdict
+        while size > 12 and d.textlength(name, font=sans(size, True)) > room:
+            size -= 2
+        d.text((34, HEIGHT + 40), name, font=sans(size, True), fill=INK, anchor="lm")
         d.text(
-            (16, HEIGHT + BAR // 2), name, font=sans(18, True), fill=INK, anchor="lm"
-        )
-        d.text(
-            (2 * WIDTH - 16, HEIGHT + BAR // 2),
+            (2 * WIDTH - 34, HEIGHT + 40),
             note,
-            font=sans(18, True),
+            font=sans(40, True),
             fill=color,
             anchor="rm",
         )
+        pairs = [
+            f"{k // 2 + 1}. " + " ".join(played[k : k + 2])
+            for k in range(0, len(played), 2)
+        ]
+        for line in range(0, len(pairs), 3):
+            d.text(
+                (34, HEIGHT + 106 + 62 * (line // 3)),
+                "    ".join(pairs[line : line + 3]),
+                font=serif(52),
+                fill=INK,
+                anchor="lm",
+            )
         return image
 
-    yield from [shot("The model's game  ·  start", "Find the game")] * (2 * FPS)
+    yield from [shot("Starting position", "Find the game")] * (2 * FPS)
     for count, move in enumerate(verdict["played"], 1):
         board.push_uci(move)
+        played.append(move)
         side = "White" if count % 2 else "Black"
-        yield from [
-            shot(
-                f"The model's game  ·  {(count + 1) // 2}. {side} {move}",
-                f"Move {count} of {env.plies}",
-            )
-        ] * 2
+        yield from [shot(f"{side} played {move}", f"Move {count} of {env.plies}")] * 2
     end = verdict["reason"].capitalize()
-    color = "#a7dbb5" if verdict["success"] else AMBER
-    yield from [shot("The model's game  ·  end", end, color)] * (4 * FPS)
+    color = WON if verdict["success"] else LOST
+    yield from [shot("End of the game", end, color)] * (4 * FPS)
 
 
 def film(row, name, path):
@@ -78,7 +92,7 @@ def preview(path, seed=0, variant="5moves"):
     env.reset(seed=seed)
     row = {"seed": seed, "variant": variant, "moves": " ".join(env.game), "score": 1.0}
     shots = [
-        p.resize((720, 424), Image.Resampling.LANCZOS).quantize(64)
+        p.resize((720, 544), Image.Resampling.LANCZOS).quantize(64)
         for p in pictures(row, "Reference")
     ]
     shots[0].save(
