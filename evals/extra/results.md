@@ -33,8 +33,8 @@
 | inbox | 12emails | 100% of 6 | 33% of 6 | 83% of 6 | 67% of 6 | 83% of 6 | 100% of 6 |
 | inbox | 16emails | 50% of 6 | 0% of 6 | 50% of 6 | 17% of 6 | 33% of 6 | 67% of 6 |
 | inbox | 20emails | 67% of 6 | 0% of 6 | 17% of 6 | 50% of 6 | 67% of 6 | 100% of 6 |
-| cups | 3cups-6swaps | 100% of 6 | 0% of 6 | 100% of 6 | 67% of 6 | 100% of 6 | 100% of 6 |
-| cups | 5cups-12swaps | 83% of 6 | 17% of 6 | 83% of 6 | 33% of 6 | 100% of 6 | 100% of 6 |
-| cups | 5cups-30swaps | 100% of 6 | 0% of 6 | 17% of 6 | 0% of 6 | 100% of 6 | 100% of 6 |
-| cups | 5cups-60swaps | 67% of 6 | 0% of 6 | 0% of 6 | 17% of 6 | 67% of 6 | 67% of 6 |
-| cost | all | $135.16 | $3.15 | $62.48 | $41.28 | $98.64 | $92.85 |
+| cups | 5cups-18swaps | 50% of 6 | 0% of 6 | 33% of 6 | 17% of 6 | 33% of 6 | 33% of 6 |
+| cups | 7cups-24swaps | 100% of 6 | 17% of 6 | 33% of 6 | 17% of 6 | 67% of 6 | 83% of 6 |
+| cups | 7cups-36swaps | 33% of 6 | 33% of 6 | 0% of 6 | 0% of 6 | 50% of 6 | 50% of 6 |
+| cups | 7cups-48swaps | 67% of 6 | 17% of 6 | 17% of 6 | 0% of 6 | 67% of 6 | 100% of 6 |
+| cost | all | $147.91 | $3.15 | $62.99 | $41.19 | $102.58 | $94.96 |

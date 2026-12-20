@@ -120,7 +120,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
-| [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
+| [Cups](worlds/cups/) | Follow the ball while two hands slide up to seven cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
 | [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
 | [VoiceLie](worlds/voicelie/) | Find the caller who changed their story by telling which anonymous calls share a voice. |
