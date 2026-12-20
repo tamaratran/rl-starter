@@ -1018,7 +1018,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=ROOT / "evals/bench")
     args = parser.parse_args()
-    models = summarize(args.results, exclude=SITE_EXCLUDED)
+    is_default = args.results.resolve() == (ROOT / "evals/bench").resolve()
+    models = summarize(args.results, exclude=SITE_EXCLUDED if is_default else frozenset())
     svg = chart(models, title="Whimsical RL")
     core_n = len(models[0]["environments"]) if models else len(WORLDS)
     core_attempts = models[0]["attempts"] if models else 0
@@ -1032,9 +1033,7 @@ def main():
     ]
     extra_dir = ROOT / "evals/extra"
     extra_models = []
-    if args.results.resolve() == (ROOT / "evals/bench").resolve() and list(
-        extra_dir.glob("*.jsonl")
-    ):
+    if is_default and list(extra_dir.glob("*.jsonl")):
         extra_models = summarize(
             extra_dir, require_all_envs=True, exclude=SITE_EXCLUDED
         )
