@@ -51,9 +51,9 @@ def book(tempo=False):
     return games
 
 
-def draw(board, caption, title=None, moves=()):
+def draw(board, caption, title=None):
     """A page of a chess problem book: a printed diagram, its stipulation above and the
-    side to move and the count of White and Black men below. `moves` are written under it."""
+    side to move and the count of White and Black men below."""
     image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     d = ImageDraw.Draw(image)
     left, top = EDGE, HEAD + EDGE
@@ -119,18 +119,6 @@ def draw(board, caption, title=None, moves=()):
         anchor="rm",
         fill=INK,
     )
-    for row in range(0, len(moves), 6):
-        words = [
-            (f"{k // 2 + 1}. " if k % 2 == 0 else "") + moves[k]
-            for k in range(row, min(row + 6, len(moves)))
-        ]
-        d.text(
-            (left, foot + 28 + 22 * (row // 6)),
-            "  ".join(words),
-            font=serif(16),
-            anchor="lm",
-            fill=INK,
-        )
     return np.asarray(image)
 
 
