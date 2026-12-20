@@ -129,6 +129,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years without erasing the reasons they were sent, while one sender lies. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Cottage Bowl](worlds/cottagebowl/) | Cook, rest, prep and layer a hot-and-cold cottage cheese bowl without curdling or burning it. |
+| [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
