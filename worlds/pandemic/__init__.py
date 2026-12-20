@@ -382,6 +382,51 @@ class Pandemic(gym.Env):
         self.active_idx = (self.active_idx + 1) % len(ROLES)
         self.actions_left = ACTIONS_PER_TURN
 
+    def _pick_transfer(self, src_role: str, dst_role: str) -> str | None:
+        """Pick the best uncured card to share from src_role to dst_role, or None."""
+        cur = self.pos[src_role]
+        src = self.hands[src_role]
+        dst = self.hands[dst_role]
+        if not src:
+            return None
+        dst_counts = {
+            col: sum(1 for c in dst if CITIES[c]["color"] == col) for col in COLORS
+        }
+        src_counts = {
+            col: sum(1 for c in src if CITIES[c]["color"] == col) for col in COLORS
+        }
+        uncured = [c for c in src if not self.cured[CITIES[c]["color"]]]
+        if not uncured:
+            return None
+        dst_need = CURE_COST[dst_role]
+        src_need = CURE_COST[src_role]
+        candidates = [
+            c
+            for c in uncured
+            if dst_counts[CITIES[c]["color"]] < dst_need
+            and not (
+                src_counts[CITIES[c]["color"]] == src_need
+                and dst_counts[CITIES[c]["color"]] + 1 < dst_need
+            )
+        ]
+        if len(dst) >= HAND_LIMIT and not any(
+            self.cured[CITIES[c]["color"]] for c in dst
+        ):
+            min_existing = min(dst_counts[CITIES[c]["color"]] for c in dst)
+            candidates = [
+                c
+                for c in candidates
+                if dst_counts[CITIES[c]["color"]] + 1 > min_existing
+            ]
+        if not candidates:
+            return None
+        if cur in candidates:
+            return cur
+        return max(
+            candidates,
+            key=lambda c: (dst_counts[CITIES[c]["color"]], c),
+        )
+
     def _apply_action(self, move: str) -> None:
         role = self.active_role
         cur = self.pos[role]
@@ -441,54 +486,7 @@ class Pandemic(gym.Env):
             if self.pos[other] != cur:
                 self.last_note = f"Share requires both specialists in {cur.upper()}."
             else:
-                # Prefer transferring an uncured-color card to Scientist (Researcher-style
-                # cooperative share when co-located), or current city card if held.
-                def _pick_transfer(src_role: str, dst_role: str) -> str | None:
-                    src = self.hands[src_role]
-                    dst = self.hands[dst_role]
-                    if not src:
-                        return None
-                    dst_counts = {
-                        col: sum(1 for c in dst if CITIES[c]["color"] == col)
-                        for col in COLORS
-                    }
-                    src_counts = {
-                        col: sum(1 for c in src if CITIES[c]["color"] == col)
-                        for col in COLORS
-                    }
-                    uncured = [c for c in src if not self.cured[CITIES[c]["color"]]]
-                    if not uncured:
-                        return None
-                    dst_need = CURE_COST[dst_role]
-                    src_need = CURE_COST[src_role]
-                    candidates = [
-                        c
-                        for c in uncured
-                        if dst_counts[CITIES[c]["color"]] < dst_need
-                        and not (
-                            src_counts[CITIES[c]["color"]] == src_need
-                            and dst_counts[CITIES[c]["color"]] + 1 < dst_need
-                        )
-                    ]
-                    if len(dst) >= HAND_LIMIT and not any(
-                        self.cured[CITIES[c]["color"]] for c in dst
-                    ):
-                        min_existing = min(dst_counts[CITIES[c]["color"]] for c in dst)
-                        candidates = [
-                            c
-                            for c in candidates
-                            if dst_counts[CITIES[c]["color"]] + 1 > min_existing
-                        ]
-                    if not candidates:
-                        return None
-                    if cur in candidates:
-                        return cur
-                    return max(
-                        candidates,
-                        key=lambda c: (dst_counts[CITIES[c]["color"]], c),
-                    )
-
-                card = _pick_transfer("medic", "scientist")
+                card = self._pick_transfer("medic", "scientist")
                 if card is not None:
                     self.hands["medic"].remove(card)
                     self.hands["scientist"].append(card)
@@ -496,7 +494,7 @@ class Pandemic(gym.Env):
                     self._trim_hand("scientist")
                     self.last_note = f"Medic shared {card.upper()} ({CITIES[card]['color']}) to Scientist."
                 else:
-                    card = _pick_transfer("scientist", "medic")
+                    card = self._pick_transfer("scientist", "medic")
                     if card is not None:
                         self.hands["scientist"].remove(card)
                         self.hands["medic"].append(card)
@@ -646,21 +644,9 @@ def _choose_action(env: Pandemic) -> str:
                 return f"move_{path[0]}"
 
     # 3. Opportunistic card share if both specialists are already in the same city
-    # and Medic holds an uncured-color card Scientist still needs for a cure
-    if env.pos[other] == cur:
-        s_need = CURE_COST["scientist"]
-        s_counts = {
-            col: sum(1 for c in env.hands["scientist"] if CITIES[c]["color"] == col)
-            for col in COLORS
-        }
-        m_needed = [
-            c
-            for c in env.hands["medic"]
-            if not env.cured[CITIES[c]["color"]]
-            and s_counts[CITIES[c]["color"]] < s_need
-        ]
-        if m_needed and len(env.hands["scientist"]) < HAND_LIMIT:
-            return "share"
+    # and Medic has a valid card to transfer to Scientist
+    if env.pos[other] == cur and env._pick_transfer("medic", "scientist") is not None:
+        return "share"
 
     # 4. Emergency outbreak prevention: if current city has 3 cubes (or 2+ for Medic), treat!
     cur_max = max(env.cubes[cur].values())
@@ -690,7 +676,11 @@ def _choose_action(env: Pandemic) -> str:
         if s_cnt < s_need and s_cnt + m_cnt >= s_need and m_cnt > 0:
             need_share = True
             break
-    if need_share and len(env.hands["scientist"]) < HAND_LIMIT:
+    if (
+        need_share
+        and len(env.hands["scientist"]) < HAND_LIMIT
+        and env._pick_transfer("medic", "scientist") is not None
+    ):
         meet = env.pos["scientist"] if env.pos["scientist"] in env.stations else "atl"
         if cur != meet:
             path = shortest_path(cur, meet, env.stations)
