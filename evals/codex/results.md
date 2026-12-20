@@ -26,5 +26,7 @@
 | lipread | 4-different | 100% of 6 | 100% of 6 |
 | lipread | 8-similar | 83% of 6 | 83% of 6 |
 | lipread | 12-one-word | 50% of 6 | 100% of 6 |
+| lipread | 12-mumbled | 33% of 6 | 83% of 6 |
+| lipread | 12-look-alike-clear | 50% of 6 | 100% of 6 |
 | lipread | 12-look-alike | 17% of 6 | 17% of 6 |
 | cost | all | $0.00 | $0.00 |
