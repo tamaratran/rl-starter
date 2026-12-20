@@ -228,7 +228,7 @@ class Grocery3D(gym.Env):
                 "fastest lane" if int(action) == self.winner else "slower lane"
             )
             info = self.info()
-            return self._reveal[-1].copy(), float(info["success"]), True, False, info
+            return self.video.copy(), float(info["success"]), True, False, info
         if not self.action_space.contains(action):
             raise ValueError("Use 0 (left), 1 (right) or 2 (join)")
         move = MOVES[int(action)]
