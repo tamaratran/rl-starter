@@ -13,7 +13,9 @@ What is modelled:
 - **The animals.** Four photographs: a cow, an alpaca, a goat and a cat. Only the mouth moves; they do not blink.
 - **The camera.** The phone drifts, rolls and zooms a little, the exposure wanders and each frame has grain. The shutter is open for most of a frame, so quick sounds blur into their neighbours.
 - **The list.** A sentence is who, did what, to what, where or when, 14 choices each. Any two sentences on a list differ by at least three visible mouth shapes.
-- **Restless animals.** On the hardest setting the animal may chew before or after it speaks, with the jaw sliding sideways, and may pause mid-sentence; the phone shakes more.
+- **Look-alike lists.** With `close=True` the phrases that differ come from look-alike sets (`CLOSE`): "packed", "picked", "patched", "pushed"; "the boots", "the books", "the bats". Two sentences then differ by one to four mouth shapes, usually two, in a single phrase.
+- **Mumbling.** With `mumble=True` the jaw drops about half as far as the chart shows while the lips move as before, and the task says so.
+- **Restless animals.** On the two hardest settings the animal may chew before or after it speaks, with the jaw sliding sideways, and may pause mid-sentence; the phone shakes more.
 
 ```python
 env = gym.make("Whim/LipRead-v0")
@@ -23,9 +25,11 @@ video, info = env.reset(
 *_, verdict = env.step(candidate)  # {"success", "reason", "picked", "said"}
 ```
 
-`gym.make("Whim/LipRead-v0", choices=12, alike=3, restless=True, animal="goat")` changes how many sentences are listed (2 to 16, or 14 when they share three phrases), how many of their four phrases every listed sentence shares (0 to 3; the sentence said is drawn from the finished list, so the list alone does not point to it), whether the animal chews and pauses, and which animal speaks (drawn by the seed if not given). `worlds.lipread.VARIANTS` names the three settings the benchmark uses. `worlds.lipread.replay(seed, candidate)` grades a saved answer on a fresh clip. A reset renders the whole clip and takes about two seconds.
+`gym.make("Whim/LipRead-v0", choices=12, alike=3, restless=True, animal="goat")` changes how many sentences are listed (2 to 16, or 14 when they share three phrases), how many of their four phrases every listed sentence shares (0 to 3; the sentence said is drawn from the finished list, so the list alone does not point to it), whether the animal chews and pauses, whether the differing phrases are look-alikes (`close`), whether it mumbles (`mumble`), and which animal speaks (drawn by the seed if not given). With `close=True` up to 16 sentences can share three phrases. `worlds.lipread.VARIANTS` names the four settings the benchmark uses. `worlds.lipread.replay(seed, candidate)` grades a saved answer on a fresh clip. A reset renders the whole clip and takes about two seconds.
 
 `worlds.lipread.solver.follow(video, sentences)` is a weak reference reader that uses the pictures alone. It steadies the camera, measures how much the mouth differs from the first frame, and names the sentence whose sounds would open and shut the mouth that way at a typical pace. It ignores lip rounding, teeth and tongue, and on seeds 0 to 7 names 5 of 8 clips on each of the two easier settings and 1 of 8 on the hardest. Given the true jaw opening instead of its own measurement, the same matching names 8, 7 and 4 of 8.
+
+On `12-look-alike` both do no better than chance (1 and 3 of 24, chance 2), because jaw opening alone barely separates look-alike phrases. Matching the whole true mouth shape (opening, rounding, lip lift, tongue and teeth, `solver.posed`) names 18 of 30, against 21 of 30 on `12-one-word`, so the sentence is in the mouth's movement; whether it can be read from the pictures is not shown. No model has run on `12-look-alike` yet.
 
 Film a model's saved answers, or redraw the preview:
 
