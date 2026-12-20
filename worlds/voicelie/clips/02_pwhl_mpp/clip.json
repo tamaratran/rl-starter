@@ -1,0 +1,19 @@
+{
+  "clip_id": "02_pwhl_mpp",
+  "task": "two_truths",
+  "statements": [
+    "I went skydiving.",
+    "I went to Afghanistan with the Prime Minister.",
+    "I know how to drive manual."
+  ],
+  "answer": 0,
+  "transcript": "Marie-Philip: I went skydiving, I went to Afghanistan with the Prime Minister, and I know how to drive manual. Erin: Who taught you how to drive manual? Marie-Philip: My parents. Erin: Which Prime Minister? Marie-Philip: Stephen Harper. Erin: Where did you go skydiving? Marie-Philip: In Montreal. Erin: What is the place called? Marie-Philip: Skydiving... High from the Sky. Erin: You have never posted about skydiving. Marie-Philip: I have never posted about anything of this.",
+  "speaker": "Marie-Philip Poulin (PWHL)",
+  "source_url": "https://www.youtube.com/watch?v=-2yH7WUAc6U",
+  "start": 87.5,
+  "end": 139.0,
+  "reveal_start": 142.0,
+  "reveal_end": 157.0,
+  "audio": "audio.m4a",
+  "reveal": "reveal.m4a"
+}
