@@ -54,6 +54,31 @@ WORLDS = {
 }
 
 EXTRA_WORLDS = {
+    "cups_real": (
+        "Cups (Real Video)",
+        "worlds/cups/clips",
+        "Track a hidden object across real tabletop cup and walnut-shell shuffles with detached reveal keys.",
+    ),
+    "shuffle_real": (
+        "Shuffle (Real Video)",
+        "worlds/shuffle/clips",
+        "Follow the target card through real 3-card monte footage with detached reveal keys.",
+    ),
+    "lipread_real": (
+        "LipRead (Real Video)",
+        "worlds/lipread/clips",
+        "Read unscripted real speakers' lips from muted video with detached audio answer keys.",
+    ),
+    "voicelie_real": (
+        "VoiceLie (Real Audio)",
+        "worlds/voicelie/clips",
+        "Spot the lie in real unscripted interviews and Two Truths rounds with detached reveal audio.",
+    ),
+    "keysound_real": (
+        "Keysound (Real Audio)",
+        "worlds/keysound/clips",
+        "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
+    ),
     "sudoku": (
         "Variant Sudoku",
         "worlds/sudoku",
@@ -980,12 +1005,15 @@ EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert 3D",
     "cottagebowl": "Cottage Bowl",
+    "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard 3D",
     "eyeread": "EyeRead",
     "grocery3d": "Grocery 3D",
     "hotelroom": "Hotel Room",
     "inbox": "Time-Travel Inbox",
     "keysound": "Keysound",
+    "keysound_real": "Keysound (Real Audio)",
+    "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
     "pandemic": "Pandemic",
     "phish": "Phish",
@@ -994,8 +1022,10 @@ EXTRA_NAMES = {
     "proofgame": "Proof Game",
     "retro": "Chess Retro",
     "shuffle": "Shuffle",
+    "shuffle_real": "Shuffle (Real Video)",
     "spacewalk3d": "Spacewalk 3D",
     "sudoku": "Variant Sudoku",
+    "voicelie_real": "VoiceLie (Real Audio)",
 }
 
 
