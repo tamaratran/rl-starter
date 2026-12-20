@@ -51,10 +51,10 @@ from .models import ask
 from .site import model_slug, short
 
 TRICKS = (
-    {"cups": 3, "swaps": 6, "pace": 4},
-    {"cups": 5, "swaps": 12, "pace": 3},  # the default
-    {"cups": 5, "swaps": 30, "pace": 2},
-    {"cups": 5, "swaps": 60, "pace": 1},
+    {"cups": 5, "swaps": 18, "pace": 2},
+    {"cups": 7, "swaps": 24, "pace": 2},  # the default
+    {"cups": 7, "swaps": 36, "pace": 2},
+    {"cups": 7, "swaps": 48, "pace": 1},
 )
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
 TABLES = (
