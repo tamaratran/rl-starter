@@ -1,0 +1,1 @@
+{"request_hash": "a68aa07e5198287f987181c43588b4761d1e4490aaef759db71878f38e110a34", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"command": "triage AAQQAQAQQAAQ"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.07}

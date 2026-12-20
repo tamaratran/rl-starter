@@ -139,3 +139,41 @@ def test_nested_negative_z_index_stays_inside_parent_stacking_context():
 def test_film_writes_mp4(tmp_path):
     out = film(tmp_path / "pixeldiff.mp4", seed=0)
     assert out.exists() and out.stat().st_size > 10_000
+
+
+def test_row_reverse_aligns_flex_start_to_right_edge():
+    from worlds.pixeldiff.layout import Node
+
+    root = Node("row", children=(Node("a"), Node("b")))
+    styles = {
+        ".row": {
+            "display": "flex",
+            "flex-direction": "row-reverse",
+            "justify-content": "flex-start",
+            "width": "100px",
+            "height": "20px",
+            "background": "#ffffff",
+        },
+        ".a": {"width": "20px", "height": "20px", "background": "#ff0000"},
+        ".b": {"width": "20px", "height": "20px", "background": "#0000ff"},
+    }
+    img = render_tree(root, styles, (100, 20))
+    assert img.getpixel((10, 10)) == (255, 255, 255)
+    assert img.getpixel((70, 10)) == (0, 0, 255)
+    assert img.getpixel((90, 10)) == (255, 0, 0)
+
+
+def test_solver_stops_when_canceling_bugs_already_match():
+    env = PixelDiff()
+    env.reset(seed=326)
+    # Apply the last 4 planted fixes first so only 1 chunk is needed to win
+    pre_patch = "\n".join(
+        f"{sel} {{ {prop}: {target_val}; }}"
+        for sel, prop, _, target_val in env.planted[2:]
+    )
+    env.step(pre_patch)
+    patches = solve(env)
+    assert len(patches) == 1
+    for patch in patches:
+        _, reward, ended, truncated, info = env.step(patch)
+    assert (reward, ended, truncated, info["success"]) == (1.0, True, False, True)

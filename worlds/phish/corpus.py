@@ -502,7 +502,12 @@ def sample_inbox(rng, count: int = 12) -> tuple[Company, list[Email]]:
 
     picked = list(ambig_legit) + list(ambig_phish)
     rem = max(0, count - len(picked))
-    n_obv_phish = min(len(obvious_phish), max(1, int(rng.integers(2, min(5, rem)))))
+    if rem == 0:
+        n_obv_phish = 0
+    else:
+        lo = min(2, rem)
+        hi = min(5, rem + 1)
+        n_obv_phish = min(len(obvious_phish), int(rng.integers(lo, max(lo + 1, hi))))
     n_obv_legit = min(len(obvious_legit), rem - n_obv_phish)
     if n_obv_phish + n_obv_legit < rem:
         n_obv_phish = min(len(obvious_phish), rem - n_obv_legit)

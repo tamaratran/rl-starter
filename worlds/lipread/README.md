@@ -44,3 +44,15 @@ python -m worlds.lipread.film --preview worlds/lipread/preview.gif
 | Cat | [rawpixel 5921892](https://www.rawpixel.com/image/5921892/photo-image-background-face-public-domain) | CC0 |
 
 The pronunciations in `words.txt` are from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), copyright 1993-2015 Carnegie Mellon University, used under its BSD licence.
+
+## Model results
+
+Wins of six seeds a tier. The Claude models ran through Claude Code on a Max plan and the Astra models through Codex on a ChatGPT plan, with every tool off, so compare across the two with care. The saved attempts are in [evals/claude-code](../../evals/claude-code/) and [evals/codex](../../evals/codex/); all regrade to the same score with `replay`.
+
+| Setting | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
+|---|---:|---:|---:|---:|---:|---:|
+| `4-different` | 1 | 3 | 5 | 4 | 6 | 6 |
+| `8-similar` | 0 | 2 | 5 | 6 | 5 | 5 |
+| `12-one-word` | 0 | 2 | 1 | 1 | 3 | 6 |
+
+Shown a frozen clip, or another clip of the same animal, GPT-6.3 Astra named 0 of 6 on `12-one-word`, so its wins come from the mouth.

@@ -24,4 +24,6 @@
 | lipread | 4-different | 100% of 6 | 100% of 6 |
 | lipread | 8-similar | 83% of 6 | 83% of 6 |
 | lipread | 12-one-word | 50% of 6 | 100% of 6 |
+| pixeldiff | 6bugs-3tries | 83% of 6 | 100% of 6 |
+| phish | 12emails-6inspects | 100% of 6 | 100% of 6 |
 | cost | all | $0.00 | $0.00 |

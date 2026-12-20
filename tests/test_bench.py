@@ -165,14 +165,125 @@ class BenchTest(unittest.TestCase):
         self.assertEqual([m["model"] for m in combined], ["openai:gpt-6-astra"])
 
     def test_a_harness_run_is_kept_apart_from_the_api_run_of_the_same_model(self):
-        from worlds.bench.site import short
+        from worlds.bench.site import model_slug, short
 
         line = "command:python -m worlds.bench.claude_code claude-opus-5-5"
         self.assertEqual(short(line), "Claude Opus 5.5 via claude_code")
         self.assertEqual(short("anthropic:claude-opus-5-5"), "Claude Opus 5.5")
+        self.assertEqual(
+            short("claude-code:claude-opus-5-5"), "Claude Opus 5.5 via claude-code"
+        )
+        self.assertEqual(short("codex:gpt-6.3-astra"), "GPT-6.3 Astra via codex")
+        self.assertEqual(
+            short("openrouter:google/gemini-2.5-pro"), "google/gemini-2.5-pro"
+        )
         self.assertEqual(short("command:/x/other.py claude-opus-5-5")[-9:], "via other")
         self.assertEqual(short("command:python h.py"), "python h.py")
         self.assertEqual(short("command: claude-opus-5-5"), "Claude Opus 5.5")
+        self.assertEqual(model_slug(line), "command-claude_code-claude-opus-5-5")
+        self.assertEqual(
+            model_slug("claude-code:claude-opus-5-5"), "claude-code-claude-opus-5-5"
+        )
+        self.assertEqual(
+            model_slug("openrouter:google/gemini-2.5-pro"),
+            "openrouter-google-gemini-2.5-pro",
+        )
+
+    def test_unified_cli_runs_core_and_extra_envs_together_with_limit(self):
+        import io
+        import sys
+        from contextlib import redirect_stdout
+
+        from worlds.bench.__main__ import collect_jobs, main
+
+        jobs_mixed = collect_jobs(envs=["marble", "maze"], limit=1)
+        self.assertEqual(
+            [(k, name) for k, name, _, _ in jobs_mixed],
+            [("core", "marble"), ("extra", "maze")],
+        )
+
+        with self.assertRaises(SystemExit):
+            collect_jobs(envs=["not-a-real-env"])
+
+        with tempfile.TemporaryDirectory() as out_dir:
+            harness = Path("examples/harness.py").resolve()
+            model = f"command:{sys.executable} {harness}"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                main(
+                    [
+                        model,
+                        "--env",
+                        "marble,maze",
+                        "--limit",
+                        "1",
+                        "--output",
+                        out_dir,
+                        "--parallel",
+                        "1",
+                    ]
+                )
+            out = Path(out_dir)
+            jsonl_files = list(out.glob("*.jsonl"))
+            self.assertEqual(len(jsonl_files), 1)
+            rows = [
+                json.loads(line) for line in jsonl_files[0].read_text().splitlines()
+            ]
+            self.assertEqual({row["environment"] for row in rows}, {"marble", "maze"})
+            self.assertTrue((out / "results.md").exists())
+
+            # A partial rerun on one env/seed preserves the other saved attempts
+            with redirect_stdout(io.StringIO()):
+                main(
+                    [
+                        model,
+                        "--env",
+                        "marble",
+                        "--limit",
+                        "1",
+                        "--output",
+                        out_dir,
+                        "--parallel",
+                        "1",
+                    ]
+                )
+            rows_after = [
+                json.loads(line) for line in jsonl_files[0].read_text().splitlines()
+            ]
+            self.assertEqual(
+                {row["environment"] for row in rows_after}, {"marble", "maze"}
+            )
+            self.assertEqual(len(rows_after), 2)
+
+            # Smoke, list and check flags work offline with no API keys
+            for flag in ("--list", "--check", "--smoke"):
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    main([flag])
+                self.assertTrue(buf.getvalue().strip())
+
+    def test_table_separates_same_model_name_across_different_providers(self):
+        from worlds.bench.extra import table
+
+        with tempfile.TemporaryDirectory() as folder:
+            for slug, model_id, score in (
+                ("gemini", "gemini:gemini-2.5-pro", 1.0),
+                ("chat", "chat:gemini-2.5-pro", 0.0),
+            ):
+                row = {
+                    "model": model_id,
+                    "environment": "marble",
+                    "variant": "default",
+                    "seed": 0,
+                    "score": score,
+                    "cost": 0.0,
+                }
+                (Path(folder) / f"{slug}.jsonl").write_text(json.dumps(row) + "\n")
+            md = table(folder)
+        self.assertIn("gemini:gemini-2.5-pro", md)
+        self.assertIn("chat:gemini-2.5-pro", md)
+        self.assertIn("100% of 1", md)
+        self.assertIn("0% of 1", md)
 
 
 if __name__ == "__main__":

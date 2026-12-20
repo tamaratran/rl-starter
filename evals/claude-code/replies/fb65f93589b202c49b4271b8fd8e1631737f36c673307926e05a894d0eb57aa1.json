@@ -1,0 +1,1 @@
+{"request_hash": "fb65f93589b202c49b4271b8fd8e1631737f36c673307926e05a894d0eb57aa1", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".sidebar {\n  border-radius: 6px;\n}\n\n.bar {\n  border-radius: 4px;\n}\n"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.54}

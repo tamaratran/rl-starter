@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 import subprocess
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -17,6 +19,7 @@ from worlds.backwards.tasks import EXERCISES
 from worlds.orchestration.tasks import case_id, cases, task_for
 
 from .models import ask
+from .site import model_slug
 
 SEEDS = (970101, 970102, 970103)
 PROGRAM = {
@@ -92,19 +95,37 @@ def main():
     )
     parser.add_argument("--output", type=Path, default=Path("evals/bench"))
     parser.add_argument("--env", action="append", help="limit to these environments")
+    parser.add_argument(
+        "--limit", type=int, help="run at most N attempts per environment"
+    )
+    parser.add_argument(
+        "--no-cache", action="store_true", help="ignore cached replies and call live"
+    )
     parser.add_argument("--parallel", type=int, default=6)
     args = parser.parse_args()
+    if args.no_cache:
+        os.environ["BENCH_NO_CACHE"] = "1"
     todo = [job for job in jobs() if not args.env or job[0] in args.env]
+    if args.limit is not None:
+        seen = defaultdict(int)
+        capped = []
+        for job in todo:
+            if seen[job[0]] < args.limit:
+                seen[job[0]] += 1
+                capped.append(job)
+        todo = capped
     args.output.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         with ThreadPoolExecutor(args.parallel) as pool:
             rows = list(
                 pool.map(partial(attempt, model, cache=args.output / "replies"), todo)
             )
-        slug = model.replace(":", "-").replace("/", "-").replace(" ", "-")
-        (args.output / f"{slug}.jsonl").write_text(
-            "".join(json.dumps(r) + "\n" for r in rows)
-        )
+        path = args.output / f"{model_slug(model)}.jsonl"
+        kept = []
+        if path.exists() and args.env:
+            old = map(json.loads, path.read_text().splitlines())
+            kept = [row for row in old if row["environment"] not in args.env]
+        path.write_text("".join(json.dumps(r) + "\n" for r in kept + rows))
         wins, failed = sum(r["score"] for r in rows), sum("error" in r for r in rows)
         spent = sum(r.get("cost") or 0 for r in rows)
         print(

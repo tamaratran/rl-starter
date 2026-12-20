@@ -67,16 +67,17 @@ def provider_style(model_id):
         return "Anthropic", "#EC6442", "triangle"
     if provider == "openai" or "gpt" in lower:
         return "OpenAI", "#5FC780", "circle"
-    if provider == "google" or "gemini" in lower:
+    if provider in ("google", "gemini") or "gemini" in lower:
         return "Google", "#D9B635", "cross"
-    if provider == "command":
+    if provider in ("command", "claude-code", "codex"):
         return "Custom harness", "#8E7CC3", "square"
     return "Other", "#64B5F6", "diamond"
 
 
 def short(model):
-    rest = model.partition(":")[2].strip()
-    last = rest.split()[-1]
+    provider, _, rest = model.partition(":")
+    rest = rest.strip()
+    last = rest.split()[-1] if rest else ""
     found = re.fullmatch(r"claude-([a-z]+)-(\d+)(?:-(\d+))?", last)
     if found:
         family, major, minor = found.groups()
@@ -84,7 +85,12 @@ def short(model):
     elif found := re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", last):
         name = f"GPT-{found[1]} {found[2].title()}"
     else:
-        return rest
+        name = rest
+        if provider in ("claude-code", "codex") and rest:
+            return f"{name} via {provider}"
+        return name
+    if provider in ("claude-code", "codex"):
+        return f"{name} via {provider}"
     if last != rest:  # a command naming a model: keep its harness apart from the API
         name += f" via {harness(model)}"
     return name
@@ -92,8 +98,21 @@ def short(model):
 
 def harness(model):
     """The program a command runs for a model: the word before the model's name."""
-    program = model.partition(":")[2].split()[-2]
+    provider, _, rest = model.partition(":")
+    if provider in ("claude-code", "codex"):
+        return provider
+    program = rest.split()[-2]
     return Path(program).name.removesuffix(".py").rpartition(".")[2]
+
+
+def model_slug(model):
+    """Safe filename stem for a model or harness spec."""
+    provider, _, rest = model.partition(":")
+    words = rest.split()
+    name = model
+    if provider == "command" and len(words) > 1:
+        name = f"command:{harness(model)}:{words[-1]}"
+    return name.replace(":", "-").replace("/", "-").replace(" ", "-")
 
 
 def summarize(folder, require_all_envs=False):
