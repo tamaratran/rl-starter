@@ -308,10 +308,21 @@ class VoiceLieReal(gym.Env):
     def step(self, action):
         if self.done or self.clip is None:
             raise RuntimeError("Call reset() before step().")
-        self.done = True
         picked = int(action)
-        if not 0 <= picked < len(self.clip["statements"]):
-            raise ValueError(f"Statement index {picked} out of range")
+        if not 0 <= picked < self.action_space.n:
+            raise ValueError(f"Action {picked} out of range for action space")
+        self.done = True
+        if picked >= len(self.clip["statements"]):
+            verdict = {
+                "success": False,
+                "reason": (
+                    f"picked {picked}, which is not an option for this "
+                    f"{len(self.clip['statements'])}-choice clip (reveal was {self.answer})"
+                ),
+                "answer": self.answer,
+                "reveal": str(self.clip["reveal_path"]),
+            }
+            return self.samples.copy(), 0.0, True, False, verdict
         ok = picked == self.answer
         verdict = {
             "success": ok,
