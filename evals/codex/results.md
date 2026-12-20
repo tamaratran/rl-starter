@@ -37,4 +37,5 @@
 | cups | real-cat-r1 | 100% of 1 | 100% of 1 |
 | cups | real-cat-r2 | 0% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 100% of 1 | 100% of 1 |
+| grocery3d | real-peak | 0% of 1 | 100% of 1 |
 | cost | all | $0.00 | $0.00 |

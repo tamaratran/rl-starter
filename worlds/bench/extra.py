@@ -208,8 +208,23 @@ def concert3d(model, cache, seed):
     return score, reason, reply, {"actions": sent}
 
 
-def grocery3d(model, cache, seed):
+def grocery3d(model, cache, seed, clip=None):
     """Choose a lane from the shop floor: the signs and queues are only in the picture."""
+    if clip is not None:
+        env = gym.make("Whim/Grocery3D-v0", clip=clip).unwrapped
+        video, info = env.reset(seed=seed)
+        prompt = (
+            f"{info['statement']} The {info['frames']} pictures are the clip's frames "
+            f"in order, {info['fps']} per second. Call submit_plan with the lane number "
+            "(1 for left, 2 for right) in `lane`."
+        )
+        frames = [Image.fromarray(frame) for frame in video]
+        reply = ask(model, prompt, frames, field("lane", "integer"), cache)
+        lane = reply["proposal"].get("lane")
+        if type(lane) is not int or lane not in range(1, info["lanes"] + 1):
+            return 0.0, "sent no lane", reply, {}
+        *_, verdict = env.step(lane - 1)
+        return float(verdict["success"]), verdict["reason"], reply, {"picked": lane}
     env = gym.make("Whim/Grocery3D-v0").unwrapped
     frame, info = env.reset(seed=seed)
     moves, sent = list(env.unwrapped.MOVES), []
@@ -1350,6 +1365,8 @@ def jobs(take):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
+    for clip in ("peak",):
+        yield "grocery3d", f"real-{clip}", 0, partial(grocery3d, seed=0, clip=clip)
     for seed in range(6):
         yield "store", "24 listings", seed, partial(store, seed=seed)
     for seed in range(6):
