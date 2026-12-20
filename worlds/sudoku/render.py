@@ -118,6 +118,49 @@ def render_sudoku(
         tx, ty = pts[-1]
         draw.ellipse([tx - 4, ty - 4, tx + 4, ty + 4], fill=(138, 152, 170))
 
+    # --- 2b. German Whispers (emerald green lines, |a - b| >= 5) ---
+    whisper_col = (52, 176, 108)
+    for line in puzzle.whispers:
+        pts = [_cell_center(idx) for idx in line]
+        for a, b in pairwise(pts):
+            draw.line([a, b], fill=whisper_col, width=8)
+        for px, py in pts:
+            draw.ellipse([px - 5, py - 5, px + 5, py + 5], fill=whisper_col)
+
+    # --- 2c. Arrows (purple circle + thin shaft + arrowhead, sum(shaft) == circle) ---
+    arrow_col = (146, 94, 184)
+    for arrow in puzzle.arrows:
+        cx, cy = _cell_center(arrow.circle)
+        pts = [(cx, cy)] + [_cell_center(s) for s in arrow.shaft]
+        # Draw hollow circle in the sum cell
+        r_circ = 23
+        draw.ellipse(
+            [cx - r_circ, cy - r_circ, cx + r_circ, cy + r_circ],
+            fill=(255, 255, 255),
+            outline=arrow_col,
+            width=3,
+        )
+        # Start shaft from the edge of the circle toward pts[1]
+        dx0 = pts[1][0] - cx
+        dy0 = pts[1][1] - cy
+        d0 = max(1.0, (dx0 * dx0 + dy0 * dy0) ** 0.5)
+        start_pt = (cx + dx0 / d0 * r_circ, cy + dy0 / d0 * r_circ)
+        shaft_pts = [start_pt] + pts[1:]
+        for a, b in pairwise(shaft_pts):
+            draw.line([a, b], fill=arrow_col, width=3)
+        # Arrowhead at tip
+        p_prev, p_tip = shaft_pts[-2], shaft_pts[-1]
+        adx, ady = p_tip[0] - p_prev[0], p_tip[1] - p_prev[1]
+        ad = max(1.0, (adx * adx + ady * ady) ** 0.5)
+        ux, uy = adx / ad, ady / ad
+        vx, vy = -uy, ux
+        head = [
+            (p_tip[0] + ux * 4, p_tip[1] + uy * 4),
+            (p_tip[0] - ux * 10 + vx * 7, p_tip[1] - uy * 10 + vy * 7),
+            (p_tip[0] - ux * 10 - vx * 7, p_tip[1] - uy * 10 - vy * 7),
+        ]
+        draw.polygon(head, fill=arrow_col)
+
     # --- 2. Killer cages (inset dashed perimeter + top-left target sum) ---
     cage_col = (56, 108, 172)
     inset = 6
@@ -216,79 +259,75 @@ def render_sudoku(
         width=2,
     )
 
-    y = BOARD_Y + 18
+    y = BOARD_Y + 14
     draw.text((px + 16, y), "VARIANT SUDOKU", fill=(20, 30, 46), font=f_title)
-    y += 30
+    y += 26
     draw.text(
         (px + 16, y),
-        "9x9 + 4 Layered Constraints",
+        "9x9 + 6 Layered Constraints",
         fill=(84, 98, 118),
         font=f_body,
     )
-    y += 26
+    y += 22
     draw.line([(px + 14, y), (px + pw - 14, y)], fill=(224, 230, 238), width=1)
-    y += 16
+    y += 12
 
     rules = [
-        ("1. Classic 9x9", "Digits 1-9 once in every row, column, and 3x3 box."),
-        (
-            "2. Anti-Knight",
-            "Equal digits cannot be a chess knight's move apart (+-1, +-2).",
-        ),
-        (
-            "3. Killer Cages",
-            "Dashed blue cages: digits are distinct and sum to the corner number.",
-        ),
-        (
-            "4. Thermometers",
-            "Gray bulb to tip: digits strictly increase along the path.",
-        ),
-        (
-            "5. Kropki Dots",
-            "White dot = consecutive (|a-b|=1). Black dot = 2:1 ratio (a=2b).",
-        ),
+        ("1. Classic 9x9 + Anti-Knight", "1-9 per row/col/box; equal digits cannot be a knight's move apart."),
+        ("2. Killer Cages", "Dashed tinted cages: distinct digits summing to corner total."),
+        ("3. Thermometers", "Gray bulb to tip: digits strictly increase."),
+        ("4. Kropki Dots", "White = consecutive (|a-b|=1); Black = 2:1 ratio."),
+        ("5. German Whispers", "Green lines: adjacent digits differ by >= 5 (no 5)."),
+        ("6. Arrow Sums", "Purple circle = sum of digits along its arrow shaft."),
     ]
     for title, desc in rules:
         draw.text((px + 16, y), title, fill=(28, 52, 88), font=f_head)
-        y += 20
-        # Simple word wrap
+        y += 18
         words = desc.split()
         line = ""
         for w in words:
             test = f"{line} {w}".strip()
-            if len(test) > 34:
+            if len(test) > 36:
                 draw.text((px + 16, y), line, fill=(68, 78, 92), font=f_body)
-                y += 16
+                y += 15
                 line = w
             else:
                 line = test
         if line:
             draw.text((px + 16, y), line, fill=(68, 78, 92), font=f_body)
-            y += 24
+            y += 20
 
-    y += 6
+    y += 4
     draw.line([(px + 14, y), (px + pw - 14, y)], fill=(224, 230, 238), width=1)
-    y += 16
+    y += 12
 
     # Visual mini-legend icons
     draw.ellipse([px + 18, y, px + 34, y + 16], fill=(164, 178, 196), outline=(132, 148, 168), width=2)
-    draw.line([(px + 34, y + 8), (px + 56, y + 8)], fill=(196, 206, 218), width=7)
-    draw.text((px + 66, y + 1), "Thermo (bulb < tip)", fill=(58, 68, 82), font=f_body)
-    y += 26
+    draw.line([(px + 34, y + 8), (px + 54, y + 8)], fill=(196, 206, 218), width=7)
+    draw.text((px + 62, y + 1), "Thermo", fill=(58, 68, 82), font=f_body)
 
-    draw.ellipse([px + 20, y + 1, px + 34, y + 15], fill=(255, 255, 255), outline=(24, 32, 46), width=2)
-    draw.text((px + 42, y + 1), "Consecutive", fill=(58, 68, 82), font=f_body)
-    draw.ellipse([px + 136, y + 1, px + 150, y + 15], fill=(22, 28, 38))
-    draw.text((px + 158, y + 1), "Double (2:1)", fill=(58, 68, 82), font=f_body)
-    y += 28
+    draw.line([(px + 130, y + 8), (px + 162, y + 8)], fill=(52, 176, 108), width=6)
+    draw.text((px + 170, y + 1), "Whisper (>=5)", fill=(58, 68, 82), font=f_body)
+    y += 24
+
+    draw.ellipse([px + 18, y, px + 32, y + 14], fill=(255, 255, 255), outline=(146, 94, 184), width=2)
+    draw.line([(px + 32, y + 7), (px + 54, y + 7)], fill=(146, 94, 184), width=3)
+    draw.polygon([(px + 56, y + 7), (px + 48, y + 3), (px + 48, y + 11)], fill=(146, 94, 184))
+    draw.text((px + 62, y), "Arrow sum", fill=(58, 68, 82), font=f_body)
+
+    draw.ellipse([px + 136, y + 1, px + 148, y + 13], fill=(255, 255, 255), outline=(24, 32, 46), width=2)
+    draw.ellipse([px + 154, y + 1, px + 166, y + 13], fill=(22, 28, 38))
+    draw.text((px + 172, y), "Kropki", fill=(58, 68, 82), font=f_body)
+    y += 24
 
     draw.line([(px + 14, y), (px + pw - 14, y)], fill=(224, 230, 238), width=1)
-    y += 14
+    y += 12
 
     n_givens = sum(1 for v in puzzle.givens if v != 0)
     stats = (
         f"Givens: {n_givens}/81  |  Cages: {len(puzzle.cages)}\n"
-        f"Thermos: {len(puzzle.thermos)}  |  Kropki dots: {len(puzzle.kropki)}"
+        f"Thermos: {len(puzzle.thermos)}  |  Whispers: {len(puzzle.whispers)}\n"
+        f"Arrows: {len(puzzle.arrows)}  |  Kropki: {len(puzzle.kropki)}"
     )
     for ln in stats.splitlines():
         draw.text((px + 16, y), ln, fill=(44, 62, 86), font=f_sum)

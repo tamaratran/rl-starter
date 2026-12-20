@@ -30,7 +30,7 @@ Keysound is not included because its observation is audio.
 - Three seeds per variant is a small sample; differences of a few points between models are within noise.
 - One planning call from one image is a narrow harness. Models that act step by step with feedback can score differently; the `command:` provider exists to test that.
 - Some replies still ran out of the 16,384-token limit before submitting a plan and count as losses: 9 for Sonnet 5.5, 6 each for Fable 5.2 and Haiku 5.5, 1 for Opus 5.5.
-- Cameraman passes only when all six cuts are within 4.5% of the frame. GPT-6.3 Astra passed all 6 attempts; the others passed none, matching 10 to 23 of their 36 cuts (Fable 5.2 23, Sonnet 5.5 21, Opus 5.5 12, GPT-6 Astra 10, Haiku 5.5 10). Most misses are the zoom, and some are the wrong dancer.
+- Cameraman passes only when all six cuts are within 4.5% of the frame. The dancers are ray-traced 3D figures in a 3D office. GPT-6.3 Astra passed 5 of 6 attempts and Fable 5.2 passed 1; the others passed none. Cuts matched of 36: GPT-6.3 Astra 34, Fable 5.2 24, GPT-6 Astra 18, Sonnet 5.5 14, Opus 5.5 9, Haiku 5.5 2. Most misses are the zoom, and some are the wrong dancer.
 
 ## Files
 

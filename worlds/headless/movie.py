@@ -17,7 +17,6 @@ from worlds.cameraman.scene import (
 from worlds.cameraman.scene import (
     WIDTH as CAMERA_WIDTH,
 )
-from worlds.concert import MOVES as STEPS
 from worlds.pocket_cube.geometry import MOVES as TURNS
 from worlds.pyraminx.movie import frames as pyraminx_frames
 from worlds.shop import Action, Task
@@ -38,9 +37,6 @@ def action_text(name, action):
     if name == "grocery":
         lanes = ", ".join(str(i + 1) for i in np.flatnonzero(action["eligible"]))
         return f"Eligible {lanes}   ·   Join {action['join']}"
-    if name == "concert":
-        direction, pace = STEPS[action]
-        return f"{pace.title()} {direction}"
     if name == "pocket-cube":
         return "Turn " + TURNS[action]
     if name == "shop":
@@ -104,10 +100,6 @@ def action_frames(name, env, step, action, obs, info):
         pic = shots.dockyard(obs)
         progress = f"Drive {step}   ·   {info['elapsed']:.1f} s sim"
         label = label or "Yard  /  Receiving bay"
-    elif name == "concert":
-        pic = shots.concert(env)
-        label = label or "Find Maya"
-        progress = f"{info['remaining']} s left"
     elif name == "pocket-cube":
         pic = shots.cube(env, obs)
         progress = f"Turns {step}/10"

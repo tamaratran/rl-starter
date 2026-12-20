@@ -3,10 +3,10 @@
 import numpy as np
 from PIL import Image
 
-WIDTH, HEIGHT = 480, 300
+WIDTH, HEIGHT = 560, 300
 FINE = 2  # traced this many times larger, then shrunk, for smooth edges
 # Centimetres: x to the right, y up from the table top, z away from the watcher.
-SPACING = 11.5  # between the centres of neighbouring places
+SPACING = 9.9  # between the centres of neighbouring places
 WIDE, NARROW, TALL = 4.3, 3.1, 9.6  # a cup's mouth and base radii, and its height
 LIFT = 11.0
 ROUND = 2.1  # the ball

@@ -86,12 +86,20 @@ class KropkiDot:
 
 
 @dataclass(frozen=True)
+class Arrow:
+    circle: int  # cell index of the sum bulb/circle
+    shaft: tuple[int, ...]  # ordered orthogonal path cells whose digits sum to circle
+
+
+@dataclass(frozen=True)
 class VariantPuzzle:
     solution: tuple[int, ...]  # length 81, digits 1..9
     givens: tuple[int, ...]  # length 81, 0 = blank, 1..9 = given
     cages: tuple[Cage, ...]
     thermos: tuple[tuple[int, ...], ...]  # each thermo is bulb -> ... -> tip
     kropki: tuple[KropkiDot, ...]
+    whispers: tuple[tuple[int, ...], ...] = ()  # German Whispers: adjacent |a-b| >= 5
+    arrows: tuple[Arrow, ...] = ()  # Arrow Sudoku: sum(shaft) == circle
 
 
 def generate_solution(rng: np.random.Generator) -> tuple[int, ...]:
@@ -146,6 +154,8 @@ def _solve_variant_checked(
     cages: tuple[Cage, ...],
     thermos: tuple[tuple[int, ...], ...],
     kropki: tuple[KropkiDot, ...],
+    whispers: tuple[tuple[int, ...], ...] = (),
+    arrows: tuple[Arrow, ...] = (),
     *,
     limit: int = 2,
     anti_knight: bool = True,
@@ -174,6 +184,19 @@ def _solve_variant_checked(
         kropki_rel[dot.a].append((dot.b, dot.kind))
         kropki_rel[dot.b].append((dot.a, dot.kind))
 
+    whisper_rel: list[list[int]] = [[] for _ in range(81)]
+    for line in whispers:
+        for a, b in pairwise(line):
+            whisper_rel[a].append(b)
+            whisper_rel[b].append(a)
+
+    # Arrows: each cell tracks which arrows it participates in (as circle or shaft)
+    cell_arrows: list[list[int]] = [[] for _ in range(81)]
+    for ai, arrow in enumerate(arrows):
+        cell_arrows[arrow.circle].append(ai)
+        for s in arrow.shaft:
+            cell_arrows[s].append(ai)
+
     grid = [0] * 81
     avail = [0x1FF] * 81
     cage_sum = [0] * len(cages)
@@ -197,6 +220,24 @@ def _solve_variant_checked(
         if dot.kind == "black":
             avail[dot.a] &= black_mask
             avail[dot.b] &= black_mask
+
+    # Pre-tighten German Whispers (5 can never sit on a whisper line)
+    no_five = 0x1FF ^ (1 << 4)
+    for line in whispers:
+        for idx in line:
+            avail[idx] &= no_five
+
+    # Pre-tighten Arrow circles (at least len(shaft) and <= 9) and shafts (at most 9 - (len(shaft)-1))
+    for arrow in arrows:
+        k = len(arrow.shaft)
+        circ_mask = 0
+        for d in range(k, 10):
+            circ_mask |= 1 << (d - 1)
+        avail[arrow.circle] &= circ_mask
+        shaft_max = 9 - (k - 1)
+        shaft_mask = (1 << shaft_max) - 1
+        for s in arrow.shaft:
+            avail[s] &= shaft_mask
 
     def assign(idx: int, val: int, trail: list[tuple[int, int]]) -> bool:
         bit = 1 << (val - 1)
@@ -292,6 +333,67 @@ def _solve_variant_checked(
                     if new_m == 0:
                         return False
 
+        # 5. German Whispers (|a - b| >= 5)
+        for other in whisper_rel[idx]:
+            allowed = 0
+            for d in range(1, 10):
+                if abs(d - val) >= 5:
+                    allowed |= 1 << (d - 1)
+            if grid[other] != 0:
+                if not (allowed & (1 << (grid[other] - 1))):
+                    return False
+            else:
+                new_m = avail[other] & allowed
+                if new_m != avail[other]:
+                    trail.append((other, avail[other]))
+                    avail[other] = new_m
+                    if new_m == 0:
+                        return False
+
+        # 6. Arrows (sum(shaft) == circle)
+        for ai in cell_arrows[idx]:
+            arrow = arrows[ai]
+            c_val = grid[arrow.circle]
+            s_sum = 0
+            s_open: list[int] = []
+            for s in arrow.shaft:
+                if grid[s] != 0:
+                    s_sum += grid[s]
+                else:
+                    s_open.append(s)
+            rem = len(s_open)
+            if c_val != 0:
+                if rem == 0:
+                    if s_sum != c_val:
+                        return False
+                else:
+                    need = c_val - s_sum
+                    if need < rem or need > 9 * rem:
+                        return False
+                    if rem == 1:
+                        s_idx = s_open[0]
+                        bit_need = 1 << (need - 1)
+                        new_m = avail[s_idx] & bit_need
+                        if new_m != avail[s_idx]:
+                            trail.append((s_idx, avail[s_idx]))
+                            avail[s_idx] = new_m
+                            if new_m == 0:
+                                return False
+            else:
+                min_total = s_sum + rem
+                max_total = min(9, s_sum + 9 * rem)
+                if min_total > 9:
+                    return False
+                allowed = 0
+                for d in range(min_total, max_total + 1):
+                    allowed |= 1 << (d - 1)
+                new_m = avail[arrow.circle] & allowed
+                if new_m != avail[arrow.circle]:
+                    trail.append((arrow.circle, avail[arrow.circle]))
+                    avail[arrow.circle] = new_m
+                    if new_m == 0:
+                        return False
+
         return True
 
     def unassign(idx: int, val: int, trail: list[tuple[int, int]]) -> None:
@@ -369,6 +471,8 @@ def solve_variant(
     cages: tuple[Cage, ...],
     thermos: tuple[tuple[int, ...], ...],
     kropki: tuple[KropkiDot, ...],
+    whispers: tuple[tuple[int, ...], ...] = (),
+    arrows: tuple[Arrow, ...] = (),
     *,
     limit: int = 2,
     anti_knight: bool = True,
@@ -380,6 +484,8 @@ def solve_variant(
         cages,
         thermos,
         kropki,
+        whispers,
+        arrows,
         limit=limit,
         anti_knight=anti_knight,
         max_nodes=max_nodes,
@@ -508,21 +614,123 @@ def _carve_kropki(
     return tuple(chosen)
 
 
-def generate_puzzle(
-    rng: np.random.Generator, target_givens: int = 15
-) -> VariantPuzzle:
-    """Generate a sparse, uniquely-solvable Variant Sudoku puzzle."""
-    sol = generate_solution(rng)
-    thermos = _carve_thermos(sol, rng, count=5)
-    cages = _carve_cages(sol, rng, count=8)
-    kropki = _carve_kropki(sol, rng, count=10)
+def _carve_whispers(
+    sol: tuple[int, ...],
+    rng: np.random.Generator,
+    blocked: set[int],
+    count: int = 3,
+) -> tuple[tuple[int, ...], ...]:
+    """Carve non-overlapping orthogonal German Whisper lines (adjacent |a-b| >= 5)."""
+    used = set(blocked)
+    lines: list[tuple[int, ...]] = []
+    for min_len in (4, 3, 2):
+        if len(lines) >= count:
+            break
+        starts = [i for i in range(81) if i not in used and sol[i] != 5]
+        rng.shuffle(starts)
+        for start in starts:
+            if len(lines) >= count:
+                break
+            if start in used:
+                continue
+            path = [start]
+            target_len = max(min_len, int(rng.integers(4, 6)))
+            while len(path) < target_len:
+                cur = path[-1]
+                r, c = divmod(cur, 9)
+                nxt: list[int] = []
+                for dr, dc in ORTHO_DELTAS:
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < 9 and 0 <= nc < 9:
+                        ni = nr * 9 + nc
+                        if (
+                            ni not in used
+                            and ni not in path
+                            and abs(sol[ni] - sol[cur]) >= 5
+                        ):
+                            nxt.append(ni)
+                if not nxt:
+                    break
+                path.append(int(nxt[int(rng.integers(0, len(nxt)))]))
+            if len(path) >= min_len:
+                lines.append(tuple(path))
+                used.update(path)
+    return tuple(lines)
 
-    # Start from all 81 givens and greedily prune while preserving uniqueness
+
+def _carve_arrows(
+    sol: tuple[int, ...],
+    rng: np.random.Generator,
+    blocked: set[int],
+    count: int = 3,
+) -> tuple[Arrow, ...]:
+    """Carve non-overlapping orthogonal Arrows whose shaft digits sum to the circle digit."""
+    used = set(blocked)
+    arrows: list[Arrow] = []
+
+    def dfs(
+        circ: int,
+        target: int,
+        cur: int,
+        shaft: list[int],
+        total: int,
+        found: list[tuple[int, ...]],
+    ) -> None:
+        if len(found) >= 6:
+            return
+        if len(shaft) >= 2 and total == target:
+            found.append(tuple(shaft))
+            return
+        if len(shaft) >= 3 or total >= target:
+            return
+        r, c = divmod(cur, 9)
+        for dr, dc in ORTHO_DELTAS:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < 9 and 0 <= nc < 9:
+                ni = nr * 9 + nc
+                if (
+                    ni != circ
+                    and ni not in used
+                    and ni not in shaft
+                    and total + sol[ni] <= target
+                ):
+                    dfs(circ, target, ni, [*shaft, ni], total + sol[ni], found)
+
+    circles = [i for i in range(81) if i not in used and sol[i] >= 4]
+    rng.shuffle(circles)
+    for circ in circles:
+        if len(arrows) >= count:
+            break
+        if circ in used:
+            continue
+        found: list[tuple[int, ...]] = []
+        dfs(circ, sol[circ], circ, [], 0, found)
+        if found:
+            pick = found[int(rng.integers(0, len(found)))]
+            arrows.append(Arrow(circle=circ, shaft=pick))
+            used.add(circ)
+            used.update(pick)
+    return tuple(arrows)
+
+
+def generate_puzzle(
+    rng: np.random.Generator, target_givens: int = 3
+) -> VariantPuzzle:
+    """Generate a very sparse, uniquely-solvable 6-variant Sudoku puzzle."""
+    sol = generate_solution(rng)
+    thermos = _carve_thermos(sol, rng, count=3)
+    line_used = {idx for t in thermos for idx in t}
+    whispers = _carve_whispers(sol, rng, blocked=line_used, count=3)
+    line_used.update(idx for w in whispers for idx in w)
+    arrows = _carve_arrows(sol, rng, blocked=line_used, count=3)
+    cages = _carve_cages(sol, rng, count=5)
+    kropki = _carve_kropki(sol, rng, count=6)
+
+    # Start from all 81 givens and greedily prune while preserving proven uniqueness
     givens = list(sol)
     order = list(range(81))
     rng.shuffle(order)
 
-    # Fast initial peel down to ~32 givens in batches, then single-cell uniqueness checks
     remaining = 81
     for idx in order:
         if remaining <= target_givens:
@@ -530,7 +738,7 @@ def generate_puzzle(
         backup = givens[idx]
         givens[idx] = 0
         sols, exhausted = _solve_variant_checked(
-            givens, cages, thermos, kropki, limit=2, max_nodes=8_000
+            givens, cages, thermos, kropki, whispers, arrows, limit=2, max_nodes=10_000
         )
         if exhausted and len(sols) == 1:
             remaining -= 1
@@ -543,6 +751,8 @@ def generate_puzzle(
         cages=cages,
         thermos=thermos,
         kropki=kropki,
+        whispers=whispers,
+        arrows=arrows,
     )
 
 
@@ -633,6 +843,27 @@ def grade_grid(
             return (
                 False,
                 f"black kropki dot violation: R{r1 + 1}C{c1 + 1}={va} and R{r2 + 1}C{c2 + 1}={vb} are not 2:1",
+            )
+
+    # 7. German Whispers
+    for line in puzzle.whispers:
+        for a, b in pairwise(line):
+            if abs(grid[a] - grid[b]) < 5:
+                r1, c1 = divmod(a, 9)
+                r2, c2 = divmod(b, 9)
+                return (
+                    False,
+                    f"german whisper violation: |R{r1 + 1}C{c1 + 1}={grid[a]} - R{r2 + 1}C{c2 + 1}={grid[b]}| < 5",
+                )
+
+    # 8. Arrows
+    for arrow in puzzle.arrows:
+        shaft_sum = sum(grid[s] for s in arrow.shaft)
+        if shaft_sum != grid[arrow.circle]:
+            r, c = divmod(arrow.circle, 9)
+            return (
+                False,
+                f"arrow violation at R{r + 1}C{c + 1}: shaft sums to {shaft_sum}, expected {grid[arrow.circle]}",
             )
 
     return True, "solved variant sudoku"
