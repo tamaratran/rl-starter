@@ -1,0 +1,79 @@
+{
+  "clip_id": "05_zoom_words",
+  "device": "mbp_zoom",
+  "description": "MacBook Pro via Zoom audio \u2014 English words",
+  "alphabet": "aeiorstnlc",
+  "sample_rate": 16000,
+  "duration_s": 5.972,
+  "answer": "rationalistscorn",
+  "test_presses": [
+    [
+      0.29,
+      "r"
+    ],
+    [
+      0.6126,
+      "a"
+    ],
+    [
+      0.9603,
+      "t"
+    ],
+    [
+      1.3107,
+      "i"
+    ],
+    [
+      1.6332,
+      "o"
+    ],
+    [
+      1.9771,
+      "n"
+    ],
+    [
+      2.3136,
+      "a"
+    ],
+    [
+      2.6444,
+      "l"
+    ],
+    [
+      3.0042,
+      "i"
+    ],
+    [
+      3.3453,
+      "s"
+    ],
+    [
+      3.6704,
+      "t"
+    ],
+    [
+      4.0089,
+      "s"
+    ],
+    [
+      4.3746,
+      "c"
+    ],
+    [
+      4.7141,
+      "o"
+    ],
+    [
+      5.0435,
+      "r"
+    ],
+    [
+      5.3668,
+      "n"
+    ]
+  ],
+  "source_url": "https://github.com/JBFH-Dev/Keystroke-Datasets",
+  "license": "MIT",
+  "creator": "JBFH-Dev (Harrison et al., 2023)",
+  "calibration_id": "mbp_zoom"
+}

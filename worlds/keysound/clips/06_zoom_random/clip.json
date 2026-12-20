@@ -1,0 +1,79 @@
+{
+  "clip_id": "06_zoom_random",
+  "device": "mbp_zoom",
+  "description": "MacBook Pro via Zoom audio \u2014 random keystrokes",
+  "alphabet": "aeiorstnlc",
+  "sample_rate": 16000,
+  "duration_s": 6.061,
+  "answer": "eoicnrtslaonrcei",
+  "test_presses": [
+    [
+      0.29,
+      "e"
+    ],
+    [
+      0.6458,
+      "o"
+    ],
+    [
+      0.9894,
+      "i"
+    ],
+    [
+      1.3301,
+      "c"
+    ],
+    [
+      1.6676,
+      "n"
+    ],
+    [
+      1.9908,
+      "r"
+    ],
+    [
+      2.3335,
+      "t"
+    ],
+    [
+      2.6686,
+      "s"
+    ],
+    [
+      3.008,
+      "l"
+    ],
+    [
+      3.3551,
+      "a"
+    ],
+    [
+      3.7092,
+      "o"
+    ],
+    [
+      4.0605,
+      "n"
+    ],
+    [
+      4.4176,
+      "r"
+    ],
+    [
+      4.7385,
+      "c"
+    ],
+    [
+      5.0912,
+      "e"
+    ],
+    [
+      5.4383,
+      "i"
+    ]
+  ],
+  "source_url": "https://github.com/JBFH-Dev/Keystroke-Datasets",
+  "license": "MIT",
+  "creator": "JBFH-Dev (Harrison et al., 2023)",
+  "calibration_id": "mbp_zoom"
+}

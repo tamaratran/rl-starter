@@ -1088,6 +1088,30 @@ def keysound(model, cache, take, part):
     return accuracy, verdict["reason"], reply, {"heard": keys, "typed": env.answer}
 
 
+def keysound_real(model, cache, seed):
+    env = gym.make("Whim/KeysoundReal-v0").unwrapped
+    audio, info = env.reset(seed=seed, options={"clip_index": seed})
+    rate, known = info["sample_rate"], info["calibration"]
+    learn = pages(known["audio"], rate, known["presses"])
+    test = pages(audio[: info["samples"]], rate)
+    prompt = (
+        f"These pictures are spectrograms of a real microphone recording ({info['description']}), "
+        f"read left to right, {PAGE:g} seconds per picture, low pitch at the bottom. "
+        f"The first {len(learn)} pictures are calibration typing: the key pressed is written "
+        f"above each click. The last {len(test)} pictures are one unlabelled stretch of "
+        f"{info['keys']} held-out key presses on the same keyboard using letters from "
+        f"'{info['alphabet']}'. Name every key pressed in that stretch, in order, as lowercase "
+        "letters. Call submit_plan with them in `keys`."
+    )
+    reply = ask(model, prompt, learn + test, field("keys", "string"), cache)
+    keys = reply["proposal"].get("keys")
+    keys = (
+        "".join(k for k in keys.lower() if k in KEYS) if isinstance(keys, str) else ""
+    )
+    *_, accuracy, _, _, verdict = env.step(keys)
+    return accuracy, verdict["reason"], reply, {"heard": keys, "typed": env.answer}
+
+
 def poker(model, cache):
     """Every hand of the match: (score, reason, reply, details) per hand."""
     env = gym.make("Whim/PokerShowdown-v0").unwrapped
@@ -1437,6 +1461,8 @@ def jobs(take):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
+    for seed in range(6):
+        yield "keysound_real", "real-macbook-wav", seed, partial(keysound_real, seed=seed)
     yield "poker", "match", 0, poker
 
 

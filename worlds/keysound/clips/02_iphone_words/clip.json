@@ -1,0 +1,79 @@
+{
+  "clip_id": "02_iphone_words",
+  "device": "mbp_iphone",
+  "description": "MacBook Pro via iPhone mic \u2014 English words",
+  "alphabet": "aeiorstnlc",
+  "sample_rate": 16000,
+  "duration_s": 6.11,
+  "answer": "coralsailortrain",
+  "test_presses": [
+    [
+      0.29,
+      "c"
+    ],
+    [
+      0.6548,
+      "o"
+    ],
+    [
+      1.0177,
+      "r"
+    ],
+    [
+      1.3379,
+      "a"
+    ],
+    [
+      1.6849,
+      "l"
+    ],
+    [
+      2.0103,
+      "s"
+    ],
+    [
+      2.3432,
+      "a"
+    ],
+    [
+      2.684,
+      "i"
+    ],
+    [
+      3.0267,
+      "l"
+    ],
+    [
+      3.3701,
+      "o"
+    ],
+    [
+      3.7365,
+      "r"
+    ],
+    [
+      4.0694,
+      "t"
+    ],
+    [
+      4.3988,
+      "r"
+    ],
+    [
+      4.7523,
+      "a"
+    ],
+    [
+      5.1197,
+      "i"
+    ],
+    [
+      5.4858,
+      "n"
+    ]
+  ],
+  "source_url": "https://github.com/JBFH-Dev/Keystroke-Datasets",
+  "license": "MIT",
+  "creator": "JBFH-Dev (Harrison et al., 2023)",
+  "calibration_id": "mbp_iphone"
+}
