@@ -189,6 +189,11 @@ EXTRA_WORLDS = {
         "worlds/lipread",
         "Read an animal's lips to pick the sentence spoken in a silent clip.",
     ),
+    "lipnasa": (
+        "LipReadNASA",
+        "worlds/lipnasa",
+        "Read a real speaker's lips to pick the phrase said in a silent close-up.",
+    ),
     "voicelie": (
         "VoiceLie",
         "worlds/voicelie",
@@ -1015,7 +1020,9 @@ def main():
     if args.results.resolve() == (ROOT / "evals/bench").resolve() and list(
         extra_dir.glob("*.jsonl")
     ):
-        extra_models = summarize(extra_dir, require_all_envs=True, exclude=SITE_EXCLUDED)
+        extra_models = summarize(
+            extra_dir, require_all_envs=True, exclude=SITE_EXCLUDED
+        )
         all_models = summarize(
             [args.results, extra_dir], require_all_envs=True, exclude=SITE_EXCLUDED
         )

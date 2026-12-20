@@ -30,6 +30,7 @@ register(id="Whim/ShuffleReal-v0", entry_point="worlds.shuffle.real:ShuffleReal"
 register(id="Whim/Cups-v0", entry_point="worlds.cups:Cups")
 register(id="Whim/EyeRead-v0", entry_point="worlds.eyeread:EyeRead")
 register(id="Whim/LipRead-v0", entry_point="worlds.lipread:LipRead")
+register(id="Whim/LipReadNASA-v0", entry_point="worlds.lipnasa:LipReadNASA")
 register(id="Whim/LipReadReal-v0", entry_point="worlds.lipread.real:LipReadReal")
 register(id="Whim/VoiceLie-v0", entry_point="worlds.voicelie:VoiceLie")
 register(id="Whim/VoiceLieReal-v0", entry_point="worlds.voicelie.real:VoiceLieReal")
