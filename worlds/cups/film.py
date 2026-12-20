@@ -14,14 +14,16 @@ from PIL import Image
 from worlds.dockyard3d.film import encode
 from worlds.headless.views import AMBER, INK, chip
 
-from . import HEIGHT, WIDTH, Cups
+from . import HEIGHT, WIDTH, Cups, load_real
 
 FPS = 10
 SIZE = (WIDTH * 2, HEIGHT * 2)
 
 
 def trick(variant):
-    """The table settings named by a saved row, such as `7cups-24swaps`."""
+    """The table settings named by a saved row, such as `7cups-24swaps` or `real-cat-r1`."""
+    if variant.startswith("real-"):
+        return {"clip": variant.removeprefix("real-")}
     cups, swaps = (int(part.rstrip("cupswa")) for part in variant.split("-"))
     if cups == 3:
         pace = 4
@@ -32,6 +34,11 @@ def trick(variant):
     else:
         pace = 3
     return {"cups": cups, "swaps": swaps, "pace": pace}
+
+
+def clip_fps(variant):
+    cfg = trick(variant)
+    return int(load_real(cfg["clip"])[2]["fps"]) if "clip" in cfg else FPS
 
 
 def pictures(row, name):
@@ -45,13 +52,14 @@ def pictures(row, name):
         chip(image, SIZE[0] - 12, 12, note, right=True, color=color, size=17)
         return image
 
+    fps = clip_fps(row["variant"])
     for count, frame in enumerate(video, 1):
         yield shot(frame, f"Frame {count} of {len(video)}")
-    yield from [shot(video[-1], "Which cup?")] * FPS
+    yield from [shot(video[-1], "Which cup?")] * fps
     if "picked" not in row:
         if row["score"]:
             raise ValueError("The row has a score but no pick")
-        yield from [shot(video[-1], row["reason"].capitalize(), AMBER)] * (FPS * 2)
+        yield from [shot(video[-1], row["reason"].capitalize(), AMBER)] * (fps * 2)
         return
     *_, verdict = env.step(row["picked"])
     if float(verdict["success"]) != row["score"]:
@@ -60,12 +68,13 @@ def pictures(row, name):
         )
     note = f"Picked place {row['picked']}: {verdict['reason']}"
     end = shot(env.render(), note, "#a7dbb5" if verdict["success"] else AMBER)
-    yield from [end] * (FPS * 2)
+    yield from [end] * (fps * 2)
 
 
 def film(row, name, path):
+    fps = clip_fps(row["variant"])
     return encode(
-        (np.asarray(p).tobytes() for p in pictures(row, name)), path, SIZE, FPS
+        (np.asarray(p).tobytes() for p in pictures(row, name)), path, SIZE, fps
     )
 
 
