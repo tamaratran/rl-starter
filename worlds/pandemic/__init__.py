@@ -644,8 +644,12 @@ def _choose_action(env: Pandemic) -> str:
                 return f"move_{path[0]}"
 
     # 3. Opportunistic card share if both specialists are already in the same city
-    # and Medic has a valid card to transfer to Scientist
-    if env.pos[other] == cur and env._pick_transfer("medic", "scientist") is not None:
+    # and Medic has a valid card to transfer to Scientist without overflowing hand
+    if (
+        env.pos[other] == cur
+        and len(env.hands["scientist"]) < HAND_LIMIT
+        and env._pick_transfer("medic", "scientist") is not None
+    ):
         return "share"
 
     # 4. Emergency outbreak prevention: if current city has 3 cubes (or 2+ for Medic), treat!
