@@ -8,7 +8,7 @@ import worlds  # noqa: F401
 from worlds.bench import extra
 from worlds.retro import VARIANTS, Retro, book, replay
 from worlds.retro.film import pictures
-from worlds.retro.games import count, lack, swaps
+from worlds.retro.games import count, lack, quicker, swaps
 
 
 def brute(target, plies):
@@ -63,6 +63,23 @@ def test_every_game_in_the_book_is_the_only_one_to_its_position():
             assert count(reach(moves), plies) == 1
 
 
+def test_a_tempo_problem_has_one_game_though_a_quicker_one_gets_there():
+    assert sorted(book(tempo=True)) == [8]
+    games = book(tempo=True)[8]
+    assert len(games) >= 12
+    assert len({reach(moves).board_fen() for moves in games}) == len(games)
+    for moves in games:
+        assert quicker(reach(moves), 8) in (6, 7)  # the quickest game has time to spare
+    for moves in games[::4]:
+        assert count(reach(moves), 8) == 1
+    for seed in range(6):  # the benchmark's six are six different problems
+        env = Retro(**VARIANTS["4moves"])
+        env.reset(seed=seed)
+        assert env.game == games[seed]
+    with pytest.raises(ValueError, match="single moves"):
+        Retro(plies=9, tempo=True)
+
+
 def test_the_counter_agrees_with_trying_every_game():
     # All 8,902 games of three single moves, sorted by where they end.
     ends = {}
@@ -78,7 +95,7 @@ def test_the_counter_agrees_with_trying_every_game():
     assert count(chess.Board(), 4, limit=9) >= 9  # knights out and back
     assert count(reach(["e2e4"]), 1) == 1
     # Black's king and queen the other way round is a different position.
-    swapped = "e2e3 e7e6 f1b5 f8b4 b5d7 d8d7 b1c3 e8d8".split()
+    swapped = ["e2e3", "e7e6", "f1b5", "f8b4", "b5d7", "d8d7", "b1c3", "e8d8"]
     assert count(reach(swapped), 8) == len(brute_to(swapped)) == 1
 
 
@@ -110,8 +127,8 @@ def test_the_bounds_never_ask_for_more_moves_than_a_game_took():
             assert lack(board, target, False) <= left - white + 1
     with pytest.raises(TimeoutError):
         count(reach(book()[10][0]), 10, budget=5)
-    assert swaps([chess.Move.from_uci(m) for m in "e2e4 e7e5 d2d4".split()])
-    assert not swaps([chess.Move.from_uci(m) for m in "e2e4 d7d5 e4d5".split()])
+    assert swaps([chess.Move.from_uci(m) for m in ["e2e4", "e7e5", "d2d4"]])
+    assert not swaps([chess.Move.from_uci(m) for m in ["e2e4", "d7d5", "e4d5"]])
 
 
 def test_another_order_of_the_same_moves_does_not_win():

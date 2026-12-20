@@ -2,6 +2,7 @@
 
 import functools
 import itertools
+from pathlib import Path
 from typing import ClassVar
 
 import gymnasium as gym
@@ -15,6 +16,7 @@ VARIANTS = {
     "16emails": {"emails": 16, "happenings": 24, "batches": (7, 3, 3, 3)},
     "20emails": {"emails": 20, "happenings": 30, "batches": (7, 4, 3, 3, 3)},
 }
+SIZES = {(v["emails"], v["happenings"], v["batches"]) for v in VARIANTS.values()}
 LETTERS = "-AB"
 LIARS = 2
 DRIFT = 4  # how far, in emails, arrival strays from the order they were sent
@@ -33,8 +35,9 @@ RULES = (
     "have not reached you yet; those will arrive, and you will be free to answer them as "
     "you like then. Until an honest sender has explained a happening you cannot know whether it "
     "happens. When all the replies are in there must be no paradox, and all of this must "
-    "be true: {goal}. For each batch, exactly one answer is not ruled out by what has "
-    "loaded so far."
+    "be true: {goal}. Early on you may not be able to tell which two senders are wrong. "
+    "For each batch, exactly one answer can still end well whichever two it could be, "
+    "going by what has loaded so far."
 )
 TURN = (
     "Batch {batch} of {batches} has loaded: emails #{first} to #{last}. Your replies so "
@@ -118,7 +121,7 @@ def draft(rng, emails, happenings, batches):
     names[-1] = GOAL
     names[-2] = RUIN
     advice = [ADVICE[i] for i in rng.permutation(len(ADVICE))]
-    events, mails, causes = [], [], []
+    events, mails, causes, used = [], [], [], set()
     for kind, year in zip(order, years):
         if kind == "m":
             there = [i for i, e in enumerate(events) if e["usual"]]
@@ -133,8 +136,11 @@ def draft(rng, emails, happenings, batches):
             past = [("happening", i, True) for i in range(len(events))]
             for _ in range(int(rng.choice([2, 2, 3]))):
                 source = pool if pool and rng.random() < 0.45 else past
-                low = max(len(source) - 8, 0)
-                where, index, _ = source[int(rng.integers(low, len(source)))]
+                source = source[-8:]
+                if source is not past:  # a reply nothing rests on yet, if there is one
+                    source = [p for p in source if p[1] not in used] or source
+                where, index, _ = source[int(rng.integers(len(source)))]
+                used.add(index)
                 if not any(p[:2] == (where, index) for p in parts):
                     parts.append((where, index, bool(rng.random() < 0.5)))
         kind = str(rng.choice(["all", "any", "one"], p=[0.3, 0.25, 0.45]))
@@ -170,53 +176,81 @@ def draft(rng, emails, happenings, batches):
         due.append(max([first] + [due[i] for w, i, _ in parts if w == "happening"]))
     if any(due[mail["cause"]] > batch[m] for m, mail in enumerate(mails)):
         return None  # an email would load before anyone can say whether it is sent
-    senders = [PEOPLE[i] for i in rng.permutation(len(PEOPLE))[: max(6, emails // 3)]]
+    senders = [PEOPLE[i] for i in rng.permutation(len(PEOPLE))[: max(7, emails // 3)]]
     senders[0] = SELF
-    liars = [senders[i] for i in rng.permutation(np.arange(1, len(senders)))[:LIARS]]
-    truthful = [name for name in senders if name not in liars]
+    # Each liar is paired with an honest sender. In the first batch the two disagree
+    # and nobody else has spoken about it, so either could be the one who is wrong.
+    order = [senders[i] for i in rng.permutation(np.arange(1, len(senders)))]
+    liars, foils, others = order[:LIARS], order[LIARS : 2 * LIARS], order[2 * LIARS :]
+    others.append(SELF)
+    shown = [1, len(batches) - 1]  # the batch in which each pair is told apart
     opening = arrival[: batches[0]]
-    for k, mail in enumerate(
-        opening
-    ):  # both liars and the rest write in the first batch
-        mails[mail]["sender"] = (liars + truthful)[k % len(senders)]
+    cast = liars + foils + others
+    for k, mail in enumerate(opening):
+        mails[mail]["sender"] = cast[k] if k < len(cast) else str(rng.choice(others))
     for mail in arrival[batches[0] :]:
-        mails[mail]["sender"] = senders[int(rng.integers(len(senders)))]
+        free = others + [
+            name
+            for pair in range(LIARS)
+            if batch[mail] >= shown[pair]
+            for name in (liars[pair], foils[pair])
+        ]
+        mails[mail]["sender"] = str(rng.choice(free))
     for mail, email in enumerate(mails):
         email["opener"] = OPENERS[int(rng.integers(len(OPENERS)))]
         email["claims"] = []
         email["options"] = []
         for _ in (1, 2):
-            others = [k for k in range(emails) if k != mail]
-            quotes = int(rng.choice(others)) if rng.random() < 0.45 else None
+            rest = [k for k in range(emails) if k != mail]
+            quotes = int(rng.choice(rest)) if rng.random() < 0.45 else None
             email["options"].append({"text": advice.pop(), "quotes": quotes})
+    spare = [int(i) for i in rng.permutation(happenings) if events[i]["rule"][1]]
     told = {}
+    for pair in range(LIARS):  # what each pair disagrees about
+        for _ in range(2):
+            fresh = [i for i in spare if due[i] == 0]
+            if not fresh:
+                return None
+            index = fresh[0]
+            spare.remove(index)
+            told[index] = opening[LIARS + pair]
+            mails[opening[LIARS + pair]]["claims"].append(
+                (index, events[index]["rule"])
+            )
+            mails[opening[pair]]["claims"].append(
+                (index, twist(rng, events[index]["rule"]))
+            )
+            if _ == 0:  # and someone settles it later
+                judges = [
+                    m
+                    for m in arrival[batches[0] :]
+                    if batch[m] == shown[pair] and mails[m]["sender"] in others
+                ]
+                if not judges:
+                    return None
+                mails[int(rng.choice(judges))]["claims"].append(
+                    (index, events[index]["rule"])
+                )
     for index, event in enumerate(events):
+        if index in told:
+            continue
         honest = [
             m
             for m, e in enumerate(mails)
-            if e["sender"] not in liars and batch[m] == due[index]
+            if batch[m] == due[index]
+            and (
+                e["sender"] in others
+                or (
+                    e["sender"] in foils
+                    and due[index] >= shown[foils.index(e["sender"])]
+                )
+            )
         ]
         if not honest:
             return None
         told[index] = int(rng.choice(honest))
         mails[told[index]]["claims"].append((index, event["rule"]))
-    spare = [int(i) for i in rng.permutation(happenings) if events[i]["rule"][1]]
-    for liar in liars:  # each is caught in the first batch by three different people
-        mine = [m for m in opening if mails[m]["sender"] == liar]
-        crossed = []
-        for _ in range(3):
-            fresh = [
-                i
-                for i in spare
-                if due[i] == 0 and mails[told[i]]["sender"] not in crossed
-            ]
-            if not fresh:
-                return None
-            spare.remove(fresh[0])
-            crossed.append(mails[told[fresh[0]]]["sender"])
-            rule = twist(rng, events[fresh[0]]["rule"])
-            mails[int(rng.choice(mine))]["claims"].append((fresh[0], rule))
-    for m in arrival[batches[0] :]:  # and goes on being wrong afterwards
+    for m in arrival[batches[0] :]:  # once told apart, a liar goes on being wrong
         known = [i for i in spare if due[i] <= batch[m]]
         if mails[m]["sender"] in liars and known:
             spare.remove(known[0])
@@ -244,6 +278,7 @@ def draft(rng, emails, happenings, batches):
         "emails": [mails[old] for old in arrival],
         "goals": [(happenings - 1, True), (happenings - 2, False)],
         "liars": liars,
+        "foils": foils,
         "batches": tuple(batches),
         "due": due,
     }
@@ -271,33 +306,53 @@ def view(puzzle, upto):
     return puzzle | {"emails": puzzle["emails"][:upto]}
 
 
+def believed(puzzle, upto, pair):
+    """What happens and why, if `pair` are the liars, from the first `upto` emails.
+
+    None for a happening that only the pair have explained.
+    """
+    rules = [None] * len(puzzle["happenings"])
+    for mail in puzzle["emails"][:upto]:
+        if mail["sender"] not in pair:
+            for index, rule in mail["claims"]:
+                rules[index] = rule
+    return rules
+
+
 def settle(rng, puzzle):
     """Fix the answer batch by batch, adding wishes until each batch has just one.
 
     At each batch every way to answer the new emails is tried against everything that
-    can be checked so far, with the replies to emails that are mentioned but not yet
-    loaded left open. Wishes about explained happenings are added until one way is
-    left, so what has loaded always settles the batch.
+    can be checked so far, once for each pair of senders who could still be the
+    liars, with the replies to emails that are mentioned but not yet loaded left
+    open. A way is safe if it can still end well whichever pair it is. Wishes about
+    explained happenings are added until one safe way is left.
     """
     events, mails, due = puzzle["happenings"], puzzle["emails"], puzzle["due"]
-    count = len(mails)
-    if suspects(view(puzzle, puzzle["batches"][0])) != [tuple(sorted(puzzle["liars"]))]:
-        return False  # the first batch alone must show who the two are
-    rules = [event["rule"] for event in events]
+    count, truth = len(mails), tuple(sorted(puzzle["liars"]))
+    if suspects(puzzle) != [truth]:
+        return False  # by the end the two must be known
     answer, low = np.zeros(count, dtype=np.int8), 0
     for number, size in enumerate(puzzle["batches"]):
         high = low + size
+        pairs = suspects(view(puzzle, high))
+        if (number == 0 and len(pairs) != 4) or truth not in pairs:
+            return False
         known = [i for i in range(len(events)) if due[i] <= number]
+        worlds = [believed(puzzle, high, pair) for pair in pairs]
+        if any(rules[i] is None for rules in worlds for i in known):
+            return False
         later = sorted(
             {
                 i[0]
+                for rules in worlds
                 for h in known
                 for w, i, _ in rules[h][1]
                 if w == "reply" and i[0] >= high
             }
         )
         free = list(range(low, high)) + later
-        if len(free) > 12:
+        if len(free) > 11:
             return False
         grid = np.zeros((3 ** len(free), count), dtype=np.int8)
         grid[:] = answer
@@ -305,44 +360,87 @@ def settle(rng, puzzle):
             np.indices((3,) * len(free), dtype=np.int8).reshape(len(free), -1).T
         )
         sent = {(m, k): grid[:, m] == k for m in range(count) for k in (1, 2)}
-        happened = []
-        for rule in rules:
-            happened.append(np.broadcast_to(holds(rule, happened, sent), len(grid)))
-        fine = np.ones(len(grid), dtype=bool)
-        for m in range(high):
-            there = happened[mails[m]["cause"]]
-            fine &= (grid[:, m] > 0) == there
-            for letter, option in enumerate(mails[m]["options"], 1):
-                if option["quotes"] is not None and option["quotes"] < high:
-                    quoted = happened[mails[option["quotes"]]["cause"]]
-                    fine &= ~((grid[:, m] == letter) & ~quoted)
-        for index, wanted in puzzle["goals"]:
-            if due[index] <= number:
-                fine &= happened[index] == wanted
         code = (grid[:, low:high] * 3 ** np.arange(size)).sum(axis=1)
-        ways = np.unique(code[fine])
-        for pick in rng.permutation(ways)[:6]:
-            left, wishes = fine.copy(), []
-            while len(np.unique(code[left])) > 1:
+        happens = []
+        for rules in worlds:
+            happened = {}
+            for h in known:
+                happened[h] = np.broadcast_to(
+                    holds(rules[h], happened, sent), len(grid)
+                )
+            happens.append(happened)
+
+        def judge():
+            fines = []
+            for happened in happens:
+                fine = np.ones(len(grid), dtype=bool)
+                for m in range(high):
+                    there = happened[mails[m]["cause"]]
+                    fine &= (grid[:, m] > 0) == there
+                    for letter, option in enumerate(mails[m]["options"], 1):
+                        if option["quotes"] is not None and option["quotes"] < high:
+                            quoted = happened[mails[option["quotes"]]["cause"]]
+                            fine &= ~((grid[:, m] == letter) & ~quoted)
+                for index, wanted in puzzle["goals"]:
+                    if due[index] <= number:
+                        fine &= happened[index] == wanted
+                fines.append(fine)
+            return fines
+
+        def safe(fines):
+            ways = None
+            for fine in fines:
+                mine = set(np.unique(code[fine]).tolist())
+                ways = mine if ways is None else ways & mine
+            return ways
+
+        def narrow(fines, pick):
+            """Wishes that leave `pick` the one safe way, and what each pair then allows."""
+            left, wishes = list(fines), []
+            while len(safe(left)) > 1:
                 taken = {i for i, _ in puzzle["goals"] + wishes}
                 best = None
                 for index in known:
                     if index in taken:
                         continue
                     for wanted in (True, False):
-                        keep = left & (happened[index] == wanted)
-                        if keep[code == pick].any():
-                            score = len(np.unique(code[keep]))
-                            if best is None or score < best[0]:
-                                best = (score, index, wanted, keep)
-                if best is None or best[0] == len(np.unique(code[left])):
+                        keep = [
+                            fine & (happened[index] == wanted)
+                            for fine, happened in zip(left, happens)
+                        ]
+                        score = len(safe(keep))
+                        if pick in safe(keep) and (best is None or score < best[0]):
+                            best = (score, index, wanted, keep)
+                if best is None or best[0] == len(safe(left)):
                     break
                 wishes.append(best[1:3])
                 left = best[3]
-            else:
+            return left, wishes
+
+        fines = judge()
+        for pick in [int(w) for w in rng.permutation(sorted(safe(fines)))[:6]]:
+            left, wishes = narrow(fines, pick)
+            chosen = grid[np.argmax(code == pick)].copy()
+            chosen[:low] = answer[:low]
+            before = [[o["quotes"] for o in mail["options"]] for mail in mails]
+            if len(safe(left)) > 1:
+                # Two replies nothing tells apart: one comes to quote an erased email.
+                erased = [m for m in range(high) if chosen[m] == 0]
+                rest = [grid[np.argmax(code == way)] for way in safe(left)]
+                for m in range(low, high):
+                    if erased and chosen[m] and any(r[m] != chosen[m] for r in rest):
+                        other = mails[m]["options"][2 - chosen[m]]
+                        other["quotes"] = int(rng.choice(erased))
+                left, wishes = narrow(judge(), pick)
+            # Guessing who the liars are must not be enough on its own.
+            alone = [len(np.unique(code[fine])) for fine in left]
+            if safe(left) == {pick} and not (number == 0 and min(alone) < 2):
                 puzzle["goals"] = puzzle["goals"] + wishes
-                answer[low:high] = grid[np.argmax(code == pick), low:high]
+                answer[low:high] = chosen[low:high]
                 break
+            for mail, quotes in zip(mails, before):
+                for option, quoted in zip(mail["options"], quotes):
+                    option["quotes"] = quoted
         else:
             return False
         low = high
@@ -352,19 +450,36 @@ def settle(rng, puzzle):
         return False  # some emails have to be erased, most have to be answered
     if not wins(puzzle, answer):
         return False
+    rules = [event["rule"] for event in events]
     for trusted in (puzzle["liars"][:1], puzzle["liars"][1:], puzzle["liars"]):
-        believed = list(rules)
+        fooled = list(rules)
         for mail in mails:
             if mail["sender"] in trusted:
                 for index, rule in mail["claims"]:
-                    believed[index] = rule
-        if wins(puzzle, answer, believed):
+                    fooled[index] = rule
+        if wins(puzzle, answer, fooled):
             return False  # the answer must not also work for someone a liar fooled
     puzzle["answer"] = "".join(LETTERS[c] for c in answer)
     return True
 
 
-def compose(rng, emails, happenings, batches):
+@functools.cache
+def book():
+    """Seeds already found to compose a fair inbox, by size: the search takes minutes."""
+    found = {}
+    for line in (Path(__file__).parent / "book.txt").read_text().split("\n"):
+        if line:
+            emails, seed = map(int, line.split())
+            found.setdefault(emails, []).append(seed)
+    return found
+
+
+def compose(rng, emails, happenings, batches, seed=None):
+    """A fair inbox: from the book for the usual sizes, a seed picking its place there."""
+    seeds = book().get(emails) if (emails, happenings, batches) in SIZES else None
+    if seeds:
+        place = int(rng.integers(len(seeds))) if seed is None else seed % len(seeds)
+        rng = np.random.default_rng([emails, seeds[place]])
     while True:
         puzzle = draft(rng, emails, happenings, batches)
         if puzzle and settle(rng, puzzle):
@@ -498,7 +613,7 @@ class Inbox(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        self.puzzle = compose(self.np_random, *self.size)
+        self.puzzle = compose(self.np_random, *self.size, seed=seed)
         self.sent, self.verdict = "", None
         info = self._load()
         return self.pages[0], info

@@ -101,8 +101,8 @@ Open an environment folder to see its animated preview and run it independently.
 | [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
-| [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
-| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years without erasing the reasons they were sent, while one sender lies. |
+| [Chess Retro](worlds/retro/) | Find the only game that reaches a chess position in the stated number of moves, from a picture of the board. |
+| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years as they load, each reply final, before it is clear which two senders lie. |
 | [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 

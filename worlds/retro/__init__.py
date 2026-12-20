@@ -17,7 +17,7 @@ WIDTH, HEIGHT = 8 * SQUARE + 2 * EDGE, 8 * SQUARE + 2 * EDGE + HEAD
 LIGHT, DARK, FRAME = (240, 217, 181), (181, 136, 99), (38, 36, 33)
 GLYPHS = dict(zip("kqrbnp", "♚♛♜♝♞♟"))
 VARIANTS = {
-    "4moves": {"plies": 8},
+    "4moves": {"plies": 8, "tempo": True},
     "4.5moves": {"plies": 9},
     "5moves": {"plies": 10},
 }
@@ -36,10 +36,15 @@ RULES = (
 
 
 @functools.cache
-def book():
-    """Composed games by length, each the only game of its length to its position."""
+def book(tempo=False):
+    """Composed games by length, each the only game of its length to its position.
+
+    The tempo ones reach a position that a shorter game also reaches, so the one
+    game of the stated length has to lose a move on the way.
+    """
     games = {}
-    for line in Path(__file__).with_name("games.txt").read_text().splitlines():
+    name = "tempo.txt" if tempo else "games.txt"
+    for line in Path(__file__).with_name(name).read_text().splitlines():
         games.setdefault(len(line.split()), []).append(line.split())
     return games
 
@@ -102,11 +107,13 @@ class Retro(gym.Env):
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 1}
 
-    def __init__(self, render_mode=None, plies=8):
-        if plies not in book():
-            raise ValueError(f"The book has games of {sorted(book())} single moves")
+    def __init__(self, render_mode=None, plies=8, tempo=False):
+        if plies not in book(tempo):
+            raise ValueError(
+                f"The book has games of {sorted(book(tempo))} single moves"
+            )
         self.render_mode = render_mode
-        self.plies = plies
+        self.plies, self.tempo = plies, tempo
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), np.uint8)
         self.action_space = spaces.Text(
             min_length=0, max_length=6 * LONGEST, charset="abcdefgh12345678qrn "
@@ -115,8 +122,10 @@ class Retro(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        games = book()[self.plies]
-        self.game = games[int(self.np_random.integers(len(games)))]
+        games = book(self.tempo)[self.plies]
+        # A seed names its place in the book, so nearby seeds are different problems.
+        place = int(self.np_random.integers(len(games))) if seed is None else seed
+        self.game = games[place % len(games)]
         game = chess.Board()
         for move in self.game:
             game.push_uci(move)

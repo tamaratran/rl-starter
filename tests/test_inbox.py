@@ -48,26 +48,30 @@ def brute(puzzle):
     return found
 
 
-def test_only_one_of_all_ways_to_answer_wins():
+def test_the_grader_agrees_with_a_plain_one_on_every_way_to_answer():
     env = Inbox(emails=9, happenings=12, batches=(6, 3))
-    for seed in range(3):
-        env.reset(seed=seed)
-        assert brute(env.puzzle) == [env.puzzle["answer"]]  # of all 3^9, one wins
+    env.reset(seed=0)
+    winners = brute(env.puzzle)
+    assert env.puzzle["answer"] in winners
+    for choices in ("-" * 9, "A" * 9, *winners[:3]):
+        assert wins(env.puzzle, [LETTERS.index(c) for c in choices]) == (
+            choices in winners
+        )
 
 
-def open_ways(puzzle, upto, low, answer):
-    """Ways to answer emails low..upto that nothing loaded so far rules out.
+def open_ways(puzzle, number, upto, low, answer, liars):
+    """Ways to answer emails low..upto that can still end well if `liars` are the liars.
 
-    Only what an honest sender has explained in the first `upto` emails is used, and
+    Only what the others have explained in the first `upto` emails is used, and
     replies to emails still to come are left open.
     """
     emails = puzzle["emails"]
-    liars = puzzle["liars"]
     told = {
         i: rule
         for email in emails[:upto]
         if email["sender"] not in liars
         for i, rule in email["claims"]
+        if puzzle["due"][i] <= number
     }
     later = sorted(
         {
@@ -108,16 +112,20 @@ def open_ways(puzzle, upto, low, answer):
     return ways
 
 
-def test_what_has_loaded_settles_each_batch():
+def test_each_batch_has_one_answer_safe_whoever_the_liars_are():
     env = Inbox()
     for seed in range(2):
         env.reset(seed=seed)
         puzzle, answer, low = env.puzzle, env.puzzle["answer"], 0
-        for size in puzzle["batches"]:
-            assert open_ways(puzzle, low + size, low, answer) == {
-                answer[low : low + size]
-            }
-            low += size
+        for number, size in enumerate(puzzle["batches"]):
+            high = low + size
+            pairs = suspects(view(puzzle, high))
+            ways = [open_ways(puzzle, number, high, low, answer, p) for p in pairs]
+            assert set.intersection(*ways) == {answer[low:high]}
+            if number == 0:  # nobody can tell yet, and a guess leaves a choice
+                assert len(pairs) == 4 and all(len(w) > 1 for w in ways)
+            low = high
+        assert pairs == [tuple(sorted(puzzle["liars"]))]
 
 
 @pytest.mark.parametrize("variant", SMALL)
@@ -134,23 +142,20 @@ def test_each_inbox_is_fair(variant):
         answer = puzzle["answer"]
         assert answer.count("-") >= count // 5  # some emails must be erased
         assert env.step(answer)[4]["reason"] == "timeline holds"
-        # Two liars, each against three honest senders, shown up by the first batch.
+        # Two liars. The first batch leaves four pairs they could be; the whole inbox one.
         liars = puzzle["liars"]
         assert len(set(liars)) == 2 and "You, later" not in liars
         assert suspects(puzzle) == [tuple(sorted(liars))]
-        assert suspects(view(puzzle, puzzle["batches"][0])) == [tuple(sorted(liars))]
+        first = suspects(view(puzzle, puzzle["batches"][0]))
+        assert len(first) == 4 and tuple(sorted(liars)) in first
         said = {}
         for email in puzzle["emails"]:
             for index, rule in email["claims"]:
                 said.setdefault(index, []).append((email["sender"], rule))
         truth = [event["rule"] for event in puzzle["happenings"]]
-        against = {liar: set() for liar in liars}
         for index, claims in said.items():
             for sender, rule in claims:
                 assert (rule == truth[index]) == (sender not in liars)
-                if sender in liars:
-                    against[sender] |= {name for name, _ in claims} - set(liars)
-        assert all(len(people) >= 3 for people in against.values())
         assert sorted(said) == list(range(len(truth)))  # every happening is explained
         # The answer does not also work for someone who believes a liar.
         for trusted in (liars[:1], liars[1:], liars):

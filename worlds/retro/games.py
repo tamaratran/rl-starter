@@ -1,9 +1,13 @@
 """Compose proof games: positions that exactly one game of a given length reaches.
 
     uv run --frozen --all-extras python -m worlds.retro.games 10 600 1 >> worlds/retro/games.txt
+    uv run --frozen --all-extras python -m worlds.retro.games 8 600 1 tempo >> worlds/retro/tempo.txt
 
-plays random games of 10 single moves for 600 seconds (random seed 1) and prints each
-one that `count` proves is the only game of its length ending on its position.
+The first plays random games of 10 single moves for 600 seconds (random seed 1) and
+prints each one that `games` proves is the only game of its length ending on its
+position. The second plays random games of 6 or 7 single moves and, for each position
+one ends on, prints the game of 8 single moves that reaches it when there is exactly
+one: the position can be reached sooner, so that game has to lose time on the way.
 """
 
 import random
@@ -43,12 +47,12 @@ def same(board, target):
     )
 
 
-def count(target, plies, limit=2, budget=None):
-    """How many games of exactly `plies` single moves end on `target`'s squares.
+def games(target, plies, limit=2, budget=None):
+    """The games of exactly `plies` single moves that end on `target`'s squares.
 
     Every legal game is tried, skipping only those that can no longer get there: too
     few moves left for the captures still owed, or for the squares still to fill
-    (castling fills two at once). Counting stops at `limit`; TimeoutError past `budget`.
+    (castling fills two at once). Stops at `limit` games; TimeoutError past `budget`.
     """
     whites = chess.popcount(target.occupied_co[True])
     blacks = chess.popcount(target.occupied_co[False])
@@ -64,26 +68,38 @@ def count(target, plies, limit=2, budget=None):
         extra_white = chess.popcount(board.occupied_co[True]) - whites
         extra_black = chess.popcount(board.occupied_co[False]) - blacks
         if not 0 <= extra_white <= black_left or not 0 <= extra_black <= white_left:
-            return 0
+            return []
         if left == 0:
-            return int(same(board, target))
+            return [()] if same(board, target) else []
         for color, moves in ((True, white_left), (False, black_left)):
             owed = lack(board, target, color)
             if owed > moves + (owed >= 2 and board.has_castling_rights(color)):
-                return 0
+                return []
         key = (board._transposition_key(), left)
         if key not in seen:
-            total = 0
+            found = []
             for move in list(board.legal_moves):
                 board.push(move)
-                total += go(board, left - 1)
+                found += [(move.uci(), *rest) for rest in go(board, left - 1)]
                 board.pop()
-                if total >= limit:
+                if len(found) >= limit:
                     break
-            seen[key] = total
+            seen[key] = found[:limit]
         return seen[key]
 
-    return go(chess.Board(), plies)
+    return [list(game) for game in go(chess.Board(), plies)]
+
+
+def count(target, plies, limit=2, budget=None):
+    return len(games(target, plies, limit, budget))
+
+
+def quicker(target, plies, budget=None):
+    """The length of the quickest game to the target, if it is under `plies`."""
+    for shorter in range(1, plies):
+        if games(target, shorter, 1, budget):
+            return shorter
+    return None
 
 
 def swaps(moves):
@@ -112,18 +128,22 @@ def candidate(rng, plies):
     return board
 
 
-def main(plies, seconds, seed):
-    rng, start = random.Random(seed), time.time()
+def main(plies, seconds, seed, tempo=False):
+    rng, start, seen = random.Random(seed), time.time(), set()
     while time.time() - start < seconds:
-        board = candidate(rng, plies)
-        if board is None or swaps(list(board.move_stack)):
+        board = candidate(rng, plies - rng.choice((1, 1, 2)) if tempo else plies)
+        if board is None or board.board_fen() in seen:
             continue
+        if not tempo and swaps(list(board.move_stack)):
+            continue
+        seen.add(board.board_fen())
         try:
-            if count(board, plies, budget=BUDGET) == 1:
-                print(" ".join(move.uci() for move in board.move_stack), flush=True)
+            found = games(board, plies, budget=BUDGET)
         except TimeoutError:
-            pass
+            continue
+        if len(found) == 1:
+            print(" ".join(found[0]), flush=True)
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3]))
+    main(int(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3]), "tempo" in sys.argv)

@@ -1,6 +1,6 @@
 # Chess Retro
 
-A chess position from a real master game, and how many moves each side has made. Find a game from the normal starting position that reaches it exactly. This is the chess problem known as a proof game: nothing is left to judgement, since the submitted moves either are legal and end on the pictured position or are not.
+A chess position and how many moves each side has made. Exactly one game from the normal starting position reaches it in that many moves: find it. This is the chess problem known as a proof game, and nothing is left to judgement, since the submitted moves either are legal and end on the pictured position or are not.
 
 ![The game a position was made from, replayed beside it](preview.gif)
 
@@ -10,19 +10,20 @@ A chess position from a real master game, and how many moves each side has made.
 import gymnasium as gym
 import worlds
 
-env = gym.make("Whim/Retro-v0", plies=48)
+env = gym.make("Whim/Retro-v0", plies=8, tempo=True)
 board, info = env.reset(seed=0)  # info["statement"]: the task in words
 board, reward, done, _, verdict = env.step("e2e4 e7e5 ...")
 ```
 
 - **Picture:** 644x700, the board from White's side with file and rank labels. The position is never given as text.
 - **Answer:** every move of the game in order, each as the square left and the square reached (`e2e4`, `a7a8q`, castling as the king's move).
-- **Sizes:** 20, 24 and 28 moves each.
+- **Sizes:** 4, 4.5 and 5 moves each (8, 9 and 10 single moves). The 4-move ones are tempo problems.
 - **Verdict:** `reached the position`, `reached a different position`, `move N is illegal`, `sent N moves, not M` or `'x' is not a move`.
-- **Real games.** Each position is cut from a tournament game by one of 47 masters (`games.txt`, built by `games.py` from pgnmentor.com player files), and the verdict names the game. A position is kept only if every piece still on the board took the fewest moves it could to its square, so the only spare moves are those of pieces that were later captured. At least one piece has been captured for every three moves each side made. 200, 200 and 149 positions.
-- **Any game counts.** A different legal game of the same length that ends on the same squares also wins. Castling rights and en passant squares are not compared. The length is not proven to be the shortest possible.
+- **One game.** Every position in `games.txt` and `tempo.txt` was composed by `games.py`, which tries every legal game of the stated length and keeps a position only when exactly one ends on it. Nothing is assumed: the search only skips games that can no longer get there, and the tests check it against a search with no skipping.
+- **Tempo problems.** The positions in `tempo.txt` can also be reached by a shorter game, so the quickest way there comes out a move short and the wrong side is left to move. The one game of the stated length has to lose a move in the only way that works, such as a pawn stepping twice where once would do.
+- **What is compared:** the piece on every square. Castling rights and en passant squares are not.
 
-`worlds.retro.replay(seed, text, plies=...)` regrades any saved answer.
+`worlds.retro.replay(seed, text, **VARIANTS[name])` regrades any saved answer.
 
 ## Film a model's attempt
 
