@@ -1,0 +1,28 @@
+{
+  "clip_id": "02_carlsen_vidit_8ply",
+  "description": "Tata Steel Chess India Blitz (Carlsen vs Vidit) \u2014 after 4... exd4 (8 plies, 1 capture)",
+  "orientation": "White is on the left, Black is on the right; a1 is the top-left dark corner (near the clock) and h1 is the bottom-left light corner (closest to the camera), so files a-h run top-to-bottom and ranks 1-8 run left-to-right.",
+  "plies": 8,
+  "moves_each": 4,
+  "captures": 1,
+  "target_fen": "r1bqk1nr/pppp1ppp/2n5/2b5/2BpP3/5N2/PPP2PPP/RNBQK2R",
+  "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "d2d4",
+    "e5d4"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=wofz0k6FCMU",
+  "creator": "ChessBase India",
+  "start_s": 49.8,
+  "end_s": 51.3,
+  "game_start_s": 18.0,
+  "game_end_s": 49.8,
+  "fps": 2,
+  "width": 480,
+  "height": 320
+}

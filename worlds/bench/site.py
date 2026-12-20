@@ -84,6 +84,12 @@ EXTRA_WORLDS = {
         "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
         "worlds/keysound/real.py",
     ),
+    "retro_real": (
+        "Chess Retro (Real Video)",
+        "worlds/retro/clips",
+        "Reconstruct a legal opening reaching a real wooden chessboard with detached full-game video keys.",
+        "worlds/retro/real.py",
+    ),
     "sudoku": (
         "Variant Sudoku",
         "worlds/sudoku",

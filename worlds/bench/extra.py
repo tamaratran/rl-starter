@@ -943,6 +943,29 @@ def retro(model, cache, variant, seed):
     return moves("Whim/Retro-v0", RETRO_VARIANTS, model, cache, variant, seed)
 
 
+def retro_real(model, cache, seed):
+    """True-retro chess from real OTB wooden-board video frames with detached game keys."""
+    env = gym.make("Whim/RetroReal-v0").unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    frames = video[: info["frames"]]
+    prompt = (
+        f"{info['rules']}\n"
+        "Call submit_plan with the space-separated UCI move sequence in `moves`."
+    )
+    pictures = [Image.fromarray(frame) for frame in frames]
+    reply = ask(model, prompt, pictures, field("moves", "string"), cache)
+    sent = reply["proposal"].get("moves")
+    if not isinstance(sent, str) or not sent.strip():
+        return 0.0, "sent no moves", reply, {"clip_id": info["clip_id"]}
+    _, _, _, _, verdict = env.step(sent)
+    return (
+        float(verdict["success"]),
+        verdict["reason"],
+        reply,
+        {"clip_id": info["clip_id"], "moves": sent, "played": verdict["played"]},
+    )
+
+
 def proofgame(model, cache, variant, seed):
     return moves("Whim/ProofGame-v0", PROOF_VARIANTS, model, cache, variant, seed)
 
@@ -1459,6 +1482,8 @@ def jobs(take):
         for variant in variants:
             for seed in range(6):
                 yield name, variant, seed, partial(play, variant=variant, seed=seed)
+    for seed in range(6):
+        yield "retro_real", "real-otb-chess", seed, partial(retro_real, seed=seed)
     for seed in range(6):
         yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
     for seed in range(6):
