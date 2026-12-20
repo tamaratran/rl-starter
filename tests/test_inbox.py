@@ -215,6 +215,10 @@ def test_losses_are_named():
         Inbox(batches=(5, 4, 3))
     with pytest.raises(ValueError):
         Inbox(batches=(6, 3))
+    with pytest.raises(ValueError):  # the liars are only told apart in a later batch
+        Inbox(batches=(12,))
+    with pytest.raises(ValueError):
+        Inbox(emails=18, batches=(12, 3, 3))
 
 
 def test_the_statement_names_the_goal_and_no_answer():

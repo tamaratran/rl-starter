@@ -570,6 +570,8 @@ class Inbox(gym.Env):
             raise ValueError("An inbox has 9 to 20 emails")
         if sum(batches) != emails or batches[0] < 6 or min(batches) < 1:
             raise ValueError("Batches hold every email once, six or more in the first")
+        if len(batches) < 2 or max(batches) > 11:
+            raise ValueError("An inbox loads in two or more batches of at most 11")
         if not emails + 2 <= happenings <= len(HAPPENINGS):
             raise ValueError(
                 f"Happenings run from two more than the emails to {len(HAPPENINGS)}"
