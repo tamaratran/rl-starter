@@ -10,6 +10,8 @@ Every model plays the same 78 attempts once. The simulator grades each one, and 
 2. The model receives the PNG, the objective and the legal controls, and returns one plan through a structured tool call. It gets one reply of up to 16,384 tokens and no retries or feedback. That reply tool is the only tool: no code, shell, search or files. Runs through a subscription use `worlds.bench.claude_code` and `worlds.bench.codex`, which switch every tool off and refuse to answer otherwise.
 3. A fresh simulator executes the plan and returns win or loss. A missing or malformed plan is a loss.
 
+Cameraman is the exception to one reply per attempt, because a camera operator looks before filming. On each of the six cuts the model sees the original frame beside its camera view and sends a pan, tilt and zoom. It may look at up to eight settings per cut, with its earlier looks at that cut shown again, and the one it marks `record` (or the eighth) is filmed. Each look is a separate call with the same tools-off harness, so an attempt takes 6 to 48 calls and its cost is their sum.
+
 | Attempts | Source |
 |---|---|
 | 54 | Nine environments, 18 task variants, seeds 970101 to 970103 |
@@ -28,7 +30,7 @@ Keysound is not included because its observation is audio.
 - Three seeds per variant is a small sample; differences of a few points between models are within noise.
 - One planning call from one image is a narrow harness. Models that act step by step with feedback can score differently; the `command:` provider exists to test that.
 - Some replies still ran out of the 16,384-token limit before submitting a plan and count as losses: 9 for Sonnet 5.5, 6 each for Fable 5.2 and Haiku 5.5, 1 for Opus 5.5.
-- Cameraman was not solved by any model in this setup.
+- Cameraman passes only when all six cuts are within 4.5% of the frame. GPT-6.3 Astra passed all 6 attempts; the others passed none, matching 10 to 23 of their 36 cuts (Fable 5.2 23, Sonnet 5.5 21, Opus 5.5 12, GPT-6 Astra 10, Haiku 5.5 10). Most misses are the zoom, and some are the wrong dancer.
 
 ## Files
 

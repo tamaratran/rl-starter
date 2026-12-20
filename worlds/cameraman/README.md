@@ -24,6 +24,8 @@ For each frame the verifier projects the lead's 13 joints through the submitted 
 
 `gym.make("Whim/Cameraman-v0")` returns paired RGB frames after importing `worlds`. The Box action is `[pan, tilt, zoom]`. The MCP adapter exposes `observe`, `reference(shot)`, `viewfinder(pan, tilt, zoom)`, and `record(pan, tilt, zoom)`. The separate practice runner freezes and replays the six recorded camera settings to grade an agent. The held-out setup reverses the cast's stage marks.
 
+The [model benchmark](../../evals/bench/) films through a viewfinder with every tool off: on each cut the model is shown the original frame beside its camera view, may try up to eight settings and see each result, then records.
+
 From the repository root with Claude Code and an Anthropic key:
 
 ```sh
