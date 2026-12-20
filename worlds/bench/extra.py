@@ -1245,8 +1245,9 @@ def jobs(take):
         name = f"{trick['cups']}cups-{trick['swaps']}swaps"
         for seed in range(6):
             yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
-    for variant in EYE_VARIANTS:
-        for seed in range(6):
+    for variant, cfg in EYE_VARIANTS.items():
+        seeds = (0,) if cfg.get("clip") else range(6)
+        for seed in seeds:
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
     for variant in LIP_VARIANTS:
         for seed in range(6):
