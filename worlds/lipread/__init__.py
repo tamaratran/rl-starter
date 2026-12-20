@@ -370,7 +370,7 @@ class LipRead(gym.Env):
             restless,
             animal,
         )
-        self.close, self.mumble = bool(close), bool(mumble)
+        self.near, self.mumble = bool(close), bool(mumble)
         self.observation_space = spaces.Sequence(
             spaces.Box(0, 255, (SIZE, SIZE, 3), np.uint8), stack=True
         )
@@ -381,9 +381,7 @@ class LipRead(gym.Env):
         super().reset(seed=seed)
         rng = self.np_random
         self.speaker = self.animal or str(rng.choice(list(ANIMALS)))
-        self.sentences, self.said = candidates(
-            rng, self.choices, self.alike, self.close
-        )
+        self.sentences, self.said = candidates(rng, self.choices, self.alike, self.near)
         self.video, self.moves, self.words = shoot(
             rng, self.speaker, self.sentences[self.said], self.restless, self.mumble
         )

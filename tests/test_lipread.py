@@ -62,7 +62,7 @@ def test_the_list_holds_distinct_sentences_that_look_different(variant):
         said = sentences[env.said]
         for n, each in enumerate(sentences):
             if n != env.said:
-                assert apart(said, each) >= (1 if env.close else 3)
+                assert apart(said, each) >= (1 if env.near else 3)
         assert "said" not in info and said not in info["statement"]
 
 
