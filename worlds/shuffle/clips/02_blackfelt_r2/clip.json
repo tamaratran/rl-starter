@@ -1,0 +1,17 @@
+{
+  "clip_id": "02_blackfelt_r2",
+  "cards": 3,
+  "answer": 2,
+  "target_card": "Queen of Hearts",
+  "source_url": "https://www.youtube.com/watch?v=4RsHHHIZhXc",
+  "dealer": "Tom Matriq (black felt)",
+  "start": 72.5,
+  "end": 91.5,
+  "reveal_start": 93.5,
+  "reveal_end": 98.5,
+  "fps": 4,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "reveal": "reveal.mp4"
+}
