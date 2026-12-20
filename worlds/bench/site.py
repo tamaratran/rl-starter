@@ -152,11 +152,6 @@ EXTRA_WORLDS = {
         "worlds/inbox",
         "Answer emails arriving from different years before it is clear which senders lie.",
     ),
-    "hotelroom": (
-        "Hotel Room",
-        "worlds/hotelroom",
-        "Inspect all four walls of a hotel room and pack only the complimentary items.",
-    ),
     "store": (
         "Store",
         "worlds/store",
