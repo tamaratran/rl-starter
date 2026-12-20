@@ -1,0 +1,17 @@
+{
+  "clip_id": "04_greenfelt_r2",
+  "cards": 3,
+  "answer": 1,
+  "target_card": "Queen of Hearts",
+  "source_url": "https://www.youtube.com/watch?v=CwP44S5K4YE",
+  "dealer": "The Real Hustle (green felt)",
+  "start": 137.5,
+  "end": 150.0,
+  "reveal_start": 151.0,
+  "reveal_end": 154.0,
+  "fps": 4,
+  "width": 320,
+  "height": 180,
+  "video": "video.mp4",
+  "reveal": "reveal.mp4"
+}

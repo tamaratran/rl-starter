@@ -1,12 +1,26 @@
 """Pack your own things from a cluttered hotel room and leave the hotel's behind."""
 
+import copy
 from typing import ClassVar
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .scene import COLORS, HEIGHT, KINDS, ROOM, SLOTS, VIEWS, WIDTH, bounds, cell, draw
+from .scene import (
+    COLORS,
+    HEIGHT,
+    KINDS,
+    ROOM,
+    SLOTS,
+    VIEWS,
+    WIDTH,
+    bounds,
+    cell,
+    depth,
+    draw,
+    seen,
+)
 
 MOVES = ("look left", "look right", "take", "check out")
 LIMIT = 60
@@ -68,7 +82,7 @@ def place(rng, items):
 class HotelRoom(gym.Env):
     """Look round the four walls of a hotel room and click what to pack.
 
-    The observation is a 960x640 picture: the wall you face, and your open suitcase along
+    The observation is a 960x640 picture: the 3D room seen facing one wall, and your open suitcase along
     the bottom. An action is (move, x, y): look left, look right, take the thing at (x, y)
     or put it back if it is in the suitcase, or check out. You win by checking out with
     every thing you brought and nothing else.
@@ -132,21 +146,27 @@ class HotelRoom(gym.Env):
             thing["packed"] = min(spots)
 
     def under(self, x, y, wall=None):
-        """The thing drawn on top at a point of the wall, else the nearest within 8."""
-        near, on = [], []
+        """The thing that shows at a point of the wall, else the nearest one whose outline
+        covers the point, else the one showing closest within 8."""
         wall = wall or VIEWS[self.view]
+        shown = seen(self.state(), wall)[:ROOM]
+        if 0 <= y < ROOM and shown[y, x] >= 0:
+            return self.items[shown[y, x]]
         here = [i for i in self.items if i["view"] == wall and not i["packed"]]
-        for item in sorted(here, key=lambda i: (KINDS[i["kind"]][2] != "h", i["y"])):
-            left, top, right, base = bounds(item)
-            if left <= x <= right and top <= y <= base:
-                on.append(item)
-            if left - 8 <= x <= right + 8 and top - 8 <= y <= base + 8:
-                near.append(
-                    (abs((left + right) / 2 - x) + abs((top + base) / 2 - y), item)
-                )
+        on = [
+            item
+            for item in here
+            if bounds(item)[0] <= x <= bounds(item)[2]
+            and bounds(item)[1] <= y <= bounds(item)[3]
+        ]
         if on:
-            return on[-1]
-        return min(near, key=lambda pair: pair[0])[1] if near else None
+            return min(on, key=depth)
+        rows, columns = np.nonzero(shown >= 0)
+        if not len(rows):
+            return None
+        gap = np.hypot(rows - y, columns - x)
+        best = int(gap.argmin())
+        return self.items[shown[rows[best], columns[best]]] if gap[best] <= 8 else None
 
     def step(self, action):
         if self.reason != "packing":
@@ -180,26 +200,56 @@ class HotelRoom(gym.Env):
 
 
 def solve(env):
-    """The reference guest, who knows what is theirs: walk the walls once and pack it."""
+    """The reference guest, who knows what is theirs: walk the walls once and pack it.
+
+    A thing hidden behind the hotel's is reached by lifting what covers it into the
+    suitcase and putting that back afterwards.
+    """
+    room = copy.deepcopy(env)
     actions = []
+
+    def take(x, y):
+        actions.append((2, int(x), int(y)))
+        room.click(int(x), int(y))
+
+    def point(item, wall):
+        """The pixel of a thing deepest inside what shows of it, or None if it is hidden."""
+        mine = seen(room.state(), wall)[:ROOM] == room.items.index(item)
+        if not mine.any():
+            return None
+        inside = mine.copy()
+        while True:
+            core = inside[1:-1, 1:-1] & inside[:-2, 1:-1] & inside[2:, 1:-1]
+            core = core & inside[1:-1, :-2] & inside[1:-1, 2:]
+            if not core.any():
+                break
+            inside = np.pad(core, 1)
+        rows, columns = np.nonzero(inside)
+        return columns[len(rows) // 2], rows[len(rows) // 2]
+
+    def cover(item, wall):
+        """Something that hides part of a thing's outline."""
+        left, top, right, base = (round(v) for v in bounds(item))
+        patch = seen(room.state(), wall)[
+            max(top, 0) : min(base, ROOM), max(left, 0) : right
+        ]
+        return room.items[int(patch[patch >= 0][0])]
+
     for turn in range(len(VIEWS)):
         wall = VIEWS[(env.view + turn) % len(VIEWS)]
-        for item in env.items:
-            if item["own"] and item["view"] == wall:
-                left, top, right, base = bounds(item)
-                order = (4, 3, 5, 2, 6, 1, 7)
-                points = (
-                    (
-                        round(left + (right - left) * i / 8),
-                        round(top + (base - top) * j / 8),
-                    )
-                    for j in order
-                    for i in order
-                )
-                actions.append(
-                    (2, *next(p for p in points if env.under(*p, wall) is item))
-                )
+        for item in room.items:
+            if not (item["own"] and item["view"] == wall) or item["packed"]:
+                continue
+            lifted = []
+            while (spot := point(item, wall)) is None:
+                lifted.append(cover(item, wall))
+                take(*point(lifted[-1], wall))
+            take(*spot)
+            for thing in reversed(lifted):
+                if not thing["own"]:
+                    take(cell(thing["packed"]), ROOM + 64)
         actions.append((1, 0, 0))
+        room.view = (room.view + 1) % len(VIEWS)
     return [*actions[:-1], (3, 0, 0)]
 
 

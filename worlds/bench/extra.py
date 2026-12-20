@@ -237,8 +237,8 @@ def grocery3d(model, cache, seed):
 
 ROOM_GOAL = (
     "You are packing to check out of a hotel room. {brief} The picture is 960 pixels wide "
-    "and 640 tall, with x counted from the left edge and y from the top: the wall you are "
-    "facing, and your open suitcase along the bottom. The room has four walls. Moves: "
+    "and 640 tall, with x counted from the left edge and y from the top: the room as you "
+    "face one wall, and your open suitcase along the bottom. The room has four walls. Moves: "
     '"look left" and "look right" turn you to the next wall; "take" with x and y picks up '
     "the thing at that point and puts it in the suitcase, or puts a thing back in the room "
     'if the point is on it in the suitcase; "check out" ends the stay. You win by checking '
@@ -712,6 +712,23 @@ def cups(model, cache, trick, seed):
     reply = ask(model, prompt, frames, field("place", "integer"), cache)
     place = reply["proposal"].get("place")
     if type(place) is not int or place not in range(trick["cups"]):
+        return 0.0, "named no place", reply, {}
+    *_, verdict = env.step(place)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
+
+
+def shuffle_real(model, cache, seed):
+    env = gym.make("Whim/ShuffleReal-v0").unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    frames = video[: info["frames"]]
+    prompt = (
+        f"{info['statement']} The {info['frames']} pictures are the muted clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the final 0-based place in `place`."
+    )
+    pictures = [Image.fromarray(each) for each in frames]
+    reply = ask(model, prompt, pictures, field("place", "integer"), cache)
+    place = reply["proposal"].get("place")
+    if type(place) is not int or not 0 <= place < info["cards"]:
         return 0.0, "named no place", reply, {}
     *_, verdict = env.step(place)
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
@@ -1232,7 +1249,9 @@ def sudoku(model, cache, seed):
         not isinstance(rows, list)
         or len(rows) != 9
         or any(
-            not isinstance(r, str) or len(r) != 9 or any(ch not in "123456789" for ch in r)
+            not isinstance(r, str)
+            or len(r) != 9
+            or any(ch not in "123456789" for ch in r)
             for r in rows
         )
     ):
@@ -1301,6 +1320,8 @@ def jobs(take):
         name = f"{table['cards']}cards-{table['swaps']}swaps"
         for seed in range(10):
             yield "shuffle", name, seed, partial(shuffle, table=table, seed=seed)
+    for seed in range(6):
+        yield "shuffle_real", "real-3card-monte", seed, partial(shuffle_real, seed=seed)
     for trick in TRICKS:
         name = f"{trick['cups']}cups-{trick['swaps']}swaps"
         for seed in range(6):
