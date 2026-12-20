@@ -2,19 +2,19 @@
  {
   "model": "openai:gpt-6.3-astra",
   "name": "GPT-6.3 Astra",
-  "score": 0.8888888888888888,
-  "wins": 68.0,
+  "score": 0.8703703703703703,
+  "wins": 67.0,
   "attempts": 75,
-  "cost": 0.40594517333333335,
-  "total_cost": 30.445888,
-  "output_tokens": 726.0,
+  "cost": 0.41532405333333333,
+  "total_cost": 31.149304,
+  "output_tokens": 728.3466666666667,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 1.0,
    "hotel": 1.0,
    "dockyard": 1.0,
    "grocery": 1.0,
-   "cameraman": 1.0,
+   "cameraman": 0.8333333333333334,
    "shop": 1.0,
    "marble": 0.6666666666666666,
    "pyraminx": 0.3333333333333333,
@@ -67,7 +67,7 @@
      3
     ],
     "reverse-marks": [
-     3.0,
+     2.0,
      3
     ]
    },
@@ -125,9 +125,9 @@
   "score": 0.7407407407407407,
   "wins": 61.0,
   "attempts": 75,
-  "cost": 0.09810229333333333,
-  "total_cost": 7.357672,
-  "output_tokens": 2987.826666666667,
+  "cost": 0.10126165333333333,
+  "total_cost": 7.594624,
+  "output_tokens": 3044.2,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -242,12 +242,12 @@
  {
   "model": "anthropic:claude-fable-5-2",
   "name": "Claude Fable 5.2",
-  "score": 0.6790123456790123,
-  "wins": 58.0,
+  "score": 0.6975308641975309,
+  "wins": 59.0,
   "attempts": 75,
-  "cost": 0.2546686933333333,
-  "total_cost": 19.100151999999998,
-  "output_tokens": 4063.44,
+  "cost": 0.26205088,
+  "total_cost": 19.653816,
+  "output_tokens": 4137.92,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -257,7 +257,7 @@
    "marble": 0.3333333333333333,
    "pyraminx": 0.8888888888888888,
    "dockyard": 0.2222222222222222,
-   "cameraman": 0.0,
+   "cameraman": 0.16666666666666666,
    "backwards": 1.0
   },
   "variants": {
@@ -341,7 +341,7 @@
      3
     ],
     "reverse-marks": [
-     0.0,
+     1.0,
      3
     ]
    },
@@ -365,9 +365,9 @@
   "score": 0.6728395061728395,
   "wins": 58.0,
   "attempts": 75,
-  "cost": 0.38173213333333333,
-  "total_cost": 28.62991,
-  "output_tokens": 794.5066666666667,
+  "cost": 0.3850457333333333,
+  "total_cost": 28.878429999999998,
+  "output_tokens": 807.3066666666666,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 1.0,
@@ -485,9 +485,9 @@
   "score": 0.6265432098765431,
   "wins": 48.0,
   "attempts": 75,
-  "cost": 0.07489661333333333,
-  "total_cost": 5.617246,
-  "output_tokens": 5107.04,
+  "cost": 0.08258469333333333,
+  "total_cost": 6.193852,
+  "output_tokens": 5458.733333333334,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -605,9 +605,9 @@
   "score": 0.5231481481481481,
   "wins": 42.0,
   "attempts": 75,
-  "cost": 0.004839924,
-  "total_cost": 0.3629943,
-  "output_tokens": 7347.066666666667,
+  "cost": 0.005474697333333334,
+  "total_cost": 0.41060230000000003,
+  "output_tokens": 8222.24,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
