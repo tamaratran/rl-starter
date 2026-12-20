@@ -8,7 +8,6 @@ import numpy as np
 
 from truckpark import train as driving
 from worlds import train_policies
-from worlds.concert import train as walking
 from worlds.hotel import train as packing
 from worlds.pocket_cube import train as cubing
 from worlds.pyraminx import train as twisting
@@ -46,7 +45,6 @@ SCENARIOS = {
         700000,
         {"case": "studio"},
     ),
-    "concert": Scenario("Whim/Concert-v0", "Q-learning", 200000, {}),
     "shop": Scenario("Whim/Shop-v0", "Q-learning", 700000, {"task": int(Task.BUY)}),
     "marble": Scenario("Whim/Marble-v0", "Cross-entropy policy search", 700000, {}),
     "pyraminx": Scenario("Whim/Pyraminx-v0", "Q-learning", 200000, {"depth": 3}),
@@ -76,11 +74,6 @@ def collect(name, seed=None, *, untrained=False, options=None, parameters=None):
         actions = [
             [a["steer_deg"], a["speed_mps"], a["seconds"]] for a in trace["actions"]
         ]
-    elif name == "concert":
-        q = np.load(Path(walking.__file__).with_name("q.npy"), allow_pickle=False)
-        if untrained:
-            q = np.zeros_like(q)
-        actions, _ = walking.episode(q, seed, rng)
     elif name in ("pyraminx", "pocket-cube"):
         puzzle = twisting if name == "pyraminx" else cubing
         weights = puzzle.checkpoint()

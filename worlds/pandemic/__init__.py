@@ -1,8 +1,8 @@
-"""Whim/Pandemic-v0: Cooperative 2-specialist Pandemic board game environment.
+"""Whim/Pandemic-v0: Full 48-city, 3-specialist cooperative Pandemic board game.
 
-Win by discovering cures for all 4 diseases (blue, yellow, black, red) across a
-20-city world map before 5 outbreaks occur, any disease cube supply runs out, or
-the player deck is exhausted.
+Win by discovering cures for all 4 diseases (blue, yellow, black, red) across the
+authentic 48-city world map before 8 outbreaks occur, any disease cube supply (24)
+runs out, or the player deck (with 4 Epidemics) is exhausted.
 """
 
 from __future__ import annotations
@@ -19,70 +19,160 @@ from worlds.pandemic.render import HEIGHT, WIDTH, render_board
 COLORS = ("blue", "yellow", "black", "red")
 
 CITIES: dict[str, dict[str, str]] = {
-    # Blue
+    # Blue (12)
+    "sfo": {"name": "San Francisco", "color": "blue"},
+    "chi": {"name": "Chicago", "color": "blue"},
     "atl": {"name": "Atlanta", "color": "blue"},
+    "mtl": {"name": "Montreal", "color": "blue"},
     "nyc": {"name": "New York", "color": "blue"},
+    "was": {"name": "Washington", "color": "blue"},
     "lon": {"name": "London", "color": "blue"},
     "mad": {"name": "Madrid", "color": "blue"},
     "par": {"name": "Paris", "color": "blue"},
-    # Yellow
+    "ess": {"name": "Essen", "color": "blue"},
+    "mil": {"name": "Milan", "color": "blue"},
+    "led": {"name": "St. Petersburg", "color": "blue"},
+    # Yellow (12)
+    "lax": {"name": "Los Angeles", "color": "yellow"},
+    "mex": {"name": "Mexico City", "color": "yellow"},
     "mia": {"name": "Miami", "color": "yellow"},
     "bog": {"name": "Bogota", "color": "yellow"},
     "lim": {"name": "Lima", "color": "yellow"},
+    "scl": {"name": "Santiago", "color": "yellow"},
+    "bue": {"name": "Buenos Aires", "color": "yellow"},
+    "sao": {"name": "Sao Paulo", "color": "yellow"},
     "lag": {"name": "Lagos", "color": "yellow"},
     "kin": {"name": "Kinshasa", "color": "yellow"},
-    # Black
+    "jnb": {"name": "Johannesburg", "color": "yellow"},
+    "krt": {"name": "Khartoum", "color": "yellow"},
+    # Black (12)
+    "alg": {"name": "Algiers", "color": "black"},
     "ist": {"name": "Istanbul", "color": "black"},
+    "mow": {"name": "Moscow", "color": "black"},
     "cai": {"name": "Cairo", "color": "black"},
+    "bgd": {"name": "Baghdad", "color": "black"},
+    "thr": {"name": "Tehran", "color": "black"},
     "riy": {"name": "Riyadh", "color": "black"},
-    "mum": {"name": "Mumbai", "color": "black"},
+    "khi": {"name": "Karachi", "color": "black"},
     "del": {"name": "Delhi", "color": "black"},
-    # Red
-    "bkk": {"name": "Bangkok", "color": "red"},
+    "mum": {"name": "Mumbai", "color": "black"},
+    "maa": {"name": "Chennai", "color": "black"},
+    "ccu": {"name": "Kolkata", "color": "black"},
+    # Red (12)
+    "pek": {"name": "Beijing", "color": "red"},
     "seo": {"name": "Seoul", "color": "red"},
+    "sha": {"name": "Shanghai", "color": "red"},
     "tok": {"name": "Tokyo", "color": "red"},
+    "osa": {"name": "Osaka", "color": "red"},
+    "tpe": {"name": "Taipei", "color": "red"},
+    "hkg": {"name": "Hong Kong", "color": "red"},
+    "bkk": {"name": "Bangkok", "color": "red"},
+    "sgn": {"name": "Ho Chi Minh City", "color": "red"},
+    "jkt": {"name": "Jakarta", "color": "red"},
     "man": {"name": "Manila", "color": "red"},
     "syd": {"name": "Sydney", "color": "red"},
 }
 
 CITY_CODES = tuple(CITIES.keys())
 
+# Authentic 48-city Pandemic board connectivity (93 undirected links)
 RAW_EDGES = (
     # Blue
-    ("atl", "nyc"),
+    ("sfo", "chi"),
+    ("sfo", "lax"),
+    ("sfo", "tok"),  # Trans-Pacific
+    ("sfo", "man"),  # Trans-Pacific
+    ("chi", "atl"),
+    ("chi", "mtl"),
+    ("chi", "lax"),
+    ("chi", "mex"),
+    ("atl", "was"),
     ("atl", "mia"),
+    ("mtl", "nyc"),
+    ("mtl", "was"),
+    ("nyc", "was"),
     ("nyc", "lon"),
     ("nyc", "mad"),
-    ("lon", "par"),
+    ("was", "mia"),
     ("lon", "mad"),
-    ("par", "mad"),
-    ("par", "ist"),
+    ("lon", "par"),
+    ("lon", "ess"),
+    ("mad", "par"),
+    ("mad", "alg"),
+    ("mad", "sao"),
+    ("par", "ess"),
+    ("par", "mil"),
+    ("par", "alg"),
+    ("ess", "mil"),
+    ("ess", "led"),
+    ("mil", "ist"),
+    ("led", "ist"),
+    ("led", "mow"),
     # Yellow
+    ("lax", "mex"),
+    ("lax", "syd"),  # Trans-Pacific
+    ("mex", "mia"),
+    ("mex", "bog"),
+    ("mex", "lim"),
     ("mia", "bog"),
     ("bog", "lim"),
-    ("bog", "lag"),
-    ("lim", "syd"),  # Trans-Pacific
-    ("mad", "lag"),
+    ("bog", "bue"),
+    ("bog", "sao"),
+    ("lim", "scl"),
+    ("bue", "sao"),
+    ("sao", "lag"),
     ("lag", "kin"),
-    ("lag", "cai"),
-    ("kin", "cai"),
+    ("lag", "krt"),
+    ("kin", "jnb"),
+    ("kin", "krt"),
+    ("jnb", "krt"),
+    ("krt", "cai"),
     # Black
+    ("alg", "ist"),
+    ("alg", "cai"),
+    ("ist", "mow"),
     ("ist", "cai"),
-    ("ist", "del"),
+    ("ist", "bgd"),
+    ("mow", "thr"),
+    ("cai", "bgd"),
     ("cai", "riy"),
-    ("cai", "mum"),
-    ("riy", "mum"),
-    ("mum", "del"),
-    ("mum", "bkk"),
-    ("del", "bkk"),
-    ("del", "seo"),
+    ("bgd", "thr"),
+    ("bgd", "riy"),
+    ("bgd", "khi"),
+    ("thr", "khi"),
+    ("thr", "del"),
+    ("riy", "khi"),
+    ("khi", "del"),
+    ("khi", "mum"),
+    ("del", "mum"),
+    ("del", "maa"),
+    ("del", "ccu"),
+    ("mum", "maa"),
+    ("maa", "ccu"),
+    ("maa", "bkk"),
+    ("maa", "jkt"),
+    ("ccu", "bkk"),
+    ("ccu", "hkg"),
     # Red
-    ("bkk", "man"),
-    ("bkk", "syd"),
-    ("bkk", "seo"),
+    ("pek", "seo"),
+    ("pek", "sha"),
+    ("seo", "sha"),
     ("seo", "tok"),
-    ("tok", "man"),
-    ("tok", "nyc"),  # Trans-Pacific
+    ("sha", "tok"),
+    ("sha", "tpe"),
+    ("sha", "hkg"),
+    ("tok", "osa"),
+    ("osa", "tpe"),
+    ("tpe", "hkg"),
+    ("tpe", "man"),
+    ("hkg", "bkk"),
+    ("hkg", "sgn"),
+    ("hkg", "man"),
+    ("bkk", "sgn"),
+    ("bkk", "jkt"),
+    ("sgn", "jkt"),
+    ("sgn", "man"),
+    ("jkt", "syd"),
     ("man", "syd"),
 )
 
@@ -104,15 +194,17 @@ MOVES: tuple[str, ...] = tuple(f"move_{c}" for c in CITY_CODES) + (
 )
 
 ACTIONS_PER_TURN = 4
-LIMIT = 36
-MAX_OUTBREAKS = 5
-STARTING_SUPPLY = 16
+LIMIT = 84  # 21 turns x 4 actions (player deck holds 39 city + 4 Epidemic = 43 cards)
+MAX_OUTBREAKS = 8
+STARTING_SUPPLY = 24
 HAND_LIMIT = 7
-MAX_STATIONS = 4
-INFECTION_RATES = (2, 2, 3)
-EPIDEMICS = 2
-ROLES = ("medic", "scientist")
-CURE_COST = {"scientist": 2, "medic": 3}
+MAX_STATIONS = 6
+STARTING_STATIONS = ("atl", "ist", "hkg")
+INFECTION_RATES = (2, 2, 2, 3, 3, 4, 4)
+EPIDEMICS = 4
+ROLES = ("medic", "scientist", "researcher")
+CURE_COST = {"scientist": 3, "medic": 4, "researcher": 4}
+STARTING_HAND_SIZE = 3
 
 
 def shortest_path(
@@ -142,7 +234,7 @@ def shortest_path(
 
 
 class Pandemic(gym.Env):
-    """2-specialist cooperative Pandemic board game environment."""
+    """3-specialist cooperative Pandemic board game on the full 48-city world map."""
 
     metadata: ClassVar[dict[str, list[str]]] = {"render_modes": ["rgb_array"]}
 
@@ -157,9 +249,9 @@ class Pandemic(gym.Env):
         self._init_empty_state()
 
     def _init_empty_state(self) -> None:
-        self.pos: dict[str, str] = {"medic": "atl", "scientist": "atl"}
-        self.hands: dict[str, list[str]] = {"medic": [], "scientist": []}
-        self.stations: set[str] = {"atl"}
+        self.pos: dict[str, str] = {r: "atl" for r in ROLES}
+        self.hands: dict[str, list[str]] = {r: [] for r in ROLES}
+        self.stations: set[str] = set(STARTING_STATIONS)
         self.cubes: dict[str, dict[str, int]] = {
             c: {col: 0 for col in COLORS} for c in CITY_CODES
         }
@@ -172,7 +264,7 @@ class Pandemic(gym.Env):
         self.player_deck: list[str] = []
         self.infection_deck: list[str] = []
         self.infection_discard: list[str] = []
-        self.last_note = "Cure all 4 diseases before outbreaks or decks run out."
+        self.last_note = "Cure all 4 diseases before 8 outbreaks or decks run out."
         self.steps = 0
         self.done = False
         self.loss_reason: str | None = None
@@ -188,37 +280,40 @@ class Pandemic(gym.Env):
     def _reset_state(self, rng: np.random.Generator) -> None:
         self._init_empty_state()
 
-        # Build & shuffle infection deck
+        # Build & shuffle 48-card infection deck
         inf_cards = list(CITY_CODES)
         rng.shuffle(inf_cards)
         self.infection_deck = inf_cards
         self.infection_discard = []
 
-        # Initial infections: 2 cities x3 cubes, 2 cities x2 cubes, 2 cities x1 cube
-        for count in (3, 3, 2, 2, 1, 1):
+        # Authentic Pandemic setup: 3 cities x3 cubes, 3 cities x2 cubes, 3 cities x1 cube
+        for count in (3, 3, 3, 2, 2, 2, 1, 1, 1):
             city = self.infection_deck.pop()
             self.infection_discard.append(city)
             col = CITIES[city]["color"]
             self.cubes[city][col] = count
             self.supply[col] -= count
 
-        # Build player city deck & deal 2 cards to each specialist (16 city + 2 Epidemic = 18 cards)
+        # Deal 3 starting cards to each of the 3 specialists (39 remaining + 5 Epidemics = 44)
         p_cards = list(CITY_CODES)
         rng.shuffle(p_cards)
-        self.hands["medic"] = sorted(p_cards[:2])
-        self.hands["scientist"] = sorted(p_cards[2:4])
-        remaining = p_cards[4:]
+        offset = 0
+        for role in ROLES:
+            self.hands[role] = sorted(p_cards[offset : offset + STARTING_HAND_SIZE])
+            offset += STARTING_HAND_SIZE
+        remaining = p_cards[offset:]
 
-        # Split remaining 14 city cards into EPIDEMICS piles, insert 1 Epidemic per pile
+        # Split remaining 39 city cards into 5 piles, insert 1 Epidemic per pile
         piles = [list(chunk) for chunk in np.array_split(remaining, EPIDEMICS)]
         stacked: list[str] = []
         for pile in piles:
             pile.append("EPIDEMIC")
             rng.shuffle(pile)
             stacked.extend(pile)
-        # pop() draws from end of list
         self.player_deck = list(reversed(stacked))
-        self.last_note = "Game start: 6 cities infected. Medic acts first (4 actions)."
+        self.last_note = (
+            f"Game start: 9 cities infected, {EPIDEMICS} Epidemics in deck. Medic acts first."
+        )
 
     def _state_dict(self) -> dict:
         return {
@@ -272,7 +367,6 @@ class Pandemic(gym.Env):
         """Add disease cubes to city, triggering chain-reaction outbreaks on overflow (>3)."""
         if self.loss_reason is not None:
             return
-        # Medic prevents cured disease placement in their current city
         if self.cured[color] and self.pos["medic"] == city:
             return
         outbroken: set[str] = set()
@@ -329,12 +423,10 @@ class Pandemic(gym.Env):
         self.rate_idx = min(self.rate_idx + 1, len(INFECTION_RATES) - 1)
         if not self.infection_deck:
             return "EPIDEMIC! (infection deck empty)"
-        # Draw bottom card of infection deck
         bottom_city = self.infection_deck.pop(0)
         self.infection_discard.append(bottom_city)
         col = CITIES[bottom_city]["color"]
         self._add_cubes(bottom_city, col, 3)
-        # Intensify: shuffle discard pile and stack on top of draw deck
         reshuffled = list(self.infection_discard)
         self.np_random.shuffle(reshuffled)
         self.infection_deck.extend(reshuffled)
@@ -378,24 +470,37 @@ class Pandemic(gym.Env):
         if notes:
             self.last_note = " | ".join(notes)
 
-        # 3. Pass turn to other specialist
+        # 3. Rotate to next specialist
         self.active_idx = (self.active_idx + 1) % len(ROLES)
         self.actions_left = ACTIONS_PER_TURN
 
     def _pick_transfer(self, src_role: str, dst_role: str) -> str | None:
-        """Pick the best uncured card to share from src_role to dst_role, or None."""
+        """Pick best eligible uncured card to share from src_role to dst_role.
+
+        Authentic Pandemic rule: Researcher can give ANY card in their hand;
+        Medic and Scientist can only give the card matching their current city.
+        """
         cur = self.pos[src_role]
+        if self.pos[dst_role] != cur:
+            return None
         src = self.hands[src_role]
         dst = self.hands[dst_role]
         if not src:
             return None
+        if src_role == "researcher":
+            eligible = list(src)
+        elif cur in src:
+            eligible = [cur]
+        else:
+            return None
+
         dst_counts = {
             col: sum(1 for c in dst if CITIES[c]["color"] == col) for col in COLORS
         }
         src_counts = {
             col: sum(1 for c in src if CITIES[c]["color"] == col) for col in COLORS
         }
-        uncured = [c for c in src if not self.cured[CITIES[c]["color"]]]
+        uncured = [c for c in eligible if not self.cured[CITIES[c]["color"]]]
         if not uncured:
             return None
         dst_need = CURE_COST[dst_role]
@@ -405,7 +510,7 @@ class Pandemic(gym.Env):
             for c in uncured
             if dst_counts[CITIES[c]["color"]] < dst_need
             and not (
-                src_counts[CITIES[c]["color"]] == src_need
+                src_counts[CITIES[c]["color"]] >= src_need
                 and dst_counts[CITIES[c]["color"]] + 1 < dst_need
             )
         ]
@@ -420,12 +525,36 @@ class Pandemic(gym.Env):
             ]
         if not candidates:
             return None
-        if cur in candidates:
-            return cur
         return max(
             candidates,
-            key=lambda c: (dst_counts[CITIES[c]["color"]], c),
+            key=lambda c: (dst_counts[CITIES[c]["color"]], c == cur, c),
         )
+
+    def _find_share_pair(self, active_role: str) -> tuple[str, str, str] | None:
+        """Find best (src, dst, card) transfer involving active_role in their current city."""
+        cur = self.pos[active_role]
+        co_located = [r for r in ROLES if r != active_role and self.pos[r] == cur]
+        if not co_located:
+            return None
+        # Prioritize feeding Scientist first (4-card cure), then giving from Researcher, then others
+        pairs: list[tuple[str, str]] = []
+        if "scientist" in co_located:
+            pairs.append((active_role, "scientist"))
+        if active_role == "scientist":
+            for r in ("researcher", "medic"):
+                if r in co_located:
+                    pairs.append((r, "scientist"))
+        for r in co_located:
+            if (active_role, r) not in pairs:
+                pairs.append((active_role, r))
+            if (r, active_role) not in pairs:
+                pairs.append((r, active_role))
+
+        for src, dst in pairs:
+            card = self._pick_transfer(src, dst)
+            if card is not None:
+                return src, dst, card
+        return None
 
     def _apply_action(self, move: str) -> None:
         role = self.active_role
@@ -448,8 +577,14 @@ class Pandemic(gym.Env):
                 hand.remove(dest)
                 self.pos[role] = dest
                 self.last_note = f"{role.title()} direct-flew to {dest.upper()}."
+            elif cur in hand:
+                hand.remove(cur)
+                self.pos[role] = dest
+                self.last_note = (
+                    f"{role.title()} charter-flew {cur.upper()}->{dest.upper()}."
+                )
             else:
-                self.last_note = f"Cannot move {cur.upper()}->{dest.upper()} (not adjacent/station/card)."
+                self.last_note = f"Cannot move {cur.upper()}->{dest.upper()}."
             if role == "medic":
                 self._medic_auto_clear()
 
@@ -482,27 +617,18 @@ class Pandemic(gym.Env):
                 )
 
         elif move == "share":
-            other = "scientist" if role == "medic" else "medic"
-            if self.pos[other] != cur:
-                self.last_note = f"Share requires both specialists in {cur.upper()}."
+            found = self._find_share_pair(role)
+            if found is None:
+                self.last_note = f"No valid card share in {cur.upper()}."
             else:
-                card = self._pick_transfer("medic", "scientist")
-                if card is not None:
-                    self.hands["medic"].remove(card)
-                    self.hands["scientist"].append(card)
-                    self.hands["scientist"].sort()
-                    self._trim_hand("scientist")
-                    self.last_note = f"Medic shared {card.upper()} ({CITIES[card]['color']}) to Scientist."
-                else:
-                    card = self._pick_transfer("scientist", "medic")
-                    if card is not None:
-                        self.hands["scientist"].remove(card)
-                        self.hands["medic"].append(card)
-                        self.hands["medic"].sort()
-                        self._trim_hand("medic")
-                        self.last_note = f"Scientist shared {card.upper()} ({CITIES[card]['color']}) to Medic."
-                    else:
-                        self.last_note = "No uncured-color cards to share."
+                src, dst, card = found
+                self.hands[src].remove(card)
+                self.hands[dst].append(card)
+                self.hands[dst].sort()
+                self._trim_hand(dst)
+                self.last_note = (
+                    f"{src.title()} shared {card.upper()} ({CITIES[card]['color']}) to {dst.title()}."
+                )
 
         elif move.startswith("cure_"):
             col = move[5:]
@@ -538,7 +664,6 @@ class Pandemic(gym.Env):
         self.steps += 1
         self._apply_action(move)
 
-        # Immediate win check before end-of-turn infections
         if all(self.cured.values()):
             self.done = True
             self.last_note = "VICTORY: All 4 diseases cured!"
@@ -613,14 +738,13 @@ class Pandemic(gym.Env):
 
 
 def _choose_action(env: Pandemic) -> str:
-    """Strategic cooperative Pandemic policy used as a reference solver."""
+    """Cooperative 3-specialist reference policy for 48-city Pandemic."""
     role = env.active_role
-    other = "scientist" if role == "medic" else "medic"
     cur = env.pos[role]
     hand = env.hands[role]
     need = CURE_COST[role]
 
-    # 1. If we can cure right now at a station, do it immediately!
+    # 1. Cure immediately if at a station with enough cards
     if cur in env.stations:
         for col in COLORS:
             if (
@@ -629,7 +753,7 @@ def _choose_action(env: Pandemic) -> str:
             ):
                 return f"cure_{col}"
 
-    # 2. If we have enough cards to cure an uncured color, head to nearest station!
+    # 2. If holding enough cards to cure an uncured color, head to nearest station
     for col in COLORS:
         if (
             not env.cured[col]
@@ -643,72 +767,73 @@ def _choose_action(env: Pandemic) -> str:
             if path:
                 return f"move_{path[0]}"
 
-    # 3. Opportunistic card share if both specialists are already in the same city
-    # and Medic has a valid card to transfer to Scientist without overflowing hand
-    if (
-        env.pos[other] == cur
-        and len(env.hands["scientist"]) < HAND_LIMIT
-        and env._pick_transfer("medic", "scientist") is not None
-    ):
-        return "share"
-
-    # 4. Emergency outbreak prevention: if current city has 3 cubes (or 2+ for Medic), treat!
-    cur_max = max(env.cubes[cur].values())
-    if cur_max >= 3 or (role == "medic" and cur_max >= 2):
-        return "treat"
-
-    # 5. Medic prioritizes rushing to 3-cube hot cities to prevent outbreaks
-    hot_cities = [c for c in CITY_CODES if max(env.cubes[c].values()) >= 3]
-    if hot_cities and (role == "medic" or env.outbreaks >= MAX_OUTBREAKS - 2):
-        target = min(
-            hot_cities,
-            key=lambda c: len(shortest_path(cur, c, env.stations)),
-        )
-        path = shortest_path(cur, target, env.stations)
-        if path:
-            return f"move_{path[0]}"
-
-    # 6. Coordinate card sharing at Scientist's station (or Atlanta):
-    # if Medic holds uncured cards that let Scientist cure a disease, rendezvous!
-    s_need = CURE_COST["scientist"]
-    need_share = False
-    for col in COLORS:
-        if env.cured[col]:
-            continue
-        s_cnt = sum(1 for c in env.hands["scientist"] if CITIES[c]["color"] == col)
-        m_cnt = sum(1 for c in env.hands["medic"] if CITIES[c]["color"] == col)
-        if s_cnt < s_need and s_cnt + m_cnt >= s_need and m_cnt > 0:
-            need_share = True
-            break
-    if (
-        need_share
-        and len(env.hands["scientist"]) < HAND_LIMIT
-        and env._pick_transfer("medic", "scientist") is not None
-    ):
-        meet = env.pos["scientist"] if env.pos["scientist"] in env.stations else "atl"
-        if cur != meet:
-            path = shortest_path(cur, meet, env.stations)
-            if path:
-                return f"move_{path[0]}"
-        elif env.pos[other] == meet:
+    # 3. Opportunistic share when co-located with Scientist (or Researcher -> Scientist)
+    share = env._find_share_pair(role)
+    if share is not None:
+        src, dst, _ = share
+        if dst == "scientist" and len(env.hands["scientist"]) < HAND_LIMIT:
+            return "share"
+        if src == "researcher" and len(env.hands[dst]) < HAND_LIMIT:
             return "share"
 
-    # 7. Treat any 2-cube cities (Medic) or return Scientist toward Atlanta/station
+    # 4. Emergency local treatment (3 cubes for anyone, 2+ for Medic, or 2+ in hot discard)
+    cur_max = max(env.cubes[cur].values())
+    if (
+        cur_max >= 3
+        or (role == "medic" and cur_max >= 2)
+        or (cur_max >= 2 and cur in env.infection_discard)
+    ):
+        return "treat"
+
+    # 5. Urgent 3-cube fires (weighted by adjacent 3-cube cluster risk)
+    hot_cities = [c for c in CITY_CODES if max(env.cubes[c].values()) >= 3]
+    if hot_cities:
+        def _hot_key(c: str) -> tuple[int, int]:
+            d = len(shortest_path(cur, c, env.stations))
+            cluster = sum(1 for n in ADJ[c] if max(env.cubes[n].values()) >= 3)
+            return (d - cluster * 2, d)
+
+        target = min(hot_cities, key=_hot_key)
+        path = shortest_path(cur, target, env.stations)
+        if path and (role == "medic" or len(path) <= 3 or env.outbreaks >= MAX_OUTBREAKS - 3):
+            return f"move_{path[0]}"
+
+    # 6. Researcher prioritizes delivering uncured cards to Scientist
+    if role == "researcher":
+        r_uncured = [c for c in hand if not env.cured[CITIES[c]["color"]]]
+        if r_uncured and len(env.hands["scientist"]) < HAND_LIMIT:
+            s_city = env.pos["scientist"]
+            if cur != s_city:
+                path = shortest_path(cur, s_city, env.stations)
+                if path:
+                    return f"move_{path[0]}"
+            elif env._pick_transfer("researcher", "scientist") is not None:
+                return "share"
+
+    # 7. Scientist stays near Research Stations or meets Researcher if close
+    if role == "scientist":
+        r_hand = env.hands["researcher"]
+        helpful = any(not env.cured[CITIES[c]["color"]] for c in r_hand)
+        if helpful and len(hand) < HAND_LIMIT and env.pos["researcher"] != cur:
+            path = shortest_path(cur, env.pos["researcher"], env.stations)
+            if path and len(path) <= 3:
+                return f"move_{path[0]}"
+        if cur not in env.stations:
+            best_station = min(
+                env.stations, key=lambda s: len(shortest_path(cur, s, env.stations))
+            )
+            path = shortest_path(cur, best_station, env.stations)
+            if path:
+                return f"move_{path[0]}"
+
+    # 8. Clear 2-cube cities proactively (Medic anywhere, others within 3 hops)
     warm_cities = [c for c in CITY_CODES if max(env.cubes[c].values()) >= 2]
-    if role == "medic" and warm_cities:
+    if warm_cities:
         target = min(
             warm_cities, key=lambda c: len(shortest_path(cur, c, env.stations))
         )
         path = shortest_path(cur, target, env.stations)
-        if path:
-            return f"move_{path[0]}"
-
-    if cur not in env.stations and role == "scientist":
-        best_station = min(
-            env.stations, key=lambda s: len(shortest_path(cur, s, env.stations))
-        )
-        path = shortest_path(cur, best_station, env.stations)
-        if path:
+        if path and (role == "medic" or len(path) <= 3):
             return f"move_{path[0]}"
 
     if max(env.cubes[cur].values()) > 0:

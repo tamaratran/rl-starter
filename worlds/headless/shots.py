@@ -2,12 +2,11 @@
 
 from PIL import Image, ImageDraw, ImageOps
 
-from worlds.concert.scene import BANNER, CELL, STAGE
 from worlds.pocket_cube.geometry import FACES
 from worlds.pocket_cube.scene import NET, sticker
 
 from .tabletop import Camera, surface
-from .views import AMBER, FRAME, INK, font, paired, split_at
+from .views import AMBER, FRAME, INK, font, split_at
 
 
 def panels():
@@ -25,20 +24,6 @@ def join(left, right):
 
 def center(image, text, x, y, size=20, color=INK):
     ImageDraw.Draw(image).text((x, y), text, anchor="mm", font=font(size), fill=color)
-
-
-def concert(env):
-    """The venue camera beside a close-up that follows the walker."""
-    frame = Image.fromarray(env.render())
-    w, h = 270, 266
-    x = (env.player[0] + 0.5) * CELL
-    y = BANNER + STAGE + (env.player[1] + 0.5) * CELL
-    left = min(max(round(x - w / 2), 0), frame.width - w)
-    top = min(max(round(y - h / 2), BANNER), frame.height - h)
-    close = frame.crop((left, top, left + w, top + h))
-    room = Image.new("RGB", (frame.width, frame.height + 64), (12, 12, 14))
-    room.paste(frame, (0, 64))  # keep the message clear of the caption
-    return paired(room, close.resize((w * 2, h * 2), Image.Resampling.LANCZOS))
 
 
 def marble(obs):

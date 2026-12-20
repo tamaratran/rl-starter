@@ -21,9 +21,16 @@ SIZE = (WIDTH * 2, HEIGHT * 2)
 
 
 def trick(variant):
-    """The table settings named by a saved row, such as `5cups-12swaps`."""
+    """The table settings named by a saved row, such as `7cups-24swaps`."""
     cups, swaps = (int(part.rstrip("cupswa")) for part in variant.split("-"))
-    pace = 4 if cups == 3 else {30: 2, 60: 1}.get(swaps, 3)
+    if cups == 3:
+        pace = 4
+    elif swaps >= 48:
+        pace = 1
+    elif swaps >= 18:
+        pace = 2
+    else:
+        pace = 3
     return {"cups": cups, "swaps": swaps, "pace": pace}
 
 
@@ -68,7 +75,7 @@ def preview(path, seed=0):
     env.reset(seed=seed)
     row = {
         "seed": seed,
-        "variant": "5cups-12swaps",
+        "variant": f"{env.cups}cups-{env.swaps}swaps",
         "picked": env.place,
         "score": 1.0,
     }

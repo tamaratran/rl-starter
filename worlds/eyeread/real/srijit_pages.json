@@ -1,0 +1,726 @@
+{
+  "title": "QUANTUM COMPUTING SINCE DEMOCRITUS",
+  "chapter": "ATOMS AND THE VOID",
+  "author": "SCOTT AARONSON",
+  "source": "https://x.com/srijitiyer/status/2133985648436715909",
+  "answer": 6,
+  "frames": 72,
+  "cols": 8,
+  "rows": 9,
+  "fps": 5,
+  "speed": 4,
+  "pages": {
+    "2": [
+      {
+        "text": "For if the atoms that made up the ocean were \"intrinsically blue,\"",
+        "indent": false
+      },
+      {
+        "text": "then how could they form the white froth on waves?",
+        "indent": false
+      },
+      {
+        "text": "Remember, this is 400 BC. So far we're batting pretty well.",
+        "indent": true
+      },
+      {
+        "text": "Why does Democritus think that things are made of atoms? He",
+        "indent": true
+      },
+      {
+        "text": "gives a few arguments, one of which can be paraphrased as follows:",
+        "indent": false
+      },
+      {
+        "text": "suppose we have an apple, and suppose the apple is made not of atoms",
+        "indent": false
+      },
+      {
+        "text": "but of continuous, hard stuff. And suppose we take a knife and slice",
+        "indent": false
+      },
+      {
+        "text": "the apple into two pieces. It's clear that the points on one side go into",
+        "indent": false
+      },
+      {
+        "text": "the first piece and the points on the other side go into the second",
+        "indent": false
+      },
+      {
+        "text": "piece, but what about the points exactly on the boundary? Do they",
+        "indent": false
+      },
+      {
+        "text": "disappear? Do they get duplicated? Is the symmetry broken? None of",
+        "indent": false
+      },
+      {
+        "text": "these possibilities seem particularly elegant.",
+        "indent": false
+      },
+      {
+        "text": "Incidentally, there's a debate raging even today between atom-",
+        "indent": true
+      },
+      {
+        "text": "ists and anti-atomists. At issue in this debate is whether space and",
+        "indent": false
+      },
+      {
+        "text": "time themselves are made up of indivisible atoms, at the Planck scale",
+        "indent": false
+      },
+      {
+        "text": "of 10 -33 cm or 10 -43 s. Once again, the physicists have very little",
+        "indent": false
+      },
+      {
+        "text": "experimental evidence to go on, and are basically in the same situa-",
+        "indent": false
+      },
+      {
+        "text": "tion that Democritus was in, 2400 years ago. If you want an ignorant,",
+        "indent": false
+      },
+      {
+        "text": "uninformed layperson's opinion, my money is on the atomist side.",
+        "indent": false
+      },
+      {
+        "text": "And the arguments I'd use are not entirely different from the ones",
+        "indent": false
+      },
+      {
+        "text": "Democritus used: they hinge mostly on inherent mathematical diffi-",
+        "indent": false
+      },
+      {
+        "text": "culties with the continuum.",
+        "indent": false
+      },
+      {
+        "text": "One passage of Democritus that does survive is a dialogue between",
+        "indent": true
+      },
+      {
+        "text": "the intellect and the senses. The intellect starts out, saying \"By con-",
+        "indent": false
+      },
+      {
+        "text": "vention there is sweetness, by convention bitterness, by convention",
+        "indent": false
+      },
+      {
+        "text": "color, in reality only atoms and the void.\" For me, this single line",
+        "indent": false
+      },
+      {
+        "text": "already puts Democritus shoulder to shoulder with Plato, Aristotle,",
+        "indent": false
+      },
+      {
+        "text": "or any other ancient philosopher you care to name: it would be hard",
+        "indent": false
+      },
+      {
+        "text": "to give a more accurate one-sentence summary of the entire scien-",
+        "indent": false
+      },
+      {
+        "text": "tific worldview that would develop 2000 years later! But the dialogue",
+        "indent": false
+      },
+      {
+        "text": "doesn't stop there. The senses respond, saying \"Foolish intellect! Do",
+        "indent": false
+      },
+      {
+        "text": "you seek to overthrow us, while it is from us that you take your",
+        "indent": false
+      },
+      {
+        "text": "evidence?\"",
+        "indent": false
+      }
+    ],
+    "3": [
+      {
+        "text": "I first came across this dialogue in a book by Schrödinger. 1 Ah,",
+        "indent": true
+      },
+      {
+        "text": "Schrödinger! — you see we're inching toward the \"quantum comput-",
+        "indent": false
+      },
+      {
+        "text": "ing\" in the book title. We're gonna get there, don't worry about that.",
+        "indent": false
+      },
+      {
+        "text": "But why would Schrödinger be interested in this dialogue? Well,",
+        "indent": true
+      },
+      {
+        "text": "Schrödinger was interested in a lot of things. He was not an intellec-",
+        "indent": false
+      },
+      {
+        "text": "tual monogamist (or really any kind of monogamist). But one reason",
+        "indent": false
+      },
+      {
+        "text": "he might’ve been interested is that he was one of the originators of",
+        "indent": false
+      },
+      {
+        "text": "quantum mechanics — in my opinion the most surprising discovery",
+        "indent": false
+      },
+      {
+        "text": "of the twentieth century (relativity is a close second), and a theory",
+        "indent": false
+      },
+      {
+        "text": "that adds a whole new angle to the millennia-old debate between the",
+        "indent": false
+      },
+      {
+        "text": "intellect and the senses, even as it fails to resolve it.",
+        "indent": false
+      },
+      {
+        "text": "Here's the thing: for any isolated region of the universe that",
+        "indent": true
+      },
+      {
+        "text": "you want to consider, quantum mechanics describes the evolution",
+        "indent": false
+      },
+      {
+        "text": "in time of the state of that region, which we represent as a linear",
+        "indent": false
+      },
+      {
+        "text": "combination — a superposition — of all the possible configurations",
+        "indent": false
+      },
+      {
+        "text": "of elementary particles in that region. So, this is a bizarre picture",
+        "indent": false
+      },
+      {
+        "text": "of reality, where a given particle is not here, not there, but in a sort of",
+        "indent": false
+      },
+      {
+        "text": "weighted sum over all the places it could be. But it works. As we all",
+        "indent": false
+      },
+      {
+        "text": "know, it does pretty well at describing the \"atoms and the void\" that",
+        "indent": false
+      },
+      {
+        "text": "Democritus talked about.",
+        "indent": false
+      },
+      {
+        "text": "The part where it maybe doesn't do so well is the \"from us you",
+        "indent": true
+      },
+      {
+        "text": "take your evidence\" part. What's the problem? Well, if you take quan-",
+        "indent": false
+      },
+      {
+        "text": "tum mechanics seriously, you yourself ought to be in a superposition",
+        "indent": false
+      },
+      {
+        "text": "of different places at once. After all, you're made of elementary par-",
+        "indent": false
+      },
+      {
+        "text": "ticles too, right? In particular, suppose you measure a particle that's",
+        "indent": false
+      },
+      {
+        "text": "in a superposition of two locations, A and B. Then the most naive,",
+        "indent": false
+      },
+      {
+        "text": "straightforward reading of quantum mechanics would predict that the",
+        "indent": false
+      },
+      {
+        "text": "universe itself should split into two \"branches\": one where the parti-",
+        "indent": false
+      },
+      {
+        "text": "cle is at A and you see it at A, one where the particle is at B and you",
+        "indent": false
+      },
+      {
+        "text": "see it at B! So what do you think: do you split into several copies of",
+        "indent": false
+      },
+      {
+        "text": "yourself every time you look at something? I don't feel like I do!",
+        "indent": false
+      },
+      {
+        "text": "",
+        "indent": false
+      },
+      {
+        "text": "E. Schrödinger, What is Life? With Mind and Matter and Autobiographical Sketches,",
+        "indent": false
+      },
+      {
+        "text": "Cambridge University Press (reprinted edition), 2012.",
+        "indent": false
+      }
+    ],
+    "4": [
+      {
+        "text": "You might wonder how such a crazy theory could be useful",
+        "indent": true
+      },
+      {
+        "text": "to physicists, even at the crassest level. How could it even make",
+        "indent": false
+      },
+      {
+        "text": "predictions, if it essentially says that everything that could happen",
+        "indent": false
+      },
+      {
+        "text": "does? Well, the thing I didn't tell you is that there's a separate rule for",
+        "indent": false
+      },
+      {
+        "text": "what happens when you make a measurement: a rule that's \"tacked",
+        "indent": false
+      },
+      {
+        "text": "on\" (so to speak), external to the equations themselves. That rule",
+        "indent": false
+      },
+      {
+        "text": "says, essentially, that the act of looking at a particle forces it to make",
+        "indent": false
+      },
+      {
+        "text": "up its mind about where it wants to be, and that the particle makes",
+        "indent": false
+      },
+      {
+        "text": "its choice probabilistically. And the rule tells you exactly how to",
+        "indent": false
+      },
+      {
+        "text": "calculate the probabilities. And of course it's been spectacularly well",
+        "indent": false
+      },
+      {
+        "text": "confirmed.",
+        "indent": false
+      },
+      {
+        "text": "But here's the problem: as the universe is chugging along, doing",
+        "indent": true
+      },
+      {
+        "text": "its thing, how are we supposed to know when to apply this measure-",
+        "indent": false
+      },
+      {
+        "text": "ment rule, and when not to? What counts as a \"measurement,\" any-",
+        "indent": false
+      },
+      {
+        "text": "way? The laws of physics aren't supposed to say things like \"such-and-",
+        "indent": false
+      },
+      {
+        "text": "such happens until someone looks, and then a completely different",
+        "indent": false
+      },
+      {
+        "text": "thing happens!\" Physical laws are supposed to be universal. They're",
+        "indent": false
+      },
+      {
+        "text": "supposed to describe human beings the same way they describe super-",
+        "indent": false
+      },
+      {
+        "text": "novas and quasars: all just examples of vast, complicated clumps of",
+        "indent": false
+      },
+      {
+        "text": "particles interacting according to simple rules.",
+        "indent": false
+      },
+      {
+        "text": "So from a physics perspective, things would be so much cleaner",
+        "indent": true
+      },
+      {
+        "text": "if we could dispense with this \"measurement\" business entirely!",
+        "indent": false
+      },
+      {
+        "text": "Then we could say, in a more sophisticated update of Democritus:",
+        "indent": false
+      },
+      {
+        "text": "there's nothing but atoms and the void, evolving in quantum super-",
+        "indent": false
+      },
+      {
+        "text": "position.",
+        "indent": false
+      },
+      {
+        "text": "But wait: if we're not here making nosy measurements, wreck-",
+        "indent": true
+      },
+      {
+        "text": "ing the pristine beauty of quantum mechanics, then how did \"we\"",
+        "indent": false
+      },
+      {
+        "text": "(whatever that means) ever get the evidence in the first place that",
+        "indent": false
+      },
+      {
+        "text": "quantum mechanics is true? How did we ever come to believe in",
+        "indent": false
+      },
+      {
+        "text": "this theory that seems so uncomfortable with the fact of our own",
+        "indent": false
+      },
+      {
+        "text": "existence?",
+        "indent": false
+      },
+      {
+        "text": "So, that's the modern version of the Democritus dilemma, and",
+        "indent": true
+      },
+      {
+        "text": "physicists and philosophers have been arguing about it for almost a",
+        "indent": false
+      },
+      {
+        "text": "hundred years, and in this book we're not going to solve it.",
+        "indent": false
+      }
+    ],
+    "5": [
+      {
+        "text": "The other thing I'm not going to do in this book is try to sell you",
+        "indent": true
+      },
+      {
+        "text": "on some favorite \"interpretation\" of quantum mechanics. You're free",
+        "indent": false
+      },
+      {
+        "text": "to believe whatever interpretation your conscience dictates. (What's",
+        "indent": false
+      },
+      {
+        "text": "my own view? Well, I agree with every interpretation to the extent it",
+        "indent": false
+      },
+      {
+        "text": "says there's a problem, and disagree with every interpretation to the",
+        "indent": false
+      },
+      {
+        "text": "extent it claims to have solved the problem!)",
+        "indent": false
+      },
+      {
+        "text": "See, just like we can classify religions as monotheistic and",
+        "indent": true
+      },
+      {
+        "text": "polytheistic, we can classify interpretations of quantum mechan-",
+        "indent": false
+      },
+      {
+        "text": "ics by where they come down on the \"putting-yourself-in-coherent-",
+        "indent": false
+      },
+      {
+        "text": "superposition\" issue. On the one side, we've got the interpretations",
+        "indent": false
+      },
+      {
+        "text": "that enthusiastically sweep the issue under the rug: Copenhagen and",
+        "indent": false
+      },
+      {
+        "text": "its Bayesian and epistemic grandchildren. In these interpretations,",
+        "indent": false
+      },
+      {
+        "text": "you've got your quantum system, you've got your measuring device,",
+        "indent": false
+      },
+      {
+        "text": "and there's a line between them. Sure, the line can shift from one",
+        "indent": false
+      },
+      {
+        "text": "experiment to the next, but for any given experiment, it's gotta be",
+        "indent": false
+      },
+      {
+        "text": "somewhere. In principle, you can even imagine putting other people",
+        "indent": false
+      },
+      {
+        "text": "on the quantum side, but you yourself are always on the classical",
+        "indent": false
+      },
+      {
+        "text": "side. Why? Because a quantum state is just a representation of your",
+        "indent": false
+      },
+      {
+        "text": "knowledge — and you, by definition, are a classical being.",
+        "indent": false
+      },
+      {
+        "text": "But what if you want to apply quantum mechanics to the whole",
+        "indent": true
+      },
+      {
+        "text": "universe, including yourself? The answer, in the epistemic-type inter-",
+        "indent": false
+      },
+      {
+        "text": "pretations, is simply that you don't ask that sort of question! Inciden-",
+        "indent": false
+      },
+      {
+        "text": "tally, that was Bohr's all-time favorite philosophical move, his WWF",
+        "indent": false
+      },
+      {
+        "text": "piledriver: \"You're not allowed to ask such a question!\"",
+        "indent": false
+      },
+      {
+        "text": "On the other side, we've got the interpretations that do try in",
+        "indent": true
+      },
+      {
+        "text": "different ways to make sense of putting yourself in superposition:",
+        "indent": false
+      },
+      {
+        "text": "many-worlds, Bohmian mechanics, etc.",
+        "indent": false
+      },
+      {
+        "text": "Now, to hardheaded problem-solvers like ourselves, this might",
+        "indent": true
+      },
+      {
+        "text": "seem like a big dispute over words — why bother? I actually agree with",
+        "indent": false
+      },
+      {
+        "text": "that: if it were just a dispute over words, then we shouldn’t bother!",
+        "indent": false
+      },
+      {
+        "text": "But as David Deutsch pointed out in the late 1970s, we can conceive",
+        "indent": false
+      },
+      {
+        "text": "of experiments that would differentiate the first type of interpreta-",
+        "indent": false
+      },
+      {
+        "text": "tion from the second type. The simplest experiment would just be to",
+        "indent": false
+      },
+      {
+        "text": "put yourself in coherent superposition and see what happens! Or if",
+        "indent": false
+      }
+    ],
+    "6": [
+      {
+        "text": "that's too dangerous, put someone else in coherent superposition. The",
+        "indent": false
+      },
+      {
+        "text": "point being that, if human beings were regularly put into superposi-",
+        "indent": false
+      },
+      {
+        "text": "tion, then the whole business of drawing a line between \"classical",
+        "indent": false
+      },
+      {
+        "text": "observers\" and the rest of the universe would become untenable.",
+        "indent": false
+      },
+      {
+        "text": "But alright — human brains are wet, goopy, sloppy things, and",
+        "indent": true
+      },
+      {
+        "text": "maybe we won't be able to maintain them in coherent superposition",
+        "indent": false
+      },
+      {
+        "text": "for 500 million years. So what's the next best thing? Well, we could",
+        "indent": false
+      },
+      {
+        "text": "try to put a computer in superposition. The more sophisticated the",
+        "indent": false
+      },
+      {
+        "text": "computer was — the more it resembled something like a brain, like",
+        "indent": false
+      },
+      {
+        "text": "ourselves — the further up we would have pushed the \"line\" between",
+        "indent": false
+      },
+      {
+        "text": "quantum and classical. You can see how it's only a minuscule step",
+        "indent": false
+      },
+      {
+        "text": "from here to the idea of quantum computing.",
+        "indent": false
+      },
+      {
+        "text": "",
+        "indent": false
+      },
+      {
+        "text": "I'd like to draw a more general lesson here. What's the point of talking",
+        "indent": false
+      },
+      {
+        "text": "about philosophical questions? Because we're going to be doing a fair",
+        "indent": false
+      },
+      {
+        "text": "bit of it here — I mean, of philosophical bullshitting. Well, there's a",
+        "indent": false
+      },
+      {
+        "text": "standard answer, and it's that philosophy is an intellectual clean-up",
+        "indent": false
+      },
+      {
+        "text": "job — the janitors who come in after the scientists have made a mess,",
+        "indent": false
+      },
+      {
+        "text": "to try and pick up the pieces. So in this view, philosophers sit in their",
+        "indent": false
+      },
+      {
+        "text": "armchairs waiting for something surprising to happen in science — like",
+        "indent": false
+      },
+      {
+        "text": "quantum mechanics, like the Bell inequality, like Godel's Theorem —",
+        "indent": false
+      },
+      {
+        "text": "and then (to switch metaphors) swoop in like vultures and say, ah,",
+        "indent": false
+      },
+      {
+        "text": "this is what it really meant.",
+        "indent": false
+      },
+      {
+        "text": "Well, on its face, that seems sort of boring. But as you get more",
+        "indent": true
+      },
+      {
+        "text": "accustomed to this sort of work, I think what you'll find is . . . it's still",
+        "indent": false
+      },
+      {
+        "text": "boring!",
+        "indent": false
+      },
+      {
+        "text": "Personally, I'm interested in results — in finding solutions to",
+        "indent": true
+      },
+      {
+        "text": "nontrivial, well-defined open problems. So, what's the role of philos-",
+        "indent": false
+      },
+      {
+        "text": "ophy in that? I want to suggest a more exalted role than intellectual",
+        "indent": false
+      },
+      {
+        "text": "janitor: philosophy can be a scout. It can be an explorer — mapping",
+        "indent": false
+      },
+      {
+        "text": "out intellectual terrain for science to later move in on, and build con-",
+        "indent": false
+      },
+      {
+        "text": "dominiums on or whatever. Not every branch of science was scouted",
+        "indent": false
+      },
+      {
+        "text": "out ahead of time by philosophy, but some were. And in recent his-",
+        "indent": false
+      },
+      {
+        "text": "tory, I think quantum computing is really the poster child here. It's",
+        "indent": false
+      }
+    ],
+    "7": [
+      {
+        "text": "fine to tell people to \"Shut up and calculate,\" but the question is,",
+        "indent": false
+      },
+      {
+        "text": "what should they calculate? At least in quantum computing, which",
+        "indent": false
+      },
+      {
+        "text": "is my field, the sorts of things that we like to calculate — capacities",
+        "indent": false
+      },
+      {
+        "text": "of quantum channels, error probabilities of quantum algorithms —",
+        "indent": false
+      },
+      {
+        "text": "are things people would never have thought to calculate if not for",
+        "indent": false
+      },
+      {
+        "text": "philosophy.",
+        "indent": false
+      }
+    ]
+  }
+}

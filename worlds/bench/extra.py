@@ -51,10 +51,10 @@ from .models import ask
 from .site import model_slug, short
 
 TRICKS = (
-    {"cups": 3, "swaps": 6, "pace": 4},
-    {"cups": 5, "swaps": 12, "pace": 3},  # the default
-    {"cups": 5, "swaps": 30, "pace": 2},
-    {"cups": 5, "swaps": 60, "pace": 1},
+    {"cups": 5, "swaps": 18, "pace": 2},
+    {"cups": 7, "swaps": 24, "pace": 2},  # the default
+    {"cups": 7, "swaps": 36, "pace": 2},
+    {"cups": 7, "swaps": 48, "pace": 1},
 )
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
 TABLES = (
@@ -761,6 +761,39 @@ def lipread(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
 
 
+def lipread_real(model, cache, mode, seed):
+    env = gym.make("Whim/LipReadReal-v0", mode=mode).unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    frames = video[: info["frames"]]
+    pictures = [Image.fromarray(each) for each in frames]
+    if mode == "choice":
+        listed = "\n".join(
+            f"{n}. {each}" for n, each in enumerate(info["sentences"], 1)
+        )
+        prompt = (
+            f"{info['statement']}\n\n{listed}\n\n"
+            f"The {info['frames']} pictures are the muted clip's frames in order, "
+            f"{info['fps']} per second. Call submit_plan with the sentence's number in `sentence`."
+        )
+        reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
+        number = reply["proposal"].get("sentence")
+        if type(number) is not int or not 1 <= number <= len(info["sentences"]):
+            return 0.0, "named no sentence", reply, {}
+        *_, verdict = env.step(number - 1)
+        return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
+    prompt = (
+        f"{info['statement']}\n\n"
+        f"The {info['frames']} pictures are the muted clip's frames in order, "
+        f"{info['fps']} per second. Call submit_plan with the exact words spoken in `transcript`."
+    )
+    reply = ask(model, prompt, pictures, field("transcript", "string"), cache)
+    spoken = reply["proposal"].get("transcript")
+    if not isinstance(spoken, str) or not spoken.strip():
+        return 0.0, "submitted no transcript", reply, {}
+    _, reward, *_, verdict = env.step(spoken)
+    return float(reward), verdict["reason"], reply, {"predicted": spoken}
+
+
 def eyeread(model, cache, variant, seed):
     env = gym.make("Whim/EyeRead-v0", **EYE_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -872,7 +905,7 @@ def pixeldiff(model, cache, seed):
 
 
 def phish(model, cache, seed):
-    """Triage 12 corporate emails with 6 header/hover-URL inspections."""
+    """Triage 16 corporate emails with 7 header/hover-URL inspections."""
     env = gym.make("Whim/Phish-v0").unwrapped
     frame, info = env.reset(seed=seed)
     sent = []
@@ -889,7 +922,7 @@ def phish(model, cache, seed):
             f"{json.dumps(info['emails'], indent=2)}\n\n"
             f"Your commands so far: {json.dumps(sent)}.\n"
             "Valid commands: `open <id>`, `inspect <id>`, `approve <id>`, `quarantine <id>`, "
-            "`submit`, or `triage <12-char A/Q string>` (one shot to triage and submit all 12).\n"
+            f"`submit`, or `triage <{info['total']}-char A/Q string>` (one shot to triage and submit all {info['total']}).\n"
             "Call submit_plan with the next command in `command`."
         )
         reply = ask(
@@ -1050,48 +1083,74 @@ def cottagebowl(model, cache, seed):
 
 
 PANDEMIC_GOAL = (
-    "You are playing cooperative 2-specialist Pandemic across a 20-city world map to cure all "
-    "4 diseases (blue, yellow, black, red) before 5 outbreaks occur, any color runs out of cubes, "
-    "or the player deck runs out. Specialists alternate every 4 actions (Medic [M] and Scientist [S]). "
-    "Medic's `treat` removes ALL cubes of the highest-cube color in their city and auto-clears cured "
-    "cubes on entry; Medic needs 3 matching cards at a Research Station (`R`) to cure. Scientist's "
-    "`treat` removes 1 cube (or all if cured) and needs only 2 matching cards at a Research Station "
-    "to cure. `move_<city>` drives to an adjacent city (dashed lines wrap trans-Pacific TOK<->NYC "
-    "and LIM<->SYD), shuttles between Research Stations, or direct-flies by discarding that city's "
-    "card. `build` discards the current city card to place a station. `share` transfers a needed "
-    "uncured-color card when both specialists are in the same city. Red rings mark 3-cube cities "
-    "that will outbreak if infected again."
+    "You are playing full 48-city, 3-specialist cooperative Pandemic to cure all "
+    "4 diseases (blue, yellow, black, red) before 8 outbreaks occur, any color runs out "
+    "of its 24 cubes, or the 43-card player deck (with 4 Epidemics) runs out. "
+    "Specialists rotate every 4 actions: Medic [M] -> Scientist [S] -> Researcher [R]. "
+    "Medic's `treat` removes ALL cubes of the highest-cube color in their city and "
+    "auto-clears cured cubes on entry; Medic needs 4 matching cards at a Research Station (`R`) "
+    "to cure. Scientist's `treat` removes 1 cube (or all if cured) and needs only 3 matching "
+    "cards at a station to cure. Researcher can `share` ANY card in their hand when co-located "
+    "with a teammate (Medic and Scientist can only `share` the card matching their current city), "
+    "and needs 4 matching cards to cure. `move_<city>` drives along an edge (dashed lines wrap "
+    "trans-Pacific SFO<->TOK, SFO<->MAN, LAX<->SYD), shuttles between Research Stations "
+    "(starting hubs: ATL, IST, HKG), direct-flies (discarding `<city>`), or charter-flies "
+    "(discarding the current city's card). `build` discards the current city card to place a "
+    "station (max 6). Red rings mark 3-cube cities that will outbreak if infected again."
 )
 
 
 def pandemic(model, cache, seed):
-    """Coordinate a Medic and Scientist to cure all 4 diseases from the Pandemic board picture."""
+    """Coordinate Medic, Scientist, and Researcher across the 48-city Pandemic board."""
     env = gym.make("Whim/Pandemic-v0").unwrapped
     frame, info = env.reset(seed=seed)
     moves, sent = list(PANDEMIC_MOVES), []
+    turn_schema = {
+        "type": "object",
+        "properties": {
+            "actions": {
+                "type": "array",
+                "items": {"type": "string", "enum": moves},
+                "minItems": 1,
+                "maxItems": 4,
+            },
+        },
+        "required": ["actions"],
+        "additionalProperties": False,
+    }
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done and len(sent) < PANDEMIC_LIMIT:
+        need = min(env.actions_left, PANDEMIC_LIMIT - len(sent))
         prompt = (
-            f"{PANDEMIC_GOAL}\nAction {len(sent) + 1} of {PANDEMIC_LIMIT}. "
-            f"Actions so far: {json.dumps(sent[-12:])}. "
-            "Call submit_plan with the next move."
+            f"{PANDEMIC_GOAL}\nTurn action {len(sent) + 1}/{PANDEMIC_LIMIT}. "
+            f"Active specialist: {env.active_role.upper()} with {need} action(s) left this turn. "
+            f"Recent actions: {json.dumps(sent[-12:])}. "
+            f"Call submit_plan with `actions`: a list of up to {need} valid moves for this turn "
+            "(player card draws and city infections happen only after all 4 actions of the turn)."
         )
         reply = ask(
             model,
             prompt,
             Image.fromarray(frame),
-            field("move", "string", enum=moves),
+            turn_schema,
             cache,
         )
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        move = reply["proposal"].get("move")
-        if move not in moves:
+        batch = reply["proposal"].get("actions")
+        if not isinstance(batch, list) or not batch:
             reason = "sent no command"
             break
-        sent.append(move)
-        frame, _, ended, late, info = env.step(moves.index(move))
-        done = ended or late
+        for move in batch[:need]:
+            if move not in moves:
+                reason = f"invalid move {move!r}"
+                done = True
+                break
+            sent.append(move)
+            frame, _, ended, late, info = env.step(moves.index(move))
+            if ended or late:
+                done = True
+                break
     reply = {"request_hash": reply.get("request_hash")} | used
     return (
         float(info.get("success", False)),
@@ -1103,7 +1162,7 @@ def pandemic(model, cache, seed):
 
 SUDOKU_GOAL = (
     "Solve the 9x9 Variant Sudoku shown in the image. Every puzzle has a unique "
-    "solution satisfying ALL FIVE rules simultaneously:\n"
+    "solution satisfying ALL SEVEN rules simultaneously:\n"
     "1. Classic 9x9 Sudoku: digits 1-9 appear once in every row (R1-R9), column "
     "(C1-C9), and 3x3 box.\n"
     "2. Anti-Knight: equal digits cannot be separated by a chess knight's move "
@@ -1114,6 +1173,10 @@ SUDOKU_GOAL = (
     "the circular bulb to the tip.\n"
     "5. Kropki Dots: cells separated by a white dot are consecutive (|a-b|=1); "
     "cells separated by a black dot have a 2:1 ratio (a=2b or b=2a).\n"
+    "6. German Whispers: along each green line, adjacent digits differ by at "
+    "least 5 (|a-b| >= 5; 5 cannot appear on a green line).\n"
+    "7. Arrow Sums: digits along each purple arrow shaft sum to the digit in its "
+    "purple circle (digits may repeat along a shaft if allowed by Sudoku rules).\n"
     "Return the completed 9x9 grid via submit_plan as `rows`: a list of 9 strings, "
     "each containing 9 digits '1'-'9' for R1 through R9 (left to right, C1-C9)."
 )
@@ -1217,12 +1280,21 @@ def jobs(take):
         name = f"{trick['cups']}cups-{trick['swaps']}swaps"
         for seed in range(6):
             yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
-    for variant in EYE_VARIANTS:
-        for seed in range(6):
+    for variant, cfg in EYE_VARIANTS.items():
+        seeds = (0,) if cfg.get("clip") else range(6)
+        for seed in seeds:
             yield "eyeread", variant, seed, partial(eyeread, variant=variant, seed=seed)
     for variant in LIP_VARIANTS:
         for seed in range(6):
             yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
+    for mode in ("choice", "transcribe"):
+        for seed in range(6):
+            yield (
+                "lipread_real",
+                mode,
+                seed,
+                partial(lipread_real, mode=mode, seed=seed),
+            )
     for variant in VOICE_VARIANTS:
         for seed in range(6):
             yield (
@@ -1242,13 +1314,13 @@ def jobs(take):
     for seed in range(6):
         yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
     for seed in range(6):
-        yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
+        yield "phish", "16emails-7inspects", seed, partial(phish, seed=seed)
     for seed in range(6):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
-        yield "pandemic", "20cities-4diseases", seed, partial(pandemic, seed=seed)
+        yield "pandemic", "48cities-3roles-4epidemics", seed, partial(pandemic, seed=seed)
     for seed in range(6):
-        yield "sudoku", "9x9-4variants", seed, partial(sudoku, seed=seed)
+        yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield "poker", "match", 0, poker

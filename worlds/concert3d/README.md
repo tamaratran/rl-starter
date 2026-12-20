@@ -29,5 +29,3 @@ uv run --frozen --all-extras python -m worlds.concert3d.film evals/extra/openai-
 ```
 
 The film is rebuilt from the saved commands and refuses to write if the walk regrades differently from the saved score.
-
-The flat grid version is still [Concert](../concert/).

@@ -69,15 +69,43 @@ def hall(draw, cam, size):
         )
     top = 7.0
     for a, b in (((0, 0), (wide, 0)), ((0, 0), (0, deep)), ((wide, 0), (wide, deep))):
-        cam.polygon(draw, [(*a, 0), (*b, 0), (*b, top), (*a, top)], "#151220")
-    for x in (0.02, wide - 0.02):  # exit signs along the side walls
-        for y in range(3, int(deep), 6):
+        cam.polygon(draw, [(*a, 0), (*b, 0), (*b, top), (*a, top)], "#1d182b")
+        cam.polygon(draw, [(*a, 0), (*b, 0), (*b, 0.22), (*a, 0.22)], "#352e48")
+        cam.polygon(draw, [(*a, 6.6), (*b, 6.6), (*b, top), (*a, top)], "#2b253c")
+    for x, inset in ((0.01, 0.02), (wide - 0.01, wide - 0.02)):
+        for y in range(2, int(deep), 3):  # acoustic wall pilasters
             cam.polygon(
                 draw,
-                [(x, y, 2.4), (x, y + 0.5, 2.4), (x, y + 0.5, 2.6), (x, y, 2.6)],
+                [(x, y, 0.22), (x, y + 0.35, 0.22), (x, y + 0.35, 6.6), (x, y, 6.6)],
+                "#27213a",
+            )
+        for y in range(3, int(deep), 6):  # exit doors, frames, and signs
+            cam.polygon(
+                draw,
+                [(x, y - 0.35, 0), (x, y + 0.85, 0), (x, y + 0.85, 2.3), (x, y - 0.35, 2.3)],
+                "#2f2942",
+            )
+            cam.polygon(
+                draw,
+                [(inset, y - 0.25, 0), (inset, y + 0.75, 0), (inset, y + 0.75, 2.2), (inset, y - 0.25, 2.2)],
+                "#110e1a",
+            )
+            cam.polygon(
+                draw,
+                [(inset, y, 2.4), (inset, y + 0.5, 2.4), (inset, y + 0.5, 2.6), (inset, y, 2.6)],
                 "#2fae62",
             )
+            cam.polygon(
+                draw,
+                [(inset, y + 2.8, 3.1), (inset, y + 3.05, 3.1), (inset, y + 3.05, 3.55), (inset, y + 2.8, 3.55)],
+                "#ffd38a",
+            )
     for y in (0.02,):
+        cam.polygon(
+            draw,
+            [(11.2, y, 0), (12.8, y, 0), (12.8, y, 2.3), (11.2, y, 2.3)],
+            "#110e1a",
+        )
         cam.polygon(
             draw,
             [(11.6, y, 2.4), (12.4, y, 2.4), (12.4, y, 2.65), (11.6, y, 2.65)],

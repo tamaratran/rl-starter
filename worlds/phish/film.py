@@ -14,7 +14,7 @@ from . import Phish, solve
 from .render import HEIGHT as CLIENT_H
 from .render import WIDTH
 
-VIDEO_H = 680
+VIDEO_H = CLIENT_H + 60
 BG = (15, 17, 23)
 BAR_BG = (17, 24, 39)
 INK = (241, 245, 249)
