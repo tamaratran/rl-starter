@@ -13,14 +13,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from worlds.dockyard3d.film import encode
-from worlds.fonts import sans
+from worlds.fonts import sans, serif
 
 from . import HEIGHT, INK, PAPER, VARIANTS, WIDTH, ProofGame, draw
 
 WON, LOST = "#1f6b3a", "#9c2f1f"
 
 FPS = 2
-BAR = 60
+BAR = 216  # the written game and the verdict, large enough to read in a small player
 SIZE = (2 * WIDTH, HEIGHT + BAR)
 
 
@@ -38,21 +38,31 @@ def pictures(row, name):
     def shot(caption, note, color=INK):
         image = Image.new("RGB", SIZE, PAPER)
         image.paste(Image.fromarray(target), (0, 0))
-        page = draw(board, caption, title=f"{name}'s solution", moves=played)
+        page = draw(board, caption, title=f"{name}'s solution")
         image.paste(Image.fromarray(page), (WIDTH, 0))
         d = ImageDraw.Draw(image)
         d.line((WIDTH, 24, WIDTH, HEIGHT - 24), fill=(190, 184, 170))
         d.line((34, HEIGHT, 2 * WIDTH - 34, HEIGHT), fill=INK)
+        d.text((34, HEIGHT + 40), name, font=sans(40, True), fill=INK, anchor="lm")
         d.text(
-            (34, HEIGHT + BAR // 2), name, font=sans(18, True), fill=INK, anchor="lm"
-        )
-        d.text(
-            (2 * WIDTH - 34, HEIGHT + BAR // 2),
+            (2 * WIDTH - 34, HEIGHT + 40),
             note,
-            font=sans(18, True),
+            font=sans(40, True),
             fill=color,
             anchor="rm",
         )
+        pairs = [
+            f"{k // 2 + 1}. " + " ".join(played[k : k + 2])
+            for k in range(0, len(played), 2)
+        ]
+        for line in range(0, len(pairs), 3):
+            d.text(
+                (34, HEIGHT + 106 + 62 * (line // 3)),
+                "    ".join(pairs[line : line + 3]),
+                font=serif(52),
+                fill=INK,
+                anchor="lm",
+            )
         return image
 
     yield from [shot("Starting position", "Find the game")] * (2 * FPS)
@@ -78,7 +88,7 @@ def preview(path, seed=0, variant="5moves"):
     env.reset(seed=seed)
     row = {"seed": seed, "variant": variant, "moves": " ".join(env.game), "score": 1.0}
     shots = [
-        p.resize((720, 456), Image.Resampling.LANCZOS).quantize(64)
+        p.resize((720, 544), Image.Resampling.LANCZOS).quantize(64)
         for p in pictures(row, "Reference")
     ]
     shots[0].save(
