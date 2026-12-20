@@ -579,9 +579,7 @@ class Inbox(gym.Env):
         self.render_mode = render_mode
         self.size = (emails, happenings, batches)
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), np.uint8)
-        self.action_space = spaces.Text(
-            min_length=1, max_length=max(batches), charset="AB-"
-        )
+        self.action_space = spaces.Text(min_length=1, max_length=emails, charset="AB-")
         self.verdict = {}  # closed until reset
 
     def _load(self):
@@ -624,12 +622,12 @@ class Inbox(gym.Env):
         count, sizes = self.size[0], np.cumsum(self.size[2])
         ends = [int(size) - len(self.sent) for size in sizes if size > len(self.sent)]
         whole = not self.sent and isinstance(action, str) and len(action) == count
-        if (
-            not isinstance(action, str)
-            or len(action) not in (ends[0], count if whole else ends[0])
-            or set(action) - set(LETTERS)
-        ):
+        if not isinstance(action, str) or set(action) - set(LETTERS):
             raise ValueError(f"Submit {ends[0]} characters from A, B and -")
+        if len(action) != ends[0] and not whole:
+            reason = f"sent {len(action)} replies to {ends[0]} new emails"
+            self.verdict = {"success": False, "reason": reason}
+            return self.pages[0], 0.0, True, False, dict(self.verdict)
         self.sent += action
         if len(self.sent) < count:
             info = self._load()

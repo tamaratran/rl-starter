@@ -22,7 +22,7 @@ page, reward, done, _, info = env.step("BA-")
 - **The liars:** exactly two senders give only false accounts. In the first batch each liar disagrees with one honest sender and nobody else has spoken on the matter, so four pairs of senders could be the liars. One liar is shown up by the second batch and the other only by the last.
 - **Safe answers:** each batch has exactly one answer that can still end well whichever of the remaining pairs are the liars, going by what has loaded. In the first batch, settling on any one pair leaves more than one answer open, so guessing the liars is not enough.
 - **Sizes:** 12 emails in batches of 6, 3, 3; 16 in 7, 3, 3, 3; 20 in 7, 4, 3, 3, 3.
-- **Verdict:** `timeline holds`, `paradox`, `left an email unanswered`, or the outcome that failed.
+- **Verdict:** `timeline holds`, `paradox`, `left an email unanswered`, `sent N replies to M new emails`, or the outcome that failed.
 - **Every inbox** is also kept only if between a fifth and half of the emails must be erased and nothing that wins by believing either liar, or both, really wins. Composing one takes minutes, so `book.txt` lists seeds already found to work for the three sizes; other sizes are searched for at reset.
 
 The simulator replays the answer in date order, so grading is exact. `worlds.inbox.replay(seed, text, **VARIANTS[name])` regrades a saved answer; `puzzle["answer"]` is the safe answer, batch after batch.

@@ -173,7 +173,7 @@ def test_batches_load_in_turn_and_replies_are_final():
     answer, shown = env.puzzle["answer"], len(info["pages"])
     assert "Batch 1 of 3" in info["statement"] and "#1 to #6" in info["statement"]
     with pytest.raises(ValueError):
-        env.step(answer[:5])
+        env.step("ABC" + answer[3:6])
     _, reward, done, _, info = env.step(answer[:6])
     assert (reward, done, info["emails"]) == (0.0, False, 3)
     assert f"so far, to #1 onwards: {answer[:6]}" in info["statement"]
@@ -199,8 +199,13 @@ def test_losses_are_named():
     with pytest.raises(RuntimeError):
         env.step(answer)
     env.reset(seed=0)
-    with pytest.raises(ValueError):
-        env.step("AB")
+    *_, done, _, verdict = env.step("AB")  # the wrong number of replies loses at once
+    assert done and verdict == {
+        "success": False,
+        "reason": "sent 2 replies to 6 new emails",
+    }
+    with pytest.raises(RuntimeError):
+        env.step(answer[:6])
     with pytest.raises(ValueError):
         Inbox(emails=21)
     with pytest.raises(ValueError):
