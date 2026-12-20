@@ -29,7 +29,7 @@ video, info = env.reset(
 
 `worlds.lipread.solver.follow(video, sentences)` is a weak reference reader that uses the pictures alone. It steadies the camera, measures how much the mouth differs from the first frame, and names the sentence whose sounds would open and shut the mouth that way at a typical pace. It ignores lip rounding, teeth and tongue, and on seeds 0 to 7 names 5 of 8 clips on each of the two easier settings and 1 of 8 on the hardest. Given the true jaw opening instead of its own measurement, the same matching names 8, 7 and 4 of 8.
 
-On `12-look-alike` both do no better than chance (1 and 3 of 24, chance 2), because jaw opening alone barely separates look-alike phrases. Matching the whole true mouth shape (opening, rounding, lip lift, tongue and teeth, `solver.posed`) names 18 of 30, against 21 of 30 on `12-one-word`, so the sentence is in the mouth's movement; whether it can be read from the pictures is not shown. No model has run on `12-look-alike` yet.
+On `12-look-alike` both do no better than chance (1 and 3 of 24, chance 2), because jaw opening alone barely separates look-alike phrases. Matching the whole true mouth shape (opening, rounding, lip lift, tongue and teeth, `solver.posed`) names 18 of 30, against 21 of 30 on `12-one-word`, so the sentence is in the mouth's movement; whether it can be read from the pictures is not shown.
 
 Film a model's saved answers, or redraw the preview:
 
@@ -58,5 +58,8 @@ Wins of six seeds a tier. The Claude models ran through Claude Code on a Max pla
 | `4-different` | 1 | 3 | 5 | 4 | 6 | 6 |
 | `8-similar` | 0 | 2 | 5 | 6 | 5 | 5 |
 | `12-one-word` | 0 | 2 | 1 | 1 | 3 | 6 |
+| `12-look-alike` | 1 | 0 | 0 | 1 | 1 | 1 |
 
 Shown a frozen clip, or another clip of the same animal, GPT-6.3 Astra named 0 of 6 on `12-one-word`, so its wins come from the mouth.
+
+On `12-look-alike` every model is at chance (half a win in six is expected from guessing), so this setting does not yet tell the models apart.
