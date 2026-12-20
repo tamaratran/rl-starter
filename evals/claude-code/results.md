@@ -34,4 +34,8 @@
 | lipread | 12-mumbled | 17% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
 | lipread | 12-look-alike-clear | 17% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | lipread | 12-look-alike | 17% of 6 | 17% of 6 | 0% of 6 | 0% of 6 |
+| lipnasa | 4-any-length | 100% of 6 | 50% of 6 | 50% of 6 | 17% of 6 |
+| lipnasa | 8-same-length | 0% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
+| lipnasa | 12-same-length | 50% of 6 | 17% of 6 | 33% of 6 | 0% of 6 |
+| lipnasa | write | 0% of 6 | 0% of 6 | 2% of 6 | 0% of 6 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |
