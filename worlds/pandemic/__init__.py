@@ -456,15 +456,25 @@ class Pandemic(gym.Env):
                     if not uncured:
                         return None
                     dst_need = CURE_COST[dst_role]
-                    if cur in uncured and dst_counts[CITIES[cur]["color"]] < dst_need:
+                    candidates = [
+                        c for c in uncured if dst_counts[CITIES[c]["color"]] < dst_need
+                    ]
+                    if len(dst) >= HAND_LIMIT and not any(
+                        self.cured[CITIES[c]["color"]] for c in dst
+                    ):
+                        min_existing = min(dst_counts[CITIES[c]["color"]] for c in dst)
+                        candidates = [
+                            c
+                            for c in candidates
+                            if dst_counts[CITIES[c]["color"]] + 1 > min_existing
+                        ]
+                    if not candidates:
+                        return None
+                    if cur in candidates:
                         return cur
                     return max(
-                        uncured,
-                        key=lambda c: (
-                            int(dst_counts[CITIES[c]["color"]] < dst_need),
-                            dst_counts[CITIES[c]["color"]],
-                            c,
-                        ),
+                        candidates,
+                        key=lambda c: (dst_counts[CITIES[c]["color"]], c),
                     )
 
                 card = _pick_transfer("medic", "scientist")
