@@ -12,21 +12,21 @@ from gymnasium import spaces
 from .corpus import Company, Email, sample_inbox
 from .render import HEIGHT, WIDTH, render_client
 
-EMAIL_COUNT = 12
-INSPECT_BUDGET = 6
-LIMIT = 24
+EMAIL_COUNT = 16
+INSPECT_BUDGET = 7
+LIMIT = 28
 ACTION_CHARSET = string.ascii_letters + string.digits + " _-"
 
 RULES = (
     "You are triaging {count} incoming emails for {analyst} at {company} (@{domain}). "
-    "Some emails are legitimate — including urgent CFO wire approvals, SendGrid-relayed "
-    "invoices, and forwarded internal mail with SPF=softfail but valid DKIM/DMARC. "
-    "Others are phishing attacks using l/i lookalike domains, URL '@' userinfo traps, "
-    "subdomain-spoofed links, public S3 credential pages, OAuth consent phish, or "
-    "double-extension attachments. You may inspect SMTP headers & hover URLs on at most "
-    "{budget} emails ('inspect <1-{count}>'). Other commands (max {limit} steps): "
-    "'open <1-{count}>', 'approve <1-{count}>', 'quarantine <1-{count}>', 'submit', "
-    "or 'triage <{count} chars of A/Q>'. Exact precision and recall across all {count} wins."
+    "Legitimate corporate mail can be urgent, relayed through third-party ESPs, or "
+    "forwarded internally; phishing emails may spoof headers, abuse redirects, hijack "
+    "Reply-To, use punycode/lookalike domains, or impersonate vendors and executives. "
+    "You may inspect SMTP headers & hover URLs on at most {budget} emails "
+    "('inspect <1-{count}>'), so reserve inspections for emails that cannot be decided "
+    "from visible fields alone. Other commands (max {limit} steps): 'open <1-{count}>', "
+    "'approve <1-{count}>', 'quarantine <1-{count}>', 'submit', or "
+    "'triage <{count} chars of A/Q>'. Exact precision and recall across all {count} wins."
 )
 
 
@@ -168,7 +168,9 @@ class Phish(gym.Env):
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
         super().reset(seed=seed)
-        self.company, self.emails = sample_inbox(self.np_random, count=self.count)
+        self.company, self.emails = sample_inbox(
+            self.np_random, count=self.count, inspect_budget=self.inspect_budget
+        )
         self.selected = 1
         self.inspected = set()
         self.decisions = {}

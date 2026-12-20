@@ -872,7 +872,7 @@ def pixeldiff(model, cache, seed):
 
 
 def phish(model, cache, seed):
-    """Triage 12 corporate emails with 6 header/hover-URL inspections."""
+    """Triage 16 corporate emails with 7 header/hover-URL inspections."""
     env = gym.make("Whim/Phish-v0").unwrapped
     frame, info = env.reset(seed=seed)
     sent = []
@@ -889,7 +889,7 @@ def phish(model, cache, seed):
             f"{json.dumps(info['emails'], indent=2)}\n\n"
             f"Your commands so far: {json.dumps(sent)}.\n"
             "Valid commands: `open <id>`, `inspect <id>`, `approve <id>`, `quarantine <id>`, "
-            "`submit`, or `triage <12-char A/Q string>` (one shot to triage and submit all 12).\n"
+            f"`submit`, or `triage <{info['total']}-char A/Q string>` (one shot to triage and submit all {info['total']}).\n"
             "Call submit_plan with the next command in `command`."
         )
         reply = ask(
@@ -1270,7 +1270,7 @@ def jobs(take):
     for seed in range(6):
         yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
     for seed in range(6):
-        yield "phish", "12emails-6inspects", seed, partial(phish, seed=seed)
+        yield "phish", "16emails-7inspects", seed, partial(phish, seed=seed)
     for seed in range(6):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
