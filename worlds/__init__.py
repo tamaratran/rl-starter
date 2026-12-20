@@ -46,5 +46,8 @@ register(id="Whim/ProofGame-v0", entry_point="worlds.proofgame:ProofGame")
 register(id="Whim/Inbox-v0", entry_point="worlds.inbox:Inbox")
 register(id="Whim/Phish-v0", entry_point="worlds.phish:Phish")
 register(id="Whim/CottageBowl-v0", entry_point="worlds.cottagebowl:CottageBowl")
+register(
+    id="Whim/CottageBowlReal-v0", entry_point="worlds.cottagebowl.real:CottageBowlReal"
+)
 register(id="Whim/Pandemic-v0", entry_point="worlds.pandemic:Pandemic")
 register(id="Whim/Sudoku-v0", entry_point="worlds.sudoku:Sudoku")

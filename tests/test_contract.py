@@ -4,9 +4,11 @@ import gymnasium as gym
 import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
+from test_cottagebowl_real import flat_stills
 from test_keysound import write_take
 
 import worlds  # noqa: F401
+from worlds.cottagebowl import real
 from worlds.keysound import LETTERS
 
 IDS = sorted(name for name in gym.registry if name.startswith("Whim/"))
@@ -14,8 +16,10 @@ LIMIT = 400
 
 
 @pytest.fixture(params=IDS)
-def make(request, tmp_path):
+def make(request, tmp_path, monkeypatch):
     kwargs = {}
+    if request.param == "Whim/CottageBowlReal-v0":
+        monkeypatch.setattr(real, "stills", flat_stills)  # no video is fetched
     if request.param == "Whim/Keysound-v0":
         write_take(tmp_path, {"calibration": LETTERS + " ", "sentences": "the fox"})
         kwargs["take"] = tmp_path
