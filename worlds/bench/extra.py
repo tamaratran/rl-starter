@@ -56,6 +56,9 @@ TRICKS = (
     {"cups": 7, "swaps": 24, "pace": 2},  # the default
     {"cups": 7, "swaps": 36, "pace": 2},
     {"cups": 7, "swaps": 48, "pace": 1},
+    {"clip": "cat-r1"},
+    {"clip": "cat-r2"},
+    {"clip": "cat-r3"},
 )
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
 TABLES = (
@@ -712,7 +715,7 @@ def cups(model, cache, trick, seed):
     frames = [Image.fromarray(frame) for frame in video]
     reply = ask(model, prompt, frames, field("place", "integer"), cache)
     place = reply["proposal"].get("place")
-    if type(place) is not int or place not in range(trick["cups"]):
+    if type(place) is not int or place not in range(info["cups"]):
         return 0.0, "named no place", reply, {}
     *_, verdict = env.step(place)
     return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
@@ -1372,9 +1375,13 @@ def jobs(take):
     for seed in range(6):
         yield "shuffle_real", "real-3card-monte", seed, partial(shuffle_real, seed=seed)
     for trick in TRICKS:
-        name = f"{trick['cups']}cups-{trick['swaps']}swaps"
-        for seed in range(6):
-            yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
+        if "clip" in trick:
+            name = f"real-{trick['clip']}"
+            yield "cups", name, 0, partial(cups, trick=trick, seed=0)
+        else:
+            name = f"{trick['cups']}cups-{trick['swaps']}swaps"
+            for seed in range(6):
+                yield "cups", name, seed, partial(cups, trick=trick, seed=seed)
     for seed in range(6):
         yield "cups_real", "real-cup-shuffle", seed, partial(cups_real, seed=seed)
     for variant, cfg in EYE_VARIANTS.items():

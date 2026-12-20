@@ -130,3 +130,32 @@ def test_a_decimal_answer_is_no_answer_in_the_benchmark(tmp_path, monkeypatch):
         "x:y", tmp_path, {"cups": 3, "swaps": 2, "pace": 2}, 0
     )
     assert (score, reason, saved) == (0.0, "named no place", {})
+
+
+@pytest.mark.parametrize(
+    ("clip", "expected_cups", "expected_place"),
+    [("cat-r1", 3, 1), ("cat-r2", 3, 1), ("cat-r3", 4, 0)],
+)
+def test_real_cat_clips_grade_and_film(clip, expected_cups, expected_place):
+    env, video, info = table(0, clip=clip)
+    assert info["cups"] == expected_cups
+    assert info["fps"] == 8
+    assert video.shape[1:] == (HEIGHT, WIDTH, 3)
+    assert env.place == expected_place
+    _, reward, ended, _, verdict = env.step(expected_place)
+    assert (reward, ended, verdict["success"], verdict["place"]) == (
+        1.0,
+        True,
+        True,
+        expected_place,
+    )
+    assert env.render().shape == (HEIGHT, WIDTH, 3)
+    row = {
+        "seed": 0,
+        "variant": f"real-{clip}",
+        "picked": expected_place,
+        "score": 1.0,
+    }
+    assert len(list(pictures(row, "m"))) == len(video) + info["fps"] * 3
+    with pytest.raises(ValueError):
+        Cups(clip="unknown")
