@@ -42,7 +42,7 @@ Six seeds a setting, every tool off, the Claude models through Claude Code and t
 | `12-same-length` | 1 | 0 | 2 | 3 | 3 | 6 |
 | `write` | 0.00 | 0.00 | 0.12 | 0.00 | 0.29 | 0.12 |
 
-GPT-6.3 Astra names every listed phrase and writes almost none of the words: on `write` every model answers with a fluent sentence that shares at most a word or two with what was said. So the lists are solved by the top model and writing is beyond all six.
+GPT-6.3 Astra names every listed phrase and writes almost none of the words: on `write` nearly every answer is a fluent sentence that shares at most a word or two with what was said. So the lists are solved by the top model and writing is beyond all six.
 
 The list wins come from the clip. Shown the clip of another phrase on the same `12-same-length` list, GPT-6.3 Astra named the phrase of the clip it was shown 6 times of 6; shown the first frame held still, it named the right phrase once in 6.
 
