@@ -1,0 +1,18 @@
+{
+  "clip_id": "03_vf_schmoozing",
+  "task": "truth_or_lie",
+  "statements": [
+    "Truth",
+    "Deception"
+  ],
+  "answer": 1,
+  "transcript": "Oscar: Would you say schmoozing is a more important skill than formal training? Carey: No, I think formal training is very important. Oscar: So, do you think I wasted my time going to Juilliard? Carey: No, not at all.",
+  "speaker": "Carey Mulligan (Vanity Fair Lie Detector)",
+  "source_url": "https://www.youtube.com/watch?v=bprG7bN1S3k",
+  "start": 23.0,
+  "end": 38.5,
+  "reveal_start": 39.0,
+  "reveal_end": 42.0,
+  "audio": "audio.m4a",
+  "reveal": "reveal.m4a"
+}

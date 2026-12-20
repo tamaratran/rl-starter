@@ -743,6 +743,33 @@ def voicelie(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": named}
 
 
+def voicelie_real(model, cache, seed):
+    env = gym.make("Whim/VoiceLieReal-v0").unwrapped
+    _, info = env.reset(seed=seed, options={"clip_index": seed})
+    listed = "\n".join(
+        f"{n}. {each}" for n, each in enumerate(info["statements"])
+    )
+    transcript = info.get("transcript") or "(audio spectrogram only)"
+    prompt = (
+        f"{info['statement']}\n\nOptions:\n{listed}\n\n"
+        f"Dialogue excerpt:\n{transcript}\n\n"
+        "The picture is the 0-4 kHz spectrogram of the real audio recording (time left to right). "
+        "Call submit_plan with the 0-based option index in `choice`."
+    )
+    reply = ask(
+        model,
+        prompt,
+        [Image.fromarray(env.spectrogram())],
+        field("choice", "integer"),
+        cache,
+    )
+    choice = reply["proposal"].get("choice")
+    if type(choice) is not int or not 0 <= choice < len(info["statements"]):
+        return 0.0, "named no option", reply, {}
+    *_, verdict = env.step(choice)
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": choice}
+
+
 def lipread(model, cache, variant, seed):
     env = gym.make("Whim/LipRead-v0", **LIP_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
@@ -1301,6 +1328,8 @@ def jobs(take):
                 seed,
                 partial(voicelie, variant=variant, seed=seed),
             )
+    for seed in range(4):
+        yield "voicelie_real", "real-deception", seed, partial(voicelie_real, seed=seed)
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
         ("proofgame", proofgame, PROOF_VARIANTS),
