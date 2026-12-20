@@ -29,4 +29,8 @@
 | lipread | 12-mumbled | 33% of 6 | 83% of 6 |
 | lipread | 12-look-alike-clear | 50% of 6 | 100% of 6 |
 | lipread | 12-look-alike | 17% of 6 | 17% of 6 |
+| lipnasa | 4-any-length | 100% of 6 | 100% of 6 |
+| lipnasa | 8-same-length | 83% of 6 | 100% of 6 |
+| lipnasa | 12-same-length | 50% of 6 | 100% of 6 |
+| lipnasa | write | 5% of 6 | 2% of 6 |
 | cost | all | $0.00 | $0.00 |

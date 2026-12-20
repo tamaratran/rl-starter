@@ -1,0 +1,1 @@
+{"request_hash": "f7669500ee5594c59a6dbcddc4a10c6dcb6d25123fe78ccc39d89d03385fc97f", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"words": "i'm not in a position to tell you"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 28.45}
