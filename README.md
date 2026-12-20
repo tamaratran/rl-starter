@@ -112,7 +112,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
-| [Concert](worlds/concert/) | Meet a friend in the crowd before time runs out. |
 | [Pyraminx](worlds/pyraminx/) | Solve four triangular faces with 120° layer and tip twists. |
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
@@ -158,7 +157,7 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-The nine default policies use saved parameters learned from simulator rewards. Dockyard learns speed and braking on straight approaches. Concert, Pyraminx, Hotel, Spacewalk and Shop use Q-learning. Grocery learns a one-step checkout decision. Marble fits a tilt-and-brake controller from episode returns. Cameraman learns six settings per named stage setup from framing feedback and the terminal bonus.
+The eight default policies use saved parameters learned from simulator rewards. Dockyard learns speed and braking on straight approaches. Pyraminx, Hotel, Spacewalk and Shop use Q-learning. Grocery learns a one-step checkout decision. Marble fits a tilt-and-brake controller from episode returns. Cameraman learns six settings per named stage setup from framing feedback and the terminal bonus.
 
 ### Train a policy and film it
 
