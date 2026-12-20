@@ -112,7 +112,7 @@ EXTRA_WORLDS = {
     "proofgame": (
         "Proof Game",
         "worlds/proofgame",
-        "Find the unique shortest game reaching a chess position in the stated number of moves.",
+        "Solve a chess-book problem: find the one game that reaches the diagram in exactly the stated number of moves.",
     ),
     "inbox": (
         "Time-Travel Inbox",

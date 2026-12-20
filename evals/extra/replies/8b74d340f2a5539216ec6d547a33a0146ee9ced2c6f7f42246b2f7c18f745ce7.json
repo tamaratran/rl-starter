@@ -1,0 +1,1 @@
+{"request_hash": "8b74d340f2a5539216ec6d547a33a0146ee9ced2c6f7f42246b2f7c18f745ce7", "model": "openai:gpt-6-astra", "proposal": {"moves": "I couldn\u2019t find a legal game matching the diagram. The submit_plan tool is also unavailable in this session."}, "input_tokens": 20018, "output_tokens": 2195, "cost": 0.30993, "seconds": 97.38}
