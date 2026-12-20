@@ -43,7 +43,7 @@ def test_every_clip_is_a_silent_film_of_its_stated_length():
         assert each["to"] - each["from"] == pytest.approx(each["frames"] / FPS, abs=0.1)
 
 
-@pytest.mark.parametrize("variant", VARIANTS)
+@pytest.mark.parametrize("variant", [v for v in VARIANTS if v != "write"])
 def test_the_list_holds_distinct_phrases_and_the_shown_one(variant):
     env = LipReadNASA(**VARIANTS[variant])
     for seed in range(5):
@@ -99,3 +99,22 @@ def test_settings_are_checked():
     for choices in (1, 17, 2.0, True):
         with pytest.raises(ValueError):
             LipReadNASA(choices=choices)
+
+
+def test_written_words_are_scored_by_the_share_that_match():
+    env = gym.make("Whim/LipReadNASA-v0", write=True).unwrapped
+    video, info = env.reset(seed=4)
+    assert set(info) == {"statement", "frames", "fps"} and len(video) == info["frames"]
+    said = env.clip["said"]
+    assert said not in info["statement"]
+    for wrong in (3, None, "", "   ", "a" * 301, ["a"]):
+        with pytest.raises(ValueError):
+            env.step(wrong)
+    _, reward, ended, _, verdict = env.step(said.upper() + "!")
+    assert reward == 1.0 and ended and verdict["success"] and verdict["said"] == said
+    words = said.split()
+    half = replay(4, " ".join(words[: len(words) // 2]), write=True)
+    assert 0 < half["share"] < 1 and not half["success"]
+    assert replay(4, "nothing like it", write=True)["share"] < 0.5
+    shown = {LipReadNASA(write=True).reset(seed=s)[1]["frames"] for s in range(8)}
+    assert len(shown) > 2

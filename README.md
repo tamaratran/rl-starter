@@ -75,7 +75,7 @@ You can also invoke the core and extra runners directly (`python -m worlds.bench
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, LipReadNASA, VoiceLie, Chess Retro, Proof Game and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those nineteen](evals/extra/).
+**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro, Proof Game and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those nineteen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -123,7 +123,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Cups](worlds/cups/) | Follow the ball while two hands slide five cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
 | [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
-| [LipReadNASA](worlds/lipnasa/) | Read a real speaker's lips: pick the phrase he said from a silent close-up of a NASA news conference. |
+| [LipReadNASA](worlds/lipnasa/) | Read a real speaker's lips: pick or write the phrase he said from a silent close-up of a NASA news conference. |
 | [VoiceLie](worlds/voicelie/) | Find the caller who changed their story by telling which anonymous calls share a voice. |
 | [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
 | [Proof Game](worlds/proofgame/) | Find the only game that reaches a chess position in the stated number of moves, from a picture of the board. |

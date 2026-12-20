@@ -1,6 +1,6 @@
 # LipReadNASA
 
-Read a real person's lips. The observation is a silent close-up of 400x400 frames at fifteen per second, about two to four seconds long, of an astronaut saying one phrase at a news conference. With it comes a list of phrases. The agent submits which phrase was said.
+Read a real person's lips. The observation is a silent close-up of 400x400 frames at fifteen per second, about two to four seconds long, of an astronaut saying one phrase at a news conference. With it comes a list of phrases, and the agent submits which phrase was said; in the open setting there is no list and the agent writes the words.
 
 ![A close-up of the speaker saying a phrase beside a list of four, then the one he said is marked](preview.gif)
 
@@ -25,6 +25,8 @@ video, info = env.reset(seed=1)  # (frames, 400, 400, 3) uint8; info["sentences"
 *_, verdict = env.step(candidate)  # {"success", "reason", "picked", "said"}
 ```
 
-`gym.make("Whim/LipReadNASA-v0", choices=12, alike=True)` changes how many phrases are listed (2 to 16) and whether they match in length. `worlds.lipnasa.VARIANTS` names the three settings the benchmark uses: `4-any-length`, `8-same-length` and `12-same-length`. `worlds.lipnasa.replay(seed, candidate)` grades a saved answer on the same clip and list.
+`gym.make("Whim/LipReadNASA-v0", choices=12, alike=True)` changes how many phrases are listed (2 to 16) and whether they match in length. With `write=True` there is no list: the agent submits the words as text, and the reward is the share of the spoken words it got right in order (one minus the word error rate, never below zero); `success` needs every word. `worlds.lipnasa.VARIANTS` names the four settings the benchmark uses: `4-any-length`, `8-same-length`, `12-same-length` and `write`. `worlds.lipnasa.replay(seed, candidate)` grades a saved answer on the same clip and list.
 
-Limits: one speaker and 31 clips, so a model that has seen many rounds could learn the clips; there is no reference reader, so whether the phrase can be read from these frames is not shown; and no model has been run on it.
+The repo also has [LipReadReal](../lipread/), which uses six clips from an interview with written near-miss sentences.
+
+Limits: the written score counts the seven uncertain small words above as wrong if the agent hears them the other way; one speaker and 31 clips, so a model that has seen many rounds could learn the clips; there is no reference reader, so whether the phrase can be read from these frames is not shown; and no model has been run on it.

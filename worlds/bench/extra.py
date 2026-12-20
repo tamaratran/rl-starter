@@ -34,8 +34,8 @@ from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, spectrogram
 from worlds.labyrinth import LONG, SHORT
-from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
+from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
 from worlds.phish import LIMIT as PHISH_LIMIT
@@ -721,13 +721,24 @@ def cups(model, cache, trick, seed):
 def lipnasa(model, cache, variant, seed):
     env = gym.make("Whim/LipReadNASA-v0", **NASA_VARIANTS[variant]).unwrapped
     video, info = env.reset(seed=seed)
+    pictures = [Image.fromarray(each) for each in video]
+    if env.write:
+        prompt = (
+            f"{info['statement']}\n\nThe {info['frames']} pictures are the clip's frames in "
+            f"order, {info['fps']} per second. Call submit_plan with his words in `words`."
+        )
+        reply = ask(model, prompt, pictures, field("words", "string"), cache)
+        words = reply["proposal"].get("words")
+        if type(words) is not str or not words.strip() or len(words) > 300:
+            return 0.0, "wrote no words", reply, {}
+        *_, verdict = env.step(words)
+        return verdict["share"], verdict["reason"], reply, {"picked": words}
     listed = "\n".join(f"{n}. {each}" for n, each in enumerate(info["sentences"], 1))
     prompt = (
         f"{info['statement']}\n\n{listed}\n\nThe {info['frames']} pictures are the clip's "
         f"frames in order, {info['fps']} per second. "
         "Call submit_plan with the phrase's number in `sentence`."
     )
-    pictures = [Image.fromarray(each) for each in video]
     reply = ask(model, prompt, pictures, field("sentence", "integer"), cache)
     number = reply["proposal"].get("sentence")
     if type(number) is not int or not 1 <= number <= len(info["sentences"]):
