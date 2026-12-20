@@ -253,6 +253,8 @@ class Grocery3D(gym.Env):
 
     def render(self):
         if self.clip is not None:
+            if self.reason == "choosing":
+                return self.video[-1].copy()
             return self._reveal[-1].copy()
         return np.asarray(draw(self.state()))
 

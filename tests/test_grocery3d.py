@@ -176,6 +176,7 @@ def test_real_peak_clip_grades_and_films(tmp_path, monkeypatch):
     assert info["lanes"] == 2
     assert info["fps"] == 2
     assert video.shape == (24, 360, 640, 3)
+    assert np.array_equal(env.render(), video[-1])
     obs, reward, done, _, verdict = env.step(0)
     assert (reward, done, verdict["success"], verdict["joined"], verdict["reason"]) == (
         1.0,
@@ -186,6 +187,7 @@ def test_real_peak_clip_grades_and_films(tmp_path, monkeypatch):
     )
     assert obs.shape == env.observation_space.shape
     assert env.render().shape == (360, 640, 3)
+    assert not np.array_equal(env.render(), video[-1])
 
     env.reset(seed=0)
     _, reward, done, _, verdict = env.step(1)
