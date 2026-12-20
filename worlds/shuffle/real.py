@@ -139,19 +139,19 @@ def detach_clip(
         f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2"
     )
 
-    # 1. Muted observation clip cut strictly before the reveal.
+    # 1. Muted observation clip cut strictly before the reveal (output-side seek for frame accuracy).
     subprocess.run(
         [
             "ffmpeg",
             "-y",
             "-v",
             "error",
+            "-i",
+            str(src),
             "-ss",
             f"{start:.3f}",
             "-t",
             f"{end - start:.3f}",
-            "-i",
-            str(src),
             "-an",
             "-vf",
             vf,
@@ -177,12 +177,12 @@ def detach_clip(
             "-y",
             "-v",
             "error",
+            "-i",
+            str(src),
             "-ss",
             f"{reveal_start:.3f}",
             "-t",
             f"{reveal_end - reveal_start:.3f}",
-            "-i",
-            str(src),
             "-an",
             "-vf",
             vf,
