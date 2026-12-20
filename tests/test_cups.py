@@ -33,10 +33,26 @@ def test_ball_is_shown_only_at_the_start():
     assert all(yellow(frame) == 0 for frame in video[4:])
 
 
-def test_the_ball_follows_its_cup_through_swaps_and_stays_through_feints():
-    frames, order = shoot(range(3), [(0, 2, 1), (1, 1, 0), (0, 1, 0)], 3, target=0)
-    assert order == [1, 2, 0]
-    assert len(frames) == 6 + 3 * 3
+def test_the_ball_follows_its_cup_through_swaps_cycles_doubles_and_fakeouts():
+    frames, order = shoot(
+        range(5),
+        [
+            ("swap", 0, 2, 1),
+            ("fakeout", 2, 4, 0),
+            ("double", 0, 1, 2, 3, 1),
+            ("cycle", 1, 3, 4, 0),
+            ("feint", 4, 1),
+        ],
+        2,
+        target=0,
+    )
+    # Start: [0, 1, 2, 3, 4]
+    # swap 0<->2: [2, 1, 0, 3, 4]
+    # fakeout 2<->4: unchanged
+    # double 0<->1, 2<->3: [1, 2, 3, 0, 4]
+    # cycle 1->3->4->1: pos1=old4=4, pos3=old1=2, pos4=old3=0 => [1, 4, 3, 2, 0]
+    assert order == [1, 4, 3, 2, 0]
+    assert len(frames) == 6 + 5 * 2
 
 
 def test_a_hand_hides_a_resting_cup_during_a_swap():
@@ -62,20 +78,22 @@ def test_right_place_wins_and_wrong_place_loses():
 
 
 def test_places_are_spread_and_every_seed_has_a_feint_or_a_swap():
-    ends = {table(seed)[0].place for seed in range(30)}
-    assert ends == set(range(5))
-    beats = schedule(np.random.default_rng(0), 5, 200)
-    feints = [beat for beat in beats if beat[0] == beat[1]]
-    assert len(feints) == 50 and len(beats) == 250
+    ends = {table(seed)[0].place for seed in range(40)}
+    assert ends == set(range(7))
+    beats = schedule(np.random.default_rng(0), 7, 200, pace=2)
+    kinds = {beat[0] for beat in beats}
+    assert {"swap", "double", "cycle", "fakeout"} <= kinds
+    deceptive = [beat for beat in beats if beat[0] in ("feint", "fakeout")]
+    assert len(deceptive) == 50 and len(beats) == 250
 
 
 def test_bad_settings_and_actions_are_refused():
     with pytest.raises(ValueError):
-        Cups(cups=6)
+        Cups(cups=8)
     with pytest.raises(ValueError):
         Cups(pace=0)
     env, _, _ = table()
-    for bad in (5, -1, 1.0, True):
+    for bad in (7, -1, 1.0, True):
         with pytest.raises(ValueError):
             env.step(bad)
     env.step(0)
@@ -92,13 +110,14 @@ def test_statement_does_not_give_the_place_away():
 
 def test_film_refuses_a_row_whose_score_disagrees():
     env, _, _ = table(0)
-    row = {"seed": 0, "variant": "5cups-12swaps", "picked": env.place, "score": 0.0}
+    row = {"seed": 0, "variant": "7cups-24swaps", "picked": env.place, "score": 0.0}
     with pytest.raises(ValueError):
         list(pictures(row, "x"))
     row["score"] = 1.0
-    assert len(list(pictures(row, "x"))) > 40
+    assert len(list(pictures(row, "x"))) > 60
     assert trick("3cups-6swaps") == {"cups": 3, "swaps": 6, "pace": 4}
-    assert trick("5cups-30swaps")["pace"] == 2
+    assert trick("7cups-24swaps") == {"cups": 7, "swaps": 24, "pace": 2}
+    assert trick("7cups-48swaps")["pace"] == 1
 
 
 def test_a_decimal_answer_is_no_answer_in_the_benchmark(tmp_path, monkeypatch):
