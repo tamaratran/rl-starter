@@ -111,6 +111,8 @@ def test_grading_and_bad_answers():
     with pytest.raises(ValueError):
         LipRead(choices=1)
     with pytest.raises(ValueError):
+        LipRead(choices=13, alike=3)
+    with pytest.raises(ValueError):
         LipRead(animal="horse")
 
 
