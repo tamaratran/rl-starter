@@ -28,6 +28,7 @@ from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
 from worlds.cottagebowl import LIMIT as BOWL_LIMIT
 from worlds.cottagebowl import MOVES as BOWL_MOVES
+from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
@@ -765,6 +766,33 @@ def lipnasa(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": number}
 
 
+# Seeds that draw each of the three videos twice per tier, never the same seed in two tiers.
+BOWL_REAL_SEEDS = {
+    "4-stills": (0, 1, 8, 9, 10, 24),
+    "6-stills": (2, 3, 6, 11, 12, 13),
+    "8-stills": (4, 5, 14, 16, 19, 21),
+}
+
+
+def cottagebowl_real(model, cache, variant, seed):
+    env = gym.make("Whim/CottageBowlReal-v0", **BOWL_REAL_VARIANTS[variant]).unwrapped
+    stills, info = env.reset(seed=seed)
+    count = info["stills"]
+    prompt = (
+        f"{info['statement']}\n\nThe {count} pictures are the stills, numbered 1 to {count} "
+        "in the order given here. Call submit_plan with every still's number once in `order`."
+    )
+    pictures = [Image.fromarray(each) for each in stills]
+    schema = field("order", "array", items={"type": "integer"})
+    reply = ask(model, prompt, pictures, schema, cache)
+    order = reply["proposal"].get("order")
+    whole = isinstance(order, list) and all(type(n) is int for n in order)
+    if not whole or sorted(order) != list(range(1, count + 1)):
+        return 0.0, "gave no order", reply, {}
+    *_, verdict = env.step([n - 1 for n in order])
+    return float(verdict["success"]), verdict["reason"], reply, {"picked": order}
+
+
 def shuffle_real(model, cache, seed):
     env = gym.make("Whim/ShuffleReal-v0").unwrapped
     video, info = env.reset(seed=seed, options={"clip_index": seed})
@@ -830,9 +858,7 @@ def voicelie(model, cache, variant, seed):
 def voicelie_real(model, cache, seed):
     env = gym.make("Whim/VoiceLieReal-v0").unwrapped
     _, info = env.reset(seed=seed, options={"clip_index": seed})
-    listed = "\n".join(
-        f"{n}. {each}" for n, each in enumerate(info["statements"])
-    )
+    listed = "\n".join(f"{n}. {each}" for n, each in enumerate(info["statements"]))
     transcript = info.get("transcript") or "(audio spectrogram only)"
     prompt = (
         f"{info['statement']}\n\nOptions:\n{listed}\n\n"
@@ -1453,6 +1479,14 @@ def jobs(take):
     for variant in LIP_VARIANTS:
         for seed in range(6):
             yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
+    for variant, seeds in BOWL_REAL_SEEDS.items():
+        for seed in seeds:
+            yield (
+                "cottagebowl_real",
+                variant,
+                seed,
+                partial(cottagebowl_real, variant=variant, seed=seed),
+            )
     for variant in NASA_VARIANTS:
         for seed in range(6):
             yield "lipnasa", variant, seed, partial(lipnasa, variant=variant, seed=seed)
@@ -1502,7 +1536,12 @@ def jobs(take):
     for part in ("sentences", "random") if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     for seed in range(6):
-        yield "keysound_real", "real-macbook-wav", seed, partial(keysound_real, seed=seed)
+        yield (
+            "keysound_real",
+            "real-macbook-wav",
+            seed,
+            partial(keysound_real, seed=seed),
+        )
     yield "poker", "match", 0, poker
 
 

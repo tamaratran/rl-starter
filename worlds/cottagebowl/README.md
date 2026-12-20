@@ -36,4 +36,6 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 
 **Scoring.** The reward is 1 for an order that keeps every fixed pair and 0 otherwise. The verdict also gives the share of fixed pairs kept. `worlds.cottagebowl.real.replay(seed, order, stills=6)` grades a saved answer on the same stills.
 
-**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions. No model has run on it, and it is not in the benchmark harness yet.
+**Limits.** There are three videos and 37 stills, and I chose the stills and wrote the chains by eye. The pixels depend on which encoding TikTok serves, so two machines can see slightly different stills of the same frame. The frames are cropped to leave out one video's captions. No model has run on it.
+
+**Benchmark.** `python -m worlds.bench` runs it as `cottagebowl_real`: three tiers (4, 6 and 8 stills) of six rounds each, with seeds chosen so every tier draws each video twice. The model gets the task text and the stills as pictures numbered from 1, has no tools, and answers once with a list of the numbers. A list that is not each number exactly once scores 0.

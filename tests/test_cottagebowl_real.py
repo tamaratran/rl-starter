@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import worlds  # noqa: F401
+from worlds.bench import extra
 from worlds.cottagebowl import real
 from worlds.cottagebowl.real import CHANCE, HEIGHT, VARIANTS, WIDTH, CottageBowlReal
 
@@ -137,3 +138,42 @@ def test_the_fetched_stills_match_their_recorded_marks():
     for clip, spec in real.library().items():
         for name, still in real.stills(clip).items():
             assert real.apart(real.mark(still), spec["marks"][name]) <= 12
+
+
+def test_the_benchmark_shows_the_stills_and_reads_one_order(monkeypatch):
+    env = CottageBowlReal(stills=4)
+    env.reset(seed=2)
+    answer = [n + 1 for n in right(env)]
+    asked = []
+
+    def ask(name, prompt, images, schema, cache, budget=16384):
+        asked.append((prompt, images))
+        return {"proposal": {"order": answer}}
+
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, saved = extra.cottagebowl_real("x:y", None, "4-stills", 2)
+    assert (score, reason, saved) == (1.0, "kept the cooking order", {"picked": answer})
+    prompt, images = asked[0]
+    assert len(images) == 4 and "numbered 1 to 4" in prompt
+    assert not any(name in prompt for name in env.shown) and env.clip not in prompt
+    for bad in (answer[:3], [0, 1, 2, 3], [1, 1, 2, 3], [1.0, 2, 3, 4], "1234", None):
+        monkeypatch.setattr(
+            extra, "ask", lambda *a, bad=bad, **k: {"proposal": {"order": bad}}
+        )
+        assert extra.cottagebowl_real("x:y", None, "4-stills", 2)[:2] == (
+            0.0,
+            "gave no order",
+        )
+    wrong = answer[::-1]
+    monkeypatch.setattr(extra, "ask", lambda *a, **k: {"proposal": {"order": wrong}})
+    assert extra.cottagebowl_real("x:y", None, "4-stills", 2)[0] == 0.0
+    jobs = [job for job in extra.jobs(None) if job[0] == "cottagebowl_real"]
+    assert len({job[2] for job in jobs}) == len(jobs) == 18
+    for variant in VARIANTS:
+        clips = []
+        for _, tier, seed, _ in jobs:
+            if tier == variant:
+                env = CottageBowlReal(**VARIANTS[variant])
+                env.reset(seed=seed)
+                clips.append(env.clip)
+        assert sorted(clips) == sorted(2 * list(real.library()))
