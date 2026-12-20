@@ -146,6 +146,6 @@ def test_real_srijit_clip_grades_page_6_and_films():
     board = env.render()
     assert board.shape == (360, 640, 3)
     row = {"seed": 0, "variant": "real-srijit", "picked": 6, "score": 1.0}
-    assert len(list(pictures(row, "m"))) == len(video) + 3 + 9
+    assert len(list(pictures(row, "m"))) == len(video) + info["fps"] * 4
     with pytest.raises(ValueError):
         EyeRead(clip="unknown")

@@ -14,7 +14,7 @@ from PIL import Image
 from worlds.dockyard3d.film import encode
 from worlds.headless.views import AMBER, INK, chip
 
-from . import HEIGHT, VARIANTS, WIDTH, EyeRead
+from . import HEIGHT, VARIANTS, WIDTH, EyeRead, load_real
 
 FPS = 3
 SIZE = (WIDTH * 2, HEIGHT * 2)
@@ -24,6 +24,7 @@ def pictures(row, name):
     """The frames the model was sent, then the page it named beside the page read."""
     env = EyeRead(**VARIANTS[row["variant"]])
     video, info = env.reset(seed=row["seed"])
+    fps = info["fps"]
 
     def shot(frame, note, color=INK):
         image = Image.fromarray(frame).resize(SIZE, Image.Resampling.LANCZOS)
@@ -33,11 +34,11 @@ def pictures(row, name):
 
     for count, frame in enumerate(video, 1):
         yield shot(frame, f"Frame {count} of {len(video)}")
-    yield from [shot(video[-1], "Which page?")] * FPS
+    yield from [shot(video[-1], "Which page?")] * fps
     if "picked" not in row:
         if row["score"]:
             raise ValueError("The row has a score but no page")
-        yield from [shot(video[-1], row["reason"].capitalize(), AMBER)] * (FPS * 3)
+        yield from [shot(video[-1], row["reason"].capitalize(), AMBER)] * (fps * 3)
         return
     *_, verdict = env.step(info["numbers"].index(row["picked"]))
     if float(verdict["success"]) != row["score"]:
@@ -49,12 +50,18 @@ def pictures(row, name):
     color = "#a7dbb5" if verdict["success"] else AMBER
     note = verdict["reason"].capitalize()
     chip(board, SIZE[0] - 12, SIZE[1] - 44, note, right=True, color=color, size=17)
-    yield from [board] * (FPS * 3)
+    yield from [board] * (fps * 3)
+
+
+def clip_fps(variant):
+    clip = VARIANTS[variant].get("clip")
+    return int(load_real(clip)[1]["fps"]) if clip else FPS
 
 
 def film(row, name, path):
+    fps = clip_fps(row["variant"])
     return encode(
-        (np.asarray(p).tobytes() for p in pictures(row, name)), path, SIZE, FPS
+        (np.asarray(p).tobytes() for p in pictures(row, name)), path, SIZE, fps
     )
 
 
