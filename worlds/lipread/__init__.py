@@ -18,6 +18,8 @@ VARIANTS = {
     "4-different": {"choices": 4, "alike": 0, "restless": False},
     "8-similar": {"choices": 8, "alike": 2, "restless": False},
     "12-one-word": {"choices": 12, "alike": 3, "restless": True},
+    "12-mumbled": {"choices": 12, "alike": 3, "restless": True, "mumble": True},
+    "12-look-alike-clear": {"choices": 12, "alike": 3, "restless": True, "close": True},
     "12-look-alike": {
         "choices": 12,
         "alike": 3,
