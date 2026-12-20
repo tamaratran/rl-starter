@@ -1,0 +1,31 @@
+{
+  "clip_id": "05_cfn_11ply",
+  "description": "Chess Fight Night Blitz \u2014 after 6. Bxc4 (11 plies, 4 captures)",
+  "orientation": "White is on the left, Black is on the right; a1 is the top-left dark corner (near the clock) and h1 is the bottom-left light corner (closest to the camera), so files a-h run top-to-bottom and ranks 1-8 run left-to-right.",
+  "plies": 11,
+  "moves_each": 5,
+  "captures": 4,
+  "target_fen": "rnbqkb1r/ppp2ppp/5n2/8/2BP4/2N5/PP3PPP/R1BQK1NR",
+  "moves": [
+    "e2e4",
+    "e7e6",
+    "d2d4",
+    "d7d5",
+    "e4d5",
+    "e6d5",
+    "c2c4",
+    "g8f6",
+    "b1c3",
+    "d5c4",
+    "f1c4"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=SXXPICly09I",
+  "creator": "Chess Fight Night",
+  "start_s": 29.2,
+  "end_s": 30.7,
+  "game_start_s": 3.0,
+  "game_end_s": 29.2,
+  "fps": 2,
+  "width": 480,
+  "height": 320
+}

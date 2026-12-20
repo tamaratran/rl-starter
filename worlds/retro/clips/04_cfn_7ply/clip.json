@@ -1,0 +1,27 @@
+{
+  "clip_id": "04_cfn_7ply",
+  "description": "Chess Fight Night Blitz \u2014 after 4. c4 (French Exchange Monte Carlo, 7 plies)",
+  "orientation": "White is on the left, Black is on the right; a1 is the top-left dark corner (near the clock) and h1 is the bottom-left light corner (closest to the camera), so files a-h run top-to-bottom and ranks 1-8 run left-to-right.",
+  "plies": 7,
+  "moves_each": 3,
+  "captures": 2,
+  "target_fen": "rnbqkbnr/ppp2ppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR",
+  "moves": [
+    "e2e4",
+    "e7e6",
+    "d2d4",
+    "d7d5",
+    "e4d5",
+    "e6d5",
+    "c2c4"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=SXXPICly09I",
+  "creator": "Chess Fight Night",
+  "start_s": 15.0,
+  "end_s": 17.5,
+  "game_start_s": 3.0,
+  "game_end_s": 15.0,
+  "fps": 2,
+  "width": 480,
+  "height": 320
+}

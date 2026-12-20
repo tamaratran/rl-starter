@@ -1,0 +1,29 @@
+{
+  "clip_id": "03_carlsen_vidit_9ply",
+  "description": "Tata Steel Chess India Blitz (Carlsen vs Vidit) \u2014 final 5. Ng5 draw position (9 plies)",
+  "orientation": "White is on the left, Black is on the right; a1 is the top-left dark corner (near the clock) and h1 is the bottom-left light corner (closest to the camera), so files a-h run top-to-bottom and ranks 1-8 run left-to-right.",
+  "plies": 9,
+  "moves_each": 4,
+  "captures": 1,
+  "target_fen": "r1bqk1nr/pppp1ppp/2n5/2b3N1/2BpP3/8/PPP2PPP/RNBQK2R",
+  "moves": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "d2d4",
+    "e5d4",
+    "f3g5"
+  ],
+  "source_url": "https://www.youtube.com/watch?v=wofz0k6FCMU",
+  "creator": "ChessBase India",
+  "start_s": 56.0,
+  "end_s": 61.0,
+  "game_start_s": 18.0,
+  "game_end_s": 55.0,
+  "fps": 2,
+  "width": 480,
+  "height": 320
+}
