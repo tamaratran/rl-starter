@@ -54,6 +54,36 @@ WORLDS = {
 }
 
 EXTRA_WORLDS = {
+    "cups_real": (
+        "Cups (Real Video)",
+        "worlds/cups/clips",
+        "Track a hidden object across real tabletop cup and walnut-shell shuffles with detached reveal keys.",
+        "worlds/cups/real.py",
+    ),
+    "shuffle_real": (
+        "Shuffle (Real Video)",
+        "worlds/shuffle/clips",
+        "Follow the target card through real 3-card monte footage with detached reveal keys.",
+        "worlds/shuffle/real.py",
+    ),
+    "lipread_real": (
+        "LipRead (Real Video)",
+        "worlds/lipread/clips",
+        "Read unscripted real speakers' lips from muted video with detached audio answer keys.",
+        "worlds/lipread/real.py",
+    ),
+    "voicelie_real": (
+        "VoiceLie (Real Audio)",
+        "worlds/voicelie/clips",
+        "Spot the lie in real unscripted interviews and Two Truths rounds with detached reveal audio.",
+        "worlds/voicelie/real.py",
+    ),
+    "keysound_real": (
+        "Keysound (Real Audio)",
+        "worlds/keysound/clips",
+        "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
+        "worlds/keysound/real.py",
+    ),
     "sudoku": (
         "Variant Sudoku",
         "worlds/sudoku",
@@ -798,7 +828,9 @@ def page(models, svg, suites=None, extra_models=None):
     score_pool = list(models) + list(extra_models or ())
     demo_worlds = {**EXTRA_WORLDS, **WORLDS}
     cards = ""
-    for name, (title, folder, blurb) in demo_worlds.items():
+    for name, entry in demo_worlds.items():
+        title, folder, blurb, *rest = entry
+        target = rest[0] if rest else folder
         pictures = (
             p for p in sorted((ROOT / folder).glob("preview.*")) if p.suffix != ".py"
         )
@@ -806,8 +838,9 @@ def page(models, svg, suites=None, extra_models=None):
         if preview_path is None:
             continue
         preview = preview_path.relative_to(ROOT)
+        base = REPO.replace("/tree/", "/blob/") if (ROOT / target).is_file() else REPO
         cards += (
-            f'<a class="card" href="{REPO}{folder}"><img loading="lazy" src="{preview}" alt="{html.escape(title)} preview">'
+            f'<a class="card" href="{base}{target}"><img loading="lazy" src="{preview}" alt="{html.escape(title)} preview">'
             f"<h3>{html.escape(title)}</h3><p>{html.escape(blurb)}</p>"
             f'<p class="best">{best_line(score_pool, name)}</p></a>'
         )
@@ -980,12 +1013,15 @@ EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert 3D",
     "cottagebowl": "Cottage Bowl",
+    "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard 3D",
     "eyeread": "EyeRead",
     "grocery3d": "Grocery 3D",
     "hotelroom": "Hotel Room",
     "inbox": "Time-Travel Inbox",
     "keysound": "Keysound",
+    "keysound_real": "Keysound (Real Audio)",
+    "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
     "pandemic": "Pandemic",
     "phish": "Phish",
@@ -994,8 +1030,10 @@ EXTRA_NAMES = {
     "proofgame": "Proof Game",
     "retro": "Chess Retro",
     "shuffle": "Shuffle",
+    "shuffle_real": "Shuffle (Real Video)",
     "spacewalk3d": "Spacewalk 3D",
     "sudoku": "Variant Sudoku",
+    "voicelie_real": "VoiceLie (Real Audio)",
 }
 
 
