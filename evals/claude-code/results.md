@@ -39,4 +39,7 @@
 | lipnasa | 12-same-length | 50% of 6 | 17% of 6 | 33% of 6 | 0% of 6 |
 | lipnasa | write | 0% of 6 | 0% of 6 | 2% of 6 | 0% of 6 |
 | eyeread | real-srijit | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 |
+| cups | real-cat-r1 | 100% of 1 | 0% of 1 | 0% of 1 | 100% of 1 |
+| cups | real-cat-r2 | 100% of 1 | 100% of 1 | 0% of 1 | 0% of 1 |
+| cups | real-cat-r3 | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |
