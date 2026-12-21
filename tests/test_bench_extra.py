@@ -76,6 +76,11 @@ def test_keysound_without_practice_asks_for_the_stretch_alone(model):
     assert "no labelled practice" in asked[0][0] and len(asked[0][1]) == 7
 
 
+def test_a_take_is_only_scheduled_for_the_stretches_it_holds():
+    rounds = [(game, part) for game, part, *_ in extra.jobs(extra.TAKES / "note")]
+    assert ("keysound", "sentences") in rounds and ("keysound", "random") not in rounds
+
+
 def test_poker_plays_each_hand_with_the_earlier_reveals(model):
     asked = model(lambda prompt, image: {"winner": 0})
     hands = list(extra.poker("m", None))

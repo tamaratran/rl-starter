@@ -33,7 +33,7 @@ from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
-from worlds.keysound import KEYS, TAKES, spectrogram
+from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
@@ -1547,8 +1547,10 @@ def jobs(take):
         )
     for seed in range(6):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
-    for part in ("sentences", "random") if take else ():
-        yield "keysound", part, 0, partial(keysound, take=take, part=part)
+    typed = load(take)[2] if take else {}
+    for part in ("sentences", "random"):
+        if typed.get(part):  # a take may hold only one kind of stretch
+            yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (
         "keysound",
         "note",
