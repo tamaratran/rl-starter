@@ -122,6 +122,11 @@ EXTRA_WORLDS = {
         "worlds/sudoku1000",
         "Fill blank cells of a 1000x1000 sudoku from the row, column and box through each.",
     ),
+    "vinyl": (
+        "Vinyl",
+        "worlds/vinyl",
+        "Name the notes of a tune from a close-up photo of the record's groove.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",
