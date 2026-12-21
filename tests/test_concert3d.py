@@ -7,6 +7,7 @@ import pytest
 
 from worlds.concert3d import BODY, COLORS, HATS, HEADCOUNT, REACH, Concert3D, replay
 from worlds.concert3d.film import film
+from worlds.concert3d.scene import draw
 from worlds.concert3d.solver import solve
 
 
@@ -82,3 +83,13 @@ def test_film_refuses_a_walk_that_regrades_differently(tmp_path):
     assert (
         film(json.loads(json.dumps(row)), "Test", tmp_path / "walk.mp4").stat().st_size
     )
+
+
+def test_the_hall_moves_with_the_clock_and_replays_the_same():
+    env = Concert3D()
+    env.reset(seed=4)
+    still = env.state()
+    later = still | {"clock": still["clock"] + 0.3}
+    assert np.any(np.asarray(draw(still)) != np.asarray(draw(later)))
+    assert np.array_equal(np.asarray(draw(later)), np.asarray(draw(later)))
+    assert np.array_equal(later["people"]["spot"], still["people"]["spot"])

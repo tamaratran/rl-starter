@@ -116,13 +116,15 @@ class Concert3D(gym.Env):
             "success": self.reason == "met friend",
         }
 
-    def state(self):
+    def state(self, spent=0.0):
         """Where you are and the crowd as it stands now, for drawing a replay."""
+        clock = self.elapsed + spent
         return {
             "spot": self.spot.copy(),
             "heading": self.heading,
             "people": self.people | {"spot": self.people["spot"].copy()},
-            "left": max(self.remaining - self.elapsed, 0),
+            "left": max(self.remaining - clock, 0),
+            "clock": clock,  # the crowd, the band, and the lights move with it
         }
 
     def step(self, action, trace=None):
@@ -140,7 +142,7 @@ class Concert3D(gym.Env):
             self.heading -= radians(part)
             spent += abs(part) / SPIN
             if trace is not None:
-                trace.append(self.state() | {"left": self.state()["left"] - spent})
+                trace.append(self.state(spent))
         ahead = np.array([sin(self.heading), cos(self.heading)])
         for _ in range(round(walk / STRIDE)):
             if self.elapsed + spent >= self.remaining:
@@ -177,7 +179,7 @@ class Concert3D(gym.Env):
             self.spot = target
             spent += STRIDE / PACE
             if trace is not None:
-                trace.append(self.state() | {"left": self.state()["left"] - spent})
+                trace.append(self.state(spent))
             if hypot(*(spots[self.friend] - self.spot)) < REACH:
                 self.reason = "met friend"
                 break
