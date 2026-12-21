@@ -1,0 +1,1 @@
+{"request_hash": "efd0e644a73d121862fa09ca6d6c883bfb44621e1fc30d34680dc2efa2ffd972", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"notes": ["F3", "F3", "G3", "G#4", "A4", "C4", "D3", "C3", "A3", "A#3", "E4", "B3"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 57.98}

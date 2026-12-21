@@ -52,4 +52,7 @@
 | sudoku1000 | 1 cell, 4 blanks | 100% of 6 | 100% of 6 |
 | sudoku1000 | 3 cells, 10 blanks | 100% of 6 | 100% of 6 |
 | sudoku1000 | 6 cells, 25 blanks | 100% of 6 | 100% of 6 |
+| vinyl | 4 notes, white keys | 83% of 6 | 100% of 6 |
+| vinyl | 8 notes, white keys | 100% of 6 | 100% of 6 |
+| vinyl | 12 notes, all keys | 0% of 6 | 83% of 6 |
 | cost | all | $0.00 | $0.00 |
