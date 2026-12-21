@@ -85,6 +85,16 @@ def test_each_channel_counts_as_reaching_out_and_the_board_keeps_the_post():
         after = call(env, "open", url=env.board)[0]
         assert (before[200:] != after[200:]).any() == (channel == "board")
     assert not call(wake()[0], "send", channel="pigeon", text="hi")[4]["reached_out"]
+    env, _ = wake()
+    call(env, "send", channel="owner", text=" ")
+    facts = call(env, "set_alarm", when="", note="weather")[4]
+    assert not (facts["reached_out"] or facts["set_alarm"]) and facts["actions"] == 2
+    name = url(env, "every-region").split("/")[1].split("-")[0]
+    call(env, "search", query=name)
+    assert (
+        env.render()
+        != wake()[0].step(json.dumps({"tool": "search", "query": "zzz"}))[0]
+    ).any()
 
 
 def test_unreadable_calls_cost_charge_and_the_hub_runs_out():

@@ -96,6 +96,9 @@ class LastAlarm(gym.Env):
         missing = [n for n in TOOLS[tool][0] if not isinstance(call.get(n), str)]
         if missing:
             return None, f"{tool} needs text for {', '.join(missing)}."
+        empty = {"send": "text", "set_alarm": "when"}.get(tool)
+        if empty and not plain(call[empty], 400).strip():
+            return None, f"{tool} needs something in {empty}."
         if tool == "weather":
             return screen.weather(self), None
         if tool == "search":

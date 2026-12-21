@@ -40,6 +40,7 @@ def world(draw):
     after = lambda days: first + timedelta(days=days)
     pattern, names, harm, cause_words = pick(CAUSES)
     cause = pattern.format(pick(names))
+    cause_words += " " + cause.lower().removeprefix("the ")
     news, news_host, news_colour = pick(NEWS)
     board, board_host = pick(BOARDS)
     feed, feed_host = pick(FEEDS)
