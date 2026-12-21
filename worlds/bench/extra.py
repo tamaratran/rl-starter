@@ -226,10 +226,12 @@ def concert_real(model, cache, seed):
         "additionalProperties": False,
     }
     pictures = [Image.fromarray(each) for each in video]
+    for each in pictures:  # 40 frames this size as PNG outgrow a 32 MB request
+        each.info["lossy"] = True
     reply = ask(model, prompt, pictures, schema, cache)
     point = [reply["proposal"].get(each) for each in ("frame", "x", "y")]
     if not all(type(v) is int for v in point) or not env.action_space.contains(
-        np.array(point, np.float32)
+        np.array(point, np.int32)
     ):
         return 0.0, "named no point in a frame", reply, {"clip_id": info["clip_id"]}
     *_, verdict = env.step(point)

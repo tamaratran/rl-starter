@@ -77,3 +77,22 @@ def test_detach_refuses_boxes_that_do_not_fit(tmp_path):
         detach_clip("x.mp4", tmp_path, target="someone", boxes={"41": [0, 0, 5, 5]})
     with pytest.raises(ValueError):
         detach_clip("x.mp4", tmp_path, target="someone", boxes={"3": [9, 0, 5, 5]})
+
+
+def test_sampled_actions_name_whole_frames_and_fit_one_request():
+    from PIL import Image
+
+    from worlds.bench.models import encode, media
+
+    env = gym.make("Whim/ConcertReal-v0")
+    frames, _ = env.reset(seed=0, options={"clip_index": 0})
+    action = env.action_space.sample()
+    assert action.dtype == np.int32 and env.action_space.contains(action)
+    sent = 0
+    for frame in frames:
+        picture = Image.fromarray(frame)
+        picture.info["lossy"] = True
+        sent += len(encode(picture))
+        assert media(encode(picture)) == "image/jpeg"
+    assert sent < 24_000_000  # the busiest clip, under a 32 MB request
+    assert media(encode(Image.fromarray(frames[0, :8, :8]))) == "image/png"

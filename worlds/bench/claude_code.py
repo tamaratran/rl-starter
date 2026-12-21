@@ -26,7 +26,9 @@ def message(request):
             "type": "image",
             "source": {
                 "type": "base64",
-                "media_type": "image/png",
+                "media_type": "image/jpeg"
+                if Path(path).suffix == ".jpg"
+                else "image/png",
                 "data": base64.b64encode(Path(path).read_bytes()).decode(),
             },
         }
