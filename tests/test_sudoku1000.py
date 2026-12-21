@@ -21,7 +21,7 @@ def test_the_hidden_grid_holds_every_number_once_in_each_row_column_and_box():
             assert set(grid[top : top + TALL, left : left + WIDE].ravel()) == EVERY
 
 
-@pytest.mark.parametrize(("cells", "blanks"), [(1, 4), (3, 10), (6, 25)])
+@pytest.mark.parametrize(("cells", "blanks"), [(1, 4), (3, 10), (6, 25), (12, 25)])
 def test_each_asked_cell_needs_all_three_lines_and_then_has_one_answer(cells, blanks):
     for seed in range(4):
         env = gym.make("Whim/Sudoku1000-v0", cells=cells, blanks=blanks).unwrapped
@@ -88,6 +88,6 @@ def test_bad_answers_and_sizes_are_refused():
     for answer in ([1, 2], [0, 1, 2], [1, 2, SIZE + 1], [1.5, 2, 3]):
         with pytest.raises(ValueError):
             env.step(answer)
-    for sizes in ({"cells": 0}, {"cells": 26}, {"blanks": 3}, {"blanks": 26}):
+    for sizes in ({"cells": 0}, {"cells": 13}, {"blanks": 3}, {"blanks": 26}):
         with pytest.raises(ValueError):
             Sudoku1000(**sizes)

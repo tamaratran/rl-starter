@@ -12,6 +12,7 @@ TALL, WIDE = 25, 40  # a box is 25 rows by 40 columns, so it holds 1000 cells
 BANDS, STACKS = SIZE // TALL, SIZE // WIDE
 BLANK, ASKED = "_", "?"
 CELLS, BLANKS = 3, 10
+MOST = 12  # asked cells; more would leave too few columns free for each row's blanks
 FEWEST = 4  # blanks a line needs before every pair of lines can share a wrong number
 RULES = (
     f"This is a sudoku on a {SIZE}x{SIZE} grid. Every row, every column and every box holds "
@@ -78,6 +79,8 @@ def dig(rng, grid, cell, blanks, rows, cols):
     take(shared, (in_col, in_box))
     for line in lines:
         take(alone, (line,))
+    if any(len(line) != blanks - 1 for line in picked):
+        raise RuntimeError("Too few free cells to blank around an asked cell")
     return [cell, *(spot for line in picked for spot in line)]
 
 
@@ -91,10 +94,8 @@ class Sudoku1000(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 1}
 
     def __init__(self, render_mode=None, cells=CELLS, blanks=BLANKS):
-        if not 1 <= cells <= min(BANDS, STACKS, len(ascii_uppercase)):
-            raise ValueError(
-                f"Ask for 1 to {min(BANDS, STACKS, len(ascii_uppercase))} cells"
-            )
+        if not 1 <= cells <= MOST:
+            raise ValueError(f"Ask for 1 to {MOST} cells")
         if not FEWEST <= blanks <= TALL:
             raise ValueError(f"Blank {FEWEST} to {TALL} numbers in each line")
         self.render_mode = render_mode
