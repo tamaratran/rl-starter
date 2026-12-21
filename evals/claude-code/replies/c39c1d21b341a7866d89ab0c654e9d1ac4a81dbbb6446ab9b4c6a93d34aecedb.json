@@ -1,0 +1,1 @@
+{"request_hash": "c39c1d21b341a7866d89ab0c654e9d1ac4a81dbbb6446ab9b4c6a93d34aecedb", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"move": "look right", "x": 0, "y": 0}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.54}

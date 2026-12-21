@@ -1,0 +1,1 @@
+{"request_hash": "bc969fdbd802da68997be411bbde138bfc7cd64ba79e69fd9eeeb679a565f940", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"move": "get under the desk", "x": 0, "y": 0}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.61}
