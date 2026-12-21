@@ -88,6 +88,12 @@ EXTRA_WORLDS = {
         "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
         "worlds/keysound/real.py",
     ),
+    "concert_real": (
+        "Concert (Real Video)",
+        "worlds/concert3d/clips",
+        "Pick out one small, far-off person in real concert-crowd footage, with their place held back as the key.",
+        "worlds/concert3d/real.py",
+    ),
     "retro_real": (
         "Chess Retro (Real Video)",
         "worlds/retro/clips",
@@ -990,6 +996,7 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert",
+    "concert_real": "Concert (Real Video)",
     "cottagebowl": "Cottage Bowl",
     "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard",
@@ -1020,7 +1027,9 @@ def main():
     parser.add_argument("--results", type=Path, default=ROOT / "evals/bench")
     args = parser.parse_args()
     is_default = args.results.resolve() == (ROOT / "evals/bench").resolve()
-    models = summarize(args.results, exclude=SITE_EXCLUDED if is_default else frozenset())
+    models = summarize(
+        args.results, exclude=SITE_EXCLUDED if is_default else frozenset()
+    )
     svg = chart(models, title="Whimsical RL")
     core_n = len(models[0]["environments"]) if models else len(WORLDS)
     core_attempts = models[0]["attempts"] if models else 0

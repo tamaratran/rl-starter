@@ -209,6 +209,34 @@ def concert3d(model, cache, seed):
     return score, reason, reply, {"actions": sent}
 
 
+def concert_real(model, cache, seed):
+    """Point at one described person in real crowd footage; their boxes stay behind as the key."""
+    env = gym.make("Whim/ConcertReal-v0").unwrapped
+    video, info = env.reset(seed=seed, options={"clip_index": seed})
+    prompt = (
+        f"{info['statement']}\n\nFind {info['target']}.\n\nThe {info['frames']} pictures are "
+        f"the frames in order, {info['fps']} per second, each {info['width']} by "
+        f"{info['height']} pixels. Call submit_plan with the frame number in `frame` and "
+        "the point in `x` and `y`."
+    )
+    schema = {
+        "type": "object",
+        "properties": {each: {"type": "integer"} for each in ("frame", "x", "y")},
+        "required": ["frame", "x", "y"],
+        "additionalProperties": False,
+    }
+    pictures = [Image.fromarray(each) for each in video]
+    reply = ask(model, prompt, pictures, schema, cache)
+    point = [reply["proposal"].get(each) for each in ("frame", "x", "y")]
+    if not all(type(v) is int for v in point) or not env.action_space.contains(
+        np.array(point, np.float32)
+    ):
+        return 0.0, "named no point in a frame", reply, {"clip_id": info["clip_id"]}
+    *_, verdict = env.step(point)
+    picked = {"clip_id": info["clip_id"], "picked": point}
+    return float(verdict["success"]), verdict["reason"], reply, picked
+
+
 def grocery3d(model, cache, seed, clip=None):
     """Choose a lane from the shop floor: the signs and queues are only in the picture."""
     if clip is not None:
@@ -1435,6 +1463,8 @@ def jobs(take):
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+    for seed in range(4):
+        yield "concert_real", "real-crowd-walk", seed, partial(concert_real, seed=seed)
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
     for clip in ("peak",):
