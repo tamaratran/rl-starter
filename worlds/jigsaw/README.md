@@ -12,7 +12,7 @@ The observation is a 1280x800 screenshot of the table. The action is one drag, `
 | 60 | 10 x 6 | 72 px | 300 |
 | 144 | 16 x 9 | 48 px | 720 |
 
-The score is the share of the puzzle in its largest joined part, `(largest - 1) / (pieces - 1)`, so an untouched table scores 0 and a finished picture scores 1. It is read from where the pieces lie and is paid as the reward when the picture is finished or the drags run out.
+The score is the share of the joins made, `(pieces - parts) / (pieces - 1)`, where `parts` counts the separate joined parts and loose pieces on the table. An untouched table scores 0, every click adds the same amount, and a finished picture scores 1. It is read from where the pieces lie and is paid as the reward when the picture is finished or the drags run out. The verdict also reports `largest`, the number of pieces in the biggest joined part.
 
 ```python
 env = gym.make("Whim/Jigsaw-v0", pieces=60)

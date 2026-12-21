@@ -213,13 +213,14 @@ class Jigsaw(gym.Env):
         return "joined" if joined else "moved"
 
     def verdict(self):
-        """The score is the share of the puzzle in its largest joined part."""
+        """The score is the share of the joins made: every click takes one loose part away."""
         largest = max(Counter(self.group).values())
+        parts = len(set(self.group))
         return {
-            "success": largest == self.pieces,
-            "score": round((largest - 1) / (self.pieces - 1), 4),
+            "success": parts == 1,
+            "score": round((self.pieces - parts) / (self.pieces - 1), 4),
             "largest": largest,
-            "parts": len(set(self.group)),
+            "parts": parts,
             "drags": self.drags,
             "event": self.event,
             "picture": self.name,

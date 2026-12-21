@@ -113,7 +113,7 @@ def test_a_loose_piece_shows_above_a_larger_joined_part():
     assert env.under(*middle) == 7 and env.order.index(7) > env.order.index(0)
 
 
-def test_the_reward_is_the_joined_share_paid_when_drags_run_out():
+def test_the_reward_is_the_share_of_joins_paid_when_drags_run_out():
     env, _ = table()
     at = grip(env, 1)
     _, reward, *_ = env.step([*at, *(at + env.spots[0] + (env.side, 0) - env.spots[1])])

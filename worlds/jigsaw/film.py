@@ -16,7 +16,7 @@ from worlds.fonts import sans
 
 from . import HEIGHT, WIDTH, Jigsaw
 
-STRIP = 64  # under the table: who is playing and how much is joined
+STRIP = 64  # under the table: who is playing and how many joins are made
 SIZE = (WIDTH, HEIGHT + STRIP)
 FPS = 30
 LENGTH = 18  # seconds the drags are fitted into
@@ -34,9 +34,9 @@ def frame(table, name, facts, env, mouse=None):
     y = HEIGHT + STRIP // 2
     d.line((0, HEIGHT, WIDTH, HEIGHT), fill=GREY, width=2)
     d.text((20, y), name, font=sans(19, True), fill="#f4f3ee", anchor="lm")
-    count = f"{facts['largest']} / {env.pieces} joined"
+    count = f"{env.pieces - facts['parts']} / {env.pieces - 1} joins"
     d.text((WIDTH - 20, y), count, font=sans(19, True), fill=GREEN, anchor="rm")
-    right = WIDTH - 40 - sans(19, True).getlength(f"{env.pieces} / {env.pieces} joined")
+    right = WIDTH - 40 - sans(19, True).getlength(f"{env.pieces - 1} / {env.pieces - 1} joins")
     used = f"drag {facts['drags']} of {env.limit}"
     d.text((right, y), used, font=sans(16), fill="#aab0bb", anchor="rm")
     right -= sans(16).getlength(f"drag {env.limit} of {env.limit}") + 20
