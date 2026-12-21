@@ -50,4 +50,4 @@ Six models, through Claude Code and Codex on subscriptions with every tool off. 
 | 3 cells, 10 blanks | 100% | 100% | 100% | 100% | 72% | 0% |
 | 6 cells, 25 blanks | 100% | 100% | 100% | 67% | 22% | 0% |
 
-It is solved at the top: both Astras and Fable 5.2 filled every cell at every size. Opus 5.5's two lost rounds at the largest size are calls that timed out at the harness's 900 seconds, not wrong answers. Haiku 5.5 got no cell right. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md).
+It is solved at the top: both Astras and Fable 5.2 filled every cell at every size. Opus 5.5's two lost rounds at the largest size are calls that timed out at the harness's 900 seconds, not wrong answers. Haiku 5.5 got no cell right. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md). `python -m worlds.sudoku1000.film` films a saved round: it flies from the whole grid into each asked cell and shows the number sent.
