@@ -142,8 +142,9 @@ class ConcertReal(gym.Env):
         self.render_mode = render_mode
         # frame counted from 1, then x and y in pixels
         self.action_space = spaces.Box(
-            np.array([1, 0, 0], np.float32),
-            np.array([FRAMES, WIDTH - 1, HEIGHT - 1], np.float32),
+            np.array([1, 0, 0]),
+            np.array([FRAMES, WIDTH - 1, HEIGHT - 1]),
+            dtype=np.int32,
         )
         self.observation_space = spaces.Box(
             0, 255, shape=(FRAMES, HEIGHT, WIDTH, 3), dtype=np.uint8
