@@ -51,11 +51,16 @@ def post(url, headers, payload):
     return response.json()
 
 
+def media(picture):
+    """The type of a base64 picture; JPEG data always opens with these characters."""
+    return "image/jpeg" if picture.startswith("/9j/") else "image/png"
+
+
 def anthropic(name, prompt, pictures, schema, budget):
     content = [
         {
             "type": "image",
-            "source": {"type": "base64", "media_type": "image/png", "data": picture},
+            "source": {"type": "base64", "media_type": media(picture), "data": picture},
         }
         for picture in pictures
     ]
@@ -85,7 +90,7 @@ def anthropic(name, prompt, pictures, schema, budget):
 def openai(name, prompt, pictures, schema, budget):
     content = [{"type": "input_text", "text": prompt}]
     content += [
-        {"type": "input_image", "image_url": "data:image/png;base64," + picture}
+        {"type": "input_image", "image_url": f"data:{media(picture)};base64," + picture}
         for picture in pictures
     ]
     payload = {
@@ -110,7 +115,10 @@ def openai(name, prompt, pictures, schema, budget):
 def _chat_completion(url, key, name, prompt, pictures, schema, budget):
     content = [{"type": "text", "text": prompt}]
     content += [
-        {"type": "image_url", "image_url": {"url": "data:image/png;base64," + picture}}
+        {
+            "type": "image_url",
+            "image_url": {"url": f"data:{media(picture)};base64," + picture},
+        }
         for picture in pictures
     ]
     payload = {
@@ -174,8 +182,9 @@ def _run_command(argv, prompt, pictures, schema, budget):
     with tempfile.TemporaryDirectory() as folder:
         images = []
         for index, picture in enumerate(pictures):
-            name = "observation.png" if index == 0 else f"observation-{index}.png"
-            images.append(str(Path(folder) / name))
+            name = "observation" if index == 0 else f"observation-{index}"
+            kind = media(picture).removeprefix("image/").replace("jpeg", "jpg")
+            images.append(str(Path(folder) / f"{name}.{kind}"))
             Path(images[-1]).write_bytes(base64.b64decode(picture))
         request = {
             "prompt": prompt,
@@ -334,8 +343,12 @@ def provider_status():
 
 
 def encode(image):
+    """PNG, or JPEG for a picture marked `info["lossy"]`: many video frames outgrow a request."""
     buffer = BytesIO()
-    image.save(buffer, format="PNG", compress_level=3)
+    if image.info.get("lossy"):
+        image.save(buffer, format="JPEG", quality=90)
+    else:
+        image.save(buffer, format="PNG", compress_level=3)
     return base64.b64encode(buffer.getvalue()).decode()
 
 
