@@ -81,6 +81,11 @@ def test_a_take_is_only_scheduled_for_the_stretches_it_holds():
     assert ("keysound", "sentences") in rounds and ("keysound", "random") not in rounds
 
 
+def test_an_unreadable_take_does_not_stop_the_other_rounds_being_listed(tmp_path):
+    rounds = [(game, part) for game, part, *_ in extra.jobs(tmp_path / "missing")]
+    assert ("keysound", "random") in rounds and ("keysound", "note") in rounds
+
+
 def test_poker_plays_each_hand_with_the_earlier_reveals(model):
     asked = model(lambda prompt, image: {"winner": 0})
     hands = list(extra.poker("m", None))

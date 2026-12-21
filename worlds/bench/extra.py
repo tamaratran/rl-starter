@@ -1415,6 +1415,15 @@ def sudoku(model, cache, seed):
     return float(reward), info["reason"], reply, {"rows": rows}
 
 
+def _parts(take):
+    """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
+    try:
+        typed = load(take)[2]
+    except (OSError, ValueError, KeyError):
+        return ("sentences", "random")
+    return tuple(part for part in ("sentences", "random") if typed.get(part))
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -1547,10 +1556,8 @@ def jobs(take):
         )
     for seed in range(6):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
-    typed = load(take)[2] if take else {}
-    for part in ("sentences", "random"):
-        if typed.get(part):  # a take may hold only one kind of stretch
-            yield "keysound", part, 0, partial(keysound, take=take, part=part)
+    for part in _parts(take) if take else ():
+        yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (
         "keysound",
         "note",
