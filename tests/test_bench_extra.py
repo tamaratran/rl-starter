@@ -166,3 +166,27 @@ def test_labyrinth_line_is_scored_by_the_line_followed_and_stops_at_the_cap(
     kinds = [(name, kind) for name, kind, *_ in extra.jobs(None)]
     assert kinds.count(("labyrinth-line", "short line")) == 12
     assert kinds.count(("labyrinth-line", "long line")) == 6
+
+
+def test_sudoku1000_is_sent_as_text_and_each_cell_is_graded(model):
+    from worlds.sudoku1000.solver import solve
+
+    asked = model(lambda prompt, image: {"numbers": solve(prompt.split("\n\n", 1)[1])})
+    score, reason, _, extra_ = extra.sudoku1000("m", None, (3, 10), 0)
+    assert (score, reason) == (1.0, "filled every cell") and len(extra_["numbers"]) == 3
+    prompt, image, schema = asked[0]
+    assert image is None and "named A, B, C" in prompt and prompt.count("?") == 10
+    assert schema["properties"]["numbers"]["items"] == {"type": "integer"}
+
+    model(
+        lambda prompt, image: {"numbers": [1, *solve(prompt.split("\n\n", 1)[1])[1:]]}
+    )
+    assert extra.sudoku1000("m", None, (3, 10), 0)[0] == pytest.approx(2 / 3)
+    for bad in ([1, 2], [1, 2, 1001], [1, 2, "3"], [True, 2, 3], None):
+        model(lambda prompt, image, bad=bad: {"numbers": bad})
+        assert extra.sudoku1000("m", None, (3, 10), 0)[:2] == (
+            0.0,
+            "did not send 3 numbers from 1 to 1000",
+        )
+    kinds = [kind for name, kind, *_ in extra.jobs(None) if name == "sudoku1000"]
+    assert len(kinds) == 18 and set(kinds) == set(extra.SUDOKU1000)

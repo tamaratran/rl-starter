@@ -1478,6 +1478,42 @@ def sudoku(model, cache, seed):
     return float(reward), info["reason"], reply, {"rows": rows}
 
 
+SUDOKU1000 = {
+    "1 cell, 4 blanks": (1, 4),
+    "3 cells, 10 blanks": (3, 10),
+    "6 cells, 25 blanks": (6, 25),
+}
+
+
+def sudoku1000(model, cache, size, seed):
+    """Fill the asked cells of a 1000x1000 sudoku from their rows, columns and boxes, as text."""
+    cells, blanks = size
+    env = gym.make("Whim/Sudoku1000-v0", cells=cells, blanks=blanks).unwrapped
+    puzzle, info = env.reset(seed=seed)
+    prompt = (
+        f"{info['statement']} There are {cells} cells to fill, named {', '.join(info['names'])}. "
+        "Call submit_plan with their numbers in `numbers`, in that order.\n\n"
+        f"{puzzle}"
+    )
+    schema = field("numbers", "array", items={"type": "integer"})
+    reply = ask(model, prompt, None, schema, cache)
+    numbers = reply["proposal"].get("numbers")
+    if (
+        not isinstance(numbers, list)
+        or len(numbers) != cells
+        or any(isinstance(n, bool) or not isinstance(n, int) for n in numbers)
+        or any(not 1 <= n <= 1000 for n in numbers)
+    ):
+        return (
+            0.0,
+            f"did not send {cells} numbers from 1 to 1000",
+            reply,
+            {"numbers": numbers},
+        )
+    _, reward, _, _, verdict = env.step(numbers)
+    return float(reward), verdict["reason"], reply, {"numbers": numbers}
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1629,6 +1665,9 @@ def jobs(take):
         )
     for seed in range(6):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
+    for kind, size in SUDOKU1000.items():
+        for seed in range(6):
+            yield "sudoku1000", kind, seed, partial(sudoku1000, size=size, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (

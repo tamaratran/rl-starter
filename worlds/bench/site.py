@@ -111,6 +111,11 @@ EXTRA_WORLDS = {
         "worlds/sudoku",
         "Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots.",
     ),
+    "sudoku1000": (
+        "Sudoku 1000",
+        "worlds/sudoku1000",
+        "Fill blank cells of a 1000x1000 sudoku from the row, column and box through each.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",
