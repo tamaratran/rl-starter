@@ -1,0 +1,1 @@
+{"request_hash": "1ce82c08a394ee8b54876f80e8d3488b8169708be90cdab367f06776ac74dc93", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"move": "get under the desk", "x": 0, "y": 0}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.53}

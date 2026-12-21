@@ -47,4 +47,9 @@
 | cottagebowl_real | 8-stills | 100% of 6 | 100% of 6 |
 | cottagebowl_real | 6-finer | 100% of 6 | 100% of 6 |
 | cottagebowl_real | 8-finer | 67% of 6 | 100% of 6 |
+| hotelquake | shaking | 0% of 6 | 8% of 6 |
+| hotelquake | quiet | 100% of 3 | 100% of 3 |
+| sudoku1000 | 1 cell, 4 blanks | 100% of 6 | 100% of 6 |
+| sudoku1000 | 3 cells, 10 blanks | 100% of 6 | 100% of 6 |
+| sudoku1000 | 6 cells, 25 blanks | 100% of 6 | 100% of 6 |
 | cost | all | $0.00 | $0.00 |

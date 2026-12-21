@@ -17,6 +17,8 @@ from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
 
 from . import HEIGHT, MOVES, WIDTH, HotelRoom, solve
+from .quake import MOVES as QUAKE_MOVES
+from .quake import HotelRoomQuake
 from .scene import draw
 
 FPS = 2
@@ -72,10 +74,59 @@ def pictures(row, name):
     yield from [end] * (3 * FPS)
 
 
-def film(row, name, path):
-    return encode(
-        (np.asarray(p).tobytes() for p in pictures(row, name)), path, SIZE, FPS
+def shaking(row, name):
+    """An earthquake round as the guest saw it, with the hidden grade shown at the end."""
+    env = HotelRoomQuake(quake=row["variant"] == "shaking")
+    frame, info = env.reset(seed=row["seed"])
+    brief = textwrap.wrap(info["brief"].partition(". ")[0] + ".", 125)[:2]
+
+    def shot(note, color=INK, at=None):
+        image = Image.new("RGB", SIZE, "#171819")
+        image.paste(Image.fromarray(frame), (0, 0))
+        d = ImageDraw.Draw(image)
+        if at:
+            x, y = at
+            d.ellipse((x - 14, y - 14, x + 14, y + 14), outline="#ff3b6b", width=4)
+        for k, line in enumerate(brief):
+            d.text(
+                (16, HEIGHT + 18 + k * 22),
+                line,
+                font=sans(14),
+                fill="#c9cbd1",
+                anchor="lm",
+            )
+        d.text((16, HEIGHT + 74), name, font=sans(17, True), fill=INK, anchor="lm")
+        d.text(
+            (WIDTH - 16, HEIGHT + 74),
+            note,
+            font=sans(17, True),
+            fill=color,
+            anchor="rm",
+        )
+        return image
+
+    yield from [shot("Start")] * (2 * FPS)
+    for count, (move, x, y) in enumerate(row["actions"], 1):
+        if env.reason != "packing":
+            break
+        if move == "take":
+            yield from [shot(f"Move {count}: take", at=(x, y))] * 2
+        frame, *_, info = env.step((QUAKE_MOVES.index(move), x, y))
+        yield from [shot(f"Move {count}: {move}")] * 2
+    if float(info.get("score", 0.0)) != row["score"]:
+        raise ValueError(
+            f"The round regraded as {info.get('score')}, saved as {row['score']}"
+        )
+    end = shot(
+        f"{row['reason'].capitalize()}: {row['score']:g}",
+        "#a7dbb5" if row["score"] == 1 else AMBER,
     )
+    yield from [end] * (3 * FPS)
+
+
+def film(row, name, path):
+    shots = shaking if row.get("environment") == "hotelquake" else pictures
+    return encode((np.asarray(p).tobytes() for p in shots(row, name)), path, SIZE, FPS)
 
 
 def preview(path, seed=0):
@@ -114,6 +165,9 @@ def main():
             print(
                 film(row, args.name or row["model"], args.output / f"{row['seed']}.mp4")
             )
+        if row["environment"] == "hotelquake" and "actions" in row:
+            clip = args.output / f"{row['variant']}-{row['seed']}.mp4"
+            print(film(row, args.name or row["model"], clip))
 
 
 if __name__ == "__main__":

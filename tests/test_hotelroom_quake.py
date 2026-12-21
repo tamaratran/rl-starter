@@ -137,3 +137,20 @@ def test_a_saved_stay_regrades_and_bad_moves_are_refused():
         env.step(LOOK)
     with pytest.raises(RuntimeError):
         env.step(LOOK)
+
+
+def test_film_replays_a_saved_round_and_refuses_a_wrong_score(tmp_path):
+    from worlds.hotelroom.film import film, shaking
+
+    actions = [["get under the desk", 0, 0]] * 12
+    row = {
+        "environment": "hotelquake",
+        "variant": "shaking",
+        "seed": 0,
+        "actions": actions,
+        "score": 1.0,
+        "reason": "took cover",
+    }
+    assert len(list(shaking(row, "m"))) > len(actions)
+    with pytest.raises(ValueError):
+        film(row | {"score": 0.0}, "m", tmp_path / "a.mp4")
