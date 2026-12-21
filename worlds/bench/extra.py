@@ -329,19 +329,18 @@ BOARD_SCHEMA = {
 }
 
 
-def labyrinth(model, cache, seed):
+def tilt(model, cache, env, goal, most):
     """Tilt from pictures alone: one command per call, each answered by the next picture."""
-    env = gym.make("Whim/Labyrinth-v0").unwrapped
-    frame, info = env.reset(seed=seed)
+    frame, info = env.render(), env.info()
     sent = []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
-        if len(sent) == TILTS:
+        if len(sent) == most:
             reason = "ran out of commands"
             break
         prompt = (
-            f"{BOARD_GOAL}\nCommand {len(sent) + 1} of at most {TILTS}, with "
+            f"{goal}\nCommand {len(sent) + 1} of at most {most}, with "
             f"{info['seconds_left']} seconds left on the clock. Your commands so far, in "
             f"order, as [tilt_right, tilt_toward, seconds]: {json.dumps(sent)}. Call "
             "submit_plan with the next command."
@@ -364,7 +363,42 @@ def labyrinth(model, cache, seed):
         sent.append(action)
         frame, _, done, _, info = env.step(action)
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    return info, reason or info["reason"], reply, {"actions": sent}
+
+
+def labyrinth(model, cache, seed):
+    """The 8x6 maze board, won only by reaching the goal."""
+    env = gym.make("Whim/Labyrinth-v0").unwrapped
+    env.reset(seed=seed)
+    info, *rest = tilt(model, cache, env, BOARD_GOAL, TILTS)
+    return float(info["success"]), *rest
+
+
+LINE_TILTS = {"short": 50, "long": 80}
+LINE_GOAL = (
+    "You are playing a wooden marble labyrinth. The picture shows the board from your seat: "
+    "the steel marble, a black line painted on the wood, the black holes beside it, a few "
+    "low walls, and the goal, which is the hole with the green ring at the end of the line. "
+    "The pale dots behind the marble are the last eight places it was, 0.1 seconds apart, "
+    "so they show its speed and direction. You tilt the board and the marble rolls "
+    "downhill. Each command holds one tilt for some seconds: tilt_right from -1 (left side "
+    "down, marble rolls left) to 1 (right side down, marble rolls right), tilt_toward from "
+    "-1 (far side down, marble rolls away from you, up the picture) to 1 (near side down, "
+    f"marble rolls toward you, down the picture), and seconds from {SHORT} to {LONG}. The "
+    "marble keeps almost all its speed between commands, so you must tilt against its "
+    "motion to slow it, and it bounces off walls. Roll the marble along the line into the "
+    "goal. Your score is the share of the line the marble has followed when the round ends: "
+    "it ends when the marble drops into any hole, or the clock or your commands run out. "
+    "Line you skip by cutting across the board does not count."
+)
+
+
+def labyrinth_line(model, cache, seed, length):
+    """The painted line past the holes, scored by the share of the line followed."""
+    env = gym.make("Whim/LabyrinthLine-v0", length=length).unwrapped
+    env.reset(seed=seed)
+    info, *rest = tilt(model, cache, env, LINE_GOAL, LINE_TILTS[length])
+    return info["progress"], *rest
 
 
 WALK_CALLS, WALK_BURST = 40, 8
@@ -1445,6 +1479,14 @@ def jobs(take):
         yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
+    for length, count in (("short", 12), ("long", 6)):
+        for seed in range(count):
+            yield (
+                "labyrinth-line",
+                f"{length} line",
+                seed,
+                partial(labyrinth_line, seed=seed, length=length),
+            )
     for seed in range(6):
         yield "spacewalk3d", "8 panels", seed, partial(spacewalk3d, seed=seed)
     for size, depth in CUBES:

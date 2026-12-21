@@ -107,6 +107,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
 | [Labyrinth](worlds/labyrinth/) | Tilt a wooden board to roll a marble through a maze, past the holes, into the goal. |
+| [Labyrinth Line](worlds/labyrinth/#follow-the-line-whimlabyrinthline-v0) | Tilt the board to roll a marble that keeps its speed along a painted line, past the holes beside it. |
 | [Spacewalk3D](worlds/spacewalk3d/) | From inside the helmet, find the failed panel on a space station, repair it and get back to the airlock on limited oxygen. |
 | [Store](worlds/store/) | Buy the cheapest item that fits a brief from a web shop with 24 listings, sizes, reviews and delivery rules, seen as screenshots. |
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
