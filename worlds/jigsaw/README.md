@@ -1,0 +1,34 @@
+# Jigsaw
+
+A jigsaw puzzle lies scattered on a screen, and the agent puts it together with a mouse. There is no picture on the box: the only view of the picture is the pieces themselves.
+
+![A 60-piece puzzle at the start](preview.png)
+
+The observation is a 1280x800 screenshot of the table. The action is one drag, `[from_x, from_y, to_x, to_y]` in pixels: the press picks up the topmost piece under it and the piece moves by the distance dragged. A piece dropped within 0.3 of a piece's side of where it belongs beside a neighbour clicks onto it, and joined pieces move as one from then on. Pieces are never turned. A press on bare table moves nothing and still uses a drag.
+
+| Pieces | Grid | Side of a piece | Drags allowed |
+|---|---|---|---|
+| 24 | 6 x 4 | 108 px | 120 |
+| 60 | 10 x 6 | 72 px | 300 |
+| 144 | 16 x 9 | 48 px | 720 |
+
+The score is the share of the puzzle in its largest joined part, `(largest - 1) / (pieces - 1)`, so an untouched table scores 0 and a finished picture scores 1. It is read from where the pieces lie and is paid as the reward when the picture is finished or the drags run out.
+
+```python
+env = gym.make("Whim/Jigsaw-v0", pieces=60)
+table, info = env.reset(seed=1)
+table, reward, finished, out_of_drags, verdict = env.step([412, 300, 640, 388])
+```
+
+The seed picks the picture (`harbor`, `market` or `garden`, or pass `picture=`), cuts the tabs and blanks, and scatters the pieces. The three pictures were generated for this environment.
+
+Run a model and save its drags to `evals/jigsaw/`, then film a saved run:
+
+```sh
+uv run --frozen --extra bench python -m worlds.jigsaw.play codex:gpt-6.3-astra --pieces 24 --seeds 0 1 2
+uv run --frozen --extra bench python -m worlds.jigsaw.film evals/jigsaw/gpt-6.3-astra-24-0.json jigsaw.mp4
+```
+
+The runner shows the model the table and takes up to five drags before it looks again, at most twice as many looks as there are pieces. The model keeps only its own notes and what its last drags did.
+
+The idea comes from Anthropic's demonstration of Claude solving a 144-piece jigsaw by computer use.
