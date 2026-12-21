@@ -92,3 +92,9 @@ def test_model_names_are_graded_by_the_simulator(monkeypatch, tmp_path):
     assert "45 rpm" in prompt and not any(f" {n}," in prompt for n in ("C#4",))
     kinds = [kind for name, kind, *_ in extra.jobs(None) if name == "vinyl"]
     assert len(kinds) == 18 and set(kinds) == set(extra.VINYLS)
+
+
+def test_replay_scores_a_saved_answer_that_is_not_notes_as_a_loss():
+    for names in (["C4"], ["C4", "E4", "G4", "I cannot tell"], None):
+        reward, info = replay(0, 4, False, names)
+        assert reward == 0.0 and info["reason"] == "did not name 4 notes"

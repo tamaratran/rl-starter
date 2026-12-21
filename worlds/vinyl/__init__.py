@@ -111,5 +111,8 @@ def replay(seed, count, sharps, names):
     """Photograph the same record again and judge a list of note names."""
     env = Vinyl(count=count, sharps=sharps)
     env.reset(seed=seed)
+    names = [spell(name) for name in names] if isinstance(names, list) else []
+    if len(names) != count or any(name not in env.notes for name in names):
+        return 0.0, env.info() | {"reason": f"did not name {count} notes"}
     _, reward, _, _, info = env.step([env.notes.index(name) for name in names])
     return reward, info
