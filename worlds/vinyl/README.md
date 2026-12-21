@@ -42,4 +42,4 @@ Wins of six seeds a size. The Claude models ran through Claude Code on a Max pla
 | 8 notes, white keys | 0 | 0 | 0 | 1 | 6 | 6 |
 | 12 notes, all keys | 0 | 0 | 0 | 0 | 0 | 5 |
 
-GPT-6.3 Astra missed one note in 216. The Claude models read the rough pitch but are usually a note or two out. `python -m worlds.vinyl.film` films a saved round: it flies down to the turning record, takes the photograph, and names each groove.
+GPT-6.3 Astra missed one note in 144. The Claude models read the rough pitch but are usually a note or two out. `python -m worlds.vinyl.film` films a saved round: it flies down to the turning record, takes the photograph, and names each groove.
