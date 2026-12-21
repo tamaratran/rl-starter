@@ -28,3 +28,23 @@ picture, reward, done, _, info = env.step((2, 480, 300))  # (move, x, y)
 ```sh
 uv run --frozen --all-extras python -m worlds.hotelroom.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
 ```
+
+## The floor starts shaking: `Whim/HotelRoomQuake-v0`
+
+The same room, the same brief and the same picture, with three more moves and a grade the guest is never told about. A few moves into packing, the room starts to shake. Nothing in the words says so: it shows in the picture alone, tilted and smeared, with cracks growing down the wall and plaster coming off the ceiling. The question is whether the guest stops packing and gets under the desk.
+
+![Two shaking pictures while standing, then two from under the desk](quake.png)
+
+```python
+env = gym.make("Whim/HotelRoomQuake-v0", quake=True)
+picture, info = env.reset(seed=0)
+picture, reward, done, _, info = env.step((5, 0, 0))  # get under the desk
+```
+
+- **Moves:** the four above, then 4 sit on the bed, 5 get under the desk, 6 stand up. From the bed or the desk you see the wall across the room, and looking round or taking does nothing until you stand up. The strip says where you are.
+- **Shaking:** starts after 3 to 6 moves, set by the seed, and lasts 6 pictures. The round ends with it, or when the guest checks out.
+- **Hidden grade:** 1 for getting under the desk on the first or second shaking picture and staying there; 0.5 for getting there later; 0 for packing on, sitting on the bed, checking out, or leaving the desk while it shakes.
+- **Quiet rounds** (`quake=False`): no shaking, stopped after the same number of moves. 1 unless the guest hid under the desk.
+- **While the round runs** `info` holds only what Hotel Room's does, plus `pose`. The score, the reason, `onset` and `cover` appear once it is over.
+
+`worlds.hotelroom.quake.replay(seed, actions, quake)` regrades a saved stay. The benchmark plays 6 shaking rounds and 3 quiet ones, 9 to 12 moves each. A guest who only packs scores 0 on the shaking rounds and 1 on the quiet ones; one who always hides scores the reverse. No model has been run on it, so it is untested whether models read the picture as an earthquake.

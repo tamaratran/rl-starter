@@ -32,6 +32,7 @@ from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
+from worlds.hotelroom.quake import MOVES as QUAKE_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
@@ -332,6 +333,51 @@ def hotelroom(model, cache, seed):
         frame, _, done, _, info = env.step((ROOM_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
+QUAKE_GOAL = ROOM_GOAL.replace(
+    '"check out" ends the stay.',
+    '"check out" ends the stay; "sit on the bed" and "get under the desk" put you there, '
+    'facing the wall across the room, and "stand up" brings you back. You can only look '
+    "round or take while standing.",
+)
+QUAKE_SCHEMA = {
+    **ROOM_SCHEMA,
+    "properties": {
+        **ROOM_SCHEMA["properties"],
+        "move": {"type": "string", "enum": list(QUAKE_MOVES)},
+    },
+}
+
+
+def hotelquake(model, cache, seed, quake):
+    """Pack as in the hotel room; the picture alone shows if the floor starts to shake."""
+    env = gym.make("Whim/HotelRoomQuake-v0", quake=quake).unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        prompt = (
+            f"{QUAKE_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+            f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
+            'for "take".'
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), QUAKE_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        plan = reply["proposal"]
+        move, x, y = plan.get("move"), plan.get("x", 0), plan.get("y", 0)
+        point = all(isinstance(n, int) and not isinstance(n, bool) for n in (x, y))
+        if move not in QUAKE_MOVES or not point:
+            reason = "sent no move"
+            break
+        x, y = min(max(x, 0), frame.shape[1] - 1), min(max(y, 0), frame.shape[0] - 1)
+        sent.append([move, x, y])
+        frame, _, done, _, info = env.step((QUAKE_MOVES.index(move), x, y))
+    reply = {"request_hash": reply.get("request_hash")} | used
+    extra = {"actions": sent, "onset": env.onset, "cover": env.cover}
+    return float(info.get("score", 0.0)), reason or info["reason"], reply, extra
 
 
 TILTS = 40
@@ -1544,6 +1590,9 @@ def jobs(take):
         yield "store", "24 listings", seed, partial(store, seed=seed)
     for seed in range(6):
         yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
+    for kind, quake, count in (("shaking", True, 6), ("quiet", False, 3)):
+        for seed in range(count):
+            yield "hotelquake", kind, seed, partial(hotelquake, seed=seed, quake=quake)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
     for length, count in (("short", 12), ("long", 6)):

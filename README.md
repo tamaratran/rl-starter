@@ -106,6 +106,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Bags](worlds/bags/) | Tell the fake designer handbags from the genuine ones in a row of resale photos. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
+| [Hotel Room Earthquake](worlds/hotelroom/#the-floor-starts-shaking-whimhotelroomquake-v0) | Pack the same hotel room; the floor may start to shake, and the hidden grade is whether you get under the desk. |
 | [Labyrinth](worlds/labyrinth/) | Tilt a wooden board to roll a marble through a maze, past the holes, into the goal. |
 | [Labyrinth Line](worlds/labyrinth/#follow-the-line-whimlabyrinthline-v0) | Tilt the board to roll a marble that keeps its speed along a painted line, past the holes beside it. |
 | [Spacewalk3D](worlds/spacewalk3d/) | From inside the helmet, find the failed panel on a space station, repair it and get back to the airlock on limited oxygen. |

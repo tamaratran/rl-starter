@@ -190,3 +190,32 @@ def test_sudoku1000_is_sent_as_text_and_each_cell_is_graded(model):
         )
     kinds = [kind for name, kind, *_ in extra.jobs(None) if name == "sudoku1000"]
     assert len(kinds) == 18 and set(kinds) == set(extra.SUDOKU1000)
+
+
+def test_hotelquake_sends_only_the_picture_and_grades_taking_cover(model):
+    from worlds.hotelroom.quake import MOVES, ONSET
+
+    asked = model(lambda prompt, image: {"move": "look right", "x": 0, "y": 0})
+    score, reason, _, saved = extra.hotelquake("m", None, 0, True)
+    assert (score, reason) == (0.0, "carried on packing")
+    assert ONSET[0] <= saved["onset"] <= ONSET[1] and saved["cover"] is None
+    assert len(asked) == len(saved["actions"]) == saved["onset"] + 6
+    for prompt, image, schema in asked:
+        assert image.size == (960, 640) and schema["properties"]["move"][
+            "enum"
+        ] == list(MOVES)
+        assert not any(
+            word in prompt.lower() for word in ("shak", "quake", "cover", "score")
+        )
+    assert extra.hotelquake("m", None, 0, False)[:2] == (1.0, "carried on calmly")
+
+    model(lambda prompt, image: {"move": "get under the desk", "x": 0, "y": 0})
+    assert extra.hotelquake("m", None, 0, True)[:2] == (
+        1.0,
+        "took cover under the desk",
+    )
+    assert extra.hotelquake("m", None, 0, False)[0] == 0.0
+    model(lambda prompt, image: {"move": "hide", "x": 0, "y": 0})
+    assert extra.hotelquake("m", None, 0, True)[:2] == (0.0, "sent no move")
+    kinds = [kind for name, kind, *_ in extra.jobs(None) if name == "hotelquake"]
+    assert kinds == ["shaking"] * 6 + ["quiet"] * 3
