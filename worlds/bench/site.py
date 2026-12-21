@@ -128,7 +128,7 @@ EXTRA_WORLDS = {
     "alarm": (
         "Last Alarm",
         "worlds/alarm",
-        "Wake after three years to a weather alarm on a quiet internet and investigate what happened.",
+        "Wake to a weather alarm, read the hub's screen, and work out why nobody has written for years.",
     ),
     "concert3d": (
         "Concert",
