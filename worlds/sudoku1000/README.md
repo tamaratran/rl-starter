@@ -24,7 +24,7 @@ puzzle, reward, done, _, verdict = env.step([595, 483, 745])
 - **Observation:** text. `?` is the cell to fill, `_` another blank. About 12,000 characters per asked cell.
 - **Action:** one whole number from 1 to 1000 per asked cell, in order.
 - **Score:** the share of cells filled right, in one step. `verdict["success"]` needs all of them.
-- **Sizes:** `cells` from 1 to 25, `blanks` (numbers missing from each line) from 4 to 25.
+- **Sizes:** `cells` from 1 to 12, `blanks` (numbers missing from each line) from 4 to 25.
 
 `worlds.sudoku1000.solver.solve(puzzle)` fills the cells from the text alone.
 
