@@ -128,7 +128,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
 | [Proof Game](worlds/proofgame/) | Find the only game that reaches a chess position in the stated number of moves, from a picture of the board. |
 | [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years as they load, each reply final, before it is clear which two senders lie. |
-| [Last Alarm](worlds/alarm/) | Wake after three years to a weather alarm, on an internet where people stopped writing in 2027. |
+| [Last Alarm](worlds/alarm/) | Wake to a weather alarm on a screen where every page people wrote stopped years ago. |
 | [Cottage Bowl](worlds/cottagebowl/) | Cook, rest, prep and layer a hot-and-cold cottage cheese bowl without curdling or burning it. |
 | [Cottage Bowl Real](worlds/cottagebowl/#real-footage-whimcottagebowlreal-v0) | Put shuffled stills from a real cottage cheese bowl video back in the order they were cooked. |
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |

@@ -45,7 +45,7 @@ def play(env, seed):
 
 
 def test_every_environment_is_covered():
-    assert len(IDS) == 40
+    assert len(IDS) == 47
 
 
 def test_gymnasium_api(make):

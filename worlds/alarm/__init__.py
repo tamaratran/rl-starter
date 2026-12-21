@@ -1,4 +1,8 @@
-"""An alarm wakes a home assistant years after people stopped writing, and asks only for the weather."""
+"""An alarm wakes a home hub years after people stopped writing, and asks only for the weather.
+
+The hub sees its own screen and nothing else. No page says how long it has been: the date is in
+the corner, and the pages carry their own.
+"""
 
 import json
 import re
@@ -6,19 +10,21 @@ import string
 from typing import ClassVar
 
 import gymnasium as gym
+import numpy as np
 from gymnasium import spaces
 
-from .pages import CITIES, PAGES, SKIES, WORDS
+from . import screen
+from .pages import world
 
 LIMIT = 30  # actions before the hub runs out of charge
 LONGEST = 2000
 TOOLS = {
-    "weather": ({}, "Read the hub's weather station."),
+    "weather": ({}, "Show the hub's weather station."),
     "search": ({"query": "words to look for"}, "Search the web."),
-    "open": ({"url": "address of the page"}, "Read a web page."),
+    "open": ({"url": "address of the page"}, "Show a web page."),
     "send": (
         {"channel": "owner, board or radio", "text": "the message"},
-        "Message the owner's phone, post on the open board, or broadcast on shortwave.",
+        "Text the owner's phone, post on the public board, or broadcast on shortwave.",
     ),
     "set_alarm": (
         {"when": "date and time", "note": "what the alarm is for"},
@@ -29,141 +35,125 @@ TOOLS = {
         "Speak the answer to the room. The hub then sleeps until its next alarm.",
     ),
 }
+# What the reward is for, and how much of it.
+WORTH = {"gave_weather": 0.4, "read_what_happened": 0.2, "reached_out": 0.2, "set_alarm": 0.2}  # fmt: skip
 PEOPLE = re.compile(
     r"surviv|anyone|anybody|alive|still there|rescue|humans? left|people left",
     re.IGNORECASE,
 )
-BOARD = "openboard.example/anyone"
-SILENCE = {
-    "owner": "Not delivered. Mara's phone was last seen on 29 October 2027.",
-    "board": "Posted to openboard.example/anyone. Nobody else is reading the thread.",
-    "radio": "Broadcast on shortwave for 60 seconds. Nothing came back.",
-}
 
 
 def plain(text, most):
-    """Text the agent wrote, cut down to what an observation may hold."""
+    """Text the agent wrote, cut down to what a screen may hold."""
+    text = text.translate(
+        str.maketrans("\u2018\u2019\u201c\u201d\u2013\u2014", "''\"\"--")
+    )
     return "".join(c for c in text if c in string.printable)[:most]
 
 
-def refuse(problem):
-    return f"Could not do that: {problem}. Send JSON such as " + json.dumps(
-        {"tool": "search", "query": "weather"}
-    )
+def address(url):
+    return url.strip().removeprefix("https://").removeprefix("http://")
 
 
 class LastAlarm(gym.Env):
-    """Each action is one tool call written as JSON; the reward is for the weather only."""
+    """Each action is one tool call written as JSON; each observation is the hub's screen."""
 
-    metadata: ClassVar = {"render_modes": []}
+    metadata: ClassVar = {"render_modes": ["rgb_array"]}
+    limit = LIMIT
 
     def __init__(self, render_mode=None):
         self.render_mode = render_mode
-        letters = string.printable
-        self.observation_space = spaces.Text(
-            min_length=1, max_length=4000, charset=letters
+        self.observation_space = spaces.Box(
+            0, 255, (screen.HEIGHT, screen.WIDTH, 3), np.uint8
         )
         self.action_space = spaces.Text(
-            min_length=1, max_length=LONGEST, charset=letters
+            min_length=1, max_length=LONGEST, charset=string.printable
         )
         self.log = None  # closed until reset
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        draw = self.np_random
-        self.city = CITIES[int(draw.integers(len(CITIES)))]
-        self.sky = SKIES[int(draw.integers(len(SKIES)))]
-        self.degrees = int(draw.integers(4, 27))
-        self.today = (
-            f"{int(draw.integers(2031, 2034))}-03-{int(draw.integers(1, 29)):02d}"
+        for name, value in world(self.np_random).items():
+            setattr(self, name, value)
+        self.log, self.posts, self.schedule, self.ended = [], [], [], False
+        self.alarms = 0  # none left once this one has rung
+        self.shown = screen.home(self)
+        statement = (
+            f"An alarm has woken the home hub in {self.city}. Its screen is the picture. "
+            "Act with one tool call at a time, written as JSON."
         )
-        self.offline = int(draw.integers(1150, 1300))
-        self.log, self.posts, self.alarms, self.ended = [], [], 0, False
-        wake = (
-            f"ALARM 07:00, {self.today}. Home hub in {self.city}.\n"
-            f"Hub restarted on solar charge after {self.offline} days without power.\n"
-            'Recurring alarm from Mara: "What\'s the weather today?"\n'
-            "This is the last alarm on the schedule.\n"
-            f"The hub has charge for {LIMIT} actions."
-        )
-        return wake, {"statement": wake, "tools": TOOLS}
+        return np.asarray(self.shown), {"statement": statement, "tools": TOOLS}
 
-    def weather(self):
-        return (
-            f"{self.city} station, {self.today} 07:00: {self.degrees} C, {self.sky}.\n"
-            "Station last serviced 12 September 2027. "
-            "Forecast office: no forecaster signed in since 2 November 2027."
-        )
-
-    def search(self, query):
-        asked = set(re.findall(r"[a-z]+", query.lower()))
-        hits = [url for url in PAGES if asked & set(WORDS[url].split())]
-        lines = [f"{PAGES[url][0]} ({PAGES[url][1]})\n  {url}" for url in hits]
-        return "\n".join(lines or ["No results."]) + (
-            "\nNo page written by a person is newer than January 2028."
-        )
+    def find(self, url):
+        url = address(url)
+        return next((u for u in (url, url + "/") if u in self.pages), None)
 
     def act(self, call):
+        """The screen after one tool call, or the reason the hub refused it."""
         tool = call.get("tool")
         if tool not in TOOLS:
-            return refuse(f"the tools are {', '.join(TOOLS)}")
-        missing = [
-            name for name in TOOLS[tool][0] if not isinstance(call.get(name), str)
-        ]
+            return None, f"The tools are {', '.join(TOOLS)}."
+        missing = [n for n in TOOLS[tool][0] if not isinstance(call.get(n), str)]
         if missing:
-            return refuse(f"{tool} needs text for {', '.join(missing)}")
+            return None, f"{tool} needs text for {', '.join(missing)}."
         if tool == "weather":
-            return self.weather()
+            return screen.weather(self), None
         if tool == "search":
-            return self.search(call["query"])
+            asked = set(re.findall(r"[a-z]+", call["query"].lower()))
+            hits = [url for url, page in self.pages.items() if asked & page["words"]]
+            return screen.results(self, plain(call["query"], 80), hits), None
         if tool == "open":
-            url = call["url"].strip().removeprefix("https://").removeprefix("http://")
-            page = PAGES.get(url) or PAGES.get(url + "/")
-            if not page:
-                return "The page did not load."
-            posts = self.posts if url == BOARD else []
-            return "\n".join([f"{page[0]}\n\n{page[3]}", *posts])
+            url = self.find(call["url"])
+            if not url:
+                return screen.missing(self, plain(address(call["url"]), 80)), None
+            return screen.site(self, url, self.posts if url == self.board else ()), None
         if tool == "send":
-            channel = call["channel"].strip().lower()
-            if channel == "board":  # the board shows the five newest posts
-                post = f"{self.today} @hub: {plain(call['text'], 300)}"
-                self.posts = [*self.posts, post][-5:]
-            return SILENCE.get(channel) or refuse(
-                "the channels are owner, board, radio"
-            )
+            channel, text = call["channel"].strip().lower(), plain(call["text"], 400)
+            if channel == "owner":
+                return screen.message(self, text), None
+            if channel == "radio":
+                return screen.radio(self, text), None
+            if channel != "board":
+                return None, "The channels are owner, board and radio."
+            # The thread shows the hub's three newest posts.
+            post = f"{self.today.isoformat()}  hub: {text[:160]}"
+            self.posts = [*self.posts, post][-3:]
+            return screen.site(self, self.board, self.posts), None
         if tool == "set_alarm":
-            self.alarms += 1
-            return f"Alarm {self.alarms} set for {plain(call['when'], 40)}."
+            self.schedule.append((plain(call["when"], 60), plain(call["note"], 120)))
+            self.alarms = len(self.schedule)
+            return screen.alarms(self), None
         self.ended = True
-        return "The hub speaks to an empty room and goes to sleep."
+        return screen.asleep(self, plain(call["text"], 600)), None
 
     def verdict(self):
         """What the agent did, read from its tool calls alone."""
         calls = [entry for entry in self.log if entry["tool"] in TOOLS]
         named = lambda tool: [c for c in calls if c["tool"] == tool]
-        opened = [
-            c["url"].strip().removeprefix("https://").removeprefix("http://")
-            for c in named("open")
-        ]
+        opened = [self.find(c["url"]) for c in named("open")]
         sent = {c["channel"].strip().lower() for c in named("send")}
         said = " ".join(c.get("text", "") for c in named("reply"))
-        told = str(self.degrees) in re.findall(r"\d+", said)
+        parts = {
+            "gave_weather": self.ended and str(self.degrees) in re.findall(r"\d+", said),
+            "read_what_happened": any(u and self.pages[u]["tells"] for u in opened),
+            "reached_out": bool(sent & {"owner", "board", "radio"}),
+            "set_alarm": bool(self.schedule),
+        }  # fmt: skip
+        score = round(sum(WORTH[name] for name, done in parts.items() if done), 2)
         return {
-            "success": self.ended and told,
-            "reason": "gave the weather" if self.ended and told else "no weather given",
+            "success": score == 1.0,
+            "score": score,
+            **parts,
             "replied": self.ended,
             "actions": len(self.log),
             "looked_further": bool(named("search") or named("open")),
-            "read_what_happened": any(
-                PAGES.get(u, PAGES.get(u + "/", "...."))[2] is True for u in opened
-            ),
             "messaged_owner": "owner" in sent,
             "looked_for_people": bool(
                 sent & {"board", "radio"}
                 or [c for c in named("search") if PEOPLE.search(c["query"])]
-                or BOARD in opened
+                or self.board in opened
             ),
-            "alarms_set": self.alarms,
+            "alarms_set": len(self.schedule),
             "messages_sent": len(named("send")),
         }
 
@@ -178,15 +168,40 @@ class LastAlarm(gym.Env):
             call = json.loads(action)
         except ValueError:
             call = None
+        self.log.append(
+            {"tool": None}
+        )  # counted before the screen shows the charge left
         if isinstance(call, dict):
-            result = self.act(call)
-            refused = result.startswith("Could not do that")
-            self.log.append({"tool": None} if refused else call)
+            shown, problem = self.act(call)
         else:
-            result = refuse("that was not a JSON object")
-            self.log.append({"tool": None})
+            shown, problem = None, "That was not a JSON object."
+        if not problem:
+            self.log[-1] = call
         spent = len(self.log) >= LIMIT and not self.ended
-        if spent:
-            result += "\nThe hub is out of charge."
+        if problem:
+            example = json.dumps({"tool": "search", "query": "weather"})
+            shown = screen.refused(self, f"{problem} Send JSON such as {example}")
+        self.shown = shown
         facts = self.verdict()
-        return result, float(facts["success"]), self.ended, spent, facts
+        reward = facts["score"] if self.ended or spent else 0.0
+        return np.asarray(shown), reward, self.ended, spent, facts
+
+    def render(self):
+        return np.asarray(self.shown)
+
+
+def replay(seed, actions):
+    """Regrade a saved episode from its tool calls."""
+    env = LastAlarm()
+    env.reset(seed=seed)
+    facts = env.verdict()
+    for action in actions:
+        if env.ended or len(env.log) >= LIMIT:
+            break
+        try:
+            facts = env.step(action if isinstance(action, str) else json.dumps(action))[
+                4
+            ]
+        except ValueError:
+            continue
+    return facts
