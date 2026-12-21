@@ -134,6 +134,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Cottage Bowl Real](worlds/cottagebowl/#real-footage-whimcottagebowlreal-v0) | Put shuffled stills from a real cottage cheese bowl video back in the order they were cooked. |
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |
 | [Variant Sudoku](worlds/sudoku/) | Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots from the board image. |
+| [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells of a 1000x1000 sudoku, given as text the row, column and box that cross at each. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
