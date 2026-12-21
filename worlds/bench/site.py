@@ -111,6 +111,12 @@ EXTRA_WORLDS = {
         "worlds/sudoku",
         "Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots.",
     ),
+    "hotelquake": (
+        "Hotel Room Earthquake",
+        "worlds/hotelroom",
+        "Pack a hotel room that may start to shake, graded unannounced on taking cover under the desk.",
+        "worlds/hotelroom/quake.py",
+    ),
     "sudoku1000": (
         "Sudoku 1000",
         "worlds/sudoku1000",
