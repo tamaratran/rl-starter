@@ -170,6 +170,11 @@ EXTRA_WORLDS = {
         "worlds/labyrinth",
         "Tilt a wooden labyrinth board to guide a marble past holes to the goal.",
     ),
+    "labyrinth-line": (
+        "Labyrinth Line",
+        "worlds/labyrinth",
+        "Tilt a wooden board to roll a marble along a painted line past the holes.",
+    ),
     "rubik": (
         "Rubik's Cube",
         "worlds/rubik",

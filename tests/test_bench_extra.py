@@ -132,3 +132,37 @@ def test_a_dockyard3d_film_refuses_a_grade_that_does_not_replay(tmp_path):
         film(row, "m", tmp_path / "a.mp4")
     assert not (tmp_path / "a.mp4").exists()
     assert film(row | {"score": 0.0}, "m", tmp_path / "a.mp4").stat().st_size
+
+
+def test_labyrinth_line_is_scored_by_the_line_followed_and_stops_at_the_cap(
+    model, monkeypatch
+):
+    from worlds.labyrinth.line import LabyrinthLine, replay, solve
+
+    env = LabyrinthLine(length="short")
+    env.reset(seed=0)
+    plan = iter(solve(env, hold=0.3)[:10] + [(1, 1, 9)] * 20)
+    keys = ("tilt_right", "tilt_toward", "seconds")
+    asked = model(lambda prompt, image: dict(zip(keys, next(plan), strict=True)))
+    score, reason, _, extra_ = extra.labyrinth_line("m", None, 0, "short")
+    assert extra_["actions"][10] == [1.0, 1.0, 2.0] and reason != "rolling"
+    assert all(image.size == (960, 640) for _, image, _ in asked)
+    assert (
+        "ball=" not in asked[-1][0]
+        and json.dumps(extra_["actions"][:-1]) in asked[-1][0]
+    )
+    assert (
+        0 < score < 1 and score == replay(0, extra_["actions"], "short")[1]["progress"]
+    )
+
+    monkeypatch.setitem(extra.LINE_TILTS, "short", 2)
+    model(lambda prompt, image: {"tilt_right": 0, "tilt_toward": 0, "seconds": 0.1})
+    assert extra.labyrinth_line("m", None, 0, "short")[:2] == (
+        0.0,
+        "ran out of commands",
+    )
+    model(lambda prompt, image: {})
+    assert extra.labyrinth_line("m", None, 0, "short")[1] == "sent no command"
+    kinds = [(name, kind) for name, kind, *_ in extra.jobs(None)]
+    assert kinds.count(("labyrinth-line", "short line")) == 12
+    assert kinds.count(("labyrinth-line", "long line")) == 6
