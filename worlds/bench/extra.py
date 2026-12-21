@@ -230,9 +230,8 @@ def concert_real(model, cache, seed):
         each.info["lossy"] = True
     reply = ask(model, prompt, pictures, schema, cache)
     point = [reply["proposal"].get(each) for each in ("frame", "x", "y")]
-    if not all(type(v) is int for v in point) or not env.action_space.contains(
-        np.array(point, np.int32)
-    ):
+    low, high = env.action_space.low, env.action_space.high
+    if not all(type(v) is int and lo <= v <= hi for v, lo, hi in zip(point, low, high)):
         return 0.0, "named no point in a frame", reply, {"clip_id": info["clip_id"]}
     *_, verdict = env.step(point)
     picked = {"clip_id": info["clip_id"], "picked": point}
