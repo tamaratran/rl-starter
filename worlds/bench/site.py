@@ -14,6 +14,8 @@ REPO = "https://github.com/tamaratran/rl-starter/tree/main/"
 SITE_EXCLUDED = frozenset(
     {"concert", "cups", "shuffle", "lipread", "voicelie", "keysound", "retro"}
 )
+# Core worlds whose demo card is superseded by a same-named 3D world.
+CARDS_HIDDEN = frozenset({"dockyard", "grocery", "spacewalk"})
 
 WORLDS = {
     "dockyard": (
@@ -129,22 +131,22 @@ EXTRA_WORLDS = {
         "Wake after three years to a weather alarm on a quiet internet and investigate what happened.",
     ),
     "concert3d": (
-        "Concert 3D",
+        "Concert",
         "worlds/concert3d",
         "Find a friend by their clothes in a 3D hall of 330 people, from eye level.",
     ),
     "dockyard3d": (
-        "Dockyard 3D",
+        "Dockyard",
         "worlds/dockyard3d",
         "Reverse a tractor-trailer into the bay in 3D using only the side mirrors.",
     ),
     "grocery3d": (
-        "Grocery 3D",
+        "Grocery",
         "worlds/grocery3d",
         "Walk the checkout lanes in 3D and pick the fastest eligible register.",
     ),
     "spacewalk3d": (
-        "Spacewalk 3D",
+        "Spacewalk",
         "worlds/spacewalk3d",
         "Navigate outside a 3D space station to repair a failed panel and return to the airlock.",
     ),
@@ -803,6 +805,8 @@ def page(models, svg, suites=None, extra_models=None):
     demo_worlds = {**EXTRA_WORLDS, **WORLDS}
     cards = ""
     for name, entry in demo_worlds.items():
+        if name in CARDS_HIDDEN:
+            continue
         title, folder, blurb, *rest = entry
         target = rest[0] if rest else folder
         pictures = (
@@ -985,12 +989,12 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 
 EXTRA_NAMES = {
     "alarm": "Last Alarm",
-    "concert3d": "Concert 3D",
+    "concert3d": "Concert",
     "cottagebowl": "Cottage Bowl",
     "cups_real": "Cups (Real Video)",
-    "dockyard3d": "Dockyard 3D",
+    "dockyard3d": "Dockyard",
     "eyeread": "EyeRead",
-    "grocery3d": "Grocery 3D",
+    "grocery3d": "Grocery",
     "hotelroom": "Hotel Room",
     "inbox": "Time-Travel Inbox",
     "cottagebowl_real": "Cottage Bowl (Real Video)",
@@ -1005,7 +1009,7 @@ EXTRA_NAMES = {
     "proofgame": "Proof Game",
     "retro_real": "Chess Retro (Real Video)",
     "shuffle_real": "Shuffle (Real Video)",
-    "spacewalk3d": "Spacewalk 3D",
+    "spacewalk3d": "Spacewalk",
     "sudoku": "Variant Sudoku",
     "voicelie_real": "VoiceLie (Real Audio)",
 }
