@@ -38,4 +38,16 @@ Share of cells right over 10 seeds, taking the smallest number that fits the lin
 | Row and column | 60% | 33% | 8% |
 | Row, column and box | 100% | 100% | 100% |
 
-This tests careful bookkeeping over three lists of 1000 numbers more than sudoku deduction: no cell depends on first working out another. No model has been run on it yet. The benchmark plays 6 rounds at each of the three sizes above.
+This tests careful bookkeeping over three lists of 1000 numbers more than sudoku deduction: no cell depends on first working out another. The benchmark plays 6 rounds at each of the three sizes above.
+
+## Results
+
+Six models, through Claude Code and Codex on subscriptions with every tool off. Each figure is the mean share of cells right over 6 rounds.
+
+| Size | GPT-6.3 Astra | GPT-6 Astra | Fable 5.2 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 cell, 4 blanks | 100% | 100% | 100% | 100% | 67% | 0% |
+| 3 cells, 10 blanks | 100% | 100% | 100% | 100% | 72% | 0% |
+| 6 cells, 25 blanks | 100% | 100% | 100% | 67% | 22% | 0% |
+
+It is solved at the top: both Astras and Fable 5.2 filled every cell at every size. Opus 5.5's two lost rounds at the largest size are calls that timed out at the harness's 900 seconds, not wrong answers. Haiku 5.5 got no cell right. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md).

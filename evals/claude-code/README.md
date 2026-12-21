@@ -62,3 +62,5 @@ LipRead `12-mumbled` and `12-look-alike-clear` were added after that and run the
 LipReadNASA was run the same way with `--env lipnasa`, six seeds on each of its four settings. No call failed, timed out or was refused. `write` scores the share of words right, so its row in [results.md](results.md) is a mean score, not a share of wins.
 
 CottageBowlReal was run the same way with `--env cottagebowl_real`, six seeds on each of its five tiers. No call failed, timed out or was refused. Every model won every round on the three coarse tiers; the two finer tiers are in `results.md`.
+
+HotelRoomQuake and Sudoku1000 were run the same way with `--env hotelquake --env sudoku1000`: 6 shaking and 3 quiet rounds, and 6 seeds on each of three sizes. No call was refused; two Opus 5.5 calls on Sudoku1000 `6 cells, 25 blanks` (seeds 1 and 4) timed out at 900 seconds and are scored 0. The hotelquake `shaking` row is a mean of 0, 0.5 and 1 grades and the sudoku1000 rows are mean shares of cells right, not shares of wins.

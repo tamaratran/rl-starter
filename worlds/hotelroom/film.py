@@ -125,7 +125,7 @@ def shaking(row, name):
 
 
 def film(row, name, path):
-    shots = shaking if row["environment"] == "hotelquake" else pictures
+    shots = shaking if row.get("environment") == "hotelquake" else pictures
     return encode((np.asarray(p).tobytes() for p in shots(row, name)), path, SIZE, FPS)
 
 
