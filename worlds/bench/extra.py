@@ -33,7 +33,7 @@ from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.inbox import VARIANTS as INBOX_VARIANTS
-from worlds.keysound import KEYS, spectrogram
+from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
@@ -1135,17 +1135,28 @@ def pages(audio, rate, presses=()):
 def keysound(model, cache, take, part):
     env = gym.make("Whim/Keysound-v0", take=take).unwrapped
     audio, info = env.reset(seed=0, options={"part": part})
-    rate, known = info["sample_rate"], info["calibration"]
-    learn = pages(known["audio"], rate, known["presses"])
+    rate, known = info["sample_rate"], info.get("calibration")
+    learn = pages(known["audio"], rate, known["presses"]) if known else []
     test = pages(audio[: info["samples"]], rate)
     prompt = (
         "These pictures are spectrograms of a microphone recording of someone typing, read "
         f"left to right, {PAGE:g} seconds per picture, low pitch at the bottom. "
-        f"The first {len(learn)} pictures are practice typing: the key pressed is written "
-        f"above each click. The last {len(test)} pictures are one unlabelled stretch of "
-        f"{info['keys']} key presses on the same keyboard. Name every key pressed in that "
-        "stretch, in order, as lowercase letters. Call submit_plan with them in `keys`."
     )
+    if known:
+        prompt += (
+            f"The first {len(learn)} pictures are practice typing: the key pressed is written "
+            f"above each click. The last {len(test)} pictures are one unlabelled stretch of "
+            f"{info['keys']} key presses on the same keyboard. Name every key pressed in that "
+            "stretch, in order, as lowercase letters. "
+        )
+    else:
+        prompt += (
+            f"The {len(test)} pictures are one stretch of {info['keys']} key presses, with "
+            "no labelled practice. Name every key pressed, in order: lowercase letters and "
+            "spaces as themselves, < for backspace, and ? for any other key such as a "
+            "digit, a punctuation mark or return. Shift is not counted. "
+        )
+    prompt += "Call submit_plan with them in `keys`."
     reply = ask(model, prompt, learn + test, field("keys", "string"), cache)
     keys = reply["proposal"].get("keys")
     keys = (
@@ -1404,6 +1415,15 @@ def sudoku(model, cache, seed):
     return float(reward), info["reason"], reply, {"rows": rows}
 
 
+def _parts(take):
+    """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
+    try:
+        typed = load(take)[2]
+    except (OSError, ValueError, KeyError):
+        return ("sentences", "random")
+    return tuple(part for part in ("sentences", "random") if typed.get(part))
+
+
 def jobs(take):
     for case in CASES:
         for seed in range(3):
@@ -1536,8 +1556,14 @@ def jobs(take):
         )
     for seed in range(6):
         yield "sudoku", "9x9-6variants-sparse", seed, partial(sudoku, seed=seed)
-    for part in ("sentences", "random") if take else ():
+    for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
+    yield (
+        "keysound",
+        "note",
+        0,
+        partial(keysound, take=TAKES / "note", part="sentences"),
+    )
     for seed in range(6):
         yield (
             "keysound_real",

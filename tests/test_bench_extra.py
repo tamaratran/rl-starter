@@ -69,6 +69,23 @@ def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
     assert all(page.size == (960, 256 + extra.LABEL) for page in asked[0][1])
 
 
+def test_keysound_without_practice_asks_for_the_stretch_alone(model):
+    asked = model(lambda prompt, image: {"keys": "hi? this"})
+    score, _, _, details = extra.keysound("m", None, extra.TAKES / "note", "sentences")
+    assert 0 < score < 0.1 and details["heard"] == "hi? this"
+    assert "no labelled practice" in asked[0][0] and len(asked[0][1]) == 7
+
+
+def test_a_take_is_only_scheduled_for_the_stretches_it_holds():
+    rounds = [(game, part) for game, part, *_ in extra.jobs(extra.TAKES / "note")]
+    assert ("keysound", "sentences") in rounds and ("keysound", "random") not in rounds
+
+
+def test_an_unreadable_take_does_not_stop_the_other_rounds_being_listed(tmp_path):
+    rounds = [(game, part) for game, part, *_ in extra.jobs(tmp_path / "missing")]
+    assert ("keysound", "random") in rounds and ("keysound", "note") in rounds
+
+
 def test_poker_plays_each_hand_with_the_earlier_reveals(model):
     asked = model(lambda prompt, image: {"winner": 0})
     hands = list(extra.poker("m", None))

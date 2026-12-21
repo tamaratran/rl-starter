@@ -13,6 +13,7 @@ LETTERS = "abcdefghijklmnopqrstuvwxyz"
 BACKSPACE, OTHER = "<", "?"
 KEYS = LETTERS + " " + BACKSPACE + OTHER
 PARTS = ("calibration", "sentences", "random")
+TAKES = Path(__file__).with_name("takes")  # recorded takes kept in the repo
 LEAD, TAIL = 0.25, 0.4
 WIDTH, HEIGHT = 960, 256
 PASS = 0.9
