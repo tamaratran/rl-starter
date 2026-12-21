@@ -1560,6 +1560,52 @@ def sudoku1000(model, cache, size, seed):
     return float(reward), verdict["reason"], reply, {"numbers": numbers}
 
 
+VINYLS = {
+    "4 notes, white keys": (4, False),
+    "8 notes, white keys": (8, False),
+    "12 notes, all keys": (12, True),
+}
+VINYL_GOAL = (
+    "This is one photograph, through a macro lens, of a {rpm:g} rpm record, with a "
+    "millimetre rule under it. The record holds a slow tune of {count} notes: one steady "
+    "note for each turn of the record, so each groove across the picture is one note. "
+    "The grooves run left to right and the needle plays the top one first, then the next "
+    "one down. The top groove and the bottom groove are silent turns before and after "
+    "the tune and are not notes. The first note's groove is {radius} mm from the "
+    "spindle and each groove after it is {pitch} mm nearer. A note's pitch in hertz is "
+    "the speed of the groove past the needle divided by the length of one wave of the "
+    "groove. Every note is one of: {notes} (A4 is 440 Hz, equal temperament). Dust, "
+    "scratches and the curve of the record are not part of the tune. Call submit_plan "
+    "with `notes`: the {count} note names in the order they play. You win only if "
+    "every note is right."
+)
+
+
+def vinyl(model, cache, size, seed):
+    """Name the notes of a tune from one photograph of the record's groove."""
+    from worlds.vinyl import spell
+
+    count, sharps = size
+    env = gym.make("Whim/Vinyl-v0", count=count, sharps=sharps).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = VINYL_GOAL.format(
+        rpm=info["rpm"],
+        count=count,
+        radius=info["radius_mm"],
+        pitch=info["groove_pitch_mm"],
+        notes=", ".join(info["notes"]),
+    )
+    schema = field("notes", "array", items={"type": "string"})
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache)
+    sent = reply["proposal"].get("notes")
+    names = [spell(name) for name in sent] if isinstance(sent, list) else []
+    if len(names) != count or any(name not in info["notes"] for name in names):
+        return 0.0, f"did not name {count} notes", reply, {"notes": sent}
+    *_, verdict = env.step([info["notes"].index(name) for name in names])
+    extra = {"notes": names, "wrong": verdict["wrong"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1717,6 +1763,9 @@ def jobs(take):
     for kind, size in SUDOKU1000.items():
         for seed in range(6):
             yield "sudoku1000", kind, seed, partial(sudoku1000, size=size, seed=seed)
+    for kind, size in VINYLS.items():
+        for seed in range(6):
+            yield "vinyl", kind, seed, partial(vinyl, size=size, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (
