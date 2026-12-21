@@ -53,6 +53,7 @@ def pictures(record, name):
     """Frames for one saved episode; raises if it no longer grades as it was saved."""
     env = Jigsaw(record["pieces"], record["picture"])
     facts = env.reset(seed=record["seed"])[1]
+    facts.pop("statement")
     drags = record["drags"]
     each = min(12, max(2, round(LENGTH * FPS / max(1, len(drags)))))
     yield from [frame(env.render(), name, facts, env)] * FPS
@@ -73,9 +74,8 @@ def pictures(record, name):
             yield frame(env.render(), name, earlier, env, mouse)
         env.spots = after
         yield frame(env.render(), name, facts, env, end)
-    saved = {k: v for k, v in record["verdict"].items() if k != "statement"}
-    if facts != saved:
-        raise ValueError(f"Regraded verdict {facts} did not match saved {saved}")
+    if facts != record["verdict"]:
+        raise ValueError(f"Regraded verdict {facts} did not match saved {record['verdict']}")  # fmt: skip
     yield from [frame(env.render(), name, facts, env)] * int(2.5 * FPS)
 
 

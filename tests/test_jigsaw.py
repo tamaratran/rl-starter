@@ -84,6 +84,25 @@ def test_joined_pieces_move_together_and_bare_table_is_a_miss():
     assert facts["event"] == "missed" and facts["drags"] == 3
 
 
+def test_a_piece_that_clicks_on_at_the_edge_stays_on_the_table():
+    env, _ = table()
+    env.spots[1] = (env.pad + env.side - 20, 300)  # piece 0 belongs left of it, past the edge
+    env.spots[0] = (600, 600)
+    env.order = [i for i in env.order if i not in (0, 1)] + [1, 0]
+    at = env.spots[0] + env.side // 2
+    facts = env.step([*at, *(at + (env.pad, 300) - env.spots[0])])[4]
+    assert facts["event"] == "joined"
+    assert (env.spots[0] == (env.pad, 300)).all()
+    assert (env.spots[1] == (env.pad + env.side, 300)).all()
+
+
+def test_a_saved_run_with_no_drags_still_films():
+    record = {"seed": 3, "pieces": 24, "picture": "market", "drags": [],
+              "verdict": replay(3, [], picture="market")}  # fmt: skip
+    assert "statement" not in record["verdict"]
+    assert len(list(pictures(record, "Nobody"))) > 10
+
+
 def test_a_loose_piece_shows_above_a_larger_joined_part():
     env, _ = table()
     at = grip(env, 1)

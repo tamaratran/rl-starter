@@ -173,16 +173,20 @@ class Jigsaw(gym.Env):
     def members(self, piece):
         return [i for i in range(self.pieces) if self.group[i] == self.group[piece]]
 
+    def keep(self, part):
+        """Slide a joined part back until every piece of it is wholly on the table."""
+        spots = self.spots[part]
+        low = self.pad - spots.min(0)
+        high = np.array([WIDTH, HEIGHT]) - self.pad - self.side - spots.max(0)
+        self.spots[part] += np.clip(0, low, high)
+
     def drag(self, x0, y0, x1, y1):
         held = self.under(x0, y0)
         if held is None:
             return "missed"
         moved = self.members(held)
-        spots = self.spots[moved]
-        # The held pieces stay wholly on the table.
-        low = self.pad - spots.min(0)
-        high = np.array([WIDTH, HEIGHT]) - self.pad - self.side - spots.max(0)
-        self.spots[moved] += np.clip(np.array([x1 - x0, y1 - y0]), low, high)
+        self.spots[moved] += np.array([x1 - x0, y1 - y0])
+        self.keep(moved)
         self.order = [i for i in self.order if i not in moved] + [i for i in self.order if i in moved]  # fmt: skip
         joined = False
         while True:  # one drop can close several seams, each bringing more pieces along
@@ -202,6 +206,7 @@ class Jigsaw(gym.Env):
             keep, gone = self.group[a], self.group[b]
             self.group = [keep if g == gone else g for g in self.group]
             joined = True
+        self.keep(self.members(held))  # clicking on can pull a piece past the edge
         # Larger joined parts lie lower, so a loose piece is never lost under the picture.
         size = Counter(self.group)
         self.order.sort(key=lambda i: -size[self.group[i]])
