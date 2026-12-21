@@ -23,3 +23,14 @@ guess, verdict = attempt(env.unwrapped, 0, {"part": "sentences"})  # worlds.keys
 ```
 
 The [reference listener](listener.py) labels each click by its nearest calibration clicks. On 70 spliced keys it recovers 63% (pangram) and 61% (random letters) from the phone recording, and 61% and 49% from the Zoom recording.
+
+## A real typed note
+
+[`takes/note`](takes/note) is 54 seconds of one person typing a note on a laptop at their own pace, recorded on a phone: sentences, a stretch of gibberish, six typos and five backspaces. The whole recording is one round of 309 keys with no labelled clicks.
+
+```python
+from worlds.keysound import TAKES
+env = gym.make("Whim/Keysound-v0", take=TAKES / "note")
+```
+
+The key log was read from a screen recording of the note and lined up with the sound, so it holds every key that showed on screen, in order. Shift is not logged. One typo was fixed by autocorrect, so the log differs from the finished note there. About two thirds of the keys are timed to their click; the rest, mostly spaces and returns, are placed between their neighbours. The score uses only the order.

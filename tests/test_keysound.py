@@ -93,3 +93,17 @@ class KeysoundTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_the_typed_note_is_one_unlabelled_round_with_its_typos():
+    from worlds.keysound import TAKES
+
+    env = gym.make("Whim/Keysound-v0", take=TAKES / "note").unwrapped
+    _, info = env.reset(seed=0)
+    assert info["keys"] == 309 and "calibration" not in info
+    assert 50 < info["samples"] / info["sample_rate"] < 56
+    typed = env.answer
+    assert typed.count("<") == 5 and "typibng" in typed and "lowerx<case" in typed
+    assert typed.startswith("hi? this is a typing test") and typed.endswith("thank you")
+    *_, verdict = env.step(typed.replace("<", "").replace("?", "").replace(" ", ""))
+    assert not verdict["success"] and verdict["accuracy"] > 0.6

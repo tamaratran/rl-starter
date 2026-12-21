@@ -69,6 +69,13 @@ def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
     assert all(page.size == (960, 256 + extra.LABEL) for page in asked[0][1])
 
 
+def test_keysound_without_practice_asks_for_the_stretch_alone(model):
+    asked = model(lambda prompt, image: {"keys": "hi? this"})
+    score, _, _, details = extra.keysound("m", None, extra.TAKES / "note", "sentences")
+    assert 0 < score < 0.1 and details["heard"] == "hi? this"
+    assert "no labelled practice" in asked[0][0] and len(asked[0][1]) == 7
+
+
 def test_poker_plays_each_hand_with_the_earlier_reveals(model):
     asked = model(lambda prompt, image: {"winner": 0})
     hands = list(extra.poker("m", None))
