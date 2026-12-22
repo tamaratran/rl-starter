@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>What each model did</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font:15px system-ui,sans-serif;margin:24px;background:#faf9f6;color:#1c1b19}
+table{border-collapse:collapse}th,td{padding:4px;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:#faf9f6}video{width:300px;display:block}
+.won{color:#15803d}.lost{color:#c2410c}</style><h1>What each model did</h1>
+<p>Each model's first seed on every task variant, replayed from its saved actions.
+Videos play while they are on screen.</p><table><thead><tr><th>Task</th><th>GPT-6 Astra via codex</th><th>GPT-6.3 Astra via codex</th></tr></thead>
+<tr><th>cameraman<br>studio</th><td><span class="won">won</span><video src="command-codex-gpt-6-astra/cameraman-studio.mp4" muted loop playsinline controls preload="none"></video></td><td><span class="won">won</span><video src="command-codex-gpt-6.3-astra/cameraman-studio.mp4" muted loop playsinline controls preload="none"></video></td></tr>
+<tr><th>cameraman<br>reverse-marks</th><td><span class="won">won</span><video src="command-codex-gpt-6-astra/cameraman-reverse-marks.mp4" muted loop playsinline controls preload="none"></video></td><td><span class="won">won</span><video src="command-codex-gpt-6.3-astra/cameraman-reverse-marks.mp4" muted loop playsinline controls preload="none"></video></td></tr>
+</table><script>
+const watch=new IntersectionObserver(seen=>seen.forEach(each=>
+  each.isIntersecting?each.target.play():each.target.pause()));
+document.querySelectorAll("video").forEach(video=>watch.observe(video));
+</script>

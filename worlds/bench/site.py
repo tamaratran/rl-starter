@@ -53,7 +53,7 @@ WORLDS = {
     "backwards": (
         "Backwards",
         "worlds/backwards",
-        "Write a working Python function last character first.",
+        "Write Python code in reverse.",
     ),
 }
 

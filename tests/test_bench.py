@@ -1,8 +1,12 @@
+import inspect
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
+from worlds.backwards.references import number_words
 from worlds.bench.run import attempt, jobs
 from worlds.bench.site import chart, summarize
 
@@ -19,8 +23,8 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(row, again)
 
     def test_backwards_accepts_a_reversed_program_from_any_harness(self):
-        job = ("backwards", {"task": "even-sum", "mode": "reversed"}, 1)
-        source = "def solve(values):\n    return sum(v for v in values if v % 2 == 0)\n"
+        job = ("backwards", {"task": "number-words", "mode": "reversed"}, 1)
+        source = inspect.getsource(number_words) + "solve = number_words\n"
         with tempfile.TemporaryDirectory() as cache:
             script = Path(cache) / "h.py"
             script.write_text(
@@ -316,18 +320,18 @@ class CodexHarness(unittest.TestCase):
 
 def test_cameraman_looks_through_the_viewfinder_before_recording(monkeypatch, tmp_path):
     from worlds.bench import run
-    from worlds.cameraman.scene import reference_camera
+    from worlds.cameraman.moving import KEYS, moments, real_camera
+    from worlds.cameraman.scene import CUTS
 
     asked = []
+    names = ("pan", "tilt", "zoom")
 
     def right(model, prompt, image, schema, cache):
         asked.append((prompt, len(image)))
-        cut = int(prompt.split("frame of cut ")[1][0]) - 1
-        pan, tilt, zoom = reference_camera(cut, mirrored=True).tolist()
+        cut = int(prompt.split("This is cut ")[1][0]) - 1
+        path = real_camera(cut, mirrored=True)[moments(cut) - CUTS[cut]]
         plan = {
-            "pan": pan,
-            "tilt": tilt,
-            "zoom": zoom,
+            "settings": [dict(zip(names, row)) for row in path.tolist()],
             "record": "first look" not in prompt,
         }
         usage = {"input_tokens": 1, "output_tokens": 1, "cost": 0.5, "seconds": 1.0}
@@ -336,24 +340,27 @@ def test_cameraman_looks_through_the_viewfinder_before_recording(monkeypatch, tm
     monkeypatch.setattr(run, "ask", right)
     job = ("cameraman", {"case": "reverse-marks"}, 3)
     row = run.attempt("x:y", job, tmp_path)
-    assert (row["score"], row["reason"]) == (1.0, "matched framing")
-    assert row["looks"] == [2] * 6 and len(row["actions"]) == 6 and row["cost"] == 6.0
+    assert 0.85 < row["score"] < 1 and "like the real video" in row["reason"]
+    assert row["looks"] == [2] * 6 and row["cost"] == 6.0
+    assert np.shape(row["actions"]) == (6, KEYS, 3)
     assert "This is your last look" not in asked[1][0]
     assert [n for _, n in asked[:3]] == [1, 2, 1]
     assert "Earlier cuts were recorded at" in asked[2][0]
 
+    still = [{"pan": 2.0, "tilt": 0.0, "zoom": 1.0}] * KEYS
+
     def never(model, prompt, image, schema, cache):
         return right(model, prompt, image, schema, cache) | {
-            "proposal": {"pan": 2.0, "tilt": 0.0, "zoom": 1.0, "record": False}
+            "proposal": {"settings": still, "record": False}
         }
 
     monkeypatch.setattr(run, "ask", never)
     row = run.attempt("x:y", job, tmp_path)  # the last look is recorded regardless
-    assert (row["score"], row["looks"]) == (0.0, [run.LOOKS] * 6)
+    assert row["score"] < 0.1 and row["looks"] == [run.LOOKS] * 6
 
     def wild(model, prompt, image, schema, cache):
         return right(model, prompt, image, schema, cache) | {
-            "proposal": {"pan": 99, "tilt": 0, "zoom": 1, "record": True}
+            "proposal": {"settings": [still[0] | {"pan": 99}] * KEYS, "record": True}
         }
 
     monkeypatch.setattr(run, "ask", wild)

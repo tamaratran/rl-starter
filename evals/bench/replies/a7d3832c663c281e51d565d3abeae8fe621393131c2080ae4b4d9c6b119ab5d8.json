@@ -1,1 +1,0 @@
-{"request_hash": "a7d3832c663c281e51d565d3abeae8fe621393131c2080ae4b4d9c6b119ab5d8", "model": "anthropic:claude-fable-5-2", "proposal": {"program": "def solve(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}, "input_tokens": 1033, "output_tokens": 91, "cost": 0.011904, "seconds": 1.55}

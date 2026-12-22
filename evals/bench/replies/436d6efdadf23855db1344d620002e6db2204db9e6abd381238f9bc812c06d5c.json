@@ -1,1 +1,0 @@
-{"request_hash": "436d6efdadf23855db1344d620002e6db2204db9e6abd381238f9bc812c06d5c", "model": "openai:gpt-6.3-astra", "proposal": {"program": "from bisect import bisect_left\n\n\ndef solve(values, target):\n    return bisect_left(values, target)\n"}, "input_tokens": 17133, "output_tokens": 137, "cost": 0.142544, "seconds": 6.87}

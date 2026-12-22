@@ -1,1 +1,0 @@
-{"request_hash": "25517dc3a02f78140485a19f9b5cb0a99131ab1009b936025fd555a9baa0d794", "model": "anthropic:claude-sonnet-5-5", "proposal": {"program": "def solve(values):\n    return sum(v for v in values if isinstance(v, int) and not isinstance(v, bool) and v % 2 == 0)\n"}, "input_tokens": 1027, "output_tokens": 98, "cost": 0.003034, "seconds": 1.3}

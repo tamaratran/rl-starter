@@ -352,7 +352,7 @@ def cast_solid(lens, canvas, depth, a, b, radius, color):
     depth[y0:y1, x0:x1][hit] = reachs[hit]
 
 
-def render_camera(frame, camera, mirrored=False):
+def render_camera(frame, camera, mirrored=False, stand=stand):
     lens = Lens(camera)
     image = office(lens)
     seen = []
