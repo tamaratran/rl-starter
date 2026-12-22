@@ -1,0 +1,1 @@
+{"request_hash": "f99f1f7566cd0bf0786bcc5b9fc8f35df19564b8cbca5a94fa98fda17b8ca54e", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Cote d'Ivoire"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.93}

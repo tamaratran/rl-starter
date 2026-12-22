@@ -1,0 +1,1 @@
+{"request_hash": "a2783aaf2db1dd9e4332da1921e8fef35efd4cdc48bbdb356d583abf7bb7ca7d", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "demonetises"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 18.05}

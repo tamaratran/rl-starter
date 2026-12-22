@@ -1,0 +1,1 @@
+{"request_hash": "cee4bd6211b31be14a812220c3bcdcbe7dca15988ceff6a70d29294f1b7b1f2a", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "misarranging"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 44.2}

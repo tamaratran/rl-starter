@@ -1,0 +1,1 @@
+{"request_hash": "fbb15c09adfb637cde1f24a34671dad49a4c2173247272eb36ff3d2523e966fd", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Cameroon"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 28.55}

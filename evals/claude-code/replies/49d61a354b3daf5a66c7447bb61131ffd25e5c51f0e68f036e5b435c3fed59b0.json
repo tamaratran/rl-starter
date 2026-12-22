@@ -1,0 +1,1 @@
+{"request_hash": "49d61a354b3daf5a66c7447bb61131ffd25e5c51f0e68f036e5b435c3fed59b0", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "carcass"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.16}

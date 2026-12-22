@@ -1,0 +1,1 @@
+{"request_hash": "76c9b10e88da6a6755245861bcbed8043a6d8acca1fab7353a5836fae1dfd44c", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Haiti"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.27}

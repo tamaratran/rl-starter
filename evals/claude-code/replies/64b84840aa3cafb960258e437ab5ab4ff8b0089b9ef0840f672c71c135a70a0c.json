@@ -1,0 +1,1 @@
+{"request_hash": "64b84840aa3cafb960258e437ab5ab4ff8b0089b9ef0840f672c71c135a70a0c", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "antimitotics"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 44.13}

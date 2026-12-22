@@ -1,0 +1,1 @@
+{"request_hash": "173fa360a28d4bfeb404476d2f2462b52b26ac0bef8682ef5af67d3ad56e6435", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "typewriter"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.74}

@@ -1,0 +1,1 @@
+{"request_hash": "6c3761e9627c37b389168b412662660bd7d83c0314e55db6a18e2ba92d7eb9d4", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "tagliatelle"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.1}

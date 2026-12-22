@@ -1,0 +1,1 @@
+{"request_hash": "07439e63691e8798e0bcd44bd002f0c1df223fa8e3ce461b873bdd8c24ae06db", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "hypolimnion"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.13}

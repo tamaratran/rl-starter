@@ -1,0 +1,1 @@
+{"request_hash": "ad281f0997db6620dac158f8d954af6e92a362e64f2ccdb002f1b493589f51ad", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "catalpa"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.85}

@@ -1,0 +1,1 @@
+{"request_hash": "8ba4c1cd07bedaa48b2c552fbd1d3d0b832d24dd713dae60b11862240b4b0fc4", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "discrediting"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 336.15}

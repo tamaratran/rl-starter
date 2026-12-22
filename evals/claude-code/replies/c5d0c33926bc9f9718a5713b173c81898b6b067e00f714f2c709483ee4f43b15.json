@@ -1,0 +1,1 @@
+{"request_hash": "c5d0c33926bc9f9718a5713b173c81898b6b067e00f714f2c709483ee4f43b15", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "predicaments"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 46.31}

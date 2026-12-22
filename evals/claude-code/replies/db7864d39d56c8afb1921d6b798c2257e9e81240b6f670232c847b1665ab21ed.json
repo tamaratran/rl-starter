@@ -1,0 +1,1 @@
+{"request_hash": "db7864d39d56c8afb1921d6b798c2257e9e81240b6f670232c847b1665ab21ed", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "roundworms"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.68}

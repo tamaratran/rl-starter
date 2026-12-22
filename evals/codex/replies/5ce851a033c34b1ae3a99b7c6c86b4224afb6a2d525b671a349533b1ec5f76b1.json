@@ -1,0 +1,1 @@
+{"request_hash": "5ce851a033c34b1ae3a99b7c6c86b4224afb6a2d525b671a349533b1ec5f76b1", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "phyllophyllin"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 12.48}

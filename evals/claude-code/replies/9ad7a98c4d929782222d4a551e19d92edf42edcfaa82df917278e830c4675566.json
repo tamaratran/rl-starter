@@ -1,0 +1,1 @@
+{"request_hash": "9ad7a98c4d929782222d4a551e19d92edf42edcfaa82df917278e830c4675566", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "barbarianisms"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.27}

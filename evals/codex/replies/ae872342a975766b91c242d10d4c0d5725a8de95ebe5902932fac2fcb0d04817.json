@@ -1,0 +1,1 @@
+{"request_hash": "ae872342a975766b91c242d10d4c0d5725a8de95ebe5902932fac2fcb0d04817", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"reply": "Timed reply."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.58}

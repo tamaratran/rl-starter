@@ -1,0 +1,1 @@
+{"request_hash": "0c3a5efba82dc1152e22fa0b9cba9ba7c0dd15e32deb031d369139832504bd65", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "upland"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.15}

@@ -1,0 +1,1 @@
+{"request_hash": "339cc58c5a39abc660ac2a1f79357ee302c1ef2e24e4a6143d2d940e3fc74999", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "sentimentalities"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 29.05}

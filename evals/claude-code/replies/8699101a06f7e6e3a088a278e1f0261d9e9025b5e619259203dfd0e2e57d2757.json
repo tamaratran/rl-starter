@@ -1,0 +1,1 @@
+{"request_hash": "8699101a06f7e6e3a088a278e1f0261d9e9025b5e619259203dfd0e2e57d2757", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "palatally"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 12.83}

@@ -1,0 +1,1 @@
+{"request_hash": "294ebf66c0d856c97aa64675b6a7a9b7788758d658e35979eef8ff62a96a0a12", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "gymnasia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.46}
