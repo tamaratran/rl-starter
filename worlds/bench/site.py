@@ -131,9 +131,9 @@ EXTRA_WORLDS = {
         "worlds/timedreply",
         "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
     ),
-    "homeguess": (
-        "HomeGuess",
-        "worlds/homeguess",
+    "geoguesser": (
+        "Geoguesser",
+        "worlds/geoguesser",
         "Name the country from one photo taken inside a real family's home.",
     ),
     "pandemic": (

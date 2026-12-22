@@ -1,0 +1,1 @@
+{"request_hash": "70e804508bd7dfce70ea8c16a4b7af2d6c7ced93627766801599778bcd2ac0eb", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Thailand"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.52}

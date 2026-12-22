@@ -1,1 +1,0 @@
-{"request_hash": "8d4a31c4b97edbff431e5b87dddb2f84e586ebb6ae5dcbbdaea168c558e94685", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"country": "Cameroon"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.31}

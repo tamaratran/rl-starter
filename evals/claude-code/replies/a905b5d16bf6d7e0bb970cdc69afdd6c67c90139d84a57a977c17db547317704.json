@@ -1,1 +1,0 @@
-{"request_hash": "a905b5d16bf6d7e0bb970cdc69afdd6c67c90139d84a57a977c17db547317704", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Colombia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.38}
