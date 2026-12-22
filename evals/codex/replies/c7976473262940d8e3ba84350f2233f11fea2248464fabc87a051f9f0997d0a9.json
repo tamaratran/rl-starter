@@ -1,0 +1,1 @@
+{"request_hash": "c7976473262940d8e3ba84350f2233f11fea2248464fabc87a051f9f0997d0a9", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "hypolimnion"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.79}

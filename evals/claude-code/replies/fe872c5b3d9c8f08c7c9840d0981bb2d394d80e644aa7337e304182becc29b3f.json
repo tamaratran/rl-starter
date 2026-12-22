@@ -1,0 +1,1 @@
+{"request_hash": "fe872c5b3d9c8f08c7c9840d0981bb2d394d80e644aa7337e304182becc29b3f", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "politicize"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 26.52}

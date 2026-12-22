@@ -1,0 +1,1539 @@
+{
+ "model": "codex:gpt-6-astra",
+ "seed": 1,
+ "pieces": 24,
+ "picture": "market",
+ "looks": 48,
+ "verdict": {
+  "success": false,
+  "score": 0.6522,
+  "largest": 10,
+  "parts": 9,
+  "drags": 91,
+  "event": "moved",
+  "picture": "market"
+ },
+ "drags": [
+  [
+   1006,
+   660,
+   1065,
+   498
+  ],
+  [
+   1135,
+   650,
+   854,
+   478
+  ],
+  [
+   201,
+   546,
+   963,
+   612
+  ],
+  [
+   675,
+   365,
+   742,
+   498
+  ],
+  [
+   784,
+   453,
+   834,
+   600
+  ],
+  [
+   277,
+   200,
+   627,
+   490
+  ],
+  [
+   373,
+   266,
+   735,
+   606
+  ],
+  [
+   850,
+   610,
+   852,
+   609
+  ],
+  [
+   735,
+   606,
+   733,
+   605
+  ],
+  [
+   737,
+   267,
+   843,
+   725
+  ],
+  [
+   105,
+   165,
+   621,
+   608
+  ],
+  [
+   958,
+   485,
+   774,
+   95
+  ],
+  [
+   755,
+   600,
+   679,
+   210
+  ],
+  [
+   627,
+   608,
+   551,
+   218
+  ],
+  [
+   842,
+   191,
+   887,
+   221
+  ],
+  [
+   553,
+   215,
+   554,
+   218
+  ],
+  [
+   863,
+   612,
+   679,
+   332
+  ],
+  [
+   493,
+   96,
+   323,
+   100
+  ],
+  [
+   835,
+   712,
+   543,
+   338
+  ],
+  [
+   675,
+   340,
+   675,
+   337
+  ],
+  [
+   553,
+   215,
+   445,
+   215
+  ],
+  [
+   543,
+   338,
+   651,
+   338
+  ],
+  [
+   675,
+   337,
+   783,
+   337
+  ],
+  [
+   887,
+   221,
+   995,
+   221
+  ],
+  [
+   446,
+   213,
+   338,
+   102
+  ],
+  [
+   119,
+   350,
+   331,
+   213
+  ],
+  [
+   535,
+   189,
+   427,
+   189
+  ],
+  [
+   1092,
+   258,
+   1134,
+   191
+  ],
+  [
+   1050,
+   378,
+   1110,
+   357
+  ],
+  [
+   989,
+   216,
+   881,
+   216
+  ],
+  [
+   1107,
+   252,
+   891,
+   360
+  ],
+  [
+   1142,
+   574,
+   790,
+   457
+  ],
+  [
+   454,
+   191,
+   552,
+   236
+  ],
+  [
+   519,
+   306,
+   564,
+   333
+  ],
+  [
+   550,
+   400,
+   565,
+   461
+  ],
+  [
+   151,
+   148,
+   333,
+   432
+  ],
+  [
+   204,
+   676,
+   903,
+   455
+  ],
+  [
+   312,
+   85,
+   960,
+   85
+  ],
+  [
+   117,
+   585,
+   991,
+   208
+  ],
+  [
+   177,
+   220,
+   445,
+   328
+  ],
+  [
+   338,
+   451,
+   230,
+   343
+  ],
+  [
+   897,
+   448,
+   1005,
+   340
+  ],
+  [
+   779,
+   455,
+   779,
+   347
+  ],
+  [
+   350,
+   140,
+   208,
+   99
+  ],
+  [
+   211,
+   119,
+   427,
+   227
+  ],
+  [
+   550,
+   230,
+   310,
+   550
+  ],
+  [
+   550,
+   450,
+   550,
+   234
+  ],
+  [
+   880,
+   451,
+   1100,
+   520
+  ],
+  [
+   998,
+   325,
+   890,
+   433
+  ],
+  [
+   990,
+   101,
+   882,
+   209
+  ],
+  [
+   230,
+   340,
+   338,
+   448
+  ],
+  [
+   315,
+   570,
+   447,
+   465
+  ],
+  [
+   1100,
+   533,
+   776,
+   464
+  ],
+  [
+   1100,
+   393,
+   344,
+   324
+  ],
+  [
+   887,
+   205,
+   883,
+   205
+  ],
+  [
+   889,
+   337,
+   885,
+   335
+  ],
+  [
+   679,
+   348,
+   675,
+   348
+  ],
+  [
+   680,
+   345,
+   356,
+   345
+  ],
+  [
+   451,
+   326,
+   667,
+   326
+  ],
+  [
+   350,
+   340,
+   458,
+   340
+  ],
+  [
+   343,
+   452,
+   559,
+   452
+  ],
+  [
+   552,
+   450,
+   444,
+   450
+  ],
+  [
+   454,
+   344,
+   454,
+   236
+  ],
+  [
+   345,
+   100,
+   200,
+   100
+  ],
+  [
+   450,
+   100,
+   342,
+   100
+  ],
+  [
+   200,
+   100,
+   453,
+   100
+  ],
+  [
+   879,
+   214,
+   771,
+   214
+  ],
+  [
+   770,
+   450,
+   668,
+   454
+  ],
+  [
+   772,
+   332,
+   448,
+   332
+  ],
+  [
+   675,
+   468,
+   1000,
+   590
+  ],
+  [
+   555,
+   475,
+   663,
+   475
+  ],
+  [
+   1000,
+   590,
+   567,
+   468
+  ],
+  [
+   450,
+   105,
+   342,
+   105
+  ],
+  [
+   344,
+   94,
+   180,
+   94
+  ],
+  [
+   448,
+   94,
+   340,
+   94
+  ],
+  [
+   180,
+   94,
+   452,
+   94
+  ],
+  [
+   340,
+   105,
+   150,
+   105
+  ],
+  [
+   448,
+   332,
+   258,
+   332
+  ],
+  [
+   448,
+   94,
+   258,
+   94
+  ],
+  [
+   563,
+   330,
+   589,
+   330
+  ],
+  [
+   675,
+   465,
+   701,
+   465
+  ],
+  [
+   454,
+   455,
+   480,
+   455
+  ],
+  [
+   799,
+   347,
+   811,
+   455
+  ],
+  [
+   882,
+   224,
+   800,
+   224
+  ],
+  [
+   373,
+   91,
+   373,
+   391
+  ],
+  [
+   690,
+   348,
+   582,
+   613
+  ],
+  [
+   801,
+   224,
+   693,
+   489
+  ],
+  [
+   801,
+   457,
+   693,
+   722
+  ],
+  [
+   265,
+   100,
+   265,
+   366
+  ],
+  [
+   260,
+   333,
+   260,
+   384
+  ],
+  [
+   153,
+   389,
+   370,
+   173
+  ]
+ ],
+ "turns": [
+  {
+   "notes": "Pieces are about 108\u00d7108 pixels. Start by joining the plain blue sky piece to the sky piece with foliage at its lower right.",
+   "drags": [
+    [
+     1006,
+     660,
+     1065,
+     498
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The joined pair occupies x909\u20131125, y450\u2013558. Other pieces remain scattered; pieces are roughly 108 pixels square.",
+   "drags": [
+    [
+     1135,
+     650,
+     854,
+     478
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The joined sky strip spans about x800\u20131125, y450\u2013558. Try the moon piece beneath its middle piece, matching the downward tab to the moon piece\u2019s top socket.",
+   "drags": [
+    [
+     201,
+     546,
+     963,
+     612
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The joined four-piece group has three sky pieces across x800\u20131125, y450\u2013558, with the moon beneath the middle. Move the loose flat-topped cloud piece to the left end of the sky row.",
+   "drags": [
+    [
+     675,
+     365,
+     742,
+     498
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The joined sky group spans x690\u20131125 at y450\u2013558, with the moon below x906\u20131014. Place the cloud-and-rooftop piece below the second sky piece.",
+   "drags": [
+    [
+     784,
+     453,
+     834,
+     600
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "The joined sky and moon group remains at x690\u20131125, y450\u2013666. Try the flat-topped tree piece immediately left of the sky strip.",
+   "drags": [
+    [
+     277,
+     200,
+     627,
+     490
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The main group has five top-row pieces from x584 to1124 at y450\u2013558, plus the moon below x908\u20131016. Loose clock-and-cloud piece is near (380,270); loose rooftop piece near (850,610).",
+   "drags": [
+    [
+     373,
+     266,
+     735,
+     606
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Main sky strip spans x584\u20131124, y450\u2013558; moon is below at x908\u20131016. Clock/cloud and tall-roof pieces appear nearly aligned beneath the sky but have not snapped. Try fine alignment, then add the smaller house below the tall roof.",
+   "drags": [
+    [
+     850,
+     610,
+     852,
+     609
+    ],
+    [
+     735,
+     606,
+     733,
+     605
+    ],
+    [
+     737,
+     267,
+     843,
+     725
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The main group\u2019s top-left tree piece is at (584,450). Place the loose tree directly below it, matching its top tab to the bottom socket.",
+   "drags": [
+    [
+     105,
+     165,
+     621,
+     608
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Move the six-piece joined section upward and left to create room for the remaining rows and expose the loose pieces beneath it.",
+   "drags": [
+    [
+     958,
+     485,
+     774,
+     95
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "The middle sky piece has a bottom socket near (670,155). Align the clock piece\u2019s top tab with it, then bring the neighboring tree alongside.",
+   "drags": [
+    [
+     755,
+     600,
+     679,
+     210
+    ],
+    [
+     627,
+     608,
+     551,
+     218
+    ]
+   ],
+   "events": [
+    "joined",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Main assembly is near the top center, with 108-pixel pieces. Align the shop to the right of the moon, the tree beside the clock, and the tall roofs beneath the clock.",
+   "drags": [
+    [
+     842,
+     191,
+     887,
+     221
+    ],
+    [
+     553,
+     215,
+     554,
+     218
+    ],
+    [
+     863,
+     612,
+     679,
+     332
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Main grid spacing is about 108 pixels, with rows starting at y59,167,275,383. Move the loose lantern shop toward the missing upper-left position and the small house beneath the tree.",
+   "drags": [
+    [
+     493,
+     96,
+     323,
+     100
+    ],
+    [
+     835,
+     712,
+     543,
+     338
+    ],
+    [
+     675,
+     340,
+     675,
+     337
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The loose pieces may be one column out of position; grid spacing is 108 pixels. Test neighboring columns for the tree, houses, and shop.",
+   "drags": [
+    [
+     553,
+     215,
+     445,
+     215
+    ],
+    [
+     543,
+     338,
+     651,
+     338
+    ],
+    [
+     675,
+     337,
+     783,
+     337
+    ],
+    [
+     887,
+     221,
+     995,
+     221
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Use the flat top edge of the loose leafy tree to test the missing top-left corner, then align the red wooden house beneath it.",
+   "drags": [
+    [
+     446,
+     213,
+     338,
+     102
+    ],
+    [
+     119,
+     350,
+     331,
+     213
+    ],
+    [
+     535,
+     189,
+     427,
+     189
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the boat-and-awning piece beside the shop, then place the lower boat reflection beneath it.",
+   "drags": [
+    [
+     1092,
+     258,
+     1134,
+     191
+    ],
+    [
+     1050,
+     378,
+     1110,
+     357
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined"
+   ]
+  },
+  {
+   "notes": "The main grid has 108-pixel spacing. Try the shop directly beneath the rightmost sky piece, and align the adjacent boat column beneath it.",
+   "drags": [
+    [
+     989,
+     216,
+     881,
+     216
+    ],
+    [
+     1107,
+     252,
+     891,
+     360
+    ],
+    [
+     1142,
+     574,
+     790,
+     457
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The main grid appears to use 108-pixel cells, starting at (292,59). Align the loose river, water reflection, and bridge pieces in the third column.",
+   "drags": [
+    [
+     454,
+     191,
+     552,
+     236
+    ],
+    [
+     519,
+     306,
+     564,
+     333
+    ],
+    [
+     550,
+     400,
+     565,
+     461
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Use the canal-wall pieces\u2019 straight outside edges to test the bottom corners. The loose wall at upper left appears to be the bottom-left corner; the wall at lower left appears to be the bottom-right corner.",
+   "drags": [
+    [
+     151,
+     148,
+     333,
+     432
+    ],
+    [
+     204,
+     676,
+     903,
+     455
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The sky at the upper right has an exposed socket, so another column belongs to its right. Test the lantern corner there and the loose shop beneath it.",
+   "drags": [
+    [
+     312,
+     85,
+     960,
+     85
+    ],
+    [
+     117,
+     585,
+     991,
+     208
+    ],
+    [
+     177,
+     220,
+     445,
+     328
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test an eight-column, three-row layout with 108-pixel cells: the canal corners may belong one row higher and farther apart.",
+   "drags": [
+    [
+     338,
+     451,
+     230,
+     343
+    ],
+    [
+     897,
+     448,
+     1005,
+     340
+    ],
+    [
+     779,
+     455,
+     779,
+     347
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test the loose roof piece as the upper-left corner, one column left of the trees.",
+   "drags": [
+    [
+     350,
+     140,
+     208,
+     99
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test the loose temple piece beneath the tree at (400,59): its upward foliage tab matches the tree\u2019s bottom socket.",
+   "drags": [
+    [
+     211,
+     119,
+     427,
+     227
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "The bridge piece has a turquoise tab on its bottom edge that may fit the loose blue water piece\u2019s top socket. Move the orange reflection piece aside, then test that connection.",
+   "drags": [
+    [
+     550,
+     230,
+     310,
+     550
+    ],
+    [
+     550,
+     450,
+     550,
+     234
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined"
+   ]
+  },
+  {
+   "notes": "Test the right-hand shop and canal group one column left and one row down, placing the canal at the lower-right corner of a six-column, four-row picture. Move the loose water piece clear first.",
+   "drags": [
+    [
+     880,
+     451,
+     1100,
+     520
+    ],
+    [
+     998,
+     325,
+     890,
+     433
+    ],
+    [
+     990,
+     101,
+     882,
+     209
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Place the loose left canal corner at the bottom-left of the six-column picture, then test the loose reflection piece beside it.",
+   "drags": [
+    [
+     230,
+     340,
+     338,
+     448
+    ],
+    [
+     315,
+     570,
+     447,
+     465
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined"
+   ]
+  },
+  {
+   "notes": "Test the loose water piece in the bottom row beside the right canal corner, then place the loose shop piece in the open left-bank position.",
+   "drags": [
+    [
+     1100,
+     533,
+     776,
+     464
+    ],
+    [
+     1100,
+     393,
+     344,
+     324
+    ]
+   ],
+   "events": [
+    "joined",
+    "missed"
+   ]
+  },
+  {
+   "notes": "Try snapping the right shop section to the moon, then the lower-right canal section and the house section to their adjacent pieces.",
+   "drags": [
+    [
+     887,
+     205,
+     883,
+     205
+    ],
+    [
+     889,
+     337,
+     885,
+     335
+    ],
+    [
+     679,
+     348,
+     675,
+     348
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test the loose house in the open left-side slot, then test the shop in the space it leaves. Current grid spacing is about 108 pixels.",
+   "drags": [
+    [
+     680,
+     345,
+     356,
+     345
+    ],
+    [
+     451,
+     326,
+     667,
+     326
+    ]
+   ],
+   "events": [
+    "moved",
+    "joined"
+   ]
+  },
+  {
+   "notes": "Move the loose roof-and-house piece one column right into the open slot beneath the large building. Then test the lower-left canal section beside the central reflections.",
+   "drags": [
+    [
+     350,
+     340,
+     458,
+     340
+    ],
+    [
+     343,
+     452,
+     559,
+     452
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test the lower-left canal section one column left, and the loose roof section one row higher. Piece spacing is approximately 108 pixels.",
+   "drags": [
+    [
+     552,
+     450,
+     444,
+     450
+    ],
+    [
+     454,
+     344,
+     454,
+     236
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test swapping the two upper-left tree pieces; their exposed edge shapes suggest they may be reversed. Use a temporary position to keep both accessible.",
+   "drags": [
+    [
+     345,
+     100,
+     200,
+     100
+    ],
+    [
+     450,
+     100,
+     342,
+     100
+    ],
+    [
+     200,
+     100,
+     453,
+     100
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The shop piece has an outward tab on its right edge and an upper tab matching the gap beneath the sky at x775. Move it one column left into that gap.",
+   "drags": [
+    [
+     879,
+     214,
+     771,
+     214
+    ]
+   ],
+   "events": [
+    "joined"
+   ]
+  },
+  {
+   "notes": "Align the lower-right canal section with the central water, then move the loose house into the left bank gap.",
+   "drags": [
+    [
+     770,
+     450,
+     668,
+     454
+    ],
+    [
+     772,
+     332,
+     448,
+     332
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Reposition the bottom canal sections to test their matching edges, keeping the displaced section accessible.",
+   "drags": [
+    [
+     675,
+     468,
+     1000,
+     590
+    ],
+    [
+     555,
+     475,
+     663,
+     475
+    ],
+    [
+     1000,
+     590,
+     567,
+     468
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "The upper-left tree has an exposed left tab, suggesting another piece belongs beside it. Move it left one column to uncover any overlapping piece and test its alignment.",
+   "drags": [
+    [
+     450,
+     105,
+     342,
+     105
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Reposition the two tree sections to match the flat outer left edge and the tree-to-sky transition.",
+   "drags": [
+    [
+     344,
+     94,
+     180,
+     94
+    ],
+    [
+     448,
+     94,
+     340,
+     94
+    ],
+    [
+     180,
+     94,
+     452,
+     94
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Move the upper-left tree section into open space to reveal any pieces underneath and make its edges easier to match.",
+   "drags": [
+    [
+     340,
+     105,
+     150,
+     105
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the two house pieces and the upper tree section with the column immediately right of the left-edge buildings.",
+   "drags": [
+    [
+     448,
+     332,
+     258,
+     332
+    ],
+    [
+     448,
+     94,
+     258,
+     94
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the bridge and lower canal section with the upper sky grid by shifting it 26 pixels right.",
+   "drags": [
+    [
+     563,
+     330,
+     589,
+     330
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the two lower canal sections with the 108-pixel grid established by the upper sky and bridge.",
+   "drags": [
+    [
+     675,
+     465,
+     701,
+     465
+    ],
+    [
+     454,
+     455,
+     480,
+     455
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Move the separate boat-and-reflections piece down to align its flat bottom edge with the bottom row, testing the open position beside the quay.",
+   "drags": [
+    [
+     799,
+     347,
+     811,
+     455
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Place the isolated shop piece above the rightmost market piece, matching their flat right edges.",
+   "drags": [
+    [
+     882,
+     224,
+     800,
+     224
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Move the sky section into the open lower area to reveal overlapping pieces and clarify which pieces are joined.",
+   "drags": [
+    [
+     373,
+     91,
+     373,
+     391
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Place the right-side market and canal sections alongside the lower rows of the large assembly, using its 108-pixel grid.",
+   "drags": [
+    [
+     690,
+     348,
+     582,
+     613
+    ],
+    [
+     801,
+     224,
+     693,
+     489
+    ],
+    [
+     801,
+     457,
+     693,
+     722
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the top-edge tree section with the top-left tree section, using their 108-pixel columns.",
+   "drags": [
+    [
+     265,
+     100,
+     265,
+     366
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Align the house piece\u2019s top edge with the adjacent tree and sky sections.",
+   "drags": [
+    [
+     260,
+     333,
+     260,
+     384
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Test the four-column layout by moving the tree section above the left side of the main assembly.",
+   "drags": [
+    [
+     153,
+     389,
+     370,
+     173
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  }
+ ]
+}

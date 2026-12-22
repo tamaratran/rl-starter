@@ -1,0 +1,1 @@
+{"request_hash": "5020ad8d474368d5ae74879e5b7d78345804a8c5f8384f6bf377d7b24da2ef8c", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "scrags"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.5}

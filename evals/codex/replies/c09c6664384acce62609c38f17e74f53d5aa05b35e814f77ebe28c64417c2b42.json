@@ -1,0 +1,1 @@
+{"request_hash": "c09c6664384acce62609c38f17e74f53d5aa05b35e814f77ebe28c64417c2b42", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "tagliatelle"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 43.52}

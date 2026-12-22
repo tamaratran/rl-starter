@@ -1,0 +1,1 @@
+{"request_hash": "b3a9e1f3fc420778b5f1a5f9bf7a65ff19786829eb7eb10ef2e67f6e35d26f2a", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "tittletattle"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.46}

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/tamaratran/rl-starter/tree/main/"
 SITE_EXCLUDED = frozenset(
-    {"concert", "cups", "shuffle", "lipread", "voicelie", "keysound", "retro"}
+    {"concert", "cups", "lipread", "voicelie", "keysound", "retro"}
 )
 # Core worlds whose demo card is superseded by a same-named 3D world.
 CARDS_HIDDEN = frozenset({"dockyard", "grocery", "spacewalk"})
@@ -53,7 +53,7 @@ WORLDS = {
     "backwards": (
         "Backwards",
         "worlds/backwards",
-        "Write a working Python function last character first.",
+        "Write Python code in reverse.",
     ),
 }
 
@@ -63,12 +63,6 @@ EXTRA_WORLDS = {
         "worlds/cups/clips",
         "Track a hidden object across real tabletop cup and walnut-shell shuffles with detached reveal keys.",
         "worlds/cups/real.py",
-    ),
-    "shuffle_real": (
-        "Shuffle (Real Video)",
-        "worlds/shuffle/clips",
-        "Follow the target card through real 3-card monte footage with detached reveal keys.",
-        "worlds/shuffle/real.py",
     ),
     "lipread_real": (
         "LipRead (Real Video)",
@@ -87,12 +81,6 @@ EXTRA_WORLDS = {
         "worlds/keysound/clips",
         "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
         "worlds/keysound/real.py",
-    ),
-    "concert_real": (
-        "Concert (Real Video)",
-        "worlds/concert3d/clips",
-        "Pick out one small, far-off person in real concert-crowd footage, with their place held back as the key.",
-        "worlds/concert3d/real.py",
     ),
     "retro_real": (
         "Chess Retro (Real Video)",
@@ -122,6 +110,26 @@ EXTRA_WORLDS = {
         "worlds/sudoku1000",
         "Fill blank cells of a 1000x1000 sudoku from the row, column and box through each.",
     ),
+    "vinyl": (
+        "Vinyl",
+        "worlds/vinyl",
+        "Name the notes of a tune from a close-up photo of the record's groove.",
+    ),
+    "longword": (
+        "Longword",
+        "worlds/longword",
+        "Find the longest word a keyboard rule allows, on QWERTY and shuffled keyboards.",
+    ),
+    "timedreply": (
+        "Timed Reply",
+        "worlds/timedreply",
+        "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
+    ),
+    "geoguesser": (
+        "Geoguesser",
+        "worlds/geoguesser",
+        "Name the country from one photo taken inside a real family's home.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",
@@ -131,16 +139,6 @@ EXTRA_WORLDS = {
         "Cottage Bowl",
         "worlds/cottagebowl",
         "Cook, rest, prep, and layer two hot-and-cold cottage cheese bowls from visual cues.",
-    ),
-    "pixeldiff": (
-        "Pixel Diff",
-        "worlds/pixeldiff",
-        "Spot subtle layout and visual regressions across rendered UI screenshots.",
-    ),
-    "phish": (
-        "Phish",
-        "worlds/phish",
-        "Triage an inbox of emails by inspecting headers and links to catch phishing attempts.",
     ),
     "alarm": (
         "Last Alarm",
@@ -171,11 +169,6 @@ EXTRA_WORLDS = {
         "Proof Game",
         "worlds/proofgame",
         "Solve a chess-book problem: find the one game that reaches the diagram in exactly the stated number of moves.",
-    ),
-    "inbox": (
-        "Time-Travel Inbox",
-        "worlds/inbox",
-        "Answer emails arriving from different years before it is clear which senders lie.",
     ),
     "store": (
         "Store",
@@ -1018,26 +1011,21 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert",
-    "concert_real": "Concert (Real Video)",
     "cottagebowl": "Cottage Bowl",
     "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard",
     "eyeread": "EyeRead",
     "grocery3d": "Grocery",
     "hotelroom": "Hotel Room",
-    "inbox": "Time-Travel Inbox",
     "cottagebowl_real": "Cottage Bowl (Real Video)",
     "keysound": "Keysound",
     "keysound_real": "Keysound (Real Audio)",
     "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
     "pandemic": "Pandemic",
-    "phish": "Phish",
-    "pixeldiff": "Pixel Diff",
     "poker": "Poker",
     "proofgame": "Proof Game",
     "retro_real": "Chess Retro (Real Video)",
-    "shuffle_real": "Shuffle (Real Video)",
     "spacewalk3d": "Spacewalk",
     "sudoku": "Variant Sudoku",
     "voicelie_real": "VoiceLie (Real Audio)",

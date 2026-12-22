@@ -365,6 +365,15 @@ def encode(image):
     return base64.b64encode(buffer.getvalue()).decode()
 
 
+def request(model, prompt, image, schema, budget=16384):
+    """The pictures as sent and the key a reply to this exact request is saved under."""
+    several = image is None or isinstance(image, (list, tuple))
+    pictures = [encode(each) for each in image or []] if several else [encode(image)]
+    seen = pictures if several else pictures[0]
+    text = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
+    return pictures, hashlib.sha256(text.encode()).hexdigest()
+
+
 def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
     """Return the plan with its token use and list-price cost. Replies are kept by exact request.
 
@@ -375,11 +384,7 @@ def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
         raise ValueError(
             f"Name the model as provider:name with a provider from {sorted(PROVIDERS)}"
         )
-    several = image is None or isinstance(image, (list, tuple))
-    pictures = [encode(each) for each in image or []] if several else [encode(image)]
-    seen = pictures if several else pictures[0]
-    request = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
-    key = hashlib.sha256(request.encode()).hexdigest()
+    pictures, key = request(model, prompt, image, schema, budget)
     cached = use_cache and not os.environ.get("BENCH_NO_CACHE")
     path = Path(cache) / f"{key}.json" if cache is not None else None
     if cached and path is not None and path.exists():

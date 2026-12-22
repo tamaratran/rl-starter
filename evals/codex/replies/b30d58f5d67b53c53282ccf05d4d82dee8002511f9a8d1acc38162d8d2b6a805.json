@@ -1,0 +1,1 @@
+{"request_hash": "b30d58f5d67b53c53282ccf05d4d82dee8002511f9a8d1acc38162d8d2b6a805", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "outwheedled"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 50.11}

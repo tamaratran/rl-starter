@@ -1,0 +1,1 @@
+{"request_hash": "c93242ae59cc20dd4d17dead6fa69b4fa1410debd9dcfbb494a44fac24691797", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "disingenuousnesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 19.78}

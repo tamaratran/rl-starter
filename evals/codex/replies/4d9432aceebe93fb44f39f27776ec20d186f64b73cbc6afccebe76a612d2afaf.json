@@ -1,0 +1,1 @@
+{"request_hash": "4d9432aceebe93fb44f39f27776ec20d186f64b73cbc6afccebe76a612d2afaf", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "woodchucks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 37.33}

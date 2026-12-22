@@ -1,0 +1,1 @@
+{"request_hash": "f7a6bb9e0c3a7a016ed509c06ba907a50780adc31623f893c7dd89cf4a0be97d", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "sassafras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 46.8}

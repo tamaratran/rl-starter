@@ -1,0 +1,1 @@
+{"request_hash": "dcf05d5a5fd60c5dae608b32503c406440f94f9528659aaeca768bc6448af1ea", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "blurry"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.61}

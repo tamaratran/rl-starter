@@ -1,0 +1,1 @@
+{"request_hash": "9de1fcb497e2a9d3b8b5c656e3b1069631e2ebd5141aee2bc77d03bc8b3f95cc", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "dismantlement"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 18.37}

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 16 score against cost per attempt">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="12" role="img" aria-label="Whimsical RL · Extra 14 score against cost per attempt">
 <rect width="820" height="470" fill="#fbfaf7"/>
-<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 16</text>
+<text x="232.1" y="30" fill="#1c1b19" font-size="16" font-weight="500">Whimsical RL · Extra 14</text>
 <rect x="443.9" y="13" width="54" height="24" rx="4" fill="#efede7"/><text x="470.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Score</text>
 <text x="509.9" y="29.5" text-anchor="middle" fill="#77736b" font-size="13">vs</text>
 <rect x="521.9" y="13" width="66" height="24" rx="4" fill="#efede7"/><text x="554.9" y="29.5" text-anchor="middle" fill="#1c1b19" font-size="14" font-weight="500">Cost ($)</text>
@@ -18,18 +18,18 @@
 <line x1="790.0" x2="790.0" y1="74" y2="384" stroke="#cbc6bc" stroke-width="1" stroke-dasharray="1.5 3.5"/>
 <text x="790.0" y="403" text-anchor="middle" fill="#77736b" font-size="11.5">$1</text>
 <rect x="634" y="412" width="156" height="20" rx="3" fill="#efede7"/><text x="712.0" y="425.5" text-anchor="middle" fill="#77736b" font-size="11" font-weight="500">Avg cost (USD) per attempt</text>
-<polyline points="584.3,115.6 790.0,115.6" fill="none" stroke="#1c1b19" stroke-opacity="0.45" stroke-width="1.75" stroke-dasharray="5 4"/>
-<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Fable 5.2: 59.8%, 114/170 wins, $0.870 avg cost, $147.86 total, 16,514 avg output tokens, Dominated by GPT-6.3 Astra" data-name="Claude Fable 5.2" data-provider="Anthropic" data-color="#EC6442" data-score="59.8%" data-wins="114/170" data-cost="$0.870" data-total-cost="$147.86" data-tokens="16,514" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
-<line x1="745.6" y1="179.3" x2="733.6" y2="189.3" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
-<polygon points="745.6,172.4 752.0,184.3 739.3,184.3" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="745.6,172.4 752.0,184.3 739.3,184.3" fill="#EC6442"/>
-<rect x="577.9" y="189.3" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="655.8" y="203.6" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Fable 5.2<tspan font-weight="500" fill-opacity="0.78"> 59.8%</tspan></text>
+<polyline points="564.3,157.7 790.0,157.7" fill="none" stroke="#1c1b19" stroke-opacity="0.45" stroke-width="1.75" stroke-dasharray="5 4"/>
+<g class="pareto-point" tabindex="0" role="button" aria-label="Claude Fable 5.2: 56.1%, 81/132 wins, $0.946 avg cost, $124.87 total, 18,449 avg output tokens, Dominated by GPT-6.3 Astra" data-name="Claude Fable 5.2" data-provider="Anthropic" data-color="#EC6442" data-score="56.1%" data-wins="81/132" data-cost="$0.946" data-total-cost="$124.87" data-tokens="18,449" data-frontier="false" data-dominated-by="GPT-6.3 Astra" opacity="0.9">
+<line x1="772.3" y1="218.1" x2="760.3" y2="228.1" stroke="#EC6442" stroke-opacity="0.55" stroke-width="1.1"/>
+<polygon points="772.3,211.3 778.7,223.1 766.0,223.1" fill="#fbfaf7" stroke="#fbfaf7" stroke-width="3.2" stroke-linejoin="round"/><polygon points="772.3,211.3 778.7,223.1 766.0,223.1" fill="#EC6442"/>
+<rect x="604.6" y="228.1" width="155.7" height="21.0" rx="3" fill="#EC6442" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="682.5" y="242.4" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">Claude Fable 5.2<tspan font-weight="500" fill-opacity="0.78"> 56.1%</tspan></text>
 </g>
-<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 66.0%, 121/170 wins, $0.524 avg cost, $89.00 total, 1,612 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="66.0%" data-wins="121/170" data-cost="$0.524" data-total-cost="$89.00" data-tokens="1,612" data-frontier="true" data-dominated-by="">
-<line x1="584.3" y1="115.6" x2="572.3" y2="109.6" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
-<circle cx="584.3" cy="115.6" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="584.3" cy="115.6" r="7.0" fill="#fbfaf7"/><circle cx="584.3" cy="115.6" r="5.5" fill="#5FC780"/>
-<rect x="435.6" y="88.6" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
-<text x="503.9" y="102.9" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 66.0%</tspan></text>
+<g class="pareto-point" tabindex="0" role="button" aria-label="GPT-6.3 Astra: 61.9%, 85/132 wins, $0.492 avg cost, $64.89 total, 1,954 avg output tokens, On Pareto frontier" data-name="GPT-6.3 Astra" data-provider="OpenAI" data-color="#5FC780" data-score="61.9%" data-wins="85/132" data-cost="$0.492" data-total-cost="$64.89" data-tokens="1,954" data-frontier="true" data-dominated-by="">
+<line x1="564.3" y1="157.7" x2="552.3" y2="151.7" stroke="#5FC780" stroke-opacity="0.55" stroke-width="1.1"/>
+<circle cx="564.3" cy="157.7" r="8.7" fill="none" stroke="#1c1b19" stroke-opacity="0.32" stroke-width="1.25"/><circle cx="564.3" cy="157.7" r="7.0" fill="#fbfaf7"/><circle cx="564.3" cy="157.7" r="5.5" fill="#5FC780"/>
+<rect x="415.6" y="130.7" width="136.6" height="21.0" rx="3" fill="#5FC780" stroke="#fbfaf7" stroke-width="1.5"/>
+<text x="483.9" y="145.0" text-anchor="middle" fill="#141413" font-size="11.5" font-weight="600">GPT-6.3 Astra<tspan font-weight="500" fill-opacity="0.78"> 61.9%</tspan></text>
 </g>
 <circle cx="63.0" cy="446.5" r="5.8" fill="#fbfaf7"/><circle cx="63.0" cy="446.5" r="4.3" fill="#5FC780"/>
 <text x="73.0" y="450.0" fill="#77736b" font-size="11.5">OpenAI</text>

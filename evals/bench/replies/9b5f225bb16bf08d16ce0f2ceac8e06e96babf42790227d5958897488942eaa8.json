@@ -1,1 +1,0 @@
-{"request_hash": "9b5f225bb16bf08d16ce0f2ceac8e06e96babf42790227d5958897488942eaa8", "model": "anthropic:claude-fable-5-2", "proposal": {"program": "from itertools import groupby\n\n\ndef solve(text):\n    return ''.join(f\"{ch}{sum(1 for _ in grp)}\" for ch, grp in groupby(text))\n"}, "input_tokens": 1034, "output_tokens": 182, "cost": 0.015552, "seconds": 2.51}

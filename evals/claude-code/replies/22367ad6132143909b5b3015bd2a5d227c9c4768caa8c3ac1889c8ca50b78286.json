@@ -1,0 +1,1 @@
+{"request_hash": "22367ad6132143909b5b3015bd2a5d227c9c4768caa8c3ac1889c8ca50b78286", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "muumuus"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.24}

@@ -21,8 +21,6 @@
 | voicelie | 4-callers-distinct | 100% of 6 |
 | voicelie | 6-callers-mixed | 33% of 6 |
 | voicelie | 6-callers-alike | 50% of 6 |
-| pixeldiff | 6bugs-3tries | 100% of 6 |
-| phish | 12emails-6inspects | 100% of 6 |
 | lipread | 4-different | 100% of 6 |
 | lipread | 8-similar | 83% of 6 |
 | lipread | 12-one-word | 100% of 6 |
@@ -38,7 +36,6 @@
 | cups | real-cat-r2 | 100% of 1 |
 | cups | real-cat-r3 | 100% of 1 |
 | grocery3d | real-peak | 100% of 1 |
-| shuffle_real | real-3card-monte | 33% of 6 |
 | lipread_real | choice | 100% of 6 |
 | lipread_real | transcribe | 8% of 6 |
 | retro_real | real-otb-chess | 100% of 6 |
@@ -52,4 +49,15 @@
 | sudoku1000 | 1 cell, 4 blanks | 100% of 6 |
 | sudoku1000 | 3 cells, 10 blanks | 100% of 6 |
 | sudoku1000 | 6 cells, 25 blanks | 100% of 6 |
+| vinyl | 4 notes, white keys | 100% of 6 |
+| vinyl | 8 notes, white keys | 100% of 6 |
+| vinyl | 12 notes, all keys | 83% of 6 |
+| longword | left hand | 67% of 6 |
+| longword | right hand | 83% of 6 |
+| longword | top row | 67% of 6 |
+| longword | alternating hands | 33% of 6 |
+| timedreply | 25 seconds | 0% of 6 |
+| geoguesser | living room | 50% of 6 |
+| geoguesser | kitchen | 83% of 6 |
+| geoguesser | bedroom | 50% of 6 |
 | cost | all | $0.00 |

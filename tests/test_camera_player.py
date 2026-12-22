@@ -104,3 +104,30 @@ def test_independent_routes_and_recorded_exports():
         client.post("/cameraman/movie", json={"actions": different}).content
         != good.content
     )
+
+
+def test_moving_camera_is_scored_by_distance_from_the_real_video():
+    from worlds.cameraman.moving import (
+        KEYS,
+        CameramanMoving,
+        moments,
+        real_camera,
+    )
+    from worlds.cameraman.scene import CUTS
+
+    def film(paths):
+        env = CameramanMoving()
+        frame, _ = env.reset(seed=7)
+        assert frame.shape == env.observation_space.shape
+        for path in paths:
+            _, reward, done, _, info = env.step(path)
+        assert done and reward == info["score"]
+        return info["score"]
+
+    followed = [real_camera(s)[moments(s) - CUTS[s]] for s in range(SHOTS)]
+    locked = [
+        np.tile(np.median(real_camera(s), axis=0), (KEYS, 1)) for s in range(SHOTS)
+    ]
+    elsewhere = [np.tile([2.5, 0.0, 0.75], (KEYS, 1))] * SHOTS
+    # Following the real camera's push-ins beats holding still on the right dancer.
+    assert film(followed) > 0.85 > film(locked) > 0.5 > film(elsewhere) == 0

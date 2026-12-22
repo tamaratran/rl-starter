@@ -1,0 +1,1 @@
+{"request_hash": "63537578158114d620deebeb5df035b1e9451f82b3bff6eefcfe00b1d230392b", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"country": "Malawi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.92}

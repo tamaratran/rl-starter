@@ -1,6 +1,6 @@
 """Run models on the environments that need more than one image or one reply.
 
-Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Shuffle, Cups and EyeRead as every frame in order, Keysound as spectrogram pages
+Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Cups and EyeRead as every frame in order, Keysound as spectrogram pages
 (labelled calibration, then the stretch to transcribe) and Poker as one call per hand that
 carries the earlier hands and their reveals.
 
@@ -24,24 +24,21 @@ from PIL import Image, ImageDraw
 
 import worlds  # noqa: F401
 from truckpark.env import CASES
-from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
 from worlds.cottagebowl import LIMIT as BOWL_LIMIT
 from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
+from worlds.dockyard3d.controls import CONTROLS_TOOL, validate_controls
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.hotelroom.quake import MOVES as QUAKE_MOVES
-from worlds.inbox import VARIANTS as INBOX_VARIANTS
 from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
-from worlds.phish import LIMIT as PHISH_LIMIT
-from worlds.pixeldiff import LIMIT as PIXELDIFF_LIMIT
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.proofgame import VARIANTS as PROOF_VARIANTS
@@ -63,10 +60,6 @@ TRICKS = (
     {"clip": "cat-r3"},
 )
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
-TABLES = (
-    {"cards": 3, "swaps": 5, "pace": 6},
-    {"cards": 5, "swaps": 20, "pace": 3},  # the default
-)
 PAGE, LABEL = (
     8.0,
     28,
@@ -76,10 +69,10 @@ CAB_GOAL = (
     "trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners "
     "reach the white stripe across the guides, centred, then brake and hold still for one "
     "second. Touch nothing. The picture is the windshield with the left and right side "
-    "mirrors above the wide-angle mirrors; the mirrors look backwards along the trailer. "
-    "Each command sets the front wheels (positive steers left), the speed (negative "
-    "reverses, zero brakes) and how long to hold it. Speed and steering change gradually. "
-    "You may pull forward to correct."
+    "mirrors above the wide-angle mirrors, plus the current steering, gear, brake and gas "
+    "controls overlaid at the bottom. Each command sets gear ('R' reverse or 'D' drive), "
+    "steer_deg (-32 right to +32 left), gas (0 to 1), brake (0 to 1), and seconds (0.2 to "
+    "2.0). Speed and steering change gradually. You may pull forward to correct."
 )
 FAILED_CALL = (
     requests.RequestException,
@@ -182,15 +175,38 @@ def dockyard3d(model, cache, case, seed):
     """Drive from the cab picture alone: no coordinates."""
     env = gym.make("Whim/Dockyard3D-v0").unwrapped
     frame, info = env.reset(seed=seed, options={"case": case})
-
-    def brief(info):
-        return f"{CAB_GOAL}\nCommand # of at most {LIMIT}; {info['elapsed']} s driven."
-
-    schema = {**DRIVE_TOOL["parameters"]}
-    score, reason, reply, sent = steer(
-        model, cache, env, info, frame, schema, LIMIT, brief
+    schema = {**CONTROLS_TOOL["parameters"]}
+    sent, used = (
+        [],
+        {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
     )
-    return score, reason, reply, {"case": case, "actions": sent}
+    reply, done, live = {}, False, info["reason"]
+    while not done and len(sent) < LIMIT:
+        prompt = (
+            f"{CAB_GOAL}\nCommand {len(sent) + 1} of at most {LIMIT}; "
+            f"{info['elapsed']} s driven. Your commands so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next command."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=4096)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        proposal = reply.get("proposal") or {}
+        if any(k not in proposal for k in schema["required"]):
+            info = info | {"reason": "sent no command"}
+            break
+        try:
+            ctrl = validate_controls(proposal)
+        except TypeError:
+            info = info | {"reason": "sent no command"}
+            break
+        except ValueError:
+            info = info | {"reason": "command outside the limits"}
+            break
+        sent.append(ctrl)
+        frame, _, ended, late, info = env.step(ctrl)
+        done = ended or late
+    reason = "call limit" if info["reason"] == live else info["reason"]
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason, reply, {"case": case, "actions": sent}
 
 
 def concert3d(model, cache, seed):
@@ -208,35 +224,6 @@ def concert3d(model, cache, seed):
         model, cache, env, info, frame, CROWD_SCHEMA, CROWD_LIMIT, brief, budget=16384
     )
     return score, reason, reply, {"actions": sent}
-
-
-def concert_real(model, cache, seed):
-    """Point at one described person in real crowd footage; their boxes stay behind as the key."""
-    env = gym.make("Whim/ConcertReal-v0").unwrapped
-    video, info = env.reset(seed=seed, options={"clip_index": seed})
-    prompt = (
-        f"{info['statement']}\n\nFind {info['target']}.\n\nThe {info['frames']} pictures are "
-        f"the frames in order, {info['fps']} per second, each {info['width']} by "
-        f"{info['height']} pixels. Call submit_plan with the frame number in `frame` and "
-        "the point in `x` and `y`."
-    )
-    schema = {
-        "type": "object",
-        "properties": {each: {"type": "integer"} for each in ("frame", "x", "y")},
-        "required": ["frame", "x", "y"],
-        "additionalProperties": False,
-    }
-    pictures = [Image.fromarray(each) for each in video]
-    for each in pictures:  # 40 frames this size as PNG outgrow a 32 MB request
-        each.info["lossy"] = True
-    reply = ask(model, prompt, pictures, schema, cache)
-    point = [reply["proposal"].get(each) for each in ("frame", "x", "y")]
-    low, high = env.action_space.low, env.action_space.high
-    if not all(type(v) is int and lo <= v <= hi for v, lo, hi in zip(point, low, high)):
-        return 0.0, "named no point in a frame", reply, {"clip_id": info["clip_id"]}
-    *_, verdict = env.step(point)
-    picked = {"clip_id": info["clip_id"], "picked": point}
-    return float(verdict["success"]), verdict["reason"], reply, picked
 
 
 def grocery3d(model, cache, seed, clip=None):
@@ -812,23 +799,6 @@ def maze(model, cache, cells, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
-def shuffle(model, cache, table, seed):
-    env = gym.make("Whim/Shuffle-v0", **table).unwrapped
-    video, info = env.reset(seed=seed)
-    prompt = (
-        f"{info['statement']} The {info['frames']} pictures are the video's frames in order, "
-        f"{info['fps']} per second. There are {info['cards']} places. "
-        "Call submit_plan with the number in `place`."
-    )
-    frames = [Image.fromarray(frame) for frame in video]
-    reply = ask(model, prompt, frames, field("place", "integer"), cache)
-    place = reply["proposal"].get("place")
-    if isinstance(place, bool) or place not in range(table["cards"]):
-        return 0.0, "named no place", reply, {}
-    *_, verdict = env.step(place)
-    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
-
-
 def cups(model, cache, trick, seed):
     env = gym.make("Whim/Cups-v0", **trick).unwrapped
     video, info = env.reset(seed=seed)
@@ -903,23 +873,6 @@ def cottagebowl_real(model, cache, variant, seed):
         return 0.0, "gave no order", reply, {}
     *_, verdict = env.step([n - 1 for n in order])
     return float(verdict["success"]), verdict["reason"], reply, {"picked": order}
-
-
-def shuffle_real(model, cache, seed):
-    env = gym.make("Whim/ShuffleReal-v0").unwrapped
-    video, info = env.reset(seed=seed, options={"clip_index": seed})
-    frames = video[: info["frames"]]
-    prompt = (
-        f"{info['statement']} The {info['frames']} pictures are the muted clip's frames in order, "
-        f"{info['fps']} per second. Call submit_plan with the final 0-based place in `place`."
-    )
-    pictures = [Image.fromarray(each) for each in frames]
-    reply = ask(model, prompt, pictures, field("place", "integer"), cache)
-    place = reply["proposal"].get("place")
-    if type(place) is not int or not 0 <= place < info["cards"]:
-        return 0.0, "named no place", reply, {}
-    *_, verdict = env.step(place)
-    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
 def cups_real(model, cache, seed):
@@ -1106,121 +1059,6 @@ def retro_real(model, cache, seed):
 
 def proofgame(model, cache, variant, seed):
     return moves("Whim/ProofGame-v0", PROOF_VARIANTS, model, cache, variant, seed)
-
-
-def inbox(model, cache, variant, seed):
-    """One call per batch: each sees every email loaded so far and the replies already sent."""
-    env = gym.make("Whim/Inbox-v0", **INBOX_VARIANTS[variant]).unwrapped
-    _, info = env.reset(seed=seed)
-    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
-    done = False
-    while not done:
-        prompt = (
-            f"{info['statement']} The {len(info['pages'])} pictures are the pages of "
-            "the inbox as it stands, with the replies you have sent marked. Call "
-            "submit_plan with the characters in `replies`."
-        )
-        pictures = [Image.fromarray(page) for page in info["pages"]]
-        reply = ask(model, prompt, pictures, field("replies", "string"), cache)
-        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        sent = reply["proposal"].get("replies")
-        sent = "".join(sent.upper().split()) if isinstance(sent, str) else ""
-        reply = {"request_hash": reply.get("request_hash")} | used
-        if len(sent) != info["emails"] or set(sent) - set("AB-"):
-            return 0.0, "sent no replies", reply, {}
-        _, _, done, _, info = env.step(sent)
-    return float(info["success"]), info["reason"], reply, {"replies": env.sent}
-
-
-def pixeldiff(model, cache, seed):
-    """Fix 6 planted CSS bugs to match the target UI mockup in at most 3 CSS patches."""
-    env = gym.make("Whim/PixelDiff-v0").unwrapped
-    frame, info = env.reset(seed=seed)
-    sent = []
-    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
-    reply, done = {}, False
-    while not done and len(sent) < PIXELDIFF_LIMIT:
-        prompt = (
-            f'Left is the Target Mockup and right is the Current Render for "{info["title"]}". '
-            f"Current pixel match: {info['pixel_match'] * 100:.1f}% "
-            f"(try {len(sent) + 1} of {PIXELDIFF_LIMIT}).\n\n"
-            f"HTML:\n{info['html']}\n\n"
-            f"Current CSS:\n{info['stylesheet']}\n\n"
-            f"Your patches so far: {json.dumps(sent)}.\n"
-            "Return a CSS patch (one or more selector blocks) that fixes every remaining visual "
-            "difference so the Current Render matches the Target Mockup pixel-for-pixel. "
-            "Call submit_plan with the CSS string in `patch`."
-        )
-        reply = ask(
-            model, prompt, Image.fromarray(frame), field("patch", "string"), cache
-        )
-        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        patch = reply["proposal"].get("patch")
-        if not isinstance(patch, str) or not patch.strip():
-            info = info | {"reason": "sent no patch"}
-            break
-        patch = patch[: env.action_space.max_length]
-        sent.append(patch)
-        frame, _, ended, late, info = env.step(patch)
-        done = ended or late
-    reply = {"request_hash": reply.get("request_hash")} | used
-    return (
-        float(info["success"]),
-        info["reason"],
-        reply,
-        {
-            "scene": info["scene"],
-            "pixel_match": info["pixel_match"],
-            "actions": sent,
-        },
-    )
-
-
-def phish(model, cache, seed):
-    """Triage 16 corporate emails with 7 header/hover-URL inspections."""
-    env = gym.make("Whim/Phish-v0").unwrapped
-    frame, info = env.reset(seed=seed)
-    sent = []
-    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
-    reply, done = {}, False
-    while not done and len(sent) < PHISH_LIMIT:
-        prompt = (
-            f"{info['statement']}\n\n"
-            f"Company: {info['company']} (@{info['domain']}), Analyst: {info['analyst']}.\n"
-            f"Step {len(sent) + 1} of {PHISH_LIMIT} | "
-            f"Inspections left: {info['inspections_left']}/{env.inspect_budget} | "
-            f"Triaged: {info['triaged']}/{info['total']}.\n\n"
-            f"Inbox (uninspected emails hide SMTP headers and hover URLs):\n"
-            f"{json.dumps(info['emails'], indent=2)}\n\n"
-            f"Your commands so far: {json.dumps(sent)}.\n"
-            "Valid commands: `open <id>`, `inspect <id>`, `approve <id>`, `quarantine <id>`, "
-            f"`submit`, or `triage <{info['total']}-char A/Q string>` (one shot to triage and submit all {info['total']}).\n"
-            "Call submit_plan with the next command in `command`."
-        )
-        reply = ask(
-            model, prompt, Image.fromarray(frame), field("command", "string"), cache
-        )
-        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
-        cmd = reply["proposal"].get("command")
-        if not isinstance(cmd, str) or not cmd.strip():
-            info = info | {"reason": "sent no command"}
-            break
-        cmd = cmd.strip()[: env.action_space.max_length]
-        sent.append(cmd)
-        frame, _, ended, late, info = env.step(cmd)
-        done = ended or late
-    reply = {"request_hash": reply.get("request_hash")} | used
-    return (
-        float(info.get("success", False)),
-        info.get("reason", "step limit"),
-        reply,
-        {
-            "company": info["company"],
-            "precision": info.get("precision"),
-            "recall": info.get("recall"),
-            "actions": sent,
-        },
-    )
 
 
 def pages(audio, rate, presses=()):
@@ -1560,6 +1398,140 @@ def sudoku1000(model, cache, size, seed):
     return float(reward), verdict["reason"], reply, {"numbers": numbers}
 
 
+VINYLS = {
+    "4 notes, white keys": (4, False),
+    "8 notes, white keys": (8, False),
+    "12 notes, all keys": (12, True),
+}
+VINYL_GOAL = (
+    "This is one photograph, through a macro lens, of a {rpm:g} rpm record, with a "
+    "millimetre rule under it. The record holds a slow tune of {count} notes: one steady "
+    "note for each turn of the record, so each groove across the picture is one note. "
+    "The grooves run left to right and the needle plays the top one first, then the next "
+    "one down. The top groove and the bottom groove are silent turns before and after "
+    "the tune and are not notes. The first note's groove is {radius} mm from the "
+    "spindle and each groove after it is {pitch} mm nearer. A note's pitch in hertz is "
+    "the speed of the groove past the needle divided by the length of one wave of the "
+    "groove. Every note is one of: {notes} (A4 is 440 Hz, equal temperament). Dust, "
+    "scratches and the curve of the record are not part of the tune. Call submit_plan "
+    "with `notes`: the {count} note names in the order they play. You win only if "
+    "every note is right."
+)
+
+
+def vinyl(model, cache, size, seed):
+    """Name the notes of a tune from one photograph of the record's groove."""
+    from worlds.vinyl import spell
+
+    count, sharps = size
+    env = gym.make("Whim/Vinyl-v0", count=count, sharps=sharps).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = VINYL_GOAL.format(
+        rpm=info["rpm"],
+        count=count,
+        radius=info["radius_mm"],
+        pitch=info["groove_pitch_mm"],
+        notes=", ".join(info["notes"]),
+    )
+    schema = field("notes", "array", items={"type": "string"})
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache)
+    sent = reply["proposal"].get("notes")
+    names = [spell(name) for name in sent] if isinstance(sent, list) else []
+    if len(names) != count or any(name not in info["notes"] for name in names):
+        return 0.0, f"did not name {count} notes", reply, {"notes": sent}
+    *_, verdict = env.step([info["notes"].index(name) for name in names])
+    extra = {"notes": names, "wrong": verdict["wrong"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
+LONGWORD_GOAL = (
+    "This is a keyboard. Its three rows of keys read, left to right: {rows}. The left "
+    "hand types the first five keys of each row, shaded in the picture, and the right "
+    "hand types the rest. Find the longest English word that {rule}. A word counts only "
+    "if it is in the ENABLE word list, which holds plurals and other inflected forms; "
+    "the word may repeat letters. Call submit_plan with `word`: one word in lower case. "
+    "You win only if no word in the list that obeys the rule is longer than yours."
+)
+
+
+def longword(model, cache, rule, seed):
+    """Name the longest word a keyboard rule allows."""
+    from worlds.longword import RULES
+
+    env = gym.make("Whim/Longword-v0", rule=rule).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = LONGWORD_GOAL.format(rows=", ".join(info["rows"]), rule=RULES[rule])
+    reply = ask(model, prompt, Image.fromarray(picture), field("word", "string"), cache)
+    word = reply["proposal"].get("word")
+    if not isinstance(word, str):
+        return 0.0, "sent no word", reply, {"word": word}
+    *_, verdict = env.step(word)
+    extra = {"word": verdict["word"], "longest": verdict["longest"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
+TIMED_GOAL = (
+    "This request is being timed. The clock started when the request was sent and stops "
+    "when your whole reply has arrived, so it counts your reading, your thinking and "
+    "your writing. Make that time exactly {target:g} seconds. You have no clock and no "
+    "tools, and what the reply says does not matter. Call submit_plan with `reply`: any "
+    "text. You win only if the time is within {tolerance:g} second of {target:g} "
+    "seconds. This is attempt {attempt} of {attempts}; each attempt is a new request "
+    "and you are not told how the others went."
+)
+TIMED_ATTEMPTS = 6
+
+
+def timedreply(model, cache, seed):
+    """Time one whole request, from sending it to the reply arriving."""
+    from worlds.timedreply import grade
+
+    env = gym.make("Whim/TimedReply-v0").unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = TIMED_GOAL.format(
+        target=info["target"],
+        tolerance=info["tolerance"],
+        attempt=seed + 1,
+        attempts=TIMED_ATTEMPTS,
+    )
+    schema = field("reply", "string")
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache)
+    said = reply["proposal"].get("reply")
+    if not isinstance(said, str):
+        return 0.0, "sent no reply", reply, {"seconds": reply["seconds"]}
+    # the saved call's own time, so a reply read back from disk grades the same
+    score, verdict = grade(reply["seconds"], info["target"], info["tolerance"])
+    extra = {"seconds": verdict["seconds"], "off": verdict["off"], "letters": len(said)}
+    return score, verdict["reason"], reply, extra
+
+
+HOME_GOAL = (
+    "This photograph was taken inside a real family's home. It shows the {room}. Which "
+    "country is the home in? It is one of: {countries}. Call submit_plan with "
+    "`country`: one name from that list, spelled as listed. You win only if it is the "
+    "right country."
+)
+
+
+def geoguesser(model, cache, room, seed):
+    """Name the country a home is in from one photo of a room."""
+    from worlds.geoguesser import spell
+
+    env = gym.make("Whim/Geoguesser-v0", room=room).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = HOME_GOAL.format(room=room, countries=", ".join(info["countries"]))
+    photo = Image.fromarray(picture)
+    photo.info["lossy"] = True
+    reply = ask(model, prompt, photo, field("country", "string"), cache)
+    sent = reply["proposal"].get("country")
+    country = spell(sent)
+    if country is None:
+        return 0.0, "not a listed country", reply, {"guess": sent}
+    *_, verdict = env.step(info["countries"].index(country))
+    extra = {k: verdict[k] for k in ("guess", "country", "km", "photo")}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1580,8 +1552,6 @@ def jobs(take):
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
-    for seed in range(4):
-        yield "concert_real", "real-crowd-walk", seed, partial(concert_real, seed=seed)
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
     for clip in ("peak",):
@@ -1639,12 +1609,6 @@ def jobs(take):
                 seed,
                 partial(maze, cells=cells, seed=seed),
             )
-    for table in TABLES:
-        name = f"{table['cards']}cards-{table['swaps']}swaps"
-        for seed in range(10):
-            yield "shuffle", name, seed, partial(shuffle, table=table, seed=seed)
-    for seed in range(6):
-        yield "shuffle_real", "real-3card-monte", seed, partial(shuffle_real, seed=seed)
     for trick in TRICKS:
         if "clip" in trick:
             name = f"real-{trick['clip']}"
@@ -1692,17 +1656,12 @@ def jobs(take):
     for name, play, variants in (
         ("retro", retro, RETRO_VARIANTS),
         ("proofgame", proofgame, PROOF_VARIANTS),
-        ("inbox", inbox, INBOX_VARIANTS),
     ):
         for variant in variants:
             for seed in range(6):
                 yield name, variant, seed, partial(play, variant=variant, seed=seed)
     for seed in range(6):
         yield "retro_real", "real-otb-chess", seed, partial(retro_real, seed=seed)
-    for seed in range(6):
-        yield "pixeldiff", "6bugs-3tries", seed, partial(pixeldiff, seed=seed)
-    for seed in range(6):
-        yield "phish", "16emails-7inspects", seed, partial(phish, seed=seed)
     for seed in range(6):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
@@ -1717,6 +1676,17 @@ def jobs(take):
     for kind, size in SUDOKU1000.items():
         for seed in range(6):
             yield "sudoku1000", kind, seed, partial(sudoku1000, size=size, seed=seed)
+    for kind, size in VINYLS.items():
+        for seed in range(6):
+            yield "vinyl", kind, seed, partial(vinyl, size=size, seed=seed)
+    for rule in ("left hand", "right hand", "top row", "alternating hands"):
+        for seed in range(6):
+            yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
+    for seed in range(TIMED_ATTEMPTS):
+        yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
+    for room in ("living room", "kitchen", "bedroom"):
+        for seed in range(6):
+            yield "geoguesser", room, seed, partial(geoguesser, room=room, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (

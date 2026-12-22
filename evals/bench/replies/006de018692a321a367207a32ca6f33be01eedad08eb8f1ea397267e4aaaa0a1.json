@@ -1,1 +1,0 @@
-{"request_hash": "006de018692a321a367207a32ca6f33be01eedad08eb8f1ea397267e4aaaa0a1", "model": "anthropic:claude-haiku-5-5", "proposal": {"program": "def solve(text):\n    cleaned = [c.lower() for c in text if c.isalnum()]\n    return cleaned == cleaned[::-1]\n"}, "input_tokens": 1039, "output_tokens": 98, "cost": 0.0001529, "seconds": 0.85}

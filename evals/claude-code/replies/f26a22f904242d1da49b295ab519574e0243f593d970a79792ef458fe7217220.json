@@ -1,0 +1,1 @@
+{"request_hash": "f26a22f904242d1da49b295ab519574e0243f593d970a79792ef458fe7217220", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "dismantlement"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.93}

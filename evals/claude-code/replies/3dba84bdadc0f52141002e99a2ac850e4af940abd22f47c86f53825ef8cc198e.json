@@ -1,0 +1,1 @@
+{"request_hash": "3dba84bdadc0f52141002e99a2ac850e4af940abd22f47c86f53825ef8cc198e", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "epitomize"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 35.51}

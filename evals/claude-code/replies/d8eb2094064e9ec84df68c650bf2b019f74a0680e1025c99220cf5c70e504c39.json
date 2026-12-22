@@ -1,1 +1,0 @@
-{"request_hash": "d8eb2094064e9ec84df68c650bf2b019f74a0680e1025c99220cf5c70e504c39", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"patch": ".ws-top {\n  padding: 0px 14px 0px 14px;\n}"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.24}

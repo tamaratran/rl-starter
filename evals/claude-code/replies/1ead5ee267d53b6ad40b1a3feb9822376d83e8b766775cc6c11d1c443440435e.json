@@ -1,0 +1,1 @@
+{"request_hash": "1ead5ee267d53b6ad40b1a3feb9822376d83e8b766775cc6c11d1c443440435e", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"country": "Switzerland"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 1.83}

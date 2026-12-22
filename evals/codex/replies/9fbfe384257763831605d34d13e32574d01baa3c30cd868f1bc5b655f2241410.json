@@ -1,0 +1,1 @@
+{"request_hash": "9fbfe384257763831605d34d13e32574d01baa3c30cd868f1bc5b655f2241410", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "resuscitation"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 48.53}

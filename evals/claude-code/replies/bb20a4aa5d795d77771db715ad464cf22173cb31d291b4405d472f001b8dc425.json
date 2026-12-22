@@ -1,0 +1,1 @@
+{"request_hash": "bb20a4aa5d795d77771db715ad464cf22173cb31d291b4405d472f001b8dc425", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "watercresses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.94}

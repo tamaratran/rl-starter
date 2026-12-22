@@ -1,4 +1,4 @@
-"""Write a working Python function backwards, last character first."""
+"""Write Python code in reverse: a long function, last character first."""
 
 from typing import ClassVar
 
@@ -14,8 +14,8 @@ from .tasks import EXERCISES
 
 MODES = ("reversed", "forward")
 TESTS = 8
-WIDTH, HEIGHT = 960, 430
-LIMIT = 4000
+WIDTH, HEIGHT = 960, 600
+LIMIT = 12000
 RULES = {
     "reversed": "Submit the whole program reversed character by character: its last character first and its first character last. The grader reverses your submission once and runs the result.",
     "forward": "Submit the program as ordinary Python source.",
@@ -49,7 +49,7 @@ class Backwards(gym.Env):
         super().reset(seed=seed)
         options = options or {}
         self.task, self.mode = (
-            options.get("task", "even-sum"),
+            options.get("task", "stack-machine"),
             options.get("mode", "reversed"),
         )
         if self.task not in EXERCISES or self.mode not in MODES:
@@ -112,10 +112,10 @@ class Backwards(gym.Env):
         draw.text(
             (660, 26), f"{self.task} · {self.mode}", font=sans(20), fill="#c9d3ee"
         )
-        y = 100
-        for line in wrap(draw, self.statement(), sans(21), WIDTH - 50):
-            draw.text((25, y), line, font=sans(21), fill=ink)
-            y += 31
+        y = 90
+        for line in wrap(draw, self.statement(), sans(15), WIDTH - 50):
+            draw.text((25, y), line, font=sans(15), fill=ink)
+            y += 21
         if self.verdict:
             good = self.verdict["success"]
             text = f"{self.verdict['passed']} of {self.verdict['tests']} inputs correct · {self.verdict['reason']}"

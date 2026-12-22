@@ -1,4 +1,4 @@
-"""The runners for Maze, Shuffle, Keysound and Poker, with a stand-in for the model."""
+"""The runners for Maze, Keysound and Poker, with a stand-in for the model."""
 
 import json
 
@@ -49,17 +49,6 @@ def test_maze_is_sent_as_text_and_the_walk_is_graded(model):
     assert extra.maze("m", None, (4, 6), 0)[0] == 0.0
 
 
-def test_shuffle_sends_every_frame_and_refuses_a_place_off_the_table(model):
-    asked = model(lambda prompt, image: {"place": 9})
-    table = {"cards": 3, "swaps": 2, "pace": 2}
-    assert extra.shuffle("m", None, table, 0)[:2] == (0.0, "named no place")
-    assert len(asked[0][1]) == 2 + 1 + 2 * 2
-
-    model(lambda prompt, image: {"place": 0})
-    wins = sum(extra.shuffle("m", None, table, seed)[0] for seed in range(12))
-    assert 0 < wins < 12
-
-
 def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
     typed = "the quick brown fox"
     write_take(tmp_path, {"calibration": "abc " * 3, "sentences": typed})
@@ -108,7 +97,15 @@ def test_a_failed_call_is_a_recorded_loss(monkeypatch):
 
 
 def test_dockyard3d_sends_one_cab_picture_per_command_and_no_coordinates(model):
-    asked = model(lambda prompt, image: {"steer_deg": 0, "speed_mps": -1, "seconds": 2})
+    asked = model(
+        lambda prompt, image: {
+            "gear": "R",
+            "steer_deg": 0,
+            "gas": 0.5,
+            "brake": 0.0,
+            "seconds": 2,
+        }
+    )
     score, reason, _, extra_ = extra.dockyard3d("m", None, "straight", 0)
     assert score == 0.0 and reason != "driving"
     assert len(asked) == len(extra_["actions"]) > 1
@@ -117,7 +114,15 @@ def test_dockyard3d_sends_one_cab_picture_per_command_and_no_coordinates(model):
         "x=" not in asked[-1][0] and json.dumps(extra_["actions"][:-1]) in asked[-1][0]
     )
 
-    model(lambda prompt, image: {"steer_deg": 90, "speed_mps": 0, "seconds": 1})
+    model(
+        lambda prompt, image: {
+            "gear": "R",
+            "steer_deg": 90,
+            "gas": 0.0,
+            "brake": 1.0,
+            "seconds": 1,
+        }
+    )
     assert extra.dockyard3d("m", None, "straight", 0)[1] == "command outside the limits"
     model(lambda prompt, image: {})
     assert extra.dockyard3d("m", None, "straight", 0)[1] == "sent no command"

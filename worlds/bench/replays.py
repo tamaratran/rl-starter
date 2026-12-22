@@ -39,6 +39,7 @@ def collect(folder):
             name = f"{path.stem}/{row['environment']}-{row['variant']}.mp4"
             keep = ("environment", "seed", "options", "actions")
             trace = {k: row[k] for k in keep} | {"policy": short(row["model"])}
+            trace |= {"world": row["world"]} if "world" in row else {}
             jobs.append((folder / "replays" / name, trace, row["score"]))
             cell = f"[{'won' if row['score'] else 'lost'}]({name})"
             column = short(row["model"]), path.stem

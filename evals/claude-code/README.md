@@ -64,3 +64,7 @@ LipReadNASA was run the same way with `--env lipnasa`, six seeds on each of its 
 CottageBowlReal was run the same way with `--env cottagebowl_real`, six seeds on each of its five tiers. No call failed, timed out or was refused. Every model won every round on the three coarse tiers; the two finer tiers are in `results.md`.
 
 HotelRoomQuake and Sudoku1000 were run the same way with `--env hotelquake --env sudoku1000`: 6 shaking and 3 quiet rounds, and 6 seeds on each of three sizes. No call was refused; two Opus 5.5 calls on Sudoku1000 `6 cells, 25 blanks` (seeds 1 and 4) timed out at 900 seconds and are scored 0. The hotelquake `shaking` row is a mean of 0, 0.5 and 1 grades and the sudoku1000 rows are mean shares of cells right, not shares of wins.
+
+Vinyl was run the same way with `--env vinyl`, six seeds on each of its three sizes. One Opus 5.5 call (`4 notes, white keys`, seed 2) first failed with "Not logged in" and was run again; no other call failed, timed out or was refused.
+
+Longword, Geoguesser and TimedReply were run the same way with `--env longword --env geoguesser` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed or timed out. Nothing was refused. Geoguesser was run again after its photos that showed people were replaced. TimedReply's time is the whole call, including the command line program starting up.

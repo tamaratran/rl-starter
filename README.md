@@ -7,9 +7,9 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 <!-- results -->
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| GPT-6.3 Astra | 87.0% | 67/75 | $0.415 | yes |
 | Gemini Helium (Medium) via antigravity | 85.8% | 68/75 | n/a |  |
-| Claude Fable 5.2 | 69.8% | 59/75 | $0.262 | yes |
+| GPT-6.3 Astra | 82.9% | 58/75 | $0.528 | yes |
+| Claude Fable 5.2 | 69.3% | 58/75 | $0.372 | yes |
 <!-- /results -->
 
 Score is the win rate averaged over nine environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 75 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
@@ -51,7 +51,7 @@ uv run --frozen --extra bench python -m worlds.bench --check
 # Compare models and harnesses on any mix of core + extra environments
 uv run --frozen --extra bench python -m worlds.bench \
   anthropic:claude-sonnet-5-5 claude-code:claude-sonnet-5-5 codex:gpt-6.3-astra \
-  --env marble,pixeldiff --limit 2
+  --env marble,maze --limit 2
 
 # Run the full core suite, extra suite, or everything
 uv run --frozen --extra bench python -m worlds.bench openrouter:google/gemini-2.5-pro --suite core
@@ -72,7 +72,7 @@ You can also invoke the core and extra runners directly (`python -m worlds.bench
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro, Proof Game and Time-Travel Inbox** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those nineteen](evals/extra/).
+**Maze, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro and Proof Game** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those seventeen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -116,9 +116,8 @@ Open an environment folder to see its animated preview and run it independently.
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
-| [Backwards](worlds/backwards/) | Write a working Python function last character first. |
+| [Backwards](worlds/backwards/) | Write Python code in reverse. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
-| [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide up to seven cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
 | [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
@@ -126,14 +125,18 @@ Open an environment folder to see its animated preview and run it independently.
 | [VoiceLie](worlds/voicelie/) | Find the caller who changed their story by telling which anonymous calls share a voice. |
 | [Chess Retro](worlds/retro/) | Work out the game that led to a chess position, from a picture of the board. |
 | [Proof Game](worlds/proofgame/) | Find the only game that reaches a chess position in the stated number of moves, from a picture of the board. |
-| [Time-Travel Inbox](worlds/inbox/) | Answer emails from other years as they load, each reply final, before it is clear which two senders lie. |
 | [Last Alarm](worlds/alarm/) | Wake to a weather alarm on a screen where every page people wrote stopped years ago. |
 | [Cottage Bowl](worlds/cottagebowl/) | Cook, rest, prep and layer a hot-and-cold cottage cheese bowl without curdling or burning it. |
 | [Cottage Bowl Real](worlds/cottagebowl/#real-footage-whimcottagebowlreal-v0) | Put shuffled stills from a real cottage cheese bowl video back in the order they were cooked. |
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |
 | [Variant Sudoku](worlds/sudoku/) | Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots from the board image. |
 | [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells of a 1000x1000 sudoku, given as text the row, column and box that cross at each. |
+| [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
+| [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
+| [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
+| [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
+| [Jigsaw](worlds/jigsaw/) | Put a scattered jigsaw together by dragging pieces on a screenshot, with no picture to copy. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
 
