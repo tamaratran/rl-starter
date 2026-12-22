@@ -126,7 +126,7 @@ def pictures(row, name):
     def seen(state):
         return draw(state).resize(VIEW)
 
-    state, sent, reply = env.state(), [], []
+    state, sent, reply, message = env.state(), [], [], ""
     for count, action in enumerate(row["actions"], 1):
         # The model is given exactly this picture and this message, then answers.
         message = (

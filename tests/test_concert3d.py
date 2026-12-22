@@ -93,3 +93,8 @@ def test_the_hall_moves_with_the_clock_and_replays_the_same():
     assert np.any(np.asarray(draw(still)) != np.asarray(draw(later)))
     assert np.array_equal(np.asarray(draw(later)), np.asarray(draw(later)))
     assert np.array_equal(later["people"]["spot"], still["people"]["spot"])
+
+
+def test_film_shows_a_walk_whose_first_reply_was_refused(tmp_path):
+    row = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no command"}
+    assert film(row, "Test", tmp_path / "walk.mp4").stat().st_size
