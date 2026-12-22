@@ -250,7 +250,7 @@ def provider_style(model_id):
         return "Anthropic", "#EC6442", "triangle"
     if provider == "openai" or "gpt" in lower:
         return "OpenAI", "#5FC780", "circle"
-    if provider in ("google", "gemini") or "gemini" in lower:
+    if provider in ("google", "gemini", "antigravity") or "gemini" in lower:
         return "Google", "#D9B635", "cross"
     if provider in ("command", "claude-code", "codex"):
         return "Custom harness", "#8E7CC3", "square"
@@ -267,12 +267,16 @@ def short(model):
         name = f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
     elif found := re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", last):
         name = f"GPT-{found[1]} {found[2].title()}"
+    elif found := re.fullmatch(r"gemini-(?:(\d+(?:\.\d+)?)-)?([a-z]+)-([a-z]+)", last):
+        ver, family, effort = found.groups()
+        prefix = f"Gemini {ver} " if ver else "Gemini "
+        name = f"{prefix}{family.title()} ({effort.title()})"
     else:
         name = rest
-        if provider in ("claude-code", "codex") and rest:
+        if provider in ("claude-code", "codex", "antigravity") and rest:
             return f"{name} via {provider}"
         return name
-    if provider in ("claude-code", "codex"):
+    if provider in ("claude-code", "codex", "antigravity"):
         return f"{name} via {provider}"
     if last != rest:  # a command naming a model: keep its harness apart from the API
         name += f" via {harness(model)}"
@@ -282,7 +286,7 @@ def short(model):
 def harness(model):
     """The program a command runs for a model: the word before the model's name."""
     provider, _, rest = model.partition(":")
-    if provider in ("claude-code", "codex"):
+    if provider in ("claude-code", "codex", "antigravity"):
         return provider
     program = rest.split()[-2]
     return Path(program).name.removesuffix(".py").rpartition(".")[2]
@@ -326,7 +330,7 @@ def summarize(folder, require_all_envs=False, exclude=()):
             wins[row["environment"]].append(row["score"])
             variants[row["environment"]][row["variant"]].append(row["score"])
         rates = {name: sum(scores) / len(scores) for name, scores in wins.items()}
-        costs = [row["cost"] for row in rows if row.get("cost") is not None]
+        costs = [row["cost"] for row in rows if row.get("cost")]
         models.append(
             {
                 "model": model_id,

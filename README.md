@@ -8,11 +8,8 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
 | GPT-6.3 Astra | 87.0% | 67/75 | $0.415 | yes |
-| Claude Opus 5.5 | 74.1% | 61/75 | $0.101 | yes |
-| Claude Fable 5.2 | 69.8% | 59/75 | $0.262 |  |
-| GPT-6 Astra | 67.3% | 58/75 | $0.385 |  |
-| Claude Sonnet 5.5 | 62.7% | 48/75 | $0.083 | yes |
-| Claude Haiku 5.5 | 52.3% | 42/75 | $0.0055 | yes |
+| Gemini Helium (Medium) via antigravity | 85.8% | 68/75 | n/a |  |
+| Claude Fable 5.2 | 69.8% | 59/75 | $0.262 | yes |
 <!-- /results -->
 
 Score is the win rate averaged over nine environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 75 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).

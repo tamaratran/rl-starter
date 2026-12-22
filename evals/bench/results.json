@@ -120,30 +120,30 @@
   "dominated_by": null
  },
  {
-  "model": "anthropic:claude-opus-5-5",
-  "name": "Claude Opus 5.5",
-  "score": 0.7407407407407407,
-  "wins": 61.0,
+  "model": "antigravity:gemini-helium-medium",
+  "name": "Gemini Helium (Medium) via antigravity",
+  "score": 0.8580246913580247,
+  "wins": 68.0,
   "attempts": 75,
-  "cost": 0.10126165333333333,
-  "total_cost": 7.594624,
-  "output_tokens": 3044.2,
+  "cost": null,
+  "total_cost": null,
+  "output_tokens": 11345.573333333334,
   "failed_calls": 0,
   "environments": {
-   "spacewalk": 0.6666666666666666,
+   "spacewalk": 1.0,
    "hotel": 1.0,
+   "dockyard": 0.6666666666666666,
+   "grocery": 0.8333333333333334,
+   "cameraman": 1.0,
    "shop": 1.0,
-   "grocery": 1.0,
-   "marble": 0.6666666666666666,
+   "marble": 0.3333333333333333,
    "pyraminx": 0.8888888888888888,
-   "dockyard": 0.4444444444444444,
-   "cameraman": 0.0,
    "backwards": 1.0
   },
   "variants": {
    "spacewalk": {
     "default": [
-     2.0,
+     3.0,
      3
     ]
    },
@@ -153,6 +153,40 @@
      3
     ],
     "pantry-included": [
+     3.0,
+     3
+    ]
+   },
+   "dockyard": {
+    "straight": [
+     3.0,
+     3
+    ],
+    "angle": [
+     2.0,
+     3
+    ],
+    "pullup": [
+     1.0,
+     3
+    ]
+   },
+   "grocery": {
+    "cash-cart": [
+     3.0,
+     3
+    ],
+    "card-basket": [
+     2.0,
+     3
+    ]
+   },
+   "cameraman": {
+    "studio": [
+     3.0,
+     3
+    ],
+    "reverse-marks": [
      3.0,
      3
     ]
@@ -171,19 +205,9 @@
      3
     ]
    },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     3.0,
-     3
-    ]
-   },
    "marble": {
     "default": [
-     2.0,
+     1.0,
      3
     ]
    },
@@ -201,30 +225,6 @@
      3
     ]
    },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     0.0,
-     3
-    ],
-    "pullup": [
-     1.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     0.0,
-     3
-    ],
-    "reverse-marks": [
-     0.0,
-     3
-    ]
-   },
    "backwards": {
     "reversed": [
      12.0,
@@ -236,7 +236,7 @@
     ]
    }
   },
-  "frontier": true,
+  "frontier": false,
   "dominated_by": null
  },
  {
@@ -348,366 +348,6 @@
    "backwards": {
     "reversed": [
      12.0,
-     12
-    ],
-    "forward": [
-     12.0,
-     12
-    ]
-   }
-  },
-  "frontier": false,
-  "dominated_by": "Claude Opus 5.5"
- },
- {
-  "model": "openai:gpt-6-astra",
-  "name": "GPT-6 Astra",
-  "score": 0.6728395061728395,
-  "wins": 58.0,
-  "attempts": 75,
-  "cost": 0.3850457333333333,
-  "total_cost": 28.878429999999998,
-  "output_tokens": 807.3066666666666,
-  "failed_calls": 0,
-  "environments": {
-   "spacewalk": 1.0,
-   "hotel": 1.0,
-   "dockyard": 0.5555555555555556,
-   "grocery": 0.8333333333333334,
-   "cameraman": 0.0,
-   "shop": 1.0,
-   "marble": 0.0,
-   "pyraminx": 0.6666666666666666,
-   "backwards": 1.0
-  },
-  "variants": {
-   "spacewalk": {
-    "default": [
-     3.0,
-     3
-    ]
-   },
-   "hotel": {
-    "standard": [
-     3.0,
-     3
-    ],
-    "pantry-included": [
-     3.0,
-     3
-    ]
-   },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     2.0,
-     3
-    ],
-    "pullup": [
-     0.0,
-     3
-    ]
-   },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     2.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     0.0,
-     3
-    ],
-    "reverse-marks": [
-     0.0,
-     3
-    ]
-   },
-   "shop": {
-    "0": [
-     3.0,
-     3
-    ],
-    "1": [
-     3.0,
-     3
-    ],
-    "2": [
-     3.0,
-     3
-    ]
-   },
-   "marble": {
-    "default": [
-     0.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     3.0,
-     3
-    ],
-    "5": [
-     0.0,
-     3
-    ],
-    "7": [
-     3.0,
-     3
-    ]
-   },
-   "backwards": {
-    "reversed": [
-     12.0,
-     12
-    ],
-    "forward": [
-     12.0,
-     12
-    ]
-   }
-  },
-  "frontier": false,
-  "dominated_by": "Claude Opus 5.5"
- },
- {
-  "model": "anthropic:claude-sonnet-5-5",
-  "name": "Claude Sonnet 5.5",
-  "score": 0.6265432098765431,
-  "wins": 48.0,
-  "attempts": 75,
-  "cost": 0.08258469333333333,
-  "total_cost": 6.193852,
-  "output_tokens": 5458.733333333334,
-  "failed_calls": 0,
-  "environments": {
-   "spacewalk": 0.6666666666666666,
-   "hotel": 1.0,
-   "shop": 1.0,
-   "grocery": 1.0,
-   "marble": 0.6666666666666666,
-   "pyraminx": 0.2222222222222222,
-   "dockyard": 0.3333333333333333,
-   "cameraman": 0.0,
-   "backwards": 0.75
-  },
-  "variants": {
-   "spacewalk": {
-    "default": [
-     2.0,
-     3
-    ]
-   },
-   "hotel": {
-    "standard": [
-     3.0,
-     3
-    ],
-    "pantry-included": [
-     3.0,
-     3
-    ]
-   },
-   "shop": {
-    "0": [
-     3.0,
-     3
-    ],
-    "1": [
-     3.0,
-     3
-    ],
-    "2": [
-     3.0,
-     3
-    ]
-   },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     3.0,
-     3
-    ]
-   },
-   "marble": {
-    "default": [
-     2.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     1.0,
-     3
-    ],
-    "5": [
-     1.0,
-     3
-    ],
-    "7": [
-     0.0,
-     3
-    ]
-   },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     0.0,
-     3
-    ],
-    "pullup": [
-     0.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     0.0,
-     3
-    ],
-    "reverse-marks": [
-     0.0,
-     3
-    ]
-   },
-   "backwards": {
-    "reversed": [
-     6.0,
-     12
-    ],
-    "forward": [
-     12.0,
-     12
-    ]
-   }
-  },
-  "frontier": true,
-  "dominated_by": null
- },
- {
-  "model": "anthropic:claude-haiku-5-5",
-  "name": "Claude Haiku 5.5",
-  "score": 0.5231481481481481,
-  "wins": 42.0,
-  "attempts": 75,
-  "cost": 0.005474697333333334,
-  "total_cost": 0.41060230000000003,
-  "output_tokens": 8222.24,
-  "failed_calls": 0,
-  "environments": {
-   "spacewalk": 0.6666666666666666,
-   "hotel": 0.8333333333333334,
-   "shop": 1.0,
-   "grocery": 0.8333333333333334,
-   "marble": 0.3333333333333333,
-   "pyraminx": 0.0,
-   "dockyard": 0.3333333333333333,
-   "cameraman": 0.0,
-   "backwards": 0.7083333333333334
-  },
-  "variants": {
-   "spacewalk": {
-    "default": [
-     2.0,
-     3
-    ]
-   },
-   "hotel": {
-    "standard": [
-     3.0,
-     3
-    ],
-    "pantry-included": [
-     2.0,
-     3
-    ]
-   },
-   "shop": {
-    "0": [
-     3.0,
-     3
-    ],
-    "1": [
-     3.0,
-     3
-    ],
-    "2": [
-     3.0,
-     3
-    ]
-   },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     2.0,
-     3
-    ]
-   },
-   "marble": {
-    "default": [
-     1.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     0.0,
-     3
-    ],
-    "5": [
-     0.0,
-     3
-    ],
-    "7": [
-     0.0,
-     3
-    ]
-   },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     0.0,
-     3
-    ],
-    "pullup": [
-     0.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     0.0,
-     3
-    ],
-    "reverse-marks": [
-     0.0,
-     3
-    ]
-   },
-   "backwards": {
-    "reversed": [
-     5.0,
      12
     ],
     "forward": [
