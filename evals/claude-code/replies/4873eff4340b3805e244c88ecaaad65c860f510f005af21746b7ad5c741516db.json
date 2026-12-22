@@ -1,1 +1,0 @@
-{"request_hash": "4873eff4340b3805e244c88ecaaad65c860f510f005af21746b7ad5c741516db", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"country": "Zimbabwe"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.52}

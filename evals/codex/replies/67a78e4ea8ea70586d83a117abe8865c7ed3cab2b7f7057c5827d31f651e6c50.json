@@ -1,1 +1,0 @@
-{"request_hash": "67a78e4ea8ea70586d83a117abe8865c7ed3cab2b7f7057c5827d31f651e6c50", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Burkina Faso"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.1}

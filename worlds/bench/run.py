@@ -17,7 +17,7 @@ from PIL import Image
 import worlds  # noqa: F401
 from worlds.backwards import MODES
 from worlds.backwards.tasks import EXERCISES
-from worlds.cameraman import HIGH, LOW
+from worlds.cameraman.moving import HIGH, KEYS, LOW, WORST
 from worlds.orchestration.tasks import case_id, cases, task_for
 
 from .models import ask
@@ -55,56 +55,84 @@ def label(name, options):
     return "-".join(str(v) for v in options.values()) or "default"
 
 
-LOOKS = 8  # camera settings the model may try on each cut; the last one is recorded
-CAMERA = {
+LOOKS = 5  # camera paths the model may try on each cut; the last one is recorded
+SETTING = {
     "type": "object",
     "properties": {
         "pan": {"type": "number"},
         "tilt": {"type": "number"},
         "zoom": {"type": "number"},
+    },
+    "required": ["pan", "tilt", "zoom"],
+    "additionalProperties": False,
+}
+CAMERA = {
+    "type": "object",
+    "properties": {
+        "settings": {
+            "type": "array",
+            "items": SETTING,
+            "minItems": KEYS,
+            "maxItems": KEYS,
+        },
         "record": {"type": "boolean"},
     },
-    "required": ["pan", "tilt", "zoom", "record"],
+    "required": ["settings", "record"],
     "additionalProperties": False,
 }
 VIEWFINDER = (
-    "You are filming a dance in six cuts with a camera you can pan, tilt and zoom. "
-    "Each picture shows the first frame of cut {cut} of 6: on the left the original "
-    "video, on the right what your camera saw. {pictures} Set the camera so the "
-    "drawn dancer dressed like the person who leads this cut in the original sits "
-    "in the same place and at the same size as that person. Six drawn dancers "
-    "stand side by side along a stage, each dressed like one cut's lead, in no "
-    "particular order along it. Pan runs from {low[0]} to {high[0]} "
-    "and increases to the right, one unit per dancer; tilt runs from {low[1]} to "
-    "{high[1]} and increases downward; zoom runs from {low[2]} to {high[2]} and "
-    "magnifies. The camera is at pan {now[0]}, tilt {now[1]}, zoom {now[2]}. "
-    "{recorded}Call submit_plan with the next pan, tilt and zoom. With "
-    "`record` false you are shown the camera at those settings; with `record` true "
-    "the cut is filmed with them. {left}"
+    "You are the camera operator for a dance video. The real video has six cuts, "
+    "each following a different dancer, and the real camera kept moving: it pushed "
+    "in and pulled back during every cut. You film the same dance in a 3D office "
+    "where six drawn dancers stand side by side along a stage, each dressed like "
+    "one cut's lead, in no particular order along it. Your goal is a recording "
+    "that looks like the real video: on every frame the drawn dancer dressed like "
+    "that cut's lead should sit in the same place and at the same size as the "
+    "real dancer.\n"
+    "This is cut {cut} of 6. Each picture has two rows of {keys} frames, evenly "
+    "spaced from the first frame of the cut (left) to the last (right): the top "
+    "row is the real video, the bottom row is what your camera saw at the same "
+    "moments. {pictures}\n"
+    "You set the camera at those {keys} moments and it glides in straight lines "
+    "between them. Pan runs from {low[0]} to {high[0]} and increases to the "
+    "right, one unit per dancer; tilt runs from {low[1]} to {high[1]} and "
+    "increases downward; zoom runs from {low[2]} to {high[2]} and magnifies. "
+    "Your camera is now at {now}, as [pan, tilt, zoom] for each moment. "
+    "{recorded}Call submit_plan with `settings`: {keys} camera settings, first "
+    "moment to last. With `record` false you are shown the camera at those "
+    "settings; with `record` true the cut is filmed with them. {left}\n"
+    "Your score runs from 0 to 1 and is the average over every frame of all six "
+    "cuts. A frame scores 1 when the dancer sits exactly where the real dancer "
+    "does, and falls to 0 once the dancer is {worst:.0%} of the frame diagonal "
+    "away or more."
 )
 
 
 def cameraman(model, options, seed, cache):
-    """A viewfinder: try settings and look, then record, cut by cut."""
-    env = gym.make("Whim/Cameraman-v0").unwrapped
+    """A viewfinder: try a camera path and look, then record, cut by cut."""
+    env = gym.make("Whim/Cameraman-v1").unwrapped
     frame, _ = env.reset(seed=seed, options=options)
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
-    reply, verdict, looks = {}, {"score": 0, "reason": "sent no camera"}, []
+    reply, looks = {}, []
+    lost = {"score": 0, "reason": "sent no camera"}
+    verdict = lost
     for cut in range(1, 7):
         tried, seen = [], []
         for look in range(LOOKS):
             last = look == LOOKS - 1
-            now = [round(float(v), 2) for v in env.camera]
+            now = np.round(env.camera, 2).tolist()
             prompt = VIEWFINDER.format(
                 cut=cut,
+                keys=KEYS,
                 low=LOW,
                 high=HIGH,
                 now=now,
+                worst=WORST,
                 pictures="The pictures are your looks at this cut in order, taken at "
                 f"{tried + [now]}; the last is the camera now."
                 if tried
                 else "This is your first look at this cut.",
-                recorded=f"Earlier cuts were recorded at {env.actions}. "
+                recorded=f"Earlier cuts were recorded at {np.round(env.actions, 2).tolist()}. "
                 if env.actions
                 else "",
                 left="This is your last look at this cut: these settings are recorded."
@@ -114,21 +142,16 @@ def cameraman(model, options, seed, cache):
             reply = ask(model, prompt, [*seen, Image.fromarray(frame)], CAMERA, cache)
             used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
             reply = {"request_hash": reply["request_hash"]} | used | reply["proposal"]
-            sent = [reply.get(k) for k in ("pan", "tilt", "zoom")]
-            if any(type(v) not in (int, float) for v in sent):
-                return (
-                    {"score": 0, "reason": "sent no camera"},
-                    reply,
-                    env.actions,
-                    looks,
-                )
+            rows = reply.get("settings")
+            if not isinstance(rows, list) or len(rows) != KEYS:
+                return lost, reply, env.actions, looks
+            if not all(isinstance(row, dict) for row in rows):
+                return lost, reply, env.actions, looks
+            sent = [[row.get(k) for k in ("pan", "tilt", "zoom")] for row in rows]
+            if any(type(v) not in (int, float) for row in sent for v in row):
+                return lost, reply, env.actions, looks
             if not env.action_space.contains(np.array(sent, dtype=np.float64)):
-                return (
-                    {"score": 0, "reason": "sent no camera"},
-                    reply,
-                    env.actions,
-                    looks,
-                )
+                return lost, reply, env.actions, looks
             if last or reply.get("record") is True:
                 frame, *_, verdict = env.step(sent)
                 looks.append(look + 1)
@@ -160,6 +183,7 @@ def attempt(model, job, cache):
             verdict, reply, actions, looks = cameraman(model, options, seed, cache)
             row |= {"score": float(verdict["score"]), "reason": verdict["reason"]}
             row |= {"actions": actions, "looks": looks}
+            row["world"] = "Whim/Cameraman-v1"  # an empty take does not show which
         else:
             task = task_for(name, options)
             case = case_id(name, options)

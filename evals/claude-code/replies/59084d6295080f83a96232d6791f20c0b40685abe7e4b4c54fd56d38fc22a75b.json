@@ -1,0 +1,1 @@
+{"request_hash": "59084d6295080f83a96232d6791f20c0b40685abe7e4b4c54fd56d38fc22a75b", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Nigeria"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.05}

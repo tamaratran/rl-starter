@@ -4,8 +4,6 @@
 | maze | 25x40 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
 | maze | 60x100 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
 | maze | 250x400 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 | 0% of 3 |
-| shuffle | 3cards-5swaps | 100% of 10 | 50% of 10 | 100% of 10 | 90% of 10 | 100% of 10 | 100% of 10 |
-| shuffle | 5cards-20swaps | 100% of 10 | 30% of 10 | 70% of 10 | 30% of 10 | 100% of 10 | 100% of 10 |
 | keysound | sentences | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 10% of 1 | 0% of 1 |
 | keysound | random | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 | 11% of 1 | 0% of 1 |
 | poker | match | 75% of 4 | 50% of 4 | 75% of 4 | 25% of 4 | 75% of 4 | 100% of 4 |
@@ -31,4 +29,4 @@
 | cups | 7cups-36swaps | 33% of 6 | 33% of 6 | 0% of 6 | 0% of 6 | 50% of 6 | 50% of 6 |
 | cups | 7cups-48swaps | 67% of 6 | 17% of 6 | 17% of 6 | 0% of 6 | 67% of 6 | 100% of 6 |
 | hotelroom | 4 walls | 100% of 6 | 17% of 6 | 83% of 6 | 83% of 6 | 100% of 6 | 100% of 6 |
-| cost | all | $126.49 | $1.50 | $47.07 | $27.35 | $76.72 | $65.51 |
+| cost | all | $124.87 | $1.46 | $46.00 | $26.08 | $75.84 | $64.89 |

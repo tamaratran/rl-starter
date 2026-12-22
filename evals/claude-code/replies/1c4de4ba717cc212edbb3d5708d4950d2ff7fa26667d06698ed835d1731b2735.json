@@ -1,1 +1,0 @@
-{"request_hash": "1c4de4ba717cc212edbb3d5708d4950d2ff7fa26667d06698ed835d1731b2735", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Nepal"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.1}

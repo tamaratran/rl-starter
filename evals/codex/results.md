@@ -36,7 +36,6 @@
 | cups | real-cat-r2 | 0% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 100% of 1 | 100% of 1 |
 | grocery3d | real-peak | 0% of 1 | 100% of 1 |
-| shuffle_real | real-3card-monte | 0% of 6 | 33% of 6 |
 | lipread_real | choice | 100% of 6 | 100% of 6 |
 | lipread_real | transcribe | 0% of 6 | 8% of 6 |
 | retro_real | real-otb-chess | 50% of 6 | 100% of 6 |
@@ -57,8 +56,8 @@
 | longword | right hand | 33% of 6 | 83% of 6 |
 | longword | top row | 50% of 6 | 67% of 6 |
 | longword | alternating hands | 17% of 6 | 33% of 6 |
-| homeguess | living room | 50% of 6 | 67% of 6 |
-| homeguess | kitchen | 50% of 6 | 83% of 6 |
-| homeguess | bedroom | 33% of 6 | 67% of 6 |
 | timedreply | 25 seconds | 0% of 6 | 0% of 6 |
+| geoguesser | living room | 33% of 6 | 50% of 6 |
+| geoguesser | kitchen | 67% of 6 | 83% of 6 |
+| geoguesser | bedroom | 33% of 6 | 50% of 6 |
 | cost | all | $0.00 | $0.00 |

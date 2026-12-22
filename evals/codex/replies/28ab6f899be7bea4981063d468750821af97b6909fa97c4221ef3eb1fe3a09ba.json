@@ -1,0 +1,1 @@
+{"request_hash": "28ab6f899be7bea4981063d468750821af97b6909fa97c4221ef3eb1fe3a09ba", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Kenya"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 36.81}

@@ -1,1 +1,0 @@
-{"request_hash": "8dd702f55b2a8176a46a847631bc71a62a9f2ebea574a796d0075b85ac33521e", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Cambodia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 37.1}
