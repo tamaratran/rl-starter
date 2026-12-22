@@ -1,1 +1,0 @@
-{"request_hash": "b0ea3d65d22d9f9967b79057e03a2f5b2d35d3556a551734b81fe7a0780eb494", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".ws-env {\n  color: #7c3aed;\n}\n"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.77}
