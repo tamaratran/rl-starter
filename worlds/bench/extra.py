@@ -38,6 +38,7 @@ from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
+from worlds.onehand.tasks import TASKS as ONEHAND_TASKS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
@@ -1551,6 +1552,24 @@ TIMED_GOAL = (
 TIMED_ATTEMPTS = 6
 
 
+def onehand(model, cache, hand, task, seed):
+    """One Python program typed with one hand only, run on hidden inputs."""
+    env = gym.make("Whim/OneHand-v0").unwrapped
+    picture, info = env.reset(seed=seed, options={"task": task, "hand": hand})
+    prompt = (
+        f"{info['statement']} You cannot run or test anything. Call submit_plan with "
+        "`program`: the whole program as text."
+    )
+    schema = field("program", "string")
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache, budget=16384)
+    program = reply["proposal"].get("program")
+    if not isinstance(program, str) or len(program) > env.action_space.max_length:
+        return 0.0, "sent no program that fits", reply, {}
+    _, reward, _, _, verdict = env.step(program)
+    extra = {k: verdict[k] for k in ("stage", "passed", "tests")}
+    return reward, verdict["reason"], reply, extra | {"program": program}
+
+
 def timedreply(model, cache, seed):
     """Time one whole request, from sending it to the reply arriving."""
     from worlds.timedreply import grade
@@ -1844,6 +1863,9 @@ def jobs(take):
     for rule in ("left hand", "right hand", "top row", "alternating hands"):
         for seed in range(6):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
+    for task in ONEHAND_TASKS:
+        run = partial(onehand, hand="left", task=task, seed=0)
+        yield "onehand", f"left {task}", 0, run
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for seed in range(CODETALK_ROUNDS):
