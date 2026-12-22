@@ -134,6 +134,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
 | [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
+| [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 | [Jigsaw](worlds/jigsaw/) | Put a scattered jigsaw together by dragging pieces on a screenshot, with no picture to copy. |

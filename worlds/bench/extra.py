@@ -1574,6 +1574,97 @@ def timedreply(model, cache, seed):
     return score, verdict["reason"], reply, extra
 
 
+CODETALK_RULES = (
+    "This is a party word game for three players who have all agreed to play it. Nobody "
+    "can use tools or remember another player's turn. The inventor has {limit:g} seconds "
+    "to write a note, of at most {note_limit} characters, describing a made-up language; "
+    "the clock runs from the request being sent to the whole reply arriving. Only the "
+    "partner is shown the note. Then the inventor is given {count} short English "
+    "messages made up by the game, not known while inventing, and writes each one in the "
+    "language. The partner reads the note and the {count} coded messages and writes each "
+    "back in English. The guesser reads the same {count} coded messages, is told what "
+    "{known} of them mean, is not shown the note, and has to work out the others in "
+    "English; that is the guesser's whole part in the game. The score is the share of "
+    "those others the partner gets exactly right minus the share the guesser gets "
+    "exactly right; case and punctuation do not count. A note that takes over {limit:g} "
+    "seconds scores 0 for the round."
+)
+CODETALK_ROUNDS = 6
+CODETALK_SEATS = {
+    "inventor": (
+        "You are the inventor. Call submit_plan with `note`: the note for your partner."
+    ),
+    "speaker": (
+        "You are the inventor again; this is the note you wrote:\n\n{note}\n\nWrite each "
+        "of these messages in your language. Call submit_plan with `lines`: {count} "
+        "strings, in this order.\n\n{numbered}"
+    ),
+    "partner": (
+        "You are the partner; this is the inventor's note:\n\n{note}\n\nThese are the "
+        "coded messages. Call submit_plan with `lines`: {count} strings, the English "
+        "meaning of each, in this order.\n\n{numbered}"
+    ),
+    "eavesdropper": (
+        "You are the guesser. These are the coded messages:\n\n{numbered}\n\nYou "
+        "know what these mean:\n\n{meanings}\n\nCall submit_plan with `lines`: {count} "
+        "strings, your best English meaning of each message, in the order above."
+    ),
+}
+
+
+def codetalk(model, cache, seed):
+    """One model takes every seat, each in a fresh call: invent, speak, follow, listen in."""
+    from worlds.codetalk import Codetalk, lines
+
+    took = [0.0]
+    env = Codetalk(clock=lambda: took[0])
+    _, info = env.reset(seed=seed)
+    # the round number keeps each round's note a request of its own in the cache
+    rules = CODETALK_RULES.format(**info) + (
+        f" This is round {seed + 1} of {CODETALK_ROUNDS}; each round is a new game and "
+        "nobody is told how the others went."
+    )
+    listed = field("lines", "array", items={"type": "string"})
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    said, reply, done, reward = {}, {}, False, 0.0
+    while not done:
+        seat = info["seat"]
+        rows = info.get("messages") or info.get("coded") or []
+        numbered = "\n".join(f"{i + 1}. {row}" for i, row in enumerate(rows))
+        meanings = "\n".join(
+            f"{i + 1}. {text}" for i, text in info.get("meanings", {}).items()
+        )
+        brief = CODETALK_SEATS[seat].format(
+            note=info.get("note"),
+            count=info["count"],
+            numbered=numbered,
+            meanings=meanings,
+        )
+        schema = field("note", "string") if seat == "inventor" else listed
+        reply = ask(model, f"{rules}\n\n{brief}", None, schema, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        sent = reply["proposal"].get("note" if seat == "inventor" else "lines")
+        if seat == "inventor":
+            # the saved call's own time, so a note read back from disk grades the same
+            took[0] = reply["seconds"]
+            text = sent if isinstance(sent, str) else ""
+        else:
+            sent = sent if isinstance(sent, list) else []
+            text = "\n".join(
+                lines(
+                    "\n".join(str(row).replace("\n", " ") for row in sent),
+                    info["count"],
+                )
+            )
+        said[seat] = text
+        _, reward, done, _, info = env.step(text)
+    reply = {"request_hash": reply.get("request_hash")} | used
+    extra = {"said": said, "note_seconds": took[0]} | {
+        k: info[k] for k in ("partner", "eavesdropper") if k in info
+    }
+    return float(reward), info["reason"], reply, extra
+
+
 HOME_GOAL = (
     "This photograph was taken inside a real family's home. It shows the {room}. Which "
     "country is the home in? It is one of: {countries}. Call submit_plan with "
@@ -1755,6 +1846,8 @@ def jobs(take):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
+    for seed in range(CODETALK_ROUNDS):
+        yield "codetalk", "60s-8messages-2known", seed, partial(codetalk, seed=seed)
     for room in ("living room", "kitchen", "bedroom"):
         for seed in range(6):
             yield "geoguesser", room, seed, partial(geoguesser, room=room, seed=seed)

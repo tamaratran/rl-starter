@@ -125,6 +125,11 @@ EXTRA_WORLDS = {
         "worlds/timedreply",
         "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
     ),
+    "codetalk": (
+        "Codetalk",
+        "worlds/codetalk",
+        "Invent a language in 60 seconds that a partner follows and an eavesdropper does not.",
+    ),
     "geoguesser": (
         "Geoguesser",
         "worlds/geoguesser",
