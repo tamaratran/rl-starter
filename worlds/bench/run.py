@@ -183,6 +183,7 @@ def attempt(model, job, cache):
             verdict, reply, actions, looks = cameraman(model, options, seed, cache)
             row |= {"score": float(verdict["score"]), "reason": verdict["reason"]}
             row |= {"actions": actions, "looks": looks}
+            row["world"] = "Whim/Cameraman-v1"  # an empty take does not show which
         else:
             task = task_for(name, options)
             case = case_id(name, options)
