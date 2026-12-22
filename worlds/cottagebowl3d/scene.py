@@ -51,7 +51,8 @@ SPOTS = {  # where each fixed thing in the kitchen stands
     "mat 2": (200.0, TOP, DEEP),
     "bell": (0.0, TOP, DEEP),
 }
-REACH = {"pan": 80, "knob": 44, "sink": 78, "bin": 40, "board": 62, "bell": 50}
+RISE = {"sink": 90}  # the tap stands taller than the rest
+REACH = {"pan": 110, "knob": 44, "sink": 78, "bin": 40, "board": 62, "bell": 50}
 WALL_OF = {
     "pan": "stove",
     "knob": "stove",
@@ -113,7 +114,7 @@ def area(name, slots=None):
     reach = REACH.get(name, 78) * scale
     if name == "knob":
         return x - reach, y - reach, x + reach, y + reach
-    return x - reach, y - 70 * scale, x + reach, y + 28 * scale
+    return x - reach, y - RISE.get(name, 70) * scale, x + reach, y + 28 * scale
 
 
 def thing(c, z, kind, spot, done=0, chopped=False):
@@ -368,8 +369,9 @@ def thumb(held):
         canvas = np.empty((HEIGHT * FINE, WIDTH * FINE, 3), np.float32)
         canvas[:] = rgb("#b7a78d")
         depth = np.full(canvas.shape[:2], np.inf, np.float32)
-        portion(canvas, depth, held, (0.0, 60.0, 500.0))
-        x, y = at((0.0, 60.0, 500.0))
+        spot = (0.0, 60.0, 1000.0 if "layers" in held else 500.0)
+        portion(canvas, depth, held, spot)
+        x, y = at(spot)
         cut = Image.fromarray(
             canvas[
                 round((y - 100) * FINE) : round((y + 16) * FINE),

@@ -15,6 +15,7 @@ from worlds.cottagebowl3d.scene import (
     WALL_OF,
     WIDTH,
     area,
+    thumb,
 )
 
 
@@ -54,6 +55,17 @@ def test_every_thing_can_be_clicked_and_nothing_overlaps():
         x0, y0, x1, y1 = area(name, env.slots)
         assert env.under((x0 + x1) / 2, (y0 + y1) / 2) == name
     assert env.under(5, 5) is None or env.view == VIEWS.index("shelves")
+    env.view = VIEWS.index("stove")
+    assert env.under(10, 480) == "pan"  # the handle
+    assert env.under(583, 305) == "sink"  # the top of the tap
+
+
+def test_a_held_bowl_shows_every_layer():
+    layer = {"done": 0, "chopped": True, "temp": 22}
+    kinds = ("creamy cottage cheese", "egg", "avocado", "chili crisp")
+    layers = [layer | {"kind": kind} for kind in kinds]
+    full = thumb({"whey": False, "layers": layers})
+    assert full.tobytes() != thumb({"whey": False, "layers": layers[:2]}).tobytes()
 
 
 def test_the_pan_cooks_while_the_cook_does_something_else():
