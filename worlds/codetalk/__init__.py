@@ -190,9 +190,10 @@ class Codetalk(gym.Env):
             raise RuntimeError("Call reset before step")
         text = action if isinstance(action, str) else ""
         if self.seat == "inventor":
-            seconds = round(self.clock() - self.started, 2)
+            took = self.clock() - self.started
+            seconds = round(took, 2)
             self.verdict = {"seconds": seconds}
-            if seconds > self.limit:
+            if took > self.limit:
                 reason = f"the note took {seconds:.2f} s, over {self.limit:g} s"
                 return self.end(0, {"success": False, "reason": reason})
             if len(text) > self.note_limit:

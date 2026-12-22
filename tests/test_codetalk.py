@@ -147,3 +147,24 @@ def test_a_slow_note_stops_the_calls(monkeypatch, tmp_path):
     score, reason, _, more = extra.codetalk("m", tmp_path, 0)
     assert (score, reason) == (0.0, "the note took 75.50 s, over 60 s")
     assert len(calls) == 1 and more["note_seconds"] == 75.5
+
+
+def test_a_note_a_hair_late_is_late_and_each_round_asks_for_its_own_note(
+    monkeypatch, tmp_path
+):
+    env = Codetalk(clock=iter([0.0, 60.004]).__next__)
+    env.reset(seed=0)
+    _, reward, done, _, info = env.step("note")
+    assert done and reward == 0 and not info["success"]
+    asked, usage = [], {"input_tokens": 1, "output_tokens": 1, "cost": 0.0}
+
+    def ask(model, prompt, picture, schema, cache, **more):
+        asked.append(prompt)
+        if schema["required"] == ["note"]:
+            return {"proposal": {"note": "n"}, "seconds": 99.0} | usage
+        return {"proposal": {"lines": ["a  b"]}, "seconds": 1.0} | usage
+
+    monkeypatch.setattr(extra, "ask", ask)
+    extra.codetalk("m", tmp_path, 0)
+    extra.codetalk("m", tmp_path, 1)
+    assert len(asked) == 2 and asked[0] != asked[1]

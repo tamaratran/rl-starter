@@ -1520,6 +1520,7 @@ CODETALK_RULES = (
     "exactly right; case and punctuation do not count. A note that takes over {limit:g} "
     "seconds scores 0 for the round."
 )
+CODETALK_ROUNDS = 6
 CODETALK_SEATS = {
     "inventor": (
         "You are the inventor. Call submit_plan with `note`: the note for your partner."
@@ -1549,7 +1550,11 @@ def codetalk(model, cache, seed):
     took = [0.0]
     env = Codetalk(clock=lambda: took[0])
     _, info = env.reset(seed=seed)
-    rules = CODETALK_RULES.format(**info)
+    # the round number keeps each round's note a request of its own in the cache
+    rules = CODETALK_RULES.format(**info) + (
+        f" This is round {seed + 1} of {CODETALK_ROUNDS}; each round is a new game and "
+        "nobody is told how the others went."
+    )
     listed = field("lines", "array", items={"type": "string"})
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     said, reply, done, reward = {}, {}, False, 0.0
@@ -1578,7 +1583,8 @@ def codetalk(model, cache, seed):
             sent = sent if isinstance(sent, list) else []
             text = "\n".join(
                 lines(
-                    "\n".join(" ".join(str(row).split()) for row in sent), info["count"]
+                    "\n".join(str(row).replace("\n", " ") for row in sent),
+                    info["count"],
                 )
             )
         said[seat] = text
@@ -1769,7 +1775,7 @@ def jobs(take):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
-    for seed in range(6):
+    for seed in range(CODETALK_ROUNDS):
         yield "codetalk", "60s-8messages-2known", seed, partial(codetalk, seed=seed)
     for room in ("living room", "kitchen", "bedroom"):
         for seed in range(6):
