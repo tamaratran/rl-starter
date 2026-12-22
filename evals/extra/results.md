@@ -26,12 +26,9 @@
 | proofgame | 4moves | 100% of 6 | 50% of 6 | 100% of 6 | 83% of 6 | 100% of 6 | 100% of 6 |
 | proofgame | 4.5moves | 100% of 6 | 67% of 6 | 100% of 6 | 100% of 6 | 83% of 6 | 83% of 6 |
 | proofgame | 5moves | 100% of 6 | 83% of 6 | 100% of 6 | 100% of 6 | 67% of 6 | 100% of 6 |
-| inbox | 12emails | 100% of 6 | 33% of 6 | 83% of 6 | 67% of 6 | 83% of 6 | 100% of 6 |
-| inbox | 16emails | 50% of 6 | 0% of 6 | 50% of 6 | 17% of 6 | 33% of 6 | 67% of 6 |
-| inbox | 20emails | 67% of 6 | 0% of 6 | 17% of 6 | 50% of 6 | 67% of 6 | 100% of 6 |
 | cups | 5cups-18swaps | 50% of 6 | 0% of 6 | 33% of 6 | 17% of 6 | 33% of 6 | 33% of 6 |
 | cups | 7cups-24swaps | 100% of 6 | 17% of 6 | 33% of 6 | 17% of 6 | 67% of 6 | 83% of 6 |
 | cups | 7cups-36swaps | 33% of 6 | 33% of 6 | 0% of 6 | 0% of 6 | 50% of 6 | 50% of 6 |
 | cups | 7cups-48swaps | 67% of 6 | 17% of 6 | 17% of 6 | 0% of 6 | 67% of 6 | 100% of 6 |
 | hotelroom | 4 walls | 100% of 6 | 17% of 6 | 83% of 6 | 83% of 6 | 100% of 6 | 100% of 6 |
-| cost | all | $147.86 | $3.14 | $60.89 | $39.85 | $102.80 | $89.00 |
+| cost | all | $126.49 | $1.50 | $47.07 | $27.35 | $76.72 | $65.51 |

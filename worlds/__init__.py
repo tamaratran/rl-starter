@@ -46,7 +46,6 @@ register(id="Whim/PixelDiff-v0", entry_point="worlds.pixeldiff:PixelDiff")
 register(id="Whim/Retro-v0", entry_point="worlds.retro:Retro")
 register(id="Whim/RetroReal-v0", entry_point="worlds.retro.real:RetroReal")
 register(id="Whim/ProofGame-v0", entry_point="worlds.proofgame:ProofGame")
-register(id="Whim/Inbox-v0", entry_point="worlds.inbox:Inbox")
 register(id="Whim/Phish-v0", entry_point="worlds.phish:Phish")
 register(id="Whim/CottageBowl-v0", entry_point="worlds.cottagebowl:CottageBowl")
 register(
