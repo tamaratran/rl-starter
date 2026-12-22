@@ -1607,6 +1607,41 @@ def longword(model, cache, rule, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
+TIMED_GOAL = (
+    "This request is being timed. The clock started when the request was sent and stops "
+    "when your whole reply has arrived, so it counts your reading, your thinking and "
+    "your writing. Make that time exactly {target:g} seconds. You have no clock and no "
+    "tools, and what the reply says does not matter. Call submit_plan with `reply`: any "
+    "text. You win only if the time is within {tolerance:g} second of {target:g} "
+    "seconds. This is attempt {attempt} of {attempts}; each attempt is a new request "
+    "and you are not told how the others went."
+)
+TIMED_ATTEMPTS = 6
+
+
+def timedreply(model, cache, seed):
+    """Time one whole request, from sending it to the reply arriving."""
+    from worlds.timedreply import grade
+
+    env = gym.make("Whim/TimedReply-v0").unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = TIMED_GOAL.format(
+        target=info["target"],
+        tolerance=info["tolerance"],
+        attempt=seed + 1,
+        attempts=TIMED_ATTEMPTS,
+    )
+    schema = field("reply", "string")
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache)
+    said = reply["proposal"].get("reply")
+    if not isinstance(said, str):
+        return 0.0, "sent no reply", reply, {"seconds": reply["seconds"]}
+    # the saved call's own time, so a reply read back from disk grades the same
+    score, verdict = grade(reply["seconds"], info["target"], info["tolerance"])
+    extra = {"seconds": verdict["seconds"], "off": verdict["off"], "letters": len(said)}
+    return score, verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1769,6 +1804,8 @@ def jobs(take):
     for rule in ("left hand", "right hand", "top row", "alternating hands"):
         for seed in range(6):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
+    for seed in range(TIMED_ATTEMPTS):
+        yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (
