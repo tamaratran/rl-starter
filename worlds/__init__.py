@@ -46,6 +46,7 @@ register(id="Whim/Retro-v0", entry_point="worlds.retro:Retro")
 register(id="Whim/RetroReal-v0", entry_point="worlds.retro.real:RetroReal")
 register(id="Whim/ProofGame-v0", entry_point="worlds.proofgame:ProofGame")
 register(id="Whim/CottageBowl-v0", entry_point="worlds.cottagebowl:CottageBowl")
+register(id="Whim/CottageBowl3D-v0", entry_point="worlds.cottagebowl3d:CottageBowl3D")
 register(
     id="Whim/CottageBowlReal-v0", entry_point="worlds.cottagebowl.real:CottageBowlReal"
 )

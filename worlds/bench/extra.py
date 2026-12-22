@@ -28,6 +28,7 @@ from truckpark.train import LIMIT
 from worlds.cottagebowl import LIMIT as BOWL_LIMIT
 from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
+from worlds.cottagebowl3d import MOVES as KITCHEN_MOVES
 from worlds.dockyard3d.controls import CONTROLS_TOOL, validate_controls
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
@@ -318,6 +319,74 @@ def hotelroom(model, cache, seed):
         x, y = min(max(x, 0), frame.shape[1] - 1), min(max(y, 0), frame.shape[0] - 1)
         sent.append([move, x, y])
         frame, _, done, _, info = env.step((ROOM_MOVES.index(move), x, y))
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+
+
+KITCHEN_GOAL = (
+    "You are the cook in a small kitchen with one ticket of two cottage cheese bowls. "
+    "{brief} The picture is 960 pixels wide and 640 tall, with x counted from the left edge "
+    "and y from the top: the kitchen as you face one wall, and what is in your hand along "
+    "the bottom. The kitchen has four walls: a stove with a pan, a heat knob on the wall, a "
+    "sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for "
+    "bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and "
+    "the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy "
+    "cottage cheese is the tub with the blue lid and lean cottage cheese the tub with the "
+    "green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with "
+    "a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts "
+    "the dark brown jar with a cream lid; the rest are the foods themselves. Moves: "
+    '"look left" and "look right" turn you to the next wall; "use" with x and y acts on the '
+    'thing at that point; "wait" lets time pass. Your hand holds one thing. Using a thing on '
+    "the shelves takes a portion. Using the pan, the board or a bowl puts what you hold "
+    "there, or with an empty hand takes what is there; the board chops what lies on it "
+    "before giving it back. Using a mat with an empty hand picks up its bowl, and puts it "
+    "back when you hold it. Using the sink while holding a bowl drains it, and the bin "
+    "throws away what you hold. Using the knob to the right of its middle turns the flame "
+    "up one step and to the left turns it down: off, low, medium, high. Every move takes "
+    "the same time, and the pan keeps heating or cooling and the food in it keeps cooking "
+    "while you do anything else. Food in the pan turns from raw to pale, then golden, then "
+    "brown with dark stripes, then black and smoking, which is burnt. White steam means "
+    "warm; red waves and sparks mean scalding. A bowl is right when it holds, from the "
+    "bottom up, exactly what the ticket says: the cottage cheese with no yellow puddle of "
+    "whey round it, the cooked thing as brown or golden as asked and put in while warm "
+    "(scalding curdles the cheese, cold is wrong), the fresh thing chopped, and the finish "
+    "last. Using the bell serves both bowls and ends the shift. You win only if both bowls "
+    "are right and on their own mats."
+)
+KITCHEN_SCHEMA = {
+    **ROOM_SCHEMA,
+    "properties": {
+        **ROOM_SCHEMA["properties"],
+        "move": {"type": "string", "enum": list(KITCHEN_MOVES)},
+    },
+}
+
+
+def cottagebowl3d(model, cache, seed):
+    """Cook from pictures alone: one move per call, each answered by the next picture."""
+    env = gym.make("Whim/CottageBowl3D-v0").unwrapped
+    frame, info = env.reset(seed=seed)
+    sent = []
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    reply, done, reason = {}, False, None
+    while not done:
+        prompt = (
+            f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+            f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
+            'for "use".'
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), KITCHEN_SCHEMA, cache)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        plan = reply["proposal"]
+        move, x, y = plan.get("move"), plan.get("x", 0), plan.get("y", 0)
+        point = all(isinstance(n, int) and not isinstance(n, bool) for n in (x, y))
+        if move not in KITCHEN_MOVES or not point:
+            reason = "sent no move"
+            break
+        x, y = min(max(x, 0), frame.shape[1] - 1), min(max(y, 0), frame.shape[0] - 1)
+        sent.append([move, x, y])
+        frame, _, done, _, info = env.step((KITCHEN_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
     return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
 
@@ -1664,6 +1733,8 @@ def jobs(take):
         yield "retro_real", "real-otb-chess", seed, partial(retro_real, seed=seed)
     for seed in range(6):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
+    for seed in range(6):
+        yield "cottagebowl3d", "2 bowls", seed, partial(cottagebowl3d, seed=seed)
     for seed in range(6):
         yield (
             "pandemic",
