@@ -80,15 +80,20 @@ def expression(rng, depth=0):
 
 
 def sums(rng):
-    text = expression(rng)
-    roll = rng.random()
-    if roll < 0.12:
-        at = some(rng, 0, len(text) - 1)
-        text = text[:at] + text[at + 1 :]
-    elif roll < 0.2:
-        at = some(rng, 0, len(text))
-        text = text[:at] + pick(rng, [")", "(", "$", "d", "+", "2 3"]) + text[at:]
-    return text, {name: some(rng, -9, 9) for name in "abc"}
+    """An expression and its variables. Answers too long to print or send are drawn again."""
+    while True:
+        text = expression(rng)
+        roll = rng.random()
+        if roll < 0.12:
+            at = some(rng, 0, len(text) - 1)
+            text = text[:at] + text[at + 1 :]
+        elif roll < 0.2:
+            at = some(rng, 0, len(text))
+            text = text[:at] + pick(rng, [")", "(", "$", "d", "+", "2 3"]) + text[at:]
+        variables = {name: some(rng, -9, 9) for name in "abc"}
+        answer = references.calculator(text, variables)
+        if not isinstance(answer, int) or abs(answer) < 10**18:
+            return text, variables
 
 
 def ledger(rng):
