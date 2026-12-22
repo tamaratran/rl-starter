@@ -26,7 +26,7 @@ for given in job["inputs"]:
         exec(code, scope)
         value = scope["y"]
         if isinstance(value, tuple):
-            value = list(value)
+            raise TypeError("a tuple is not a list")
         json.dumps(value)
         answers.append({"value": value})
     except BaseException as exc:
