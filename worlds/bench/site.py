@@ -177,11 +177,6 @@ EXTRA_WORLDS = {
         "worlds/proofgame",
         "Solve a chess-book problem: find the one game that reaches the diagram in exactly the stated number of moves.",
     ),
-    "inbox": (
-        "Time-Travel Inbox",
-        "worlds/inbox",
-        "Answer emails arriving from different years before it is clear which senders lie.",
-    ),
     "store": (
         "Store",
         "worlds/store",
@@ -1024,7 +1019,6 @@ EXTRA_NAMES = {
     "eyeread": "EyeRead",
     "grocery3d": "Grocery",
     "hotelroom": "Hotel Room",
-    "inbox": "Time-Travel Inbox",
     "cottagebowl_real": "Cottage Bowl (Real Video)",
     "keysound": "Keysound",
     "keysound_real": "Keysound (Real Audio)",
