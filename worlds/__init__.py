@@ -30,8 +30,6 @@ register(id="Whim/KeysoundReal-v0", entry_point="worlds.keysound.real:KeysoundRe
 register(id="Whim/Backwards-v0", entry_point="worlds.backwards:Backwards")
 register(id="Whim/Maze-v0", entry_point="worlds.maze:Maze")
 register(id="Whim/PokerShowdown-v0", entry_point="worlds.poker:PokerShowdown")
-register(id="Whim/Shuffle-v0", entry_point="worlds.shuffle:Shuffle")
-register(id="Whim/ShuffleReal-v0", entry_point="worlds.shuffle.real:ShuffleReal")
 register(id="Whim/Cups-v0", entry_point="worlds.cups:Cups")
 register(id="Whim/CupsReal-v0", entry_point="worlds.cups.real:CupsReal")
 register(id="Whim/EyeRead-v0", entry_point="worlds.eyeread:EyeRead")

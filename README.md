@@ -75,7 +75,7 @@ You can also invoke the core and extra runners directly (`python -m worlds.bench
 
 **Watch what each model did.** `python -m worlds.bench.replays` replays the saved actions of the first seed of every task variant into a video and checks the replayed grade against the saved one. [108 videos, six models on 18 variants](evals/bench/replays/).
 
-**Maze, Shuffle, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro and Proof Game** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those eighteen](evals/extra/).
+**Maze, Keysound, Poker Showdown, Dockyard3D, Concert3D, Rubik, Grocery3D, Store, HotelRoom, Labyrinth, Spacewalk3D, Cups, EyeRead, LipRead, VoiceLie, Chess Retro and Proof Game** need text alone, many pictures or many turns, so they run separately with `python -m worlds.bench.extra`. [The models on those seventeen](evals/extra/).
 
 **Use the environments directly.** Every world is a plain `gym.Env`, so an RL library or a per-step agent can skip the benchmark entirely:
 
@@ -121,7 +121,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
 | [Backwards](worlds/backwards/) | Write a working Python function last character first. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
-| [Shuffle](worlds/shuffle/) | Follow one card while the cards on a table swap places quickly. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide up to seven cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
 | [LipRead](worlds/lipread/) | Read an animal's lips: pick the sentence it said from a silent clip. |
