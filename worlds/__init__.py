@@ -54,4 +54,5 @@ register(
 register(id="Whim/Pandemic-v0", entry_point="worlds.pandemic:Pandemic")
 register(id="Whim/Sudoku-v0", entry_point="worlds.sudoku:Sudoku")
 register(id="Whim/Sudoku1000-v0", entry_point="worlds.sudoku1000:Sudoku1000")
+register(id="Whim/Jigsaw-v0", entry_point="worlds.jigsaw:Jigsaw")
 register(id="Whim/Vinyl-v0", entry_point="worlds.vinyl:Vinyl")

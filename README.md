@@ -137,6 +137,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells of a 1000x1000 sudoku, given as text the row, column and box that cross at each. |
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
+| [Jigsaw](worlds/jigsaw/) | Put a scattered jigsaw together by dragging pieces on a screenshot, with no picture to copy. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
 
