@@ -18,11 +18,11 @@ picture, reward, done, _, info = env.step((2, 480, 300))  # (move, x, y)
 ```
 
 - **Picture:** 960x640. The wall you face, and what is in your hand along the bottom.
-- **Moves:** 0 look left, 1 look right, 2 use the thing at (x, y), 3 wait. 90 moves at most.
+- **Moves:** 0 look left, 1 look right, 2 use the thing at (x, y), 3 wait. 120 moves at most, which leaves the reference cook's 70 about 50 to spare for looking round and redoing things.
 - **Using things:** a thing on the shelves gives a portion. The pan, the board and a bowl take what you hold, or give what they hold to an empty hand; the board chops first. A mat gives up or takes back its bowl. The sink drains a bowl you hold, the bin empties your hand, the knob turns one step up (click right of its middle) or down (left), and the bell serves.
 - **Anything goes anywhere:** any ingredient can go in the pan, on the board or in either bowl, so most of what can be done is wrong.
 - **Time:** every move, looking round included, is one tick. The pan heats toward its flame (off, low, medium, high) and cools when it is turned down; food in it keeps cooking; food in your hand cools.
-- **What shows:** food goes raw, pale, golden, brown with dark stripes, then black and smoking. White steam is warm, red waves and sparks are scalding. Watery cottage cheese leaves a yellow puddle round it in the bowl. Nothing is labelled and no number is shown.
+- **What shows:** food goes raw, pale, golden, brown with dark stripes, then black and smoking. White steam is warm, red waves and sparks are scalding. Watery cottage cheese leaves a yellow puddle round it in the bowl. No thing in the kitchen is labelled and no temperature or timer is shown; the only words in the picture are the "In your hand" and "Wall 3 of 4" captions.
 - **A bowl is right** when it holds, bottom up, the ticket's cottage cheese (drained), its cooked thing at the asked colour and put in warm, its fresh thing chopped, and its finish, and stands on its own mat.
 - **Verdict:** `both bowls right`, what is wrong with each bowl, or `never rang the bell`.
 

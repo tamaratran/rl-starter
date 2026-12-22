@@ -24,7 +24,7 @@ from .scene import (
 )
 
 MOVES = ("look left", "look right", "use", "wait")
-LIMIT = 90
+LIMIT = 120
 COLD = 22
 TARGET = (
     COLD,

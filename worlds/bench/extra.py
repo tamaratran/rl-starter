@@ -330,10 +330,11 @@ KITCHEN_GOAL = (
     "the bottom. The kitchen has four walls: a stove with a pan, a heat knob on the wall, a "
     "sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for "
     "bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and "
-    "the pass with a bell. Nothing is labelled. On the shelves, creamy cottage cheese is the "
-    "tub with the blue lid and lean cottage cheese the tub with the green lid; chili crisp "
-    "is the red jar, hot honey the amber jar, everything seasoning the pale jar with a grey "
-    "lid and toasted walnuts the brown jar; the rest are the foods themselves. Moves: "
+    "the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy "
+    "cottage cheese is the tub with the blue lid and lean cottage cheese the tub with the "
+    "green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with "
+    "a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts "
+    "the dark brown jar with a cream lid; the rest are the foods themselves. Moves: "
     '"look left" and "look right" turn you to the next wall; "use" with x and y acts on the '
     'thing at that point; "wait" lets time pass. Your hand holds one thing. Using a thing on '
     "the shelves takes a portion. Using the pan, the board or a bowl puts what you hold "
