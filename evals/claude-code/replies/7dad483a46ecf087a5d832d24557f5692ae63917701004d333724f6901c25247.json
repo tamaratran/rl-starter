@@ -1,0 +1,1 @@
+{"request_hash": "7dad483a46ecf087a5d832d24557f5692ae63917701004d333724f6901c25247", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "landward"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.24}

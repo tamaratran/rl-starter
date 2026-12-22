@@ -1,0 +1,1 @@
+{"request_hash": "79006d3d5dd80872b4c601abd724a391c09ca0be1bb93ce52c86948e9a9bd4de", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "resuscitation"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 43.61}

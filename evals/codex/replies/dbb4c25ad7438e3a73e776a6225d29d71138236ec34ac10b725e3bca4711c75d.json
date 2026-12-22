@@ -1,0 +1,1 @@
+{"request_hash": "dbb4c25ad7438e3a73e776a6225d29d71138236ec34ac10b725e3bca4711c75d", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Netherlands"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.32}

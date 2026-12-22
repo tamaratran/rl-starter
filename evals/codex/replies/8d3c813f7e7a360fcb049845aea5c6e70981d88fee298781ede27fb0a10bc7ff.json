@@ -1,0 +1,1 @@
+{"request_hash": "8d3c813f7e7a360fcb049845aea5c6e70981d88fee298781ede27fb0a10bc7ff", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "rupturewort"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.53}

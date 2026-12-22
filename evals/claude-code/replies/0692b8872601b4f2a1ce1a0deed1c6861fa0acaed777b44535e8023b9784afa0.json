@@ -1,0 +1,1 @@
+{"request_hash": "0692b8872601b4f2a1ce1a0deed1c6861fa0acaed777b44535e8023b9784afa0", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "outduelled"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.98}

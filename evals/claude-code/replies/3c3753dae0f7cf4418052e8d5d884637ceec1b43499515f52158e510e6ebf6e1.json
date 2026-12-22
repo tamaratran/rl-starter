@@ -1,0 +1,1 @@
+{"request_hash": "3c3753dae0f7cf4418052e8d5d884637ceec1b43499515f52158e510e6ebf6e1", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "kidney"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 27.9}

@@ -1,0 +1,1 @@
+{"request_hash": "5dd416d4e59c20c94ad962dec23b224cf5f726a6b17a9574f293cac2be53d311", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "landward"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 67.22}

@@ -1,0 +1,1 @@
+{"request_hash": "853c387030fecdf6a2a40904c335dde804720d90e6c97d610846604d9086376a", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Burundi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.35}

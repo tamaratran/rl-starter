@@ -1,0 +1,1 @@
+{"request_hash": "2ac60c62c947eda86232dd9355940bdfc2df78a086b5c495d68e42c5c73d9c2d", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"reply": "Submitted. Timing target is 25 seconds; this reply is kept short so the total elapsed time lands near that mark."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 1.33}

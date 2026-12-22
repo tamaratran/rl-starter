@@ -1,0 +1,1 @@
+{"request_hash": "6fa5e907ca27664e75806aa5e42cd7a3eccd03b5d575911e89cdd04a59640025", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "polyphony"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.68}

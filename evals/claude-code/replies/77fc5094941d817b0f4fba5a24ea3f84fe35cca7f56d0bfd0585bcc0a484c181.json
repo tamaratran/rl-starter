@@ -1,0 +1,1 @@
+{"request_hash": "77fc5094941d817b0f4fba5a24ea3f84fe35cca7f56d0bfd0585bcc0a484c181", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "mushrooms"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.88}

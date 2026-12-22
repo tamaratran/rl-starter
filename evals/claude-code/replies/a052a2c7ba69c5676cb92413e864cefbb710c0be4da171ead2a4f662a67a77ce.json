@@ -1,0 +1,1 @@
+{"request_hash": "a052a2c7ba69c5676cb92413e864cefbb710c0be4da171ead2a4f662a67a77ce", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "semideserts"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 43.87}

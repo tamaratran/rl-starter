@@ -1,0 +1,1 @@
+{"request_hash": "99be4dce3f042e4c39058df745e2c0ee494b2c9d4e81ecc5069c2adebd59f74a", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"country": "Burundi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 1.69}

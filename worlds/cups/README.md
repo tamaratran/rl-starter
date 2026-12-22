@@ -4,7 +4,7 @@ Follow the ball while two hands slide cups around a table. The scene is 3D: the 
 
 ![A cup is lifted to show the ball, the hands slide the cups, and the right cup is lifted](preview.gif)
 
-What makes it harder than [Shuffle](../shuffle/), which stays in the repo:
+What makes it hard:
 
 - **Hands and arms cover cups.** Each sliding cup is gripped by a hand on an arm reaching in from the near edge, which hides the top of that cup and whatever rests behind the arm.
 - **Cups pass in front of each other.** In a swap one cup comes toward you and the other goes away, so the near one hides the far one and the resting cups they cross.

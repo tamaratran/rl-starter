@@ -1,0 +1,1 @@
+{"request_hash": "c9aaad7b4ef9528f933e21a773f1cded4e3b2d5171a481a925e0421888a80102", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "aftereffects"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.13}

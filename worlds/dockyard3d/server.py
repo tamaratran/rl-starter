@@ -6,17 +6,18 @@ from mimetypes import add_type
 from pathlib import Path
 from threading import Lock
 from time import monotonic
+from typing import Literal
 from uuid import uuid4
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from truckpark.physics import CASES, ENTRANCE, REAR, reference
 from truckpark.tool import image_url
 
-from . import Dockyard3DEnv
+from . import Dockyard3DEnv, drive_to_controls
 from .scene import CAMERAS, NEAR, SURFACES
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -33,9 +34,24 @@ class Start(BaseModel):
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     steer_deg: float = Field(ge=-32, le=32)
-    speed_mps: float = Field(ge=-2, le=2)
+    speed_mps: float | None = Field(default=None, ge=-2, le=2)
+    gear: Literal["R", "D"] | None = None
+    gas: float | None = Field(default=None, ge=0, le=1)
+    brake: float | None = Field(default=None, ge=0, le=1)
     seconds: float = Field(ge=0.2, le=2)
     revision: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _check_mode(self):
+        has_controls = any(v is not None for v in (self.gear, self.gas, self.brake))
+        if has_controls:
+            if None in (self.gear, self.gas, self.brake):
+                raise ValueError("gear, gas, and brake must all be provided together")
+            if self.speed_mps is not None:
+                raise ValueError("Provide either gear/gas/brake or speed_mps, not both")
+        elif self.speed_mps is None:
+            raise ValueError("Provide gear/gas/brake or speed_mps")
+        return self
 
 
 @dataclass
@@ -123,13 +139,21 @@ def move(key: str, req: Command):
             raise HTTPException(
                 409, "Episode has changed or finished. Reset to start over."
             )
-        args = req.model_dump(exclude={"revision"})
-        action = [args["steer_deg"], args["speed_mps"], args["seconds"]]
+        args = req.model_dump(exclude={"revision"}, exclude_none=True)
+        action = (
+            args
+            if "gear" in args
+            else [args["steer_deg"], args["speed_mps"], args["seconds"]]
+        )
         frame, _, _, _, info, trace = session.env.step_with_trace(action)
         session.last_command = req
         session.last_result = _packet(frame, info, session.env.pose_dict(), trace)
         session.history.append(
-            {"action": args, "calls": info["calls"], "reason": info["reason"]}
+            {
+                "action": drive_to_controls(args, default_gear=session.env.gear),
+                "calls": info["calls"],
+                "reason": info["reason"],
+            }
         )
         return session.last_result
 

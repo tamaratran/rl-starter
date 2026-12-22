@@ -1,0 +1,1 @@
+{"request_hash": "605d35142243a9af6ccd464b544ff8ee295464c4c621c2315ad2edb2ac82915f", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "taratantaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 33.84}

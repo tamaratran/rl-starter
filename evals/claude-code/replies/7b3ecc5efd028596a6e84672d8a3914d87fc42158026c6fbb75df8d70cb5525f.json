@@ -1,0 +1,1 @@
+{"request_hash": "7b3ecc5efd028596a6e84672d8a3914d87fc42158026c6fbb75df8d70cb5525f", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "typewriter"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.22}

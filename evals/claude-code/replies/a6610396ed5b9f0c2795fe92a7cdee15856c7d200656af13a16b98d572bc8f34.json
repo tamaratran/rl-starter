@@ -1,0 +1,1 @@
+{"request_hash": "a6610396ed5b9f0c2795fe92a7cdee15856c7d200656af13a16b98d572bc8f34", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "sweaterdresses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.14}

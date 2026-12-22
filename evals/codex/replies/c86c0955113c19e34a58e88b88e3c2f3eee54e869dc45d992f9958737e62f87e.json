@@ -1,0 +1,1 @@
+{"request_hash": "c86c0955113c19e34a58e88b88e3c2f3eee54e869dc45d992f9958737e62f87e", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "antipolitics"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 129.67}

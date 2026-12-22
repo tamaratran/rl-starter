@@ -1,0 +1,1 @@
+{"request_hash": "85d002617a30f28945c9bbe35c0dbcaa5f99c9b14cdda0fa965ee5a889a4b516", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "typewriter"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.4}

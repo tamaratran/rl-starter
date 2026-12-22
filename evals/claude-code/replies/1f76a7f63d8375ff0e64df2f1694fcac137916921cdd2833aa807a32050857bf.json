@@ -1,0 +1,1 @@
+{"request_hash": "1f76a7f63d8375ff0e64df2f1694fcac137916921cdd2833aa807a32050857bf", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "handiworks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.41}

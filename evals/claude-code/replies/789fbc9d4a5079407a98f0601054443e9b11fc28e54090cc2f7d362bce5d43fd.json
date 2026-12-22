@@ -1,0 +1,1 @@
+{"request_hash": "789fbc9d4a5079407a98f0601054443e9b11fc28e54090cc2f7d362bce5d43fd", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "poppycocks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.13}

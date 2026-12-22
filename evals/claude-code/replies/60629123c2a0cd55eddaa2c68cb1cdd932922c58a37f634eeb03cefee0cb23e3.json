@@ -1,0 +1,1 @@
+{"request_hash": "60629123c2a0cd55eddaa2c68cb1cdd932922c58a37f634eeb03cefee0cb23e3", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "pocketful"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.61}

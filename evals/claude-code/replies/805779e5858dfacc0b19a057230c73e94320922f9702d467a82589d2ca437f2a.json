@@ -1,0 +1,1 @@
+{"request_hash": "805779e5858dfacc0b19a057230c73e94320922f9702d467a82589d2ca437f2a", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "airships"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.33}

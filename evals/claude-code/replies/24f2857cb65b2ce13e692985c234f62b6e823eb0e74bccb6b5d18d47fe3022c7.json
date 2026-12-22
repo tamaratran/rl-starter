@@ -1,0 +1,1 @@
+{"request_hash": "24f2857cb65b2ce13e692985c234f62b6e823eb0e74bccb6b5d18d47fe3022c7", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "dedifferentiated"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.41}

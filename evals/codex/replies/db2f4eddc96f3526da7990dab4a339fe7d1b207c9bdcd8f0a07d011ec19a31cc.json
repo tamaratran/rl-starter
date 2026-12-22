@@ -1,0 +1,1 @@
+{"request_hash": "db2f4eddc96f3526da7990dab4a339fe7d1b207c9bdcd8f0a07d011ec19a31cc", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "hurlyburly"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.65}

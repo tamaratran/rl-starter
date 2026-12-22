@@ -1,0 +1,1 @@
+{"request_hash": "520ec0e6131eba565b8d4b402824902b02730c1f7bb11f2dc6d440828134b4af", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "braising"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.02}

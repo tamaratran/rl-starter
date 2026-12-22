@@ -1,0 +1,1 @@
+{"request_hash": "ce5664f6b0bf116db9fc4d74a74b82ac4873a7ac8b389f417536b527ae7b4d6c", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "pulsed"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 25.52}
