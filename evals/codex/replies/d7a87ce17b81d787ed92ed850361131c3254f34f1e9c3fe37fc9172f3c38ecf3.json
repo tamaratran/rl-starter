@@ -1,0 +1,1 @@
+{"request_hash": "d7a87ce17b81d787ed92ed850361131c3254f34f1e9c3fe37fc9172f3c38ecf3", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "leucocytozoans"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.7}

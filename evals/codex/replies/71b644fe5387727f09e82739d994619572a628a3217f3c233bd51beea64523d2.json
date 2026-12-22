@@ -1,0 +1,1 @@
+{"request_hash": "71b644fe5387727f09e82739d994619572a628a3217f3c233bd51beea64523d2", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "palatiality"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 41.82}

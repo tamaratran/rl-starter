@@ -1,0 +1,1 @@
+{"request_hash": "7f3d3065c31900aa5997ef9edcccb3209c7ac41d142c2c4f2421165f23a412e3", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "caracaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 19.78}

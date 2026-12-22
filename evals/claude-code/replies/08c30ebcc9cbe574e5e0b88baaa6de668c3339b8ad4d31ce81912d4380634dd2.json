@@ -1,0 +1,1 @@
+{"request_hash": "08c30ebcc9cbe574e5e0b88baaa6de668c3339b8ad4d31ce81912d4380634dd2", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "outplotted"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.75}

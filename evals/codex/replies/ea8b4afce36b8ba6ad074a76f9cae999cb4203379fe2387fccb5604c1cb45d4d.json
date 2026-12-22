@@ -1,0 +1,1 @@
+{"request_hash": "ea8b4afce36b8ba6ad074a76f9cae999cb4203379fe2387fccb5604c1cb45d4d", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "authenticity"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 79.89}

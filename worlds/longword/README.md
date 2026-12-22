@@ -25,3 +25,18 @@ picture, reward, done, _, info = env.step("sweaterdresses")
 - **Verdict:** `a longest word` only when the word is in the list, obeys the rule and no listed word that obeys the rule is longer. Otherwise `not a word in the list`, `breaks the rule`, or how many letters short it is. `info` then gives every `longest` word. `worlds.longword.replay(seed, rule, word)` regrades a word.
 
 A shuffled keyboard is dealt again until its longest word has at least six letters.
+
+## How the models did
+
+Six models, tools off, six keyboards per rule (24 rounds each). Seed 0 is QWERTY; seeds 1 to 5 are shuffled.
+
+| Model | Won | QWERTY (4) | Shuffled (20) |
+|---|---:|---:|---:|
+| GPT-6.3 Astra | 15/24 | 3 | 12 |
+| Claude Fable 5.2 | 14/24 | 3 | 11 |
+| GPT-6 Astra | 8/24 | 1 | 7 |
+| Claude Opus 5.5 | 6/24 | 3 | 3 |
+| Claude Sonnet 5.5 | 3/24 | 1 | 2 |
+| Claude Haiku 5.5 | 2/24 | 1 | 1 |
+
+The rows are in `evals/codex` and `evals/claude-code`. `python -m worlds.longword.film` films a model's saved words on one keyboard.

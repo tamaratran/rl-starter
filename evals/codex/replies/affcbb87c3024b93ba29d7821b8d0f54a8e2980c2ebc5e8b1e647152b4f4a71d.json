@@ -1,0 +1,1 @@
+{"request_hash": "affcbb87c3024b93ba29d7821b8d0f54a8e2980c2ebc5e8b1e647152b4f4a71d", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "harakiris"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 16.31}

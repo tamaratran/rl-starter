@@ -1,0 +1,1 @@
+{"request_hash": "cf59e2f99a6d65874c4afa60473290ff7c40ea866c250d00d733946b27dbd9cc", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "sweaterdresses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 15.82}

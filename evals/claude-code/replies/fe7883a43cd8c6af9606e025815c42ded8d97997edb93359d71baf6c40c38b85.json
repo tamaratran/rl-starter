@@ -1,0 +1,1 @@
+{"request_hash": "fe7883a43cd8c6af9606e025815c42ded8d97997edb93359d71baf6c40c38b85", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "polemics"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.89}

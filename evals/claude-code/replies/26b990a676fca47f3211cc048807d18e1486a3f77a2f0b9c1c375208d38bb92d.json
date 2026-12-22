@@ -1,0 +1,1 @@
+{"request_hash": "26b990a676fca47f3211cc048807d18e1486a3f77a2f0b9c1c375208d38bb92d", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "hylozoists"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 109.36}

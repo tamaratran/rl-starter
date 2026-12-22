@@ -1,4 +1,4 @@
-"""The runners for Maze, Shuffle, Keysound and Poker, with a stand-in for the model."""
+"""The runners for Maze, Keysound and Poker, with a stand-in for the model."""
 
 import json
 
@@ -47,17 +47,6 @@ def test_maze_is_sent_as_text_and_the_walk_is_graded(model):
 
     model(lambda prompt, image: {"walk": 7})
     assert extra.maze("m", None, (4, 6), 0)[0] == 0.0
-
-
-def test_shuffle_sends_every_frame_and_refuses_a_place_off_the_table(model):
-    asked = model(lambda prompt, image: {"place": 9})
-    table = {"cards": 3, "swaps": 2, "pace": 2}
-    assert extra.shuffle("m", None, table, 0)[:2] == (0.0, "named no place")
-    assert len(asked[0][1]) == 2 + 1 + 2 * 2
-
-    model(lambda prompt, image: {"place": 0})
-    wins = sum(extra.shuffle("m", None, table, seed)[0] for seed in range(12))
-    assert 0 < wins < 12
 
 
 def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):

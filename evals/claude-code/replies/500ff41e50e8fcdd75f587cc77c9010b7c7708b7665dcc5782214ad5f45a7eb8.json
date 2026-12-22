@@ -1,0 +1,1 @@
+{"request_hash": "500ff41e50e8fcdd75f587cc77c9010b7c7708b7665dcc5782214ad5f45a7eb8", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "disburdened"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.56}

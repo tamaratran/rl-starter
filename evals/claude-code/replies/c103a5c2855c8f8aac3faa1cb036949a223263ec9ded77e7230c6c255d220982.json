@@ -1,0 +1,1 @@
+{"request_hash": "c103a5c2855c8f8aac3faa1cb036949a223263ec9ded77e7230c6c255d220982", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "cuckolded"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.68}

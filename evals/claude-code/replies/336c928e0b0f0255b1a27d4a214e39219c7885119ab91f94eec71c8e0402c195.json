@@ -1,0 +1,1 @@
+{"request_hash": "336c928e0b0f0255b1a27d4a214e39219c7885119ab91f94eec71c8e0402c195", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "doorknobs"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.14}

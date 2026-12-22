@@ -1,0 +1,1 @@
+{"request_hash": "7e52d153b9a5b91d48cf1fb167c4a4a7174d7fe8ab3e9819532730d3a43cf0ad", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "presentments"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 134.22}

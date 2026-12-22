@@ -1,0 +1,1 @@
+{"request_hash": "a1c33231aaa5332a0349769002cc9516af0fbfdb3648bc6c5164b31605bbaac1", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "poppycocks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.86}

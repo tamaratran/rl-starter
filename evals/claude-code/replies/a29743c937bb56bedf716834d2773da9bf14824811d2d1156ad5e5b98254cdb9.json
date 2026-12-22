@@ -1,0 +1,1 @@
+{"request_hash": "a29743c937bb56bedf716834d2773da9bf14824811d2d1156ad5e5b98254cdb9", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "homozygous"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.02}

@@ -1,0 +1,1 @@
+{"request_hash": "bc26f9ab8e13550dd8aa3f6a1505de40d2bf64c7be9db238bd831c93691cae1f", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "cascaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.42}

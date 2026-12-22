@@ -1,0 +1,1 @@
+{"request_hash": "870fc3b56f8852ce46d9dc705137bfed47469a8a222bd637568df74694c4bf64", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Italy"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.75}

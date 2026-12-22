@@ -1,0 +1,1 @@
+{"request_hash": "c0d724d7438b41127dfa77126a764afdac631cbd91ce3a952a460362eec7c0ba", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "antimitotics"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 50.07}

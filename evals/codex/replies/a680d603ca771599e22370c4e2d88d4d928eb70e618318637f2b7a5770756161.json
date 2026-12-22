@@ -1,0 +1,1 @@
+{"request_hash": "a680d603ca771599e22370c4e2d88d4d928eb70e618318637f2b7a5770756161", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Nigeria"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.06}

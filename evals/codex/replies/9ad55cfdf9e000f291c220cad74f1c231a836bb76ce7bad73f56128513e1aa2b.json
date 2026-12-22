@@ -1,0 +1,1 @@
+{"request_hash": "9ad55cfdf9e000f291c220cad74f1c231a836bb76ce7bad73f56128513e1aa2b", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "bibliophilic"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 32.39}

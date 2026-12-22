@@ -1,0 +1,1 @@
+{"request_hash": "b982d8e68117b5b257bf7efcde7c944ade225ba4088016ec14b2bc337dcd77f6", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "dandruffs"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.23}
