@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/tamaratran/rl-starter/tree/main/"
 SITE_EXCLUDED = frozenset(
-    {"concert", "cups", "shuffle", "lipread", "voicelie", "keysound", "retro"}
+    {"concert", "cups", "lipread", "voicelie", "keysound", "retro"}
 )
 # Core worlds whose demo card is superseded by a same-named 3D world.
 CARDS_HIDDEN = frozenset({"dockyard", "grocery", "spacewalk"})
@@ -63,12 +63,6 @@ EXTRA_WORLDS = {
         "worlds/cups/clips",
         "Track a hidden object across real tabletop cup and walnut-shell shuffles with detached reveal keys.",
         "worlds/cups/real.py",
-    ),
-    "shuffle_real": (
-        "Shuffle (Real Video)",
-        "worlds/shuffle/clips",
-        "Follow the target card through real 3-card monte footage with detached reveal keys.",
-        "worlds/shuffle/real.py",
     ),
     "lipread_real": (
         "LipRead (Real Video)",
@@ -1045,7 +1039,6 @@ EXTRA_NAMES = {
     "poker": "Poker",
     "proofgame": "Proof Game",
     "retro_real": "Chess Retro (Real Video)",
-    "shuffle_real": "Shuffle (Real Video)",
     "spacewalk3d": "Spacewalk",
     "sudoku": "Variant Sudoku",
     "voicelie_real": "VoiceLie (Real Audio)",

@@ -43,7 +43,6 @@
 | cups | real-cat-r2 | 100% of 1 | 100% of 1 | 0% of 1 | 0% of 1 |
 | cups | real-cat-r3 | 0% of 1 | 0% of 1 | 0% of 1 | 0% of 1 |
 | grocery3d | real-peak | 0% of 1 | 0% of 1 | 100% of 1 | 0% of 1 |
-| shuffle_real | real-3card-monte | 17% of 6 | 67% of 6 | 33% of 6 | 50% of 6 |
 | lipread_real | choice | 100% of 6 | 100% of 6 | 100% of 6 | 100% of 6 |
 | lipread_real | transcribe | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | retro_real | real-otb-chess | 50% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |

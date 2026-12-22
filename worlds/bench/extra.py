@@ -1,6 +1,6 @@
 """Run models on the environments that need more than one image or one reply.
 
-Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Shuffle, Cups and EyeRead as every frame in order, Keysound as spectrogram pages
+Dockyard3D and Concert3D are steered one command at a time from the picture alone. Maze is sent as text alone, Cups and EyeRead as every frame in order, Keysound as spectrogram pages
 (labelled calibration, then the stretch to transcribe) and Poker as one call per hand that
 carries the earlier hands and their reveals.
 
@@ -62,10 +62,6 @@ TRICKS = (
     {"clip": "cat-r3"},
 )
 MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
-TABLES = (
-    {"cards": 3, "swaps": 5, "pace": 6},
-    {"cards": 5, "swaps": 20, "pace": 3},  # the default
-)
 PAGE, LABEL = (
     8.0,
     28,
@@ -834,23 +830,6 @@ def maze(model, cache, cells, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
-def shuffle(model, cache, table, seed):
-    env = gym.make("Whim/Shuffle-v0", **table).unwrapped
-    video, info = env.reset(seed=seed)
-    prompt = (
-        f"{info['statement']} The {info['frames']} pictures are the video's frames in order, "
-        f"{info['fps']} per second. There are {info['cards']} places. "
-        "Call submit_plan with the number in `place`."
-    )
-    frames = [Image.fromarray(frame) for frame in video]
-    reply = ask(model, prompt, frames, field("place", "integer"), cache)
-    place = reply["proposal"].get("place")
-    if isinstance(place, bool) or place not in range(table["cards"]):
-        return 0.0, "named no place", reply, {}
-    *_, verdict = env.step(place)
-    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
-
-
 def cups(model, cache, trick, seed):
     env = gym.make("Whim/Cups-v0", **trick).unwrapped
     video, info = env.reset(seed=seed)
@@ -925,23 +904,6 @@ def cottagebowl_real(model, cache, variant, seed):
         return 0.0, "gave no order", reply, {}
     *_, verdict = env.step([n - 1 for n in order])
     return float(verdict["success"]), verdict["reason"], reply, {"picked": order}
-
-
-def shuffle_real(model, cache, seed):
-    env = gym.make("Whim/ShuffleReal-v0").unwrapped
-    video, info = env.reset(seed=seed, options={"clip_index": seed})
-    frames = video[: info["frames"]]
-    prompt = (
-        f"{info['statement']} The {info['frames']} pictures are the muted clip's frames in order, "
-        f"{info['fps']} per second. Call submit_plan with the final 0-based place in `place`."
-    )
-    pictures = [Image.fromarray(each) for each in frames]
-    reply = ask(model, prompt, pictures, field("place", "integer"), cache)
-    place = reply["proposal"].get("place")
-    if type(place) is not int or not 0 <= place < info["cards"]:
-        return 0.0, "named no place", reply, {}
-    *_, verdict = env.step(place)
-    return float(verdict["success"]), verdict["reason"], reply, {"picked": place}
 
 
 def cups_real(model, cache, seed):
@@ -1771,12 +1733,6 @@ def jobs(take):
                 seed,
                 partial(maze, cells=cells, seed=seed),
             )
-    for table in TABLES:
-        name = f"{table['cards']}cards-{table['swaps']}swaps"
-        for seed in range(10):
-            yield "shuffle", name, seed, partial(shuffle, table=table, seed=seed)
-    for seed in range(6):
-        yield "shuffle_real", "real-3card-monte", seed, partial(shuffle_real, seed=seed)
     for trick in TRICKS:
         if "clip" in trick:
             name = f"real-{trick['clip']}"
