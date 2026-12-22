@@ -1,0 +1,1 @@
+{"request_hash": "d2de0ddd510dda75dbe1c6e2597b58e303f0d87da3e8b81391f24abc7220d04c", "model": "antigravity:gemini-helium-medium", "proposal": {"seconds": 0.7, "tilt_right": -0.5, "tilt_toward": -0.2}, "input_tokens": 16106, "output_tokens": 1690, "cost": null, "seconds": 11.98}
