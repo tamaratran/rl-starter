@@ -10,7 +10,6 @@ register(id="Whim/GroceryCheckout-v0", entry_point="worlds.grocery:GroceryChecko
 register(id="Whim/Cameraman-v0", entry_point="worlds.cameraman:Cameraman")
 register(id="Whim/Cameraman-v1", entry_point="worlds.cameraman.moving:CameramanMoving")
 register(id="Whim/Concert3D-v0", entry_point="worlds.concert3d:Concert3D")
-register(id="Whim/ConcertReal-v0", entry_point="worlds.concert3d.real:ConcertReal")
 register(id="Whim/Grocery3D-v0", entry_point="worlds.grocery3d:Grocery3D")
 register(id="Whim/Store-v0", entry_point="worlds.store:Store")
 register(id="Whim/HotelRoom-v0", entry_point="worlds.hotelroom:HotelRoom")
