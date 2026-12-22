@@ -1581,6 +1581,32 @@ def vinyl(model, cache, size, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
+LONGWORD_GOAL = (
+    "This is a keyboard. Its three rows of keys read, left to right: {rows}. The left "
+    "hand types the first five keys of each row, shaded in the picture, and the right "
+    "hand types the rest. Find the longest English word that {rule}. A word counts only "
+    "if it is in the ENABLE word list, which holds plurals and other inflected forms; "
+    "the word may repeat letters. Call submit_plan with `word`: one word in lower case. "
+    "You win only if no word in the list that obeys the rule is longer than yours."
+)
+
+
+def longword(model, cache, rule, seed):
+    """Name the longest word a keyboard rule allows."""
+    from worlds.longword import RULES
+
+    env = gym.make("Whim/Longword-v0", rule=rule).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = LONGWORD_GOAL.format(rows=", ".join(info["rows"]), rule=RULES[rule])
+    reply = ask(model, prompt, Image.fromarray(picture), field("word", "string"), cache)
+    word = reply["proposal"].get("word")
+    if not isinstance(word, str):
+        return 0.0, "sent no word", reply, {"word": word}
+    *_, verdict = env.step(word)
+    extra = {"word": verdict["word"], "longest": verdict["longest"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1740,6 +1766,9 @@ def jobs(take):
     for kind, size in VINYLS.items():
         for seed in range(6):
             yield "vinyl", kind, seed, partial(vinyl, size=size, seed=seed)
+    for rule in ("left hand", "right hand", "top row", "alternating hands"):
+        for seed in range(6):
+            yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (

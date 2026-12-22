@@ -127,6 +127,11 @@ EXTRA_WORLDS = {
         "worlds/vinyl",
         "Name the notes of a tune from a close-up photo of the record's groove.",
     ),
+    "longword": (
+        "Longword",
+        "worlds/longword",
+        "Find the longest word a keyboard rule allows, on QWERTY and shuffled keyboards.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",
