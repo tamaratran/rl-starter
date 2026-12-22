@@ -54,7 +54,7 @@ uv run --frozen --extra bench python -m worlds.bench --check
 # Compare models and harnesses on any mix of core + extra environments
 uv run --frozen --extra bench python -m worlds.bench \
   anthropic:claude-sonnet-5-5 claude-code:claude-sonnet-5-5 codex:gpt-6.3-astra \
-  --env marble,pixeldiff --limit 2
+  --env marble,maze --limit 2
 
 # Run the full core suite, extra suite, or everything
 uv run --frozen --extra bench python -m worlds.bench openrouter:google/gemini-2.5-pro --suite core
