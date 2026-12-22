@@ -40,7 +40,7 @@ def test_backwards_preview_shows_the_saved_grade_without_running_the_program(
 ):
     trap = tmp_path / "ran"
     program = f"open({str(trap)!r}, 'w')\ndef solve(a):\n    return a\n"
-    run = {"task": "merge-intervals", "mode": "reversed", "worker": "fable"}
+    run = {"task": "stack-machine", "mode": "reversed", "worker": "fable"}
     run |= {"program": program[::-1], "passed": 7, "tests": 9}
     forward = run | {"mode": "forward", "passed": 0}
     runs = tmp_path / "runs.jsonl"

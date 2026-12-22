@@ -1,3 +1,4 @@
+import inspect
 import json
 import tempfile
 import unittest
@@ -5,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from worlds.backwards.references import number_words
 from worlds.bench.run import attempt, jobs
 from worlds.bench.site import chart, summarize
 
@@ -21,8 +23,8 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(row, again)
 
     def test_backwards_accepts_a_reversed_program_from_any_harness(self):
-        job = ("backwards", {"task": "even-sum", "mode": "reversed"}, 1)
-        source = "def solve(values):\n    return sum(v for v in values if v % 2 == 0)\n"
+        job = ("backwards", {"task": "number-words", "mode": "reversed"}, 1)
+        source = inspect.getsource(number_words) + "solve = number_words\n"
         with tempfile.TemporaryDirectory() as cache:
             script = Path(cache) / "h.py"
             script.write_text(
