@@ -125,7 +125,10 @@ def replay_with_state(trace, visit):
     """Visit the live state for synchronized spectator cameras during grading."""
     name = trace["environment"]
     budget = driving.LIMIT if name == "dockyard" else None
-    with gym.make(REPLAY_SCENARIOS[name].id, max_episode_steps=budget) as env:
+    world = REPLAY_SCENARIOS[name].id
+    if name == "cameraman" and np.ndim(trace["actions"]) == 3:
+        world = "Whim/Cameraman-v1"  # a camera path per cut, not one fixed setting
+    with gym.make(world, max_episode_steps=budget) as env:
         obs, info = env.reset(seed=trace["seed"], options=trace["options"])
         if visit:
             visit(env.unwrapped, 0, None, obs, info)
@@ -157,7 +160,9 @@ def replay_with_state(trace, visit):
         ):
             reason = "call limit" if name == "dockyard" else "step limit"
         return {
-            "score": int(done and success),
+            "score": float(success)
+            if done and isinstance(success, float)
+            else int(done and success),
             "reason": reason,
             "steps": len(trace["actions"]),
             "total_reward": total,
