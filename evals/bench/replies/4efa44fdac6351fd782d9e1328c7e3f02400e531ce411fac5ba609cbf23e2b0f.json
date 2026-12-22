@@ -1,0 +1,1 @@
+{"request_hash": "4efa44fdac6351fd782d9e1328c7e3f02400e531ce411fac5ba609cbf23e2b0f", "model": "antigravity:gemini-helium-medium", "proposal": {"program": "from bisect import bisect_left\n\n\ndef solve(values, target):\n    return bisect_left(values, target)\n"}, "input_tokens": 16156, "output_tokens": 764, "cost": null, "seconds": 7.74}
