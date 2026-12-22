@@ -43,6 +43,7 @@ from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.render import render_hand
 from worlds.proofgame import VARIANTS as PROOF_VARIANTS
 from worlds.retro import VARIANTS as RETRO_VARIANTS
+from worlds.righthand.tasks import TASKS as RIGHTHAND_TASKS
 from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
 from worlds.voicelie import VARIANTS as VOICE_VARIANTS
@@ -1482,6 +1483,24 @@ TIMED_GOAL = (
 TIMED_ATTEMPTS = 6
 
 
+def righthand(model, cache, task, seed):
+    """One Python program typed with the right hand only, run on hidden inputs."""
+    env = gym.make("Whim/RightHand-v0").unwrapped
+    picture, info = env.reset(seed=seed, options={"task": task})
+    prompt = (
+        f"{info['statement']} You cannot run or test anything. Call submit_plan with "
+        "`program`: the whole program as text."
+    )
+    schema = field("program", "string")
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache, budget=16384)
+    program = reply["proposal"].get("program")
+    if not isinstance(program, str) or len(program) > env.action_space.max_length:
+        return 0.0, "sent no program that fits", reply, {}
+    _, reward, _, _, verdict = env.step(program)
+    extra = {k: verdict[k] for k in ("stage", "passed", "tests")}
+    return reward, verdict["reason"], reply, extra | {"program": program}
+
+
 def timedreply(model, cache, seed):
     """Time one whole request, from sending it to the reply arriving."""
     from worlds.timedreply import grade
@@ -1682,6 +1701,8 @@ def jobs(take):
     for rule in ("left hand", "right hand", "top row", "alternating hands"):
         for seed in range(6):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
+    for task in RIGHTHAND_TASKS:
+        yield "righthand", task, 0, partial(righthand, task=task, seed=0)
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for room in ("living room", "kitchen", "bedroom"):

@@ -120,6 +120,11 @@ EXTRA_WORLDS = {
         "worlds/longword",
         "Find the longest word a keyboard rule allows, on QWERTY and shuffled keyboards.",
     ),
+    "righthand": (
+        "Right Hand",
+        "worlds/righthand",
+        "Write Python with only the right half of the keyboard: no print, no loops, no if.",
+    ),
     "timedreply": (
         "Timed Reply",
         "worlds/timedreply",
