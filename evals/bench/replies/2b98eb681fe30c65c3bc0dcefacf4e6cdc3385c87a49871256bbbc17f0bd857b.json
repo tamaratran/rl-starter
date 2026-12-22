@@ -1,1 +1,0 @@
-{"request_hash": "2b98eb681fe30c65c3bc0dcefacf4e6cdc3385c87a49871256bbbc17f0bd857b", "model": "anthropic:claude-haiku-5-5", "proposal": {"program": "def solve(rows):\n    return [list(col) for col in zip(*rows)]\n"}, "input_tokens": 1062, "output_tokens": 75, "cost": 0.0001437, "seconds": 0.79}

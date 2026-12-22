@@ -1,1 +1,0 @@
-{"request_hash": "48b105fd36ea7339e53440f0cd3b223b6190fc8951d37608175db3b6b58aa93b", "model": "openai:gpt-6.3-astra", "proposal": {"program": "a nruter    \nb + a ,b = b ,a        \n:)n(egnar ni _ rof    \n1 ,0 = b ,a    \n:)n(evlos fed"}, "input_tokens": 25918, "output_tokens": 279, "cost": 0.218504, "seconds": 10.05}

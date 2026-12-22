@@ -1,1 +1,0 @@
-{"request_hash": "9df601485727330553b3cd04974e3d0320ecc66acf340e6991cc965070e9e0fb", "model": "anthropic:claude-fable-5-2", "proposal": {"program": "def solve(rows):\n    return [list(col) for col in zip(*rows)]\n"}, "input_tokens": 1062, "output_tokens": 75, "cost": 0.011496, "seconds": 1.42}
