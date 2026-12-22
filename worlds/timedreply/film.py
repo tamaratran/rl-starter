@@ -94,6 +94,8 @@ def main():
     args = parser.parse_args()
     rows = map(json.loads, args.runs.read_text().splitlines())
     rows = [row for row in rows if row["environment"] == "timedreply"]
+    if not rows:
+        raise SystemExit("No saved rounds match")
     print(film(rows, args.name or rows[0]["model"], args.output))
 
 

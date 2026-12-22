@@ -107,6 +107,8 @@ def main():
         for row in rows
         if row["environment"] == "longword" and row["seed"] == args.seed
     ]
+    if not rows:
+        raise SystemExit("No saved rounds match")
     print(film(rows, args.name or rows[0]["model"], args.output))
 
 

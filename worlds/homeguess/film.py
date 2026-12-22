@@ -45,6 +45,8 @@ def pictures(row, name):
     title = f"{name}  ·  which country is this {row['variant']} in?"
     yield from [page(photo, title)] * (2 * FPS)
     guess = verdict.get("guess") or str(row.get("guess"))
+    if len(guess) > 24:
+        guess = "no country named"
     yield from [page(photo, title, banner=f"{guess}?")] * FPS
     if score:
         banner, note, color = f"{guess}: right", "right country", GREEN
@@ -74,6 +76,8 @@ def main():
         for row in rows
         if row["environment"] == "homeguess" and row["variant"] == args.room
     ]
+    if not rows:
+        raise SystemExit("No saved rounds match")
     print(film(rows, args.name or rows[0]["model"], args.output))
 
 
