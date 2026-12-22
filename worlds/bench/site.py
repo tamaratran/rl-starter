@@ -883,6 +883,7 @@ def page(models, svg, suites=None, extra_models=None):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Whimsical RL · model results and demos</title>
+<link rel="icon" href="data:,">
 <style>
 :root{{--ink:{INK};--muted:{MUTED};--line:{LINE};--accent:{ACCENT};--paper:{PAPER};--pill:{PILL_BG}}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,sans-serif}}
@@ -944,7 +945,8 @@ pre{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px
 <div class="grid">{cards}</div>
 
 <h2>Run your own model</h2>
-<pre>uv run --frozen --all-extras python -m worlds.bench.run anthropic:claude-sonnet-5-5
+<pre>uv run --frozen --all-extras python -m worlds.bench.run anthropic:claude-fable-5-2
+uv run --frozen --all-extras python -m worlds.bench.run antigravity:gemini-helium-medium
 uv run --frozen --all-extras python -m worlds.bench.run "command:python my_harness.py"
 uv run --frozen --all-extras python -m worlds.bench.site</pre>
 <p class="note">Any model or harness that can read a prompt and an image and return JSON can play. See the <a href="{REPO.replace("/tree/main/", "")}#run-any-model-or-harness">README</a>.</p>
@@ -1057,7 +1059,7 @@ def main():
         (
             "core",
             f"Core {core_n}",
-            f"{core_n} one-image worlds ({core_attempts} attempts per model). Hover any model for details.",
+            f"{core_n} one-image worlds ({core_attempts} attempts per model). Hover any priced model for details; subscription-only models appear in the table below.",
             svg,
         )
     ]
