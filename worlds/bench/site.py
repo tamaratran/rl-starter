@@ -137,16 +137,6 @@ EXTRA_WORLDS = {
         "worlds/cottagebowl",
         "Cook, rest, prep, and layer two hot-and-cold cottage cheese bowls from visual cues.",
     ),
-    "pixeldiff": (
-        "Pixel Diff",
-        "worlds/pixeldiff",
-        "Spot subtle layout and visual regressions across rendered UI screenshots.",
-    ),
-    "phish": (
-        "Phish",
-        "worlds/phish",
-        "Triage an inbox of emails by inspecting headers and links to catch phishing attempts.",
-    ),
     "alarm": (
         "Last Alarm",
         "worlds/alarm",
@@ -1025,8 +1015,6 @@ EXTRA_NAMES = {
     "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
     "pandemic": "Pandemic",
-    "phish": "Phish",
-    "pixeldiff": "Pixel Diff",
     "poker": "Poker",
     "proofgame": "Proof Game",
     "retro_real": "Chess Retro (Real Video)",

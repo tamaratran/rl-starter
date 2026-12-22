@@ -1,1 +1,0 @@
-{"request_hash": "41ce9680ff5ec1147448c52c337f58368196de808e7531c4581b4a3b7bee41b9", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"patch": ".promo-row { gap: 10px; }"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.38}

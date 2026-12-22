@@ -3,7 +3,7 @@
 Examples:
     python -m worlds.bench --list
     python -m worlds.bench --smoke
-    python -m worlds.bench anthropic:claude-sonnet-5-5 --env marble --env pixeldiff --limit 1
+    python -m worlds.bench anthropic:claude-sonnet-5-5 --env marble --env maze --limit 1
     python -m worlds.bench claude-code:claude-sonnet-5-5 codex:gpt-6.3-astra --env cups --limit 2
     python -m worlds.bench openrouter:google/gemini-2.5-pro --suite core --limit 1
     python -m worlds.bench "command:python examples/harness.py" --env marble --limit 1
