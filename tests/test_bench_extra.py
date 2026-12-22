@@ -108,7 +108,15 @@ def test_a_failed_call_is_a_recorded_loss(monkeypatch):
 
 
 def test_dockyard3d_sends_one_cab_picture_per_command_and_no_coordinates(model):
-    asked = model(lambda prompt, image: {"steer_deg": 0, "speed_mps": -1, "seconds": 2})
+    asked = model(
+        lambda prompt, image: {
+            "gear": "R",
+            "steer_deg": 0,
+            "gas": 0.5,
+            "brake": 0.0,
+            "seconds": 2,
+        }
+    )
     score, reason, _, extra_ = extra.dockyard3d("m", None, "straight", 0)
     assert score == 0.0 and reason != "driving"
     assert len(asked) == len(extra_["actions"]) > 1
@@ -117,7 +125,15 @@ def test_dockyard3d_sends_one_cab_picture_per_command_and_no_coordinates(model):
         "x=" not in asked[-1][0] and json.dumps(extra_["actions"][:-1]) in asked[-1][0]
     )
 
-    model(lambda prompt, image: {"steer_deg": 90, "speed_mps": 0, "seconds": 1})
+    model(
+        lambda prompt, image: {
+            "gear": "R",
+            "steer_deg": 90,
+            "gas": 0.0,
+            "brake": 1.0,
+            "seconds": 1,
+        }
+    )
     assert extra.dockyard3d("m", None, "straight", 0)[1] == "command outside the limits"
     model(lambda prompt, image: {})
     assert extra.dockyard3d("m", None, "straight", 0)[1] == "sent no command"
