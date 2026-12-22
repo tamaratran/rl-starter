@@ -123,7 +123,7 @@ EXTRA_WORLDS = {
     "onehand": (
         "One Hand",
         "worlds/onehand",
-        "Write Python with the keys of one hand: the right has no print, loops or if; the left has no i, n or o.",
+        "Write Python with only the left hand's letters and digits: no print, for, if, in or return.",
     ),
     "timedreply": (
         "Timed Reply",

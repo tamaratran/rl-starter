@@ -86,4 +86,4 @@ def test_the_harness_asks_once_for_a_program_and_grades_it(monkeypatch, tmp_path
     assert more["passed"] == more["tests"] and len(seen) == 1
     assert seen[0][1] == ["program"] and "q w e r t a s d f g" in seen[0][0]
     jobs = [job[1] for job in extra.jobs(None) if job[0] == "onehand"]
-    assert jobs == [f"{hand} {task}" for hand in ALLOWED for task in TASKS]
+    assert jobs == [f"left {task}" for task in TASKS]

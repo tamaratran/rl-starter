@@ -1701,10 +1701,9 @@ def jobs(take):
     for rule in ("left hand", "right hand", "top row", "alternating hands"):
         for seed in range(6):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
-    for hand in ("right", "left"):
-        for task in ONEHAND_TASKS:
-            run = partial(onehand, hand=hand, task=task, seed=0)
-            yield "onehand", f"{hand} {task}", 0, run
+    for task in ONEHAND_TASKS:
+        run = partial(onehand, hand="left", task=task, seed=0)
+        yield "onehand", f"left {task}", 0, run
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for room in ("living room", "kitchen", "bedroom"):
