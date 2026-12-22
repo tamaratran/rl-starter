@@ -137,7 +137,162 @@ def _dashboard(image, steer, speed, elapsed):
     )
 
 
-def draw_cab_frame(pose, steer, speed, elapsed):
+def draw_controls_overlay(image, *, gear="R", steer_deg=0.0, gas=0.0, brake=0.0):
+    """Overlay high-contrast controller buttons (steer left/right, gear, brake, gas) on the cab."""
+    w, h = image.size
+    sx, sy = w / WIDTH, h / HEIGHT
+
+    def rx(val):
+        return round(val * sx)
+
+    def ry(val):
+        return round(val * sy)
+
+    def fsize(pt):
+        return max(8, round(pt * sy))
+
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+
+    y0, y1 = ry(286), ry(348)
+    rad = max(6, round(10 * sy))
+    bw_on = max(1, round(2 * sy))
+    bw_off = max(1, round(1 * sy))
+    f_main = sans(fsize(12), True)
+    f_sub = sans(fsize(11), True)
+    f_gear = sans(fsize(16), True)
+    f_gear_sub = sans(fsize(9), True)
+
+    left_on = steer_deg >= 1.0
+    right_on = steer_deg <= -1.0
+    brake_on = brake > 0.05
+    gas_on = gas > 0.05
+
+    # Bottom-left: STEER LEFT / RIGHT buttons
+    d.rounded_rectangle(
+        (rx(12), y0, rx(122), y1),
+        radius=rad,
+        fill=(37, 99, 235, 240) if left_on else (18, 20, 26, 238),
+        outline=(255, 255, 255, 240) if left_on else (255, 255, 255, 95),
+        width=bw_on if left_on else bw_off,
+    )
+    d.text(
+        (rx(67), ry(307 if left_on else 317)),
+        "<- LEFT",
+        fill=(255, 255, 255, 255) if left_on else (175, 183, 196, 255),
+        font=f_main,
+        anchor="mm",
+    )
+    if left_on:
+        d.text(
+            (rx(67), ry(330)),
+            f"{abs(steer_deg):.0f}°",
+            fill=(219, 234, 254, 255),
+            font=f_sub,
+            anchor="mm",
+        )
+
+    d.rounded_rectangle(
+        (rx(130), y0, rx(240), y1),
+        radius=rad,
+        fill=(37, 99, 235, 240) if right_on else (18, 20, 26, 238),
+        outline=(255, 255, 255, 240) if right_on else (255, 255, 255, 95),
+        width=bw_on if right_on else bw_off,
+    )
+    d.text(
+        (rx(185), ry(307 if right_on else 317)),
+        "RIGHT ->",
+        fill=(255, 255, 255, 255) if right_on else (175, 183, 196, 255),
+        font=f_main,
+        anchor="mm",
+    )
+    if right_on:
+        d.text(
+            (rx(185), ry(330)),
+            f"{abs(steer_deg):.0f}°",
+            fill=(219, 234, 254, 255),
+            font=f_sub,
+            anchor="mm",
+        )
+
+    # Bottom-right: GEAR + BRAKE + GAS buttons
+    is_rev = gear == "R"
+    gear_fill = (255, 176, 32, 245) if is_rev else (74, 222, 128, 245)
+    d.rounded_rectangle(
+        (rx(386), y0, rx(444), y1),
+        radius=rad,
+        fill=gear_fill,
+        outline=(255, 255, 255, 220),
+        width=bw_on,
+    )
+    d.text((rx(415), ry(308)), gear, fill=(17, 17, 17, 255), font=f_gear, anchor="mm")
+    d.text(
+        (rx(415), ry(332)),
+        "REV" if is_rev else "DRIVE",
+        fill=(17, 17, 17, 255),
+        font=f_gear_sub,
+        anchor="mm",
+    )
+
+    d.rounded_rectangle(
+        (rx(452), y0, rx(536), y1),
+        radius=rad,
+        fill=(239, 68, 68, 245) if brake_on else (18, 20, 26, 238),
+        outline=(255, 255, 255, 240) if brake_on else (255, 255, 255, 95),
+        width=bw_on if brake_on else bw_off,
+    )
+    d.text(
+        (rx(494), ry(307)),
+        "BRAKE",
+        fill=(255, 255, 255, 255) if brake_on else (175, 183, 196, 255),
+        font=f_main,
+        anchor="mm",
+    )
+    d.text(
+        (rx(494), ry(330)),
+        f"{round(brake * 100)}%",
+        fill=(255, 255, 255, 255) if brake_on else (138, 146, 160, 255),
+        font=f_sub,
+        anchor="mm",
+    )
+
+    d.rounded_rectangle(
+        (rx(544), y0, rx(628), y1),
+        radius=rad,
+        fill=(34, 197, 94, 245) if gas_on else (18, 20, 26, 238),
+        outline=(255, 255, 255, 240) if gas_on else (255, 255, 255, 95),
+        width=bw_on if gas_on else bw_off,
+    )
+    d.text(
+        (rx(586), ry(307)),
+        "GAS",
+        fill=(255, 255, 255, 255) if gas_on else (175, 183, 196, 255),
+        font=f_main,
+        anchor="mm",
+    )
+    d.text(
+        (rx(586), ry(330)),
+        f"{round(gas * 100)}%",
+        fill=(255, 255, 255, 255) if gas_on else (138, 146, 160, 255),
+        font=f_sub,
+        anchor="mm",
+    )
+
+    return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+
+def draw_cab_frame(
+    pose,
+    steer,
+    speed,
+    elapsed,
+    *,
+    gear=None,
+    gas=None,
+    brake=None,
+    cmd_steer=None,
+    show_controls=True,
+):
     planes = _PLANES.copy()
     for frame, yaw in (("cab", pose.cab), ("trailer", pose.trailer)):
         mask = _FRAMES == frame
@@ -149,4 +304,16 @@ def draw_cab_frame(pose, steer, speed, elapsed):
     cab = _texture("cab")
     image.paste(cab, (0, 0), cab)
     _dashboard(image, steer, speed, elapsed)
+    if show_controls:
+        active_gear = gear if gear in ("R", "D") else ("D" if speed > 0.05 else "R")
+        active_gas = float(gas) if gas is not None else min(1.0, abs(speed) / 2.0)
+        active_brake = float(brake) if brake is not None else 0.0
+        active_steer = float(steer if cmd_steer is None else cmd_steer)
+        image = draw_controls_overlay(
+            image,
+            gear=active_gear,
+            steer_deg=active_steer,
+            gas=active_gas,
+            brake=active_brake,
+        )
     return image

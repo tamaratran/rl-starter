@@ -24,11 +24,11 @@ from PIL import Image, ImageDraw
 
 import worlds  # noqa: F401
 from truckpark.env import CASES
-from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
 from worlds.cottagebowl import LIMIT as BOWL_LIMIT
 from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
+from worlds.dockyard3d.controls import CONTROLS_TOOL, validate_controls
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
@@ -75,10 +75,10 @@ CAB_GOAL = (
     "trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners "
     "reach the white stripe across the guides, centred, then brake and hold still for one "
     "second. Touch nothing. The picture is the windshield with the left and right side "
-    "mirrors above the wide-angle mirrors; the mirrors look backwards along the trailer. "
-    "Each command sets the front wheels (positive steers left), the speed (negative "
-    "reverses, zero brakes) and how long to hold it. Speed and steering change gradually. "
-    "You may pull forward to correct."
+    "mirrors above the wide-angle mirrors, plus the current steering, gear, brake and gas "
+    "controls overlaid at the bottom. Each command sets gear ('R' reverse or 'D' drive), "
+    "steer_deg (-32 right to +32 left), gas (0 to 1), brake (0 to 1), and seconds (0.2 to "
+    "2.0). Speed and steering change gradually. You may pull forward to correct."
 )
 FAILED_CALL = (
     requests.RequestException,
@@ -181,15 +181,38 @@ def dockyard3d(model, cache, case, seed):
     """Drive from the cab picture alone: no coordinates."""
     env = gym.make("Whim/Dockyard3D-v0").unwrapped
     frame, info = env.reset(seed=seed, options={"case": case})
-
-    def brief(info):
-        return f"{CAB_GOAL}\nCommand # of at most {LIMIT}; {info['elapsed']} s driven."
-
-    schema = {**DRIVE_TOOL["parameters"]}
-    score, reason, reply, sent = steer(
-        model, cache, env, info, frame, schema, LIMIT, brief
+    schema = {**CONTROLS_TOOL["parameters"]}
+    sent, used = (
+        [],
+        {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
     )
-    return score, reason, reply, {"case": case, "actions": sent}
+    reply, done, live = {}, False, info["reason"]
+    while not done and len(sent) < LIMIT:
+        prompt = (
+            f"{CAB_GOAL}\nCommand {len(sent) + 1} of at most {LIMIT}; "
+            f"{info['elapsed']} s driven. Your commands so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next command."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=4096)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        proposal = reply.get("proposal") or {}
+        if any(k not in proposal for k in schema["required"]):
+            info = info | {"reason": "sent no command"}
+            break
+        try:
+            ctrl = validate_controls(proposal)
+        except TypeError:
+            info = info | {"reason": "sent no command"}
+            break
+        except ValueError:
+            info = info | {"reason": "command outside the limits"}
+            break
+        sent.append(ctrl)
+        frame, _, ended, late, info = env.step(ctrl)
+        done = ended or late
+    reason = "call limit" if info["reason"] == live else info["reason"]
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason, reply, {"case": case, "actions": sent}
 
 
 def concert3d(model, cache, seed):
