@@ -1,0 +1,1500 @@
+{
+ "model": "claude-code:claude-haiku-5-5",
+ "seed": 2,
+ "pieces": 24,
+ "picture": "garden",
+ "looks": 48,
+ "verdict": {
+  "success": false,
+  "score": 0.0,
+  "largest": 1,
+  "parts": 24,
+  "drags": 88,
+  "event": "moved",
+  "picture": "garden"
+ },
+ "drags": [
+  [
+   880,
+   170,
+   880,
+   150
+  ],
+  [
+   1130,
+   470,
+   1130,
+   440
+  ],
+  [
+   900,
+   150,
+   914,
+   150
+  ],
+  [
+   1000,
+   300,
+   1000,
+   310
+  ],
+  [
+   1130,
+   420,
+   1130,
+   395
+  ],
+  [
+   770,
+   400,
+   770,
+   372
+  ],
+  [
+   1130,
+   430,
+   1120,
+   430
+  ],
+  [
+   800,
+   240,
+   800,
+   236
+  ],
+  [
+   360,
+   420,
+   360,
+   404
+  ],
+  [
+   520,
+   600,
+   520,
+   590
+  ],
+  [
+   1130,
+   300,
+   1120,
+   300
+  ],
+  [
+   150,
+   540,
+   178,
+   540
+  ],
+  [
+   520,
+   480,
+   520,
+   500
+  ],
+  [
+   440,
+   580,
+   440,
+   560
+  ],
+  [
+   430,
+   630,
+   430,
+   610
+  ],
+  [
+   300,
+   560,
+   300,
+   540
+  ],
+  [
+   1000,
+   320,
+   1025,
+   320
+  ],
+  [
+   410,
+   255,
+   435,
+   255
+  ],
+  [
+   600,
+   240,
+   575,
+   240
+  ],
+  [
+   160,
+   210,
+   175,
+   210
+  ],
+  [
+   330,
+   420,
+   350,
+   420
+  ],
+  [
+   290,
+   260,
+   290,
+   240
+  ],
+  [
+   1130,
+   310,
+   1150,
+   310
+  ],
+  [
+   1120,
+   430,
+   1120,
+   410
+  ],
+  [
+   370,
+   120,
+   350,
+   120
+  ],
+  [
+   470,
+   150,
+   450,
+   150
+  ],
+  [
+   820,
+   240,
+   840,
+   240
+  ],
+  [
+   760,
+   360,
+   800,
+   360
+  ],
+  [
+   215,
+   110,
+   215,
+   150
+  ],
+  [
+   1010,
+   120,
+   970,
+   120
+  ],
+  [
+   290,
+   520,
+   250,
+   520
+  ],
+  [
+   580,
+   500,
+   620,
+   500
+  ],
+  [
+   420,
+   600,
+   375,
+   600
+  ],
+  [
+   600,
+   500,
+   585,
+   500
+  ],
+  [
+   280,
+   260,
+   285,
+   260
+  ],
+  [
+   440,
+   260,
+   435,
+   260
+  ],
+  [
+   820,
+   380,
+   820,
+   345
+  ],
+  [
+   300,
+   100,
+   300,
+   140
+  ],
+  [
+   800,
+   260,
+   760,
+   260
+  ],
+  [
+   1120,
+   380,
+   1120,
+   340
+  ],
+  [
+   1130,
+   420,
+   1100,
+   420
+  ],
+  [
+   640,
+   300,
+   610,
+   300
+  ],
+  [
+   385,
+   590,
+   385,
+   575
+  ],
+  [
+   385,
+   575,
+   390,
+   575
+  ],
+  [
+   300,
+   120,
+   320,
+   120
+  ],
+  [
+   940,
+   120,
+   920,
+   120
+  ],
+  [
+   1090,
+   330,
+   1090,
+   305
+  ],
+  [
+   580,
+   250,
+   580,
+   235
+  ],
+  [
+   170,
+   210,
+   195,
+   210
+  ],
+  [
+   380,
+   420,
+   330,
+   400
+  ],
+  [
+   1130,
+   320,
+   1130,
+   320
+  ],
+  [
+   300,
+   120,
+   360,
+   120
+  ],
+  [
+   940,
+   120,
+   850,
+   120
+  ],
+  [
+   790,
+   230,
+   800,
+   185
+  ],
+  [
+   220,
+   520,
+   250,
+   520
+  ],
+  [
+   260,
+   140,
+   290,
+   140
+  ],
+  [
+   810,
+   320,
+   930,
+   320
+  ],
+  [
+   930,
+   330,
+   932,
+   343
+  ],
+  [
+   220,
+   540,
+   220,
+   500
+  ],
+  [
+   480,
+   520,
+   480,
+   500
+  ],
+  [
+   1100,
+   300,
+   1096,
+   300
+  ],
+  [
+   800,
+   150,
+   800,
+   200
+  ],
+  [
+   800,
+   250,
+   800,
+   280
+  ],
+  [
+   820,
+   360,
+   820,
+   372
+  ],
+  [
+   1100,
+   300,
+   1040,
+   300
+  ],
+  [
+   1040,
+   320,
+   1040,
+   320
+  ],
+  [
+   930,
+   350,
+   930,
+   330
+  ],
+  [
+   190,
+   200,
+   278,
+   200
+  ],
+  [
+   800,
+   260,
+   760,
+   260
+  ],
+  [
+   450,
+   520,
+   410,
+   520
+  ],
+  [
+   580,
+   500,
+   565,
+   500
+  ],
+  [
+   200,
+   480,
+   215,
+   480
+  ],
+  [
+   750,
+   270,
+   720,
+   270
+  ],
+  [
+   727,
+   270,
+   727,
+   255
+  ],
+  [
+   850,
+   120,
+   820,
+   120
+  ],
+  [
+   930,
+   330,
+   940,
+   330
+  ],
+  [
+   1150,
+   310,
+   1130,
+   310
+  ],
+  [
+   1040,
+   300,
+   1040,
+   310
+  ],
+  [
+   390,
+   610,
+   390,
+   600
+  ],
+  [
+   250,
+   520,
+   250,
+   510
+  ],
+  [
+   727,
+   240,
+   727,
+   250
+  ],
+  [
+   200,
+   480,
+   250,
+   480
+  ],
+  [
+   1000,
+   330,
+   960,
+   330
+  ],
+  [
+   560,
+   230,
+   600,
+   230
+  ],
+  [
+   1150,
+   320,
+   1140,
+   310
+  ],
+  [
+   440,
+   280,
+   470,
+   280
+  ],
+  [
+   600,
+   250,
+   590,
+   250
+  ],
+  [
+   300,
+   380,
+   310,
+   380
+  ]
+ ],
+ "turns": [
+  {
+   "notes": "Starting out. All 24 pieces are still separate, largest joined part is 1. Pieces are never rotated. First test: the water-with-lily-pads and fish piece near (870,170) looks like it sits directly under the top-right plant/pot piece at (838-950, 75-125), so I nudge it up to see whether it snaps. Next I will check the snap result with a screenshot before planning more moves.",
+   "drags": [
+    [
+     880,
+     170,
+     880,
+     150
+    ],
+    [
+     1130,
+     470,
+     1130,
+     440
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. Earlier nudges (drag 880,170 up to 150; drag 1130,470 up to 440) joined nothing, so those pieces are not adjacent to their neighbors at the positions I guessed. Pieces are hard to match from the scatter. Plan: try short horizontal nudges between pieces whose edges appear to line up, then take a screenshot to check for snaps before more drags. Next: test the top-right pond piece against the path piece to its right (about x 838-950 vs 960-1070). Then test the right-side stone path piece (952-1192, y 250-365) against the greenhouse piece below it (1060-1200, y 355-525). Expect many guesses to fail, so check after each batch.",
+   "drags": [
+    [
+     900,
+     150,
+     914,
+     150
+    ],
+    [
+     1000,
+     300,
+     1000,
+     310
+    ],
+    [
+     1130,
+     420,
+     1130,
+     395
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. Three earlier nudges (880,170 up; 1130,470 up; 900,150 right) and two more (1000,300 down; 1130,420 up) joined nothing. Matching by eye from the scatter is unreliable, so this batch tests a few more guesses. Plan: drag the greenhouse piece at (718-828, 340-478) up toward the plant piece above it at (742-875, 172-310), then drag the right greenhouse piece (1060-1200, 355-500) left a little. Check the screenshot for snaps before spending more drags. Expect most guesses to fail; keep a record of which neighbor pairs have been tested.",
+   "drags": [
+    [
+     770,
+     400,
+     770,
+     372
+    ],
+    [
+     1130,
+     430,
+     1120,
+     430
+    ],
+    [
+     800,
+     240,
+     800,
+     236
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. Every nudge so far has joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up). Small guesses by eye are not working, so the strategy needs to change. Next I will test a pair whose edges look closest: the stairs piece at about (278-440, 360-470) sits roughly 15 px below the pond piece at (357-465, 290-345), which has the orange fish. Drag the stairs piece up toward the pond. After these drags, take a screenshot and check for snaps before doing more. If that fails, try larger moves to bring pieces into contact, then check again. Tested pairs (no join): top-right pond/path, right stone path/greenhouse, greenhouse/plant above it.",
+   "drags": [
+    [
+     360,
+     420,
+     360,
+     404
+    ],
+    [
+     520,
+     600,
+     520,
+     590
+    ],
+    [
+     1130,
+     300,
+     1120,
+     300
+    ]
+   ],
+   "events": [
+    "moved",
+    "missed",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, 109 drags were left before this batch. Pieces are never rotated. All small nudges so far joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left). A press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish. Lesson: 10-25 px guesses by eye do not snap. Next batch tests larger moves toward neighbors that look like they share an edge: bottom-left pot/pond piece (105-212, 470-608) toward the stairs/pot piece to its right (240-345, 485-620), and the lily-pad piece (437-610, 440-550) toward the fish-pond piece below it (390-500, 510-650). Check the screenshot for snaps before spending more drags.",
+   "drags": [
+    [
+     150,
+     540,
+     178,
+     540
+    ],
+    [
+     520,
+     480,
+     520,
+     500
+    ],
+    [
+     440,
+     580,
+     440,
+     560
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, about 106 drags left before this batch. Pieces are never rotated. Every small nudge so far has joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up). A press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish, pot/stairs at bottom-left, lily-pad/fish-pond. Lesson so far: 10-25 px guesses by eye do not snap, so the nearby-edge guesses are probably wrong. This batch tries a bottom-stairs piece (378-485, 600-675) moved up against the fish-pond piece above it (390-500, 540-600), and a 25 px move on the bottom-left stairs piece. Check the screenshot for snaps before spending more drags. Keep a record of tested pairs and of which pieces have not been tried.",
+   "drags": [
+    [
+     430,
+     630,
+     430,
+     610
+    ],
+    [
+     300,
+     560,
+     300,
+     540
+    ],
+    [
+     1000,
+     320,
+     1025,
+     320
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 103 drags were left before this batch. Every small nudge so far has joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up), (430,630 up), (300,560 up), (1000,320 right 25). A press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish, pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond. Lesson: 10-25 px guesses by eye have not snapped. This batch tests untested pairs in the middle: the pots piece (357-465, 235-300) against the plant-pond piece to its right (495-672, 180-320), with a 25 px move right on the pots piece and a 25 px move left on the plant-pond piece. Then check the screenshot for snaps before spending more drags.",
+   "drags": [
+    [
+     410,
+     255,
+     435,
+     255
+    ],
+    [
+     600,
+     240,
+     575,
+     240
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 97 drags left before this batch. Every small nudge so far has joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up), (430,630 up), (300,560 up), (1000,320 right 25), (410,255 right 25), (600,240 left 25). A press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal). Lesson: 10-25 px guesses by eye have not snapped in any pair. Untested so far: horizontal nudges on the top-left plant piece (113-225,145-280) and the stairs piece (278-440,360-470). This batch tests those two, then check the screenshot for snaps before spending more drags.",
+   "drags": [
+    [
+     160,
+     210,
+     175,
+     210
+    ],
+    [
+     330,
+     420,
+     350,
+     420
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 95 drags left before this batch. Every small nudge so far has joined nothing: (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up), (430,630 up), (300,560 up), (1000,320 right 25), (410,255 right 25), (600,240 left 25), (160,210 right), (330,420 right). A press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal). Lesson: 10-25 px guesses by eye have not snapped in any pair. This batch makes three different moves on untested pieces: the stairs/plant piece (215-350, 195-335) moved up 20 px, the right tall-plant piece (1080-1185, 255-365) moved right 20 px, and the bottom-right greenhouse piece (1050-1190, 360-500) moved up 20 px. Check the screenshot for snaps before spending more drags. If none join, the 25 px nudges ",
+   "drags": [
+    [
+     290,
+     260,
+     290,
+     240
+    ],
+    [
+     1130,
+     310,
+     1150,
+     310
+    ],
+    [
+     1120,
+     430,
+     1120,
+     410
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 92 drags left before this batch. Every small nudge so far has joined nothing. Nudged pieces (x,y,direction): (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up), (430,630 up), (300,560 up), (1000,320 right 25), (410,255 right 25), (600,240 left 25), (160,210 right), (330,420 right), (290,260 up 20), (1130,310 right 20), (1120,430 up 20). Press on bare table (520,600) moved nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal). Lesson: 10-25 px guesses by eye have not snapped in any pair, so the pieces are probably not near their true neighbours yet. Plan for this batch: untested pieces get 20 px horizontal nudges: top fish piece (310-410, 50-165) left, middle top greenhouse piece (405-540, 95-200) left, and the tall-plant piece (742-873, 170-305) ",
+   "drags": [
+    [
+     370,
+     120,
+     350,
+     120
+    ],
+    [
+     470,
+     150,
+     450,
+     150
+    ],
+    [
+     820,
+     240,
+     840,
+     240
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 92 drags were left before the last batch, so about 87 now. No join has happened yet. Every nudge so far was 10-25 px, and none snapped. Nudged pieces (x,y,direction): (880,170 up), (1130,470 up), (900,150 right), (1000,300 down), (1130,420 up), (770,400 up), (1130,430 left), (800,240 up), (360,420 up), (1130,300 left), (150,540 right), (520,480 down), (440,580 up), (430,630 up), (300,560 up), (1000,320 right 25), (410,255 right 25), (600,240 left 25), (160,210 right), (330,420 right), (290,260 up 20), (1130,310 right 20), (1120,430 up 20), (370,120 left 20), (470,150 left 20), (820,240 right 20). Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal). Lesson: small nudges have not snapped anything, so the pieces are probably far from their true spots. This batch uses 40 px moves on different pieces to test a larger snap radius: greenhouse piece (718-828,312-",
+   "drags": [
+    [
+     760,
+     360,
+     800,
+     360
+    ],
+    [
+     215,
+     110,
+     215,
+     150
+    ],
+    [
+     1010,
+     120,
+     970,
+     120
+    ],
+    [
+     290,
+     520,
+     250,
+     520
+    ],
+    [
+     580,
+     500,
+     620,
+     500
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1. Pieces are never rotated. About 88 drags left before this batch. No join has happened yet. Earlier 10-40 px nudges (listed in previous notes) did not snap. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal). Untested pair this batch: bottom-left stairs piece (130-330, 465-610) and bottom-middle stairs/railing piece (375-485, 520-655). Its left edge is about 45 px from the bottom-left piece's right edge, so the batch moves the bottom-middle piece 45 px left. If no join, the next step is a larger-distance test on the other untested pairs, since small nudges have not worked.",
+   "drags": [
+    [
+     420,
+     600,
+     375,
+     600
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so no joins yet. Pieces are never rotated. About 87 drags were left before this batch. Every 10-45 px nudge so far has joined nothing. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, result unclear). Untested pair this batch: lily-pond piece (438-545, 460-600) and the greenhouse-tree piece to its right (545-650, 440-550). This batch moves the right piece 15 px left to test that horizontal contact. If there is still no join, next try larger moves on the other untested pairs, since small nudges have not worked.",
+   "drags": [
+    [
+     600,
+     500,
+     585,
+     500
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins. Pieces are never rotated. About 84 drags left before this batch. Every 10-45 px nudge so far has joined nothing, so snap radius may be small and guesses need to be closer. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, unclear), lily-pond/greenhouse-tree (15 px left, no join). This batch tests a small horizontal shift of the stairs/plant piece (215-350, 195-335) toward the center pots piece (355-520, 200-320), which is its likely right neighbour. Check the screenshot for snaps after this batch. If none, try the pots piece and other untested neighbours with small moves in both directions.",
+   "drags": [
+    [
+     280,
+     260,
+     285,
+     260
+    ],
+    [
+     440,
+     260,
+     435,
+     260
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins. Pieces are never rotated. About 82 drags left before this batch. Every 10-45 px nudge so far has joined nothing. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, unclear), lily-pond/greenhouse-tree (15 px left, no join), stairs/plant piece right 5 px and pots piece left 5 px (no join). This batch tests an untested vertical pair: the tall-plant piece (742-873, 170-305) and the greenhouse piece beneath it (765-870, 312-450). The gap is about 37 px, so the greenhouse piece moves up 35 px. Check the screenshot for a snap.",
+   "drags": [
+    [
+     820,
+     380,
+     820,
+     345
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins after about 40 drags. Pieces are never rotated. About 82 drags left before this batch, about 79 after. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, unclear), lily-pond/greenhouse-tree (15 px left), stairs/plant right 5 px and pots left 5 px, tall-plant/greenhouse vertical (35 px up, no join). Untested pairs in this batch: top fish piece (255-390, 50-165) moved 40 px down onto the greenhouse piece below it, tall-plant piece (742-873, 170-305) moved 40 px left, and right greenhouse piece (1050-1190, 315-450) moved 40 px up. Next: if still no join, the snap radius may be tiny, so use precise 1-3 px moves on pairs whose edges visibly line up in the screenshot.",
+   "drags": [
+    [
+     300,
+     100,
+     300,
+     140
+    ],
+    [
+     800,
+     260,
+     760,
+     260
+    ],
+    [
+     1120,
+     380,
+     1120,
+     340
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins after about 40 drags. Pieces are never rotated. About 79 drags left before this batch. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, unclear), lily-pond/greenhouse-tree (15 px left), stairs/plant right 5 px and pots left 5 px, tall-plant/greenhouse vertical (35 px up), top fish piece down 40 px, tall-plant left 40 px, right greenhouse up 40 px. Working hypothesis: pieces are far from their true spots, or the snap radius is tiny. This batch makes two new 30 px moves on pieces not yet paired in this way (right greenhouse piece left, and the pots/center-right piece right-side area). Check the screenshot for any snap. If none, switch to larger relocations that bring whole edges next to each other, rather than small nudges.",
+   "drags": [
+    [
+     1130,
+     420,
+     1100,
+     420
+    ],
+    [
+     640,
+     300,
+     610,
+     300
+    ]
+   ],
+   "events": [
+    "missed",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins after about 40 drags. Pieces are never rotated. About 77 drags left before this batch. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, still no join), lily-pond/greenhouse-tree (15 px left), stairs/plant right 5 px and pots left 5 px, tall-plant/greenhouse vertical (35 px up), top fish piece down 40 px, tall-plant left 40 px, right greenhouse up 40 px, right greenhouse left 30 px. Working hypothesis: the true neighbours are not the ones guessed, or the snap radius is very small. This batch tests vertical alignment of the bottom-middle stairs/railing piece (about 330-440, 520-655) against the bottom-left stairs piece: move it up 15 px, then check for a snap. If that fails, a larger relocation of whole pieces is the next step, not more small nudges.",
+   "drags": [
+    [
+     385,
+     590,
+     385,
+     575
+    ],
+    [
+     385,
+     575,
+     390,
+     575
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins after about 40 drags (roughly 74 left before this batch). Pieces are never rotated. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, no join), lily-pond/greenhouse-tree (15 px left), stairs/plant right 5 px and pots left 5 px, tall-plant/greenhouse vertical (35 px up), top fish piece down 40 px, tall-plant left 40 px, right greenhouse up 40 px, right greenhouse left 30 px, bottom-middle stairs up 15 px and right 5 px. Untested so far: horizontal gap between the top red-fish piece (255-390, 90-205) and the top greenhouse piece to its right (410-520, 95-205), which is about 20-40 px apart. This batch moves the fish piece 20 px right to test that contact. Working hypothesis: snap radius is small or the true neighbours differ from my guesses. If nothing joins,",
+   "drags": [
+    [
+     300,
+     120,
+     320,
+     120
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress so far: 24 separate parts, largest joined part is 1, so still no joins after about 40 drags (roughly 71 left before this batch). Pieces are never rotated. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish (vertical only), pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond (horizontal), bottom-left stairs/bottom-middle stairs (45 px left, no join), lily-pond/greenhouse-tree (15 px left), stairs/plant right 5 px and pots left 5 px, tall-plant/greenhouse vertical (35 px up), top fish piece down 40 px, tall-plant left 40 px, right greenhouse up 40 px, right greenhouse left 30 px, bottom-middle stairs up 15 px and right 5 px, top fish piece right 20 px (result not confirmed). Working hypothesis: snap radius is very small, or the true neighbours differ from my guesses. This batch tests the top-right pond/path piece (852-1030, 55-190) moved 20 px left toward the open table, and the right stone path piece (977-1200, 255-410) moved 25 px up. Check the screensho",
+   "drags": [
+    [
+     940,
+     120,
+     920,
+     120
+    ],
+    [
+     1090,
+     330,
+     1090,
+     305
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, so still no joins after about 45 drags (roughly 69 left before this batch). Pieces are never rotated. Every nudge so far has been 5-45 px and none has snapped. Bare table press at (520,600) moves nothing. Tested pairs with no join: top-right pond/path, right stone path/greenhouse below it, greenhouse/plant above it, stairs/pond with fish, pot/stairs at bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs (45 px left and 15 px up), lily-pond/greenhouse-tree, stairs/plant and pots pieces at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 20 px, tall-plant left 40 px, right greenhouse up 40 px and left 30 px, top-right pond/path left 20 px, right stone path up 25 px. Working hypothesis: snap radius is very small, or my guessed neighbours are wrong. This batch tests a new vertical pair: the cactus piece (510-640, 180-320) moved 15 px up against the pots piece to its left. If no snap, the next step should be larger relocations, not more small nudges.",
+   "drags": [
+    [
+     580,
+     250,
+     580,
+     235
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (roughly 69 left before this batch, about 67 after). Pieces are never rotated. Small nudges of 5-45 px have not snapped anything. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (incl. left 20 px), right stone path/greenhouse below (incl. up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs (45 px left, 15 px up), lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 20 px, tall-plant left 40 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px. Working hypothesis: the snap radius is very small or my guessed neighbours are wrong. This batch tests an untested pair: the top-left plant piece (128-235, 145-280) moved 25 px right toward the greenhouse/stairs piece at its right. If there is still no join, the next step is a larger relocation of whole pieces, not more small nudges.",
+   "drags": [
+    [
+     170,
+     210,
+     195,
+     210
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (roughly 67 left before this batch, about 65 after). Pieces are never rotated. Small nudges of 5-45 px have not snapped anything, so the snap radius looks very small or my guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (incl. left 20 px), right stone path/greenhouse below (incl. up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs (45 px left, 15 px up), lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 20 px, tall-plant left 40 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px. Untested pair: spiral stairs piece (about 300-460, 345-455) against the stairs piece above it (about 220-345, 205-335). This batch moves the spiral stairs piece left 50 px and up 20 px, a larger relocation, to check for a snap. If there is still no join, th",
+   "drags": [
+    [
+     380,
+     420,
+     330,
+     400
+    ],
+    [
+     1130,
+     320,
+     1130,
+     320
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (roughly 65 left before this batch). Pieces are never rotated. Small nudges of 5-45 px have not snapped anything, so the snap radius looks very small or my guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (incl. left 20 px), right stone path/greenhouse below (incl. up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs (45 px left, 15 px up), lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 20 px, tall-plant left 40 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px. This batch makes larger relocations rather than nudges, to test whether a wider offset lands in snap range: the top red-fish piece moves 60 px right, and the top-right pond/path piece moves 90 px left toward the open table. Check the ",
+   "drags": [
+    [
+     300,
+     120,
+     360,
+     120
+    ],
+    [
+     940,
+     120,
+     850,
+     120
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (about 67 left before this batch). Pieces are never rotated. Small nudges of 5-45 px have not snapped anything across many pairs, so the snap radius looks very small or the guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Already tested with no join: top-right pond/path (incl. left 20 px and left 90 px), right stone path/greenhouse below (incl. up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 60 px, tall-plant left 40 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px. Untested pair: the tall-plant piece (720-855, 165-275) against the bottom edge of the top stone-path piece (785-965, 55-190). This batch moves the tall-plant piece up about 45 px and right about 10 px to test that con",
+   "drags": [
+    [
+     790,
+     230,
+     800,
+     185
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 45 drags (about 65 left before this batch, about 63 after). Pieces are never rotated. Small nudges of 5-45 px have not snapped anything, so the snap radius may be very small or my guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Tested with no join so far: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs (45 px left, 15 px up), lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 60 px, tall-plant left 40 px and up 45 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px. This batch tests a different gap: the bottom-left piece (132-305, 465-608, pot plus stairs with railing) has its right edge about 30 px from the left edge of the bottom-middle stairs piece (335-445). Moving the",
+   "drags": [
+    [
+     220,
+     520,
+     250,
+     520
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (about 65 left before this batch, about 62 after). Pieces are never rotated. Small nudges of 5-90 px have not snapped anything across many pairs, so the snap radius looks very small or the guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, top fish piece down 40 px and right 60 px, tall-plant left 40 px and up 45 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px. Untested pair: top-left glass/greenhouse piece (about 205-335, 108-175) against the left edge of the fish-pond piece (335-520, 90-205). This batch nudges the glass piece right 30 px. Ne",
+   "drags": [
+    [
+     260,
+     140,
+     290,
+     140
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 45 drags (about 62 left before this batch, about 61 after). Pieces are never rotated. Small nudges of 5-90 px have not snapped anything across many guessed pairs, so either the snap radius is very small or the guessed neighbours are wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant and pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px, top-left glass piece right 30 px. Untested idea: the small greenhouse/stairs piece (about 760-870, 278-415) is far from every other piece, so this batch moves it right about 120 px toward ",
+   "drags": [
+    [
+     810,
+     320,
+     930,
+     320
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 48 drags (about 61 left before this batch, about 59 after). Pieces are never rotated. Nudges of 5-90 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px, top-left glass piece right 30 px, small greenhouse/stairs piece (760-870, 278-415) right 120 px. This batch tests the right glass piece (877-985, 275-385) down 13 px and right 2 px, since its right edge already sits against the pond/p",
+   "drags": [
+    [
+     930,
+     330,
+     932,
+     343
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 48 drags (about 59 left before this batch, about 58 after). Pieces are never rotated. Nudges of 5-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px, top-left glass piece right 30 px, small greenhouse/stairs piece right 120 px, right glass piece down 13 px and right 2 px. Untested here: bottom-left piece (132-305, 465-608) moved up 40 px, to test its top edge against the bottom-mi",
+   "drags": [
+    [
+     220,
+     540,
+     220,
+     500
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 48 drags (about 58 left before this batch). Pieces are never rotated. Nudges of 5-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, and the snap radius may be very small. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px and up 40 px, top-left glass piece right 30 px, small greenhouse/stairs piece right 120 px, right glass piece down 13 px and right 2 px. This batch tests the bottom lily-pond piece (440-545, 430-600) moved",
+   "drags": [
+    [
+     480,
+     520,
+     480,
+     500
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 48 drags (about 58 left before this batch, about 57 after). Pieces are never rotated. Nudges of 5-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, or the snap radius is very small. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px and up 40 px, top-left glass piece right 30 px, small greenhouse/stairs piece right 120 px, right glass piece down 13 px and right 2 px, bottom lily-pond piece up 20 px. New idea: the pond/stone",
+   "drags": [
+    [
+     1100,
+     300,
+     1096,
+     300
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 57 left before this batch, about 56 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong. Bare table press at (520,600) moves nothing. Tested with no join: top-right pond/path (left 20 and 90 px), right stone path/greenhouse below (up 25 px), greenhouse/plant above, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, pots at 5 px, tall-plant/greenhouse vertical, tall-plant up 45 px, top fish piece down 40 px and right 60 px, right greenhouse up 40 px and left 30 px and left 4 px, bottom-middle stairs up 15 px and right 5 px, cactus piece up 15 px, top-left plant right 25 px, spiral stairs left 50 px and up 20 px, bottom-left piece right 30 px and up 40 px, top-left glass piece right 30 px, small greenhouse/stairs piece right 120 px, right glass piece down 13 px and right 2 px, bottom lily-pond piece up 20 px. This batch moves the top-right cluster (730-965, 5",
+   "drags": [
+    [
+     800,
+     150,
+     800,
+     200
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 56 left before this batch, about 54 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, or the snap radius is very small. Bare table press at (520,600) moves nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, and the top-right cluster moved down 50 px. This batch moves the tall-plant piece (730-865, 175-310) down 30 px, then tests the small piece at (760-870, 278-415) with a short downward nudge. If still no joins, consider that the snap radius is tiny and aim for exact edge alignment instead of guesses.",
+   "drags": [
+    [
+     800,
+     250,
+     800,
+     280
+    ],
+    [
+     820,
+     360,
+     820,
+     372
+    ]
+   ],
+   "events": [
+    "moved",
+    "missed"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 56 left before this batch, about 54 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, or the snap radius is very small. Bare table press at (520,600) moves nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px, small piece down 12 px. This batch tests the far-right greenhouse/plant piece (1045-1205, 245-385) moved left 60 px toward the right glass piece's right edge at x~985. Next idea if this fails: stop guessing offsets and align piece edges by eye to exact ou",
+   "drags": [
+    [
+     1100,
+     300,
+     1040,
+     300
+    ],
+    [
+     1040,
+     320,
+     1040,
+     320
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 54 left before this batch, about 53 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, or the snap radius is very small. Bare table press at (520,600) and (820,372) moves nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px, small piece down 12 px, far-right greenhouse/plant piece left 60 px and down 0 px. This batch nudges the left greenhouse/stairs piece (880-985, 290-425) up 20 px as an exploratory test. Next idea if this fails: stop guessing offsets and alig",
+   "drags": [
+    [
+     930,
+     350,
+     930,
+     330
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 53 left before this batch, about 51 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong, or the snap radius is very small. Bare table presses (520,600) and (820,372) move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 px), spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px, small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px. This batch tests a larger move of the top-left plant piece (152-240, 145-250) right 88 px toward the glass piece at x~235-340, ",
+   "drags": [
+    [
+     190,
+     200,
+     278,
+     200
+    ],
+    [
+     800,
+     260,
+     760,
+     260
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 51 left before this batch, about 50 after). Pieces are never rotated. Nudges of 4-120 px have not snapped anything across many guessed pairs, so the guessed neighbours are probably wrong. Bare table presses at (520,600) and (820,372) move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 and 88 px), spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px, small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px, tall-plant piece left 40 px. This batch tests the lily-pond piece at (380-500, 470-580) moved left 40 px toward the bottom-middle stairs piece at (335-",
+   "drags": [
+    [
+     450,
+     520,
+     410,
+     520
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags (about 50 left before this batch, about 47 after). Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 and 88 px), spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px, small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px, tall-plant piece left 40 px, lily-pond piece left 40 px. This batch tests the bottom-right greenhouse piece (530-635, 440-550) left 15 px toward",
+   "drags": [
+    [
+     580,
+     500,
+     565,
+     500
+    ],
+    [
+     200,
+     480,
+     215,
+     480
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 47 drags left before this batch, about 46 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600), (820,372) and similar empty spots move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 and 88 px), spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px and left 40 px, small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px, lily-pond piece left 40 px, bottom-right greenhouse piece left 15 px, bottom-left piece right 15 px. Th",
+   "drags": [
+    [
+     750,
+     270,
+     720,
+     270
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 46 drags left before this batch, about 45 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600), (820,372) and similar empty spots move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 and 88 px), spiral stairs, bottom-left piece (right 15 px), top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece down 30 px and left 40 px, small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px, lily-pond piece left 40 px, bottom-right greenhouse piece left 15 px, tall-plant piece le",
+   "drags": [
+    [
+     727,
+     270,
+     727,
+     255
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 45 drags left before this batch, about 44 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600), (820,372) and similar empty spots move nothing. Already tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece, small piece down 12 px, far-right greenhouse/plant, left greenhouse/stairs piece up 20 px, lily-pond piece left 40 px, bottom-right greenhouse piece left 15 px, bottom-left piece right 15 px. This batch tests the top-right stone-path piece (785-965, 55",
+   "drags": [
+    [
+     850,
+     120,
+     820,
+     120
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 44 drags left before this batch, about 43 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours may be wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant (right 25 and 88 px), spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster down 50 px, tall-plant piece (down 30, left 40 px), small piece down 12 px, far-right greenhouse/plant left 60 px, left greenhouse/stairs piece up 20 px, lily-pond piece left 40 px, bottom-right greenhouse piece left 15 px, bottom-left piece right 15 px, top-right stone-path piece left 30 px. Th",
+   "drags": [
+    [
+     930,
+     330,
+     940,
+     330
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 44 drags left before this batch, about 42 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster, tall-plant piece, small piece, far-right greenhouse/plant, left greenhouse/stairs piece, lily-pond piece, bottom-right greenhouse piece, top-right stone-path piece. This batch tries a new pair: the far-right plant piece (1095-1200, 255-365) nudged left 20 px toward the right glass piece at (1000-1095, 250-385",
+   "drags": [
+    [
+     1150,
+     310,
+     1130,
+     310
+    ],
+    [
+     1040,
+     300,
+     1040,
+     310
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 42 drags left before this batch, about 39 after. Pieces are never rotated. Many nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster, tall-plant piece, small piece, far-right greenhouse/plant, left greenhouse/stairs piece, lily-pond piece, bottom-right greenhouse piece, top-right stone-path piece, right glass piece (left 20 and 10 px). This batch tries small nudges of the bottom-middle stairs piece (up 10 px, toward the lily pond above it) ",
+   "drags": [
+    [
+     390,
+     610,
+     390,
+     600
+    ],
+    [
+     250,
+     520,
+     250,
+     510
+    ],
+    [
+     727,
+     240,
+     727,
+     250
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 39 drags left before this batch, about 36 after. Pieces are never rotated. Nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster, tall-plant piece, small piece, far-right greenhouse/plant, left greenhouse/stairs piece, lily-pond piece, bottom-right greenhouse piece, top-right stone-path piece, bottom-middle stairs piece up 10 px. This batch tests the bottom-left pot/stone piece (178-330, 420-605) moved right 50 px toward the bottom-middle st",
+   "drags": [
+    [
+     200,
+     480,
+     250,
+     480
+    ],
+    [
+     1000,
+     330,
+     960,
+     330
+    ],
+    [
+     560,
+     230,
+     600,
+     230
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, no joins after about 49 drags. About 36 drags left before this batch, about 35 after. Pieces are never rotated. Nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join: top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster, tall-plant piece, small piece, far-right greenhouse/plant, left greenhouse/stairs piece, lily-pond piece, bottom-right greenhouse piece, top-right stone-path piece, bottom-middle stairs piece up 10 px, bottom-left pot/stone piece right 50 px, cactus piece right 40 px. This batch tests a small up-left nudge of the ",
+   "drags": [
+    [
+     1150,
+     320,
+     1140,
+     310
+    ]
+   ],
+   "events": [
+    "moved"
+   ]
+  },
+  {
+   "notes": "Progress: 24 separate parts, largest joined part is 1, still no joins after about 49 drags. About 35 drags left before this batch. Pieces are never rotated. Nudges of 4-120 px have not snapped anything, so the guessed neighbours are probably wrong or the snap radius is small. Bare table presses at (520,600) and (820,372) move nothing. Tested with no join (cumulative): top-right pond/path, right stone path/greenhouse, greenhouse/plant, stairs/pond with fish, pot/stairs bottom-left, lily-pad/fish-pond, bottom stairs/fish-pond, pots/plant-pond, bottom-left stairs/bottom-middle stairs, lily-pond/greenhouse-tree, stairs/plant, tall-plant/greenhouse, top fish piece, right greenhouse, bottom-middle stairs, cactus piece, top-left plant, spiral stairs, bottom-left piece, top-left glass piece, small greenhouse/stairs piece, right glass piece, bottom lily-pond piece, top-right cluster, tall-plant piece, small piece, far-right greenhouse/plant, left greenhouse/stairs piece, lily-pond piece, bottom-right greenhouse piece, top-right stone-path piece, bottom-middle stairs up 10, bottom-left pot/stone right 50, cactus piece right 40, and the greenhouse piece nudge at (1150,320). Next: try untested",
+   "drags": [
+    [
+     440,
+     280,
+     470,
+     280
+    ],
+    [
+     600,
+     250,
+     590,
+     250
+    ],
+    [
+     300,
+     380,
+     310,
+     380
+    ]
+   ],
+   "events": [
+    "moved",
+    "moved",
+    "moved"
+   ]
+  }
+ ]
+}

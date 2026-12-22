@@ -32,3 +32,16 @@ uv run --frozen --extra bench python -m worlds.jigsaw.film evals/jigsaw/gpt-6.3-
 The runner shows the model the table and takes up to five drags before it looks again, at most twice as many looks as there are pieces. The model keeps only its own notes and what its last drags did.
 
 The idea comes from Anthropic's demonstration of Claude solving a 144-piece jigsaw by computer use.
+
+## Results
+
+Average score over the runs saved in `evals/jigsaw/`, played on the subscriptions with `worlds.jigsaw.play` (three seeds at 24 pieces, two at 60, one at 144).
+
+| Model | 24 pieces | 60 pieces | 144 pieces |
+|---|---:|---:|---:|
+| `gpt-6.3-astra` | 100% | 100% | 41% |
+| `claude-fable-5-2` | 75% | 25% | |
+| `gpt-6-astra` | 61% | 23% | |
+| `claude-opus-5-5` | 41% | 12% | 7% |
+| `claude-sonnet-5-5` | 6% | 3% | |
+| `claude-haiku-5-5` | 4% | 0% | |
