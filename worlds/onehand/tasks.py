@@ -15,6 +15,9 @@ class Task:
     inputs: Callable  # rng -> one more input
     answer: Callable  # the inputs, by name -> y
     reference: str  # a program the right hand can type
+    plain: str = (
+        ""  # a shorter ordinary program, where spelling `reference` out is too long
+    )
 
 
 def fib(n):
@@ -52,6 +55,7 @@ TASKS = {
         number(2, 40),
         lambda n: fib(n),
         ONE + "h=0\nj=i\nk=n\n" + "h,j,k=[[h,j,k],[j,h+j,k-i]][k>0]\n" * 40 + "y=h\n",
+        "y,b=0,1\nfor _ in range(n):y,b=b,y+b",
     ),
     "factorial": Task(
         "n is a whole number from 0 to 20. Leave in y the factorial of n.",
@@ -60,6 +64,7 @@ TASKS = {
         number(2, 20),
         lambda n: math.factorial(n),
         "y=7-6\nk=n\n" + "y=y*(k+(k==0))\nk=k-(k>0)\n" * 20,
+        "y=1\nfor k in range(n):y*=k+1",
     ),
     "largest": Task(
         "l is a list of five whole numbers from -1000 to 1000. Leave in y the largest.",
@@ -106,6 +111,7 @@ TASKS = {
         lambda rng: {"n": int(rng.integers(1, 1001)), "m": int(rng.integers(1, 1001))},
         lambda n, m: math.gcd(n, m),
         "n,m=[[n,m],[m,n-n//(m+(m==0))*m]][m>0]\n" * 16 + "y=n\n",
+        "while m:n,m=m,n%m\ny=n",
     ),
     "prime": Task(
         "n is a whole number from 0 to 100. Leave in y the number 1 if n is prime, and "
@@ -131,6 +137,7 @@ TASKS = {
         + TWO
         + "k=n\ny=0\n"
         + "y=y+(k>i)\nk=[[k//u,k*(9-6)+i][k-k//u*u],k][k==i]\n" * 111,
+        "y=0\nwhile n>1:n,y=(n*3+1 if n%2 else n//2),y+1",
     ),
     "bits": Task(
         "n is a whole number from 0 to 1000000. Leave in y how many 1s its binary "
@@ -140,5 +147,23 @@ TASKS = {
         number(0, 1000000),
         lambda n: n.bit_count(),
         ONE + "k=n\ny=0\n" + "y=y+(k&i)\nk=k>>i\n" * 20,
+        "y=bin(n).count('1')",
     ),
 }
+
+
+def left(source):
+    """Any program, respelled for the left hand: character codes as sums of 55s, 5s and 1s."""
+
+    def code(n):
+        parts = ["55"] * (n // 55) + ["5"] * (n % 55 // 5) + ["1"] * (n % 5)
+        return "+".join(parts)
+
+    codes = ",".join(code(ord(c)) for c in source)
+    return f'exec("%c"*({code(len(source))})%({codes},))\n'
+
+
+def reference(name, hand):
+    """A program that hand can type and that wins the task."""
+    task = TASKS[name]
+    return task.reference if hand == "right" else left(task.plain or task.reference)
