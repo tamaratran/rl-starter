@@ -32,7 +32,7 @@ One try per task, tools off, through Codex. Both GPT-6.3 Astra and GPT-6 Astra g
 The left hand can type `exec`, so both models write an ordinary program as a string and spell the letters they cannot type as character codes. GPT-6.3 Astra's Fibonacci:
 
 ```python
-exec("a,b=1-1,1;exec('a,b=b,a+b;'*%c);%c=a"%(55+55,121))
+exec("a,b=1-1,1;exec('a,b=b,a+b;'*%c);%c=a" % (55 + 55, 121))
 ```
 
 Once a model knows that, a harder task is only a longer ordinary program.

@@ -130,6 +130,11 @@ EXTRA_WORLDS = {
         "worlds/timedreply",
         "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
     ),
+    "codetalk": (
+        "Codetalk",
+        "worlds/codetalk",
+        "Invent a language in 60 seconds that a partner follows and an eavesdropper does not.",
+    ),
     "geoguesser": (
         "Geoguesser",
         "worlds/geoguesser",
@@ -144,6 +149,11 @@ EXTRA_WORLDS = {
         "Cottage Bowl",
         "worlds/cottagebowl",
         "Cook, rest, prep, and layer two hot-and-cold cottage cheese bowls from visual cues.",
+    ),
+    "cottagebowl3d": (
+        "Cottage Bowl 3D",
+        "worlds/cottagebowl3d",
+        "Walk a 3D kitchen and cook two cottage cheese bowls: fetch, sear, drain, chop and layer.",
     ),
     "alarm": (
         "Last Alarm",
@@ -1017,6 +1027,7 @@ EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert",
     "cottagebowl": "Cottage Bowl",
+    "cottagebowl3d": "Cottage Bowl 3D",
     "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard",
     "eyeread": "EyeRead",

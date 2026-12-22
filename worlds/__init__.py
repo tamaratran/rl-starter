@@ -46,6 +46,7 @@ register(id="Whim/Retro-v0", entry_point="worlds.retro:Retro")
 register(id="Whim/RetroReal-v0", entry_point="worlds.retro.real:RetroReal")
 register(id="Whim/ProofGame-v0", entry_point="worlds.proofgame:ProofGame")
 register(id="Whim/CottageBowl-v0", entry_point="worlds.cottagebowl:CottageBowl")
+register(id="Whim/CottageBowl3D-v0", entry_point="worlds.cottagebowl3d:CottageBowl3D")
 register(
     id="Whim/CottageBowlReal-v0", entry_point="worlds.cottagebowl.real:CottageBowlReal"
 )
@@ -57,4 +58,5 @@ register(id="Whim/Vinyl-v0", entry_point="worlds.vinyl:Vinyl")
 register(id="Whim/Longword-v0", entry_point="worlds.longword:Longword")
 register(id="Whim/TimedReply-v0", entry_point="worlds.timedreply:TimedReply")
 register(id="Whim/OneHand-v0", entry_point="worlds.onehand:OneHand")
+register(id="Whim/Codetalk-v0", entry_point="worlds.codetalk:Codetalk")
 register(id="Whim/Geoguesser-v0", entry_point="worlds.geoguesser:Geoguesser")
