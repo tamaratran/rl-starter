@@ -1,0 +1,1 @@
+{"request_hash": "b117a52cbf34a2e7a83416c8d5b8755099d9d8bf733fa0d6283c7d061cb2cfed", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "discrediting"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 79.82}

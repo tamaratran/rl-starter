@@ -1,0 +1,1 @@
+{"request_hash": "19197e3189656b6eaec3ca46a9ec1fd1bfbd00aee509f82bd2eaf34d1963ee80", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"country": "Malawi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 20.01}

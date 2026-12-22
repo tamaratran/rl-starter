@@ -1,0 +1,1 @@
+{"request_hash": "a16a90655be785873851a586043672f6fe24634806ab0f86f15afd1834f6bb29", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "parapraxis"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.13}

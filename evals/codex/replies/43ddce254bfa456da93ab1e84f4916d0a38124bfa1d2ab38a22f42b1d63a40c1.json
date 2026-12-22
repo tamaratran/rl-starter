@@ -1,0 +1,1 @@
+{"request_hash": "43ddce254bfa456da93ab1e84f4916d0a38124bfa1d2ab38a22f42b1d63a40c1", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "couscous"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 15.33}

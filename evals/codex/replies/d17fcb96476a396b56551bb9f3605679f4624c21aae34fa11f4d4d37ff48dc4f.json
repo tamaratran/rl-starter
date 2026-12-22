@@ -1,0 +1,1 @@
+{"request_hash": "d17fcb96476a396b56551bb9f3605679f4624c21aae34fa11f4d4d37ff48dc4f", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "palatally"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 23.2}

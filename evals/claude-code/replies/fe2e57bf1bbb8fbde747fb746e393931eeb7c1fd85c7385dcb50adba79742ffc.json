@@ -1,0 +1,1 @@
+{"request_hash": "fe2e57bf1bbb8fbde747fb746e393931eeb7c1fd85c7385dcb50adba79742ffc", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "cuckoos"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.32}

@@ -1,0 +1,1 @@
+{"request_hash": "27a0d7ddce4858d740abd05c1104391f4e71e44f2390db329093ddaf51e0796b", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "lapsed"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.53}

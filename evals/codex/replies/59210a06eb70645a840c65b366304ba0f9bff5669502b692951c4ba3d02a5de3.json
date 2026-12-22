@@ -1,0 +1,1 @@
+{"request_hash": "59210a06eb70645a840c65b366304ba0f9bff5669502b692951c4ba3d02a5de3", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "featherbrained"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.75}

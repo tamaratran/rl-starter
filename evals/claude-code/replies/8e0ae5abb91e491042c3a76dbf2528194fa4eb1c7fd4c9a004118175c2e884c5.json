@@ -1,0 +1,1 @@
+{"request_hash": "8e0ae5abb91e491042c3a76dbf2528194fa4eb1c7fd4c9a004118175c2e884c5", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "caracaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.18}

@@ -1,0 +1,1 @@
+{"request_hash": "ca2bc79cd230ec3c90adce252b04cd8532b5f7cb1afa219cff7a5ecb71c04be2", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "parapraxis"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 32.55}

@@ -1,0 +1,1 @@
+{"request_hash": "670d3a0af0b260ca3f082bf0797bd0971dc20ce57fed96e8673f8423f335bdfe", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "cabana"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.76}

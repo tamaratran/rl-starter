@@ -1,0 +1,1 @@
+{"request_hash": "cc91b37b3be2910e606010d1759d05d3499fddf441c14d414d90b1192fcbf6bc", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "annular"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.25}

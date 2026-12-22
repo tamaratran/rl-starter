@@ -1,0 +1,1 @@
+{"request_hash": "88b210d0fb5018ff5f234abcf8003b66125d5f23e26c004d2839313456d4ea21", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "stewardesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.09}

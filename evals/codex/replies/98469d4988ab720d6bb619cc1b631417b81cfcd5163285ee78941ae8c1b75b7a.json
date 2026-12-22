@@ -1,0 +1,1 @@
+{"request_hash": "98469d4988ab720d6bb619cc1b631417b81cfcd5163285ee78941ae8c1b75b7a", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "redividing"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 59.83}

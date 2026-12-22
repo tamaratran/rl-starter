@@ -1,0 +1,1 @@
+{"request_hash": "17fe0e418ffef34ccfb8dc8eae33baf3654fb711feea21d897c697d4ab7d8282", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "cowpox"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.17}

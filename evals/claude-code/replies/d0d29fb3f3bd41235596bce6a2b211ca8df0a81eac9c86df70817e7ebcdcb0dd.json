@@ -1,0 +1,1 @@
+{"request_hash": "d0d29fb3f3bd41235596bce6a2b211ca8df0a81eac9c86df70817e7ebcdcb0dd", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "woodchucks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 23.64}
