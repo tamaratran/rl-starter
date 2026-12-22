@@ -47,4 +47,9 @@ uv run --frozen --extra bench python -m worlds.bench.run anthropic:claude-haiku-
 uv run --frozen --extra bench python -m worlds.bench.site
 ```
 
-With the saved replies present, the first command needs no API key.
+With the saved replies present, the first command needs no API key. That holds for every environment but Backwards, whose saved replies are keyed to the subscription harnesses: the command above would ask the APIs for it again and replace those rows. To replay Backwards from its saved replies, run it under the names it was recorded with into a scratch folder that shares the replies:
+
+```sh
+mkdir -p /tmp/backwards && ln -s "$PWD/evals/bench/replies" /tmp/backwards/replies
+uv run --frozen --extra bench python -m worlds.bench.run claude-code:claude-fable-5-2 codex:gpt-6.3-astra --env backwards --output /tmp/backwards
+```
