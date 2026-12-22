@@ -30,6 +30,7 @@ namespaces = false
 truckpark = ["web/*", "q.npy"]
 worlds = ["web/*"]
 "worlds.fonts" = ["*.ttf", "LICENSE"]
+"worlds.longword" = ["words.txt"]
 "worlds.grocery" = ["web/*", "weights.npy"]
 "worlds.grocery3d" = ["real/*.jpg", "real/*.json"]
 "worlds.cameraman" = ["web/*", "weights.npy", "frames.jpg", "poses.json"]
