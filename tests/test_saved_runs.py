@@ -16,17 +16,16 @@ SAVED = Path(__file__).resolve().parents[1] / "evals" / "backwards"
 def test_saved_backwards_replies_regrade_to_the_committed_results(
     tmp_path, monkeypatch, capsys
 ):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     shutil.copytree(SAVED / "replies", tmp_path / "replies")
     arguments = ["evaluate", "--recorded", "--workers", "fable", "--out", str(tmp_path)]
     monkeypatch.setattr(sys, "argv", arguments)
     evaluate.main()
     assert (tmp_path / "runs.jsonl").read_text() == (SAVED / "runs.jsonl").read_text()
-    assert "reversed  12/12" in capsys.readouterr().out
+    assert "reversed  11/12" in capsys.readouterr().out
 
 
 def test_a_missing_or_overlong_program_is_graded_as_an_empty_submission():
-    job = ("fable", "even-sum", "reversed")
+    job = ("fable", "stack-machine", "reversed")
     saved = {p.stem: json.loads(p.read_text()) for p in SAVED.glob("replies/*.json")}
     good = evaluate.attempt(job, recorded=saved)
     assert good["success"]

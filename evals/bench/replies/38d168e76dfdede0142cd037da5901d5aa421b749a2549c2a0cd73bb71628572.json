@@ -1,1 +1,0 @@
-{"request_hash": "38d168e76dfdede0142cd037da5901d5aa421b749a2549c2a0cd73bb71628572", "model": "anthropic:claude-fable-5-2", "proposal": {"program": "def solve(text):\n    cleaned = [ch for ch in text.casefold() if ch.isalnum()]\n    return cleaned == cleaned[::-1]\n"}, "input_tokens": 1039, "output_tokens": 137, "cost": 0.013792, "seconds": 2.15}

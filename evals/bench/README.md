@@ -15,7 +15,7 @@ Cameraman is the exception to one reply per attempt, because a camera operator l
 | Attempts | Source |
 |---|---|
 | 54 | Nine environments, 18 task variants, seeds 970101 to 970103 |
-| 24 | Backwards: 12 exercises, each written forward and reversed |
+| 24 | Backwards: 12 exercises that take a 50 to 100 line function, each written forward and reversed |
 
 Keysound is not included because its observation is audio.
 
@@ -27,6 +27,7 @@ Keysound is not included because its observation is audio.
 
 ## Limits
 
+- The Backwards attempts were run through Claude Code and Codex on subscriptions (rows marked `"harness"`), not the APIs: the harness picks the reply limit and thinking settings, and no tokens or cost are recorded, so each model's cost is the average over its other attempts. Three of Haiku 5.5's reversed attempts were refused by the provider and one of GPT-6 Astra's timed out; they count as losses.
 - Three seeds per variant is a small sample; differences of a few points between models are within noise.
 - One planning call from one image is a narrow harness. Models that act step by step with feedback can score differently; the `command:` provider exists to test that.
 - Some replies still ran out of the 16,384-token limit before submitting a plan and count as losses: 9 for Sonnet 5.5, 6 each for Fable 5.2 and Haiku 5.5, 1 for Opus 5.5.

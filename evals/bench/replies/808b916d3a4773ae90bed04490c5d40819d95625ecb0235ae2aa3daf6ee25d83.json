@@ -1,1 +1,0 @@
-{"request_hash": "808b916d3a4773ae90bed04490c5d40819d95625ecb0235ae2aa3daf6ee25d83", "model": "anthropic:claude-opus-5-5", "proposal": {"program": "a nruter    \nb + a ,b = b ,a        \n:)n(egnar ni _ rof    \n1 ,0 = b ,a    \n:)n(evlos fed"}, "input_tokens": 1059, "output_tokens": 525, "cost": 0.014736, "seconds": 5.11}

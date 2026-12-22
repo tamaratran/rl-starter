@@ -15,7 +15,7 @@ import requests
 from PIL import Image
 
 import worlds  # noqa: F401
-from worlds.backwards import MODES
+from worlds.backwards import LIMIT, MODES
 from worlds.backwards.tasks import EXERCISES
 from worlds.cameraman import HIGH, LOW
 from worlds.orchestration.tasks import case_id, cases, task_for
@@ -154,7 +154,7 @@ def attempt(model, job, cache):
             )
             reply = ask(model, prompt, Image.fromarray(image), PROGRAM, cache)
             program = reply["proposal"].get("program")
-            *_, verdict = env.step(program[:4000] if isinstance(program, str) else "")
+            *_, verdict = env.step(program[:LIMIT] if isinstance(program, str) else "")
             row |= {"score": float(verdict["success"]), "reason": verdict["reason"]}
         elif name == "cameraman":
             verdict, reply, actions, looks = cameraman(model, options, seed, cache)

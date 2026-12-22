@@ -1,4 +1,7 @@
-"""Ask each frozen worker for every exercise forwards and backwards, then grade in the environment."""
+"""Ask each worker for every exercise forwards and backwards, then grade in the environment.
+
+The workers answer through Claude Code and Codex signed in to a subscription, with every tool off.
+"""
 
 import argparse
 import json
@@ -9,7 +12,7 @@ import gymnasium as gym
 from PIL import Image
 
 import worlds  # noqa: F401
-from worlds.orchestration.worker import MODELS, ask
+from worlds.bench.models import ask, request
 
 from . import LIMIT, MODES
 from .tasks import EXERCISES
@@ -21,6 +24,7 @@ SCHEMA = {
     "additionalProperties": False,
 }
 SEED = 2026
+MODELS = {"fable": "claude-code:claude-fable-5-2", "astra": "codex:gpt-6.3-astra"}
 
 
 def attempt(job, cache=None, recorded=None):
@@ -28,9 +32,14 @@ def attempt(job, cache=None, recorded=None):
     env = gym.make("Whim/Backwards-v0").unwrapped
     image, info = env.reset(seed=SEED, options={"task": task, "mode": mode})
     prompt = info["statement"] + " Call submit_plan with your submission in `program`."
-    reply = ask(
-        worker, prompt, Image.fromarray(image), SCHEMA, cache, recorded=recorded
-    )
+    picture = Image.fromarray(image)
+    if recorded is None:
+        reply = ask(MODELS[worker], prompt, picture, SCHEMA, cache)
+    else:
+        key = request(MODELS[worker], prompt, picture, SCHEMA)[1]
+        if key not in recorded:
+            raise ValueError(f"No recorded reply for request {key}")
+        reply = recorded[key]
     program = reply["proposal"].get("program")
     # An overlong or missing program is graded as an empty submission and saved as such.
     program = program if isinstance(program, str) and len(program) <= LIMIT else ""
@@ -49,11 +58,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("evals/backwards"))
     parser.add_argument(
-        "--recorded", action="store_true", help="grade saved replies, no API calls"
+        "--recorded", action="store_true", help="grade saved replies, no model calls"
     )
-    parser.add_argument(
-        "--workers", nargs="+", choices=list(MODELS), default=list(MODELS)
-    )
+    parser.add_argument("--workers", nargs="+", choices=list(MODELS), default=["fable"])
     args = parser.parse_args()
     replies = args.out / "replies"
     recorded = None
