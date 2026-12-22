@@ -1,1 +1,0 @@
-{"request_hash": "4530ba5c6f294c5de806f371a80cabd9ec541bbe5e5c58466812ff3a91adf3df", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"country": "Burkina Faso"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.65}

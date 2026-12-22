@@ -1,0 +1,1 @@
+{"request_hash": "47b43a766fac1ad79e6289320c867d1a34924c160cec21230f22308e85574d20", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"country": "Burundi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.45}

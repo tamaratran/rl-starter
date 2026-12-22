@@ -1673,11 +1673,11 @@ HOME_GOAL = (
 )
 
 
-def homeguess(model, cache, room, seed):
+def geoguesser(model, cache, room, seed):
     """Name the country a home is in from one photo of a room."""
-    from worlds.homeguess import spell
+    from worlds.geoguesser import spell
 
-    env = gym.make("Whim/HomeGuess-v0", room=room).unwrapped
+    env = gym.make("Whim/Geoguesser-v0", room=room).unwrapped
     picture, info = env.reset(seed=seed)
     prompt = HOME_GOAL.format(room=room, countries=", ".join(info["countries"]))
     photo = Image.fromarray(picture)
@@ -1858,7 +1858,7 @@ def jobs(take):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for room in ("living room", "kitchen", "bedroom"):
         for seed in range(6):
-            yield "homeguess", room, seed, partial(homeguess, room=room, seed=seed)
+            yield "geoguesser", room, seed, partial(geoguesser, room=room, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (

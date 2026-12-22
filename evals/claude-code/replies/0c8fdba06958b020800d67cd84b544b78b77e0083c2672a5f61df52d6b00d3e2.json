@@ -1,1 +1,0 @@
-{"request_hash": "0c8fdba06958b020800d67cd84b544b78b77e0083c2672a5f61df52d6b00d3e2", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"country": "Russia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.18}

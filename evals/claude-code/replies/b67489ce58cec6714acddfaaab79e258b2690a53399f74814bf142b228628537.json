@@ -1,1 +1,0 @@
-{"request_hash": "b67489ce58cec6714acddfaaab79e258b2690a53399f74814bf142b228628537", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"country": "Kazakhstan"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.5}

@@ -1,0 +1,1 @@
+{"request_hash": "a08d000cb5dd8fefa5fb8765657159bf05f04648e5d20563ed2d05bf10ce6ab2", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"country": "Brazil"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 1.42}

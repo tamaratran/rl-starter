@@ -48,4 +48,4 @@ HotelRoomQuake and Sudoku1000 were run the same way with `--env hotelquake --env
 
 Vinyl was run the same way with `--env vinyl`, six seeds on each of its three sizes. No call failed, timed out or was refused.
 
-Longword, HomeGuess and TimedReply were run the same way with `--env longword --env homeguess` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed, timed out or was refused. TimedReply's time is the whole call, including the command line program starting up.
+Longword, Geoguesser and TimedReply were run the same way with `--env longword --env geoguesser` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed, timed out or was refused. TimedReply's time is the whole call, including the command line program starting up.

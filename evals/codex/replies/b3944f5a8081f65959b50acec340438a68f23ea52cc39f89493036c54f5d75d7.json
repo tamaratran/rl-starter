@@ -1,1 +1,0 @@
-{"request_hash": "b3944f5a8081f65959b50acec340438a68f23ea52cc39f89493036c54f5d75d7", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Nepal"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.7}

@@ -1,1 +1,0 @@
-{"request_hash": "6685c775a66f5e47aa8a985cab6ad31f09c4dba72ac0fe86eab6fe57785567ae", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"country": "Burkina Faso"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 2.27}

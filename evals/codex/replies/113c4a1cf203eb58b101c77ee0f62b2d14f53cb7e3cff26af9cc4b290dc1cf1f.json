@@ -1,1 +1,0 @@
-{"request_hash": "113c4a1cf203eb58b101c77ee0f62b2d14f53cb7e3cff26af9cc4b290dc1cf1f", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"country": "Sri Lanka"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.71}
