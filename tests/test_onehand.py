@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import gymnasium as gym
 import pytest
 
@@ -87,3 +90,17 @@ def test_the_harness_asks_once_for_a_program_and_grades_it(monkeypatch, tmp_path
     assert seen[0][1] == ["program"] and "q w e r t a s d f g" in seen[0][0]
     jobs = [job[1] for job in extra.jobs(None) if job[0] == "onehand"]
     assert jobs == [f"left {task}" for task in TASKS]
+
+
+def test_a_tuple_is_not_a_sorted_list():
+    from worlds.onehand.judge import run
+
+    assert run("y=tuple(sorted(l))", [{"l": [2, 1]}])["answers"] == [
+        {"error": "TypeError"}
+    ]
+    assert run("y=sorted(l)", [{"l": [2, 1]}])["answers"] == [{"value": [1, 2]}]
+
+
+def test_the_game_imports_without_the_unix_only_judge():
+    code = "import sys; sys.modules['resource'] = None; import worlds.bench.extra"
+    assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0

@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-from .judge import run
 from .tasks import TASKS
 
 ROWS = ("`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./")
@@ -125,6 +124,8 @@ class OneHand(gym.Env):
                 "reason": f"uses keys it may not: {shown}",
             }
             return self.render(), 0.0, True, False, dict(self.verdict)
+        from .judge import run  # needs Unix's `resource`; importing the game does not
+
         result = run(action, self.inputs)
         expected = [self.task.answer(**given) for given in self.inputs]
         answers = result.get("answers", [])
