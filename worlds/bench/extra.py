@@ -1642,6 +1642,33 @@ def timedreply(model, cache, seed):
     return score, verdict["reason"], reply, extra
 
 
+HOME_GOAL = (
+    "This photograph was taken inside a real family's home. It shows the {room}. Which "
+    "country is the home in? It is one of: {countries}. Call submit_plan with "
+    "`country`: one name from that list, spelled as listed. You win only if it is the "
+    "right country."
+)
+
+
+def homeguess(model, cache, room, seed):
+    """Name the country a home is in from one photo of a room."""
+    from worlds.homeguess import spell
+
+    env = gym.make("Whim/HomeGuess-v0", room=room).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = HOME_GOAL.format(room=room, countries=", ".join(info["countries"]))
+    photo = Image.fromarray(picture)
+    photo.info["lossy"] = True
+    reply = ask(model, prompt, photo, field("country", "string"), cache)
+    sent = reply["proposal"].get("country")
+    country = spell(sent)
+    if country is None:
+        return 0.0, "not a listed country", reply, {"guess": sent}
+    *_, verdict = env.step(info["countries"].index(country))
+    extra = {k: verdict[k] for k in ("guess", "country", "km", "photo")}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1806,6 +1833,9 @@ def jobs(take):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
+    for room in ("living room", "kitchen", "bedroom"):
+        for seed in range(6):
+            yield "homeguess", room, seed, partial(homeguess, room=room, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (
