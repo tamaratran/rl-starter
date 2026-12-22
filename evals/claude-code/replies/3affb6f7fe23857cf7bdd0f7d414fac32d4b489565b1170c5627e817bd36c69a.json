@@ -1,0 +1,1 @@
+{"request_hash": "3affb6f7fe23857cf7bdd0f7d414fac32d4b489565b1170c5627e817bd36c69a", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "couscous"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.4}

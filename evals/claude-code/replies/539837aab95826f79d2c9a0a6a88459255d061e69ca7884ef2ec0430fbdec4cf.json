@@ -1,0 +1,1 @@
+{"request_hash": "539837aab95826f79d2c9a0a6a88459255d061e69ca7884ef2ec0430fbdec4cf", "model": "command:python -m worlds.bench.claude_code claude-sonnet-5-5", "proposal": {"word": "blurry"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.76}

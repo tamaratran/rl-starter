@@ -1,0 +1,1 @@
+{"request_hash": "799f26629453dc14a51331f423d8081bade7f2aded92d8f38357649a33ea41a6", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "polliwog"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.15}

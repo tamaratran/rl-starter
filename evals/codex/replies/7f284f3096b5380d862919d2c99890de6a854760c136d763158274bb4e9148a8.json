@@ -1,0 +1,1 @@
+{"request_hash": "7f284f3096b5380d862919d2c99890de6a854760c136d763158274bb4e9148a8", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "homozygous"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 16.27}

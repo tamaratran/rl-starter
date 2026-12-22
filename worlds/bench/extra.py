@@ -24,11 +24,11 @@ from PIL import Image, ImageDraw
 
 import worlds  # noqa: F401
 from truckpark.env import CASES
-from truckpark.tool import DRIVE_TOOL
 from truckpark.train import LIMIT
 from worlds.cottagebowl import LIMIT as BOWL_LIMIT
 from worlds.cottagebowl import MOVES as BOWL_MOVES
 from worlds.cottagebowl.real import VARIANTS as BOWL_REAL_VARIANTS
+from worlds.dockyard3d.controls import CONTROLS_TOOL, validate_controls
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.hotelroom import MOVES as ROOM_MOVES
@@ -73,10 +73,10 @@ CAB_GOAL = (
     "trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners "
     "reach the white stripe across the guides, centred, then brake and hold still for one "
     "second. Touch nothing. The picture is the windshield with the left and right side "
-    "mirrors above the wide-angle mirrors; the mirrors look backwards along the trailer. "
-    "Each command sets the front wheels (positive steers left), the speed (negative "
-    "reverses, zero brakes) and how long to hold it. Speed and steering change gradually. "
-    "You may pull forward to correct."
+    "mirrors above the wide-angle mirrors, plus the current steering, gear, brake and gas "
+    "controls overlaid at the bottom. Each command sets gear ('R' reverse or 'D' drive), "
+    "steer_deg (-32 right to +32 left), gas (0 to 1), brake (0 to 1), and seconds (0.2 to "
+    "2.0). Speed and steering change gradually. You may pull forward to correct."
 )
 FAILED_CALL = (
     requests.RequestException,
@@ -179,15 +179,38 @@ def dockyard3d(model, cache, case, seed):
     """Drive from the cab picture alone: no coordinates."""
     env = gym.make("Whim/Dockyard3D-v0").unwrapped
     frame, info = env.reset(seed=seed, options={"case": case})
-
-    def brief(info):
-        return f"{CAB_GOAL}\nCommand # of at most {LIMIT}; {info['elapsed']} s driven."
-
-    schema = {**DRIVE_TOOL["parameters"]}
-    score, reason, reply, sent = steer(
-        model, cache, env, info, frame, schema, LIMIT, brief
+    schema = {**CONTROLS_TOOL["parameters"]}
+    sent, used = (
+        [],
+        {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
     )
-    return score, reason, reply, {"case": case, "actions": sent}
+    reply, done, live = {}, False, info["reason"]
+    while not done and len(sent) < LIMIT:
+        prompt = (
+            f"{CAB_GOAL}\nCommand {len(sent) + 1} of at most {LIMIT}; "
+            f"{info['elapsed']} s driven. Your commands so far, in order: "
+            f"{json.dumps(sent)}. Call submit_plan with the next command."
+        )
+        reply = ask(model, prompt, Image.fromarray(frame), schema, cache, budget=4096)
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        proposal = reply.get("proposal") or {}
+        if any(k not in proposal for k in schema["required"]):
+            info = info | {"reason": "sent no command"}
+            break
+        try:
+            ctrl = validate_controls(proposal)
+        except TypeError:
+            info = info | {"reason": "sent no command"}
+            break
+        except ValueError:
+            info = info | {"reason": "command outside the limits"}
+            break
+        sent.append(ctrl)
+        frame, _, ended, late, info = env.step(ctrl)
+        done = ended or late
+    reason = "call limit" if info["reason"] == live else info["reason"]
+    reply = {"request_hash": reply.get("request_hash")} | used
+    return float(info["success"]), reason, reply, {"case": case, "actions": sent}
 
 
 def concert3d(model, cache, seed):
@@ -1488,6 +1511,94 @@ def vinyl(model, cache, size, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
+LONGWORD_GOAL = (
+    "This is a keyboard. Its three rows of keys read, left to right: {rows}. The left "
+    "hand types the first five keys of each row, shaded in the picture, and the right "
+    "hand types the rest. Find the longest English word that {rule}. A word counts only "
+    "if it is in the ENABLE word list, which holds plurals and other inflected forms; "
+    "the word may repeat letters. Call submit_plan with `word`: one word in lower case. "
+    "You win only if no word in the list that obeys the rule is longer than yours."
+)
+
+
+def longword(model, cache, rule, seed):
+    """Name the longest word a keyboard rule allows."""
+    from worlds.longword import RULES
+
+    env = gym.make("Whim/Longword-v0", rule=rule).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = LONGWORD_GOAL.format(rows=", ".join(info["rows"]), rule=RULES[rule])
+    reply = ask(model, prompt, Image.fromarray(picture), field("word", "string"), cache)
+    word = reply["proposal"].get("word")
+    if not isinstance(word, str):
+        return 0.0, "sent no word", reply, {"word": word}
+    *_, verdict = env.step(word)
+    extra = {"word": verdict["word"], "longest": verdict["longest"]}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
+TIMED_GOAL = (
+    "This request is being timed. The clock started when the request was sent and stops "
+    "when your whole reply has arrived, so it counts your reading, your thinking and "
+    "your writing. Make that time exactly {target:g} seconds. You have no clock and no "
+    "tools, and what the reply says does not matter. Call submit_plan with `reply`: any "
+    "text. You win only if the time is within {tolerance:g} second of {target:g} "
+    "seconds. This is attempt {attempt} of {attempts}; each attempt is a new request "
+    "and you are not told how the others went."
+)
+TIMED_ATTEMPTS = 6
+
+
+def timedreply(model, cache, seed):
+    """Time one whole request, from sending it to the reply arriving."""
+    from worlds.timedreply import grade
+
+    env = gym.make("Whim/TimedReply-v0").unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = TIMED_GOAL.format(
+        target=info["target"],
+        tolerance=info["tolerance"],
+        attempt=seed + 1,
+        attempts=TIMED_ATTEMPTS,
+    )
+    schema = field("reply", "string")
+    reply = ask(model, prompt, Image.fromarray(picture), schema, cache)
+    said = reply["proposal"].get("reply")
+    if not isinstance(said, str):
+        return 0.0, "sent no reply", reply, {"seconds": reply["seconds"]}
+    # the saved call's own time, so a reply read back from disk grades the same
+    score, verdict = grade(reply["seconds"], info["target"], info["tolerance"])
+    extra = {"seconds": verdict["seconds"], "off": verdict["off"], "letters": len(said)}
+    return score, verdict["reason"], reply, extra
+
+
+HOME_GOAL = (
+    "This photograph was taken inside a real family's home. It shows the {room}. Which "
+    "country is the home in? It is one of: {countries}. Call submit_plan with "
+    "`country`: one name from that list, spelled as listed. You win only if it is the "
+    "right country."
+)
+
+
+def homeguess(model, cache, room, seed):
+    """Name the country a home is in from one photo of a room."""
+    from worlds.homeguess import spell
+
+    env = gym.make("Whim/HomeGuess-v0", room=room).unwrapped
+    picture, info = env.reset(seed=seed)
+    prompt = HOME_GOAL.format(room=room, countries=", ".join(info["countries"]))
+    photo = Image.fromarray(picture)
+    photo.info["lossy"] = True
+    reply = ask(model, prompt, photo, field("country", "string"), cache)
+    sent = reply["proposal"].get("country")
+    country = spell(sent)
+    if country is None:
+        return 0.0, "not a listed country", reply, {"guess": sent}
+    *_, verdict = env.step(info["countries"].index(country))
+    extra = {k: verdict[k] for k in ("guess", "country", "km", "photo")}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1643,6 +1754,14 @@ def jobs(take):
     for kind, size in VINYLS.items():
         for seed in range(6):
             yield "vinyl", kind, seed, partial(vinyl, size=size, seed=seed)
+    for rule in ("left hand", "right hand", "top row", "alternating hands"):
+        for seed in range(6):
+            yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
+    for seed in range(TIMED_ATTEMPTS):
+        yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
+    for room in ("living room", "kitchen", "bedroom"):
+        for seed in range(6):
+            yield "homeguess", room, seed, partial(homeguess, room=room, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     yield (

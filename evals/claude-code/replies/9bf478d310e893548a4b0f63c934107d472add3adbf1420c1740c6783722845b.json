@@ -1,0 +1,1 @@
+{"request_hash": "9bf478d310e893548a4b0f63c934107d472add3adbf1420c1740c6783722845b", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "blurry"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.5}

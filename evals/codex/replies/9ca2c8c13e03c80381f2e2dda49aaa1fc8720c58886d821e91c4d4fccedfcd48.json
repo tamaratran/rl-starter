@@ -1,0 +1,1 @@
+{"request_hash": "9ca2c8c13e03c80381f2e2dda49aaa1fc8720c58886d821e91c4d4fccedfcd48", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "typewriter"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 33.01}

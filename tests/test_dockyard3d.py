@@ -118,6 +118,29 @@ def test_server_endpoints_and_trace():
     assert client.get("/api/episodes/missing").status_code == 404
 
 
+def test_explicit_controls_and_overlay():
+    env = Dockyard3DEnv()
+    first, _ = env.reset(seed=42, options={"case": "angle"})
+    obs, _, _, _, info = env.step(
+        {"gear": "R", "steer_deg": 14, "gas": 0.75, "brake": 0.0, "seconds": 1.5}
+    )
+    assert info["calls"] == 1
+    assert env.gear == "R" and env.gas == 0.75 and env.brake == 0.0
+    assert obs.shape == (HEIGHT, WIDTH, 3) and np.any(obs != first)
+    # Bottom-left steer button turns bright blue; bottom-right gas button turns bright green.
+    left_btn = obs[295:340, 20:115]
+    gas_btn = obs[295:340, 552:620]
+    assert left_btn[:, :, 2].mean() > left_btn[:, :, 0].mean() + 80
+    assert gas_btn[:, :, 1].mean() > gas_btn[:, :, 0].mean() + 60
+
+    # Braking turns the brake button bright red.
+    obs_brake, *_ = env.step(
+        {"gear": "R", "steer_deg": 0, "gas": 0.0, "brake": 1.0, "seconds": 1.0}
+    )
+    brake_btn = obs_brake[295:340, 460:528]
+    assert brake_btn[:, :, 0].mean() > brake_btn[:, :, 2].mean() + 80
+
+
 def test_player_serves_shared_scene_and_textures():
     client = TestClient(app)
     scene = client.get("/api/scene").json()

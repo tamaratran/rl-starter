@@ -1,0 +1,1 @@
+{"request_hash": "ed75dcfdcb14214c0707b827e50c9bf419133613b6f4aa8304d2131e2a648705", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "boogiewoogie"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.87}

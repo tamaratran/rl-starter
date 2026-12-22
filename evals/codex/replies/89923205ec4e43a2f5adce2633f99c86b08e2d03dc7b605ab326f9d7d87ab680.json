@@ -1,0 +1,1 @@
+{"request_hash": "89923205ec4e43a2f5adce2633f99c86b08e2d03dc7b605ab326f9d7d87ab680", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "epexegesis"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 117.21}

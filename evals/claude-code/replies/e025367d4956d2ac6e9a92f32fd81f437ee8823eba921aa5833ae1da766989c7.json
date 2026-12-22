@@ -1,0 +1,1 @@
+{"request_hash": "e025367d4956d2ac6e9a92f32fd81f437ee8823eba921aa5833ae1da766989c7", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "hoosgows"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.25}

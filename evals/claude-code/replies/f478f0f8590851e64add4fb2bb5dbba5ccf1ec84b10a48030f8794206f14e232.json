@@ -1,0 +1,1 @@
+{"request_hash": "f478f0f8590851e64add4fb2bb5dbba5ccf1ec84b10a48030f8794206f14e232", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "monopoly"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.27}

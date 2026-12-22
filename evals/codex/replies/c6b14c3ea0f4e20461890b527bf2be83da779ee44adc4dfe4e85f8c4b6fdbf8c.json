@@ -1,0 +1,1 @@
+{"request_hash": "c6b14c3ea0f4e20461890b527bf2be83da779ee44adc4dfe4e85f8c4b6fdbf8c", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "dryasdusts"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 59.92}

@@ -58,4 +58,12 @@
 | vinyl | 4 notes, white keys | 83% of 6 | 0% of 6 | 50% of 6 | 33% of 6 |
 | vinyl | 8 notes, white keys | 17% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | vinyl | 12 notes, all keys | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
+| longword | left hand | 33% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
+| longword | right hand | 83% of 6 | 0% of 6 | 50% of 6 | 17% of 6 |
+| longword | top row | 83% of 6 | 33% of 6 | 17% of 6 | 33% of 6 |
+| longword | alternating hands | 33% of 6 | 0% of 6 | 17% of 6 | 0% of 6 |
+| homeguess | living room | 50% of 6 | 67% of 6 | 50% of 6 | 50% of 6 |
+| homeguess | kitchen | 67% of 6 | 67% of 6 | 67% of 6 | 50% of 6 |
+| homeguess | bedroom | 67% of 6 | 67% of 6 | 67% of 6 | 100% of 6 |
+| timedreply | 25 seconds | 0% of 6 | 0% of 6 | 0% of 6 | 0% of 6 |
 | cost | all | $0.00 | $0.00 | $0.00 | $0.00 |

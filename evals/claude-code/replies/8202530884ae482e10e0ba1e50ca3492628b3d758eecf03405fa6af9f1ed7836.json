@@ -1,0 +1,1 @@
+{"request_hash": "8202530884ae482e10e0ba1e50ca3492628b3d758eecf03405fa6af9f1ed7836", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "fatalities"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 44.53}

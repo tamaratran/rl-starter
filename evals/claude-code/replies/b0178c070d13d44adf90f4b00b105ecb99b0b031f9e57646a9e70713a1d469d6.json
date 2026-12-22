@@ -1,0 +1,1 @@
+{"request_hash": "b0178c070d13d44adf90f4b00b105ecb99b0b031f9e57646a9e70713a1d469d6", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"reply": "Done. This reply is timed to take about 25 seconds, so I am keeping it short and sending it now."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 1.31}

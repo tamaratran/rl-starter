@@ -1,0 +1,1 @@
+{"request_hash": "ec89180a2cab7deebbc4ad573dab509c91c460f670bf192332cf50a195d9b987", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"word": "rupturewort"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.48}

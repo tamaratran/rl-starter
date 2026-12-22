@@ -1,0 +1,1 @@
+{"request_hash": "033347252c7abd35d5aed9655630b7b611646790ab38a064cb4d6d95b54da84f", "model": "command:python -m worlds.bench.codex gpt-6-astra", "proposal": {"word": "nonsexists"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 146.67}

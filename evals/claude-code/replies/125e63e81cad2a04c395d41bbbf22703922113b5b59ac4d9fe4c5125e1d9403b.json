@@ -1,0 +1,1 @@
+{"request_hash": "125e63e81cad2a04c395d41bbbf22703922113b5b59ac4d9fe4c5125e1d9403b", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"word": "pilafs"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 16.05}

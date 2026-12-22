@@ -127,6 +127,21 @@ EXTRA_WORLDS = {
         "worlds/vinyl",
         "Name the notes of a tune from a close-up photo of the record's groove.",
     ),
+    "longword": (
+        "Longword",
+        "worlds/longword",
+        "Find the longest word a keyboard rule allows, on QWERTY and shuffled keyboards.",
+    ),
+    "timedreply": (
+        "Timed Reply",
+        "worlds/timedreply",
+        "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
+    ),
+    "homeguess": (
+        "HomeGuess",
+        "worlds/homeguess",
+        "Name the country from one photo taken inside a real family's home.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",
