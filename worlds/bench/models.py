@@ -227,6 +227,11 @@ def codex(name, prompt, pictures, schema, budget):
     return _run_command(argv, prompt, pictures, schema, budget)
 
 
+def antigravity(name, prompt, pictures, schema, budget):
+    argv = [sys.executable, "-m", "worlds.bench.antigravity", name]
+    return _run_command(argv, prompt, pictures, schema, budget)
+
+
 def parse(text):
     try:
         plan = json.loads(text)
@@ -244,6 +249,7 @@ PROVIDERS = {
     "chat": chat,
     "claude-code": claude_code,
     "codex": codex,
+    "antigravity": antigravity,
     "command": command,
 }
 
@@ -321,6 +327,13 @@ def provider_status():
             "codex CLI",
             bool(shutil.which("codex")),
             shutil.which("codex") or "install Codex CLI",
+        ),
+        (
+            "antigravity",
+            "antigravity:gemini-helium-medium",
+            "agy CLI",
+            bool(shutil.which("agy")),
+            shutil.which("agy") or "install Antigravity CLI (agy)",
         ),
         (
             "command",
