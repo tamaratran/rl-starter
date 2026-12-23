@@ -25,4 +25,4 @@ GPT-6.3 Astra through Codex on a ChatGPT plan: up to 60 turns a call, new photog
 
 | 2 turns | 6 turns | 25 turns |
 |---:|---:|---:|
-| 3/3 | 2/3 | 0/3 |
+| 3/3 | 1/3 | 0/3 |

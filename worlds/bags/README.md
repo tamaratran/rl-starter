@@ -32,5 +32,5 @@ Wins of six seeds a tier. The Claude models ran through Claude Code on a Max pla
 | Tier | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
 |---|---:|---:|---:|---:|---:|---:|
 | 4 bags, obvious tells | 4 | 5 | 5 | 6 | 3 | 6 |
-| 8 bags, obvious tells | 0 | 2 | 2 | 3 | 1 | 5 |
+| 8 bags, obvious tells | 0 | 2 | 2 | 3 | 1 | 6 |
 | 12 bags, subtle tells | 0 | 0 | 1 | 1 | 1 | 2 |

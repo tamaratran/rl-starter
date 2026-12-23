@@ -6,18 +6,18 @@
 | maze | 250x400 | 0% of 3 | 0% of 3 |
 | keysound | sentences | 0% of 1 | 0% of 1 |
 | keysound | random | 0% of 1 | 0% of 1 |
-| poker | match | 75% of 4 | 100% of 4 |
-| dockyard3d | straight | 0% of 3 | 67% of 3 |
+| poker | match | 88% of 16 | 81% of 16 |
+| dockyard3d | straight | 0% of 3 | 0% of 3 |
 | dockyard3d | angle | 0% of 3 | 0% of 3 |
 | dockyard3d | pullup | 0% of 3 | 0% of 3 |
-| concert3d | 330 people | 17% of 6 | 17% of 6 |
+| concert3d | 330 people | 33% of 6 | 50% of 6 |
 | rubik | 3x3-8turns | 0% of 3 | 33% of 3 |
 | rubik | 3x3-25turns | 0% of 3 | 33% of 3 |
 | rubik | 4x4-40turns | 0% of 3 | 0% of 3 |
-| grocery3d | 8 lanes | 67% of 6 | 83% of 6 |
+| grocery3d | 8 lanes | 67% of 6 | 33% of 6 |
 | store | 24 listings | 100% of 6 | 100% of 6 |
-| labyrinth | 8x6 board | 100% of 6 | 100% of 6 |
-| spacewalk3d | 8 panels | 50% of 6 | 67% of 6 |
+| labyrinth | 8x6 board | 67% of 6 | 100% of 6 |
+| spacewalk3d | 8 panels | 17% of 6 | 50% of 6 |
 | retro | 12moves | 83% of 6 | 67% of 6 |
 | retro | 20moves | 100% of 6 | 83% of 6 |
 | retro | 30moves | 83% of 6 | 83% of 6 |
@@ -29,4 +29,4 @@
 | cups | 7cups-36swaps | 33% of 6 | 50% of 6 |
 | cups | 7cups-48swaps | 67% of 6 | 100% of 6 |
 | hotelroom | 4 walls | 100% of 6 | 100% of 6 |
-| cost | all | $124.87 | $64.89 |
+| cost | all | $51.89 | $53.95 |

@@ -1,0 +1,1 @@
+{"request_hash": "52ceed267f94512dd1a76aac6a1c2f9abb8480b3c27a89306e66f3689b3c63fc", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "She's telling the truth."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.9}

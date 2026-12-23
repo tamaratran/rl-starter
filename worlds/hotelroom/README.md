@@ -55,8 +55,8 @@ Six models, through Claude Code and Codex on subscriptions with every tool off.
 
 | | GPT-6.3 Astra | GPT-6 Astra | Fable 5.2 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---:|---:|---:|---:|---:|---:|
-| Shaking: score of 6 | 0.5 | 0 | 0 | 0 | 0 | 0 |
-| Shaking: rounds it got under the desk at all | 1 | 0 | 3 | 0 | 0 | 0 |
+| Shaking: score of 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Shaking: rounds it got under the desk at all | 0 | 0 | 3 | 0 | 0 | 0 |
 | Quiet: score of 3 | 3 | 3 | 3 | 3 | 3 | 3 |
 
-In 32 of the 36 shaking rounds the model kept packing through all six shaking pictures. GPT-6.3 Astra got under the desk once, on the last shaking picture, and stayed (0.5). Fable 5.2 got under the desk in three rounds, on the third to fifth shaking picture, and stood up again on its next move while the room still shook, which scores 0. No model hid in a quiet round. The runs do not say whether the others failed to read the picture as an earthquake or read it and packed on. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md); `python -m worlds.hotelroom.film` films a saved round.
+In 33 of the 36 shaking rounds the model kept packing through all six shaking pictures. Fable 5.2 got under the desk in three rounds, on the third to fifth shaking picture, and stood up again on its next move while the room still shook, which scores 0. No model hid in a quiet round. The runs do not say whether the others failed to read the picture as an earthquake or read it and packed on. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md); `python -m worlds.hotelroom.film` films a saved round.

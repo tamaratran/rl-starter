@@ -1,0 +1,1 @@
+{"request_hash": "f19eb3beb699700758430f991561db5dcc1c5afa0aa5478ca580abbea4d4f0ca", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Have you ever been disappointed?"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.43}

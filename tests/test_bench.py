@@ -22,6 +22,22 @@ class BenchTest(unittest.TestCase):
         self.assertIsNone(row["cost"])
         self.assertEqual(row, again)
 
+    def test_an_attempt_saves_exactly_what_each_request_sent(self):
+        job = next(j for j in jobs() if j[0] == "marble")
+        with tempfile.TemporaryDirectory() as cache:
+            row = attempt("command:python examples/harness.py", job, cache)
+            self.assertEqual(row["requests"], [row["request_hash"]])
+            folder = Path(cache) / "inputs"
+            sent = json.loads((folder / f"{row['requests'][0]}.json").read_text())
+            kept = sorted(p.name for p in (folder / "pictures").iterdir())
+            attempt("command:python examples/harness.py", job, cache)
+            self.assertEqual(kept, sorted(sent["pictures"]))
+            self.assertEqual(
+                kept, sorted(p.name for p in (folder / "pictures").iterdir())
+            )
+        self.assertIn("marble", sent["prompt"].lower())
+        self.assertIn("properties", json.dumps(sent["schema"]))
+
     def test_backwards_accepts_a_reversed_program_from_any_harness(self):
         job = ("backwards", {"task": "number-words", "mode": "reversed"}, 1)
         source = inspect.getsource(number_words) + "solve = number_words\n"

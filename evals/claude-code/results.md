@@ -34,13 +34,13 @@
 | lipnasa | 12-same-length | 50% of 6 |
 | lipnasa | write | 0% of 6 |
 | eyeread | real-srijit | 0% of 1 |
-| cups | real-cat-r1 | 100% of 1 |
+| cups | real-cat-r1 | 0% of 1 |
 | cups | real-cat-r2 | 100% of 1 |
 | cups | real-cat-r3 | 0% of 1 |
 | grocery3d | real-peak | 0% of 1 |
 | lipread_real | choice | 100% of 6 |
 | lipread_real | transcribe | 0% of 6 |
-| retro_real | real-otb-chess | 50% of 6 |
+| retro_real | real-otb-chess | 33% of 6 |
 | cottagebowl_real | 4-stills | 100% of 6 |
 | cottagebowl_real | 6-stills | 100% of 6 |
 | cottagebowl_real | 8-stills | 100% of 6 |

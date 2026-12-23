@@ -1,0 +1,1 @@
+{"request_hash": "aea92d8b0c92e1986ef43e5ef2547a9d8de5b6e3ea0ec8b517f668c5629e4601", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Do you think you're more of a movie star than I am?"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 20.55}

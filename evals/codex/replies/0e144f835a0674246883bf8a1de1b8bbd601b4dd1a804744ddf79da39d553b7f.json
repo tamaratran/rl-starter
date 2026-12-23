@@ -1,0 +1,1 @@
+{"request_hash": "0e144f835a0674246883bf8a1de1b8bbd601b4dd1a804744ddf79da39d553b7f", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"words": "i certainly wouldn't have had many hours"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 20.02}

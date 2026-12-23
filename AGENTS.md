@@ -6,8 +6,8 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 
 | Display Name | Model Target (`worlds.bench`) | Provider | Notes |
 |---|---|---|---|
-| GPT-6.3 Astra | `openai:gpt-6.3-astra` | OpenAI | Direct API |
-| Claude Fable 5.2 | `anthropic:claude-fable-5-2` | Anthropic | Direct API |
+| GPT-6.3 Astra | `openai:gpt-6.3-astra` | OpenAI | Rows with saved inputs were run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
+| Claude Fable 5.2 | `anthropic:claude-fable-5-2` | Anthropic | Rows with saved inputs were run on the Claude subscription through Claude Code (`worlds/bench/claude_code.py`), tools off |
 | Gemini Helium Medium | `antigravity:gemini-helium-medium` | Google | Run via Antigravity CLI (`worlds/bench/antigravity.py`) on Google AI subscription |
 
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
