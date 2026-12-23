@@ -1,0 +1,1 @@
+{"request_hash": "b2966b71ee81bcbbf2e5fca23ab52abc366425d5f9adbe78bd31d27d23ddadaa", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "bullpup"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.94}

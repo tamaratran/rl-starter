@@ -1,0 +1,1 @@
+{"request_hash": "67ed14adbb52df51a9e37d26f2073b25d12ebb76112939787684bdf0d846d6be", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "landward"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.95}

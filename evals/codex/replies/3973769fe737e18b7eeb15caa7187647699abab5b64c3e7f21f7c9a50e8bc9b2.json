@@ -1,0 +1,1 @@
+{"request_hash": "3973769fe737e18b7eeb15caa7187647699abab5b64c3e7f21f7c9a50e8bc9b2", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "squooshy"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.98}

@@ -1,0 +1,1 @@
+{"request_hash": "80f443bd24be45560290544c6f11c4b11b4a76faac4ed11c8afe195e4a0f0563", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "woodchucks"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 15.58}

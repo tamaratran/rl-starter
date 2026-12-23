@@ -38,7 +38,7 @@ export const worlds: WorldItem[] = [
     name: 'Cameraman',
     folder: 'worlds/cameraman',
     text: 'Look through the viewfinder and film each dancer in a 3D office so all six shots match the original video.',
-    result: 'Scored 0 to 1 for how closely the recording matches the real video: GPT-6.3 got 0.78, Fable 0.58, and Helium Medium 0.57.',
+    result: 'Scored 0 to 1 for how closely the recording matches the real video: GPT-6.3 got 0.78, Fable 0.58, and GPT-6.1 Terra 0.06.',
     video: true,
   },
   {
@@ -46,7 +46,7 @@ export const worlds: WorldItem[] = [
     name: 'Keysound',
     folder: 'worlds/keysound',
     text: 'Figure out what someone typed just from the sound of their keyboard. The clip is me typing a note, with the sound under it.',
-    result: 'GPT-6.3 and Fable both got 0%. Helium Medium has not run yet.',
+    result: 'GPT-6.3 and Fable both got 0%. GPT-6.1 Terra has not run yet.',
     video: true,
   },
   {
@@ -62,7 +62,7 @@ export const worlds: WorldItem[] = [
     name: 'Dockyard',
     folder: 'worlds/dockyard3d',
     text: 'Back a truck into a loading bay using only the side mirrors.',
-    result: 'Nobody parked it: GPT-6.3, Fable and Helium Medium all got 0%.',
+    result: 'Nobody parked it: GPT-6.3, Fable and GPT-6.1 Terra all got 0%.',
     video: true,
   },
   {
@@ -77,7 +77,7 @@ export const worlds: WorldItem[] = [
     name: 'Concert',
     folder: 'worlds/concert3d',
     text: 'Stand in a 3D concert hall of 330 people and turn and walk through the crowd to reach your friend, seeing only the view from eye level.',
-    result: 'GPT-6.3 got 50%, and Fable and Helium Medium got 33%.',
+    result: 'GPT-6.3 got 50%, Fable got 33%, and GPT-6.1 Terra got 17%.',
     video: true,
   },
   {
@@ -109,7 +109,7 @@ export const worlds: WorldItem[] = [
     name: 'Spacewalk',
     folder: 'worlds/spacewalk3d',
     text: 'Float out of the airlock, fix a broken panel, and get back before oxygen runs out.',
-    result: 'GPT-6.3 got 50%, Fable got 17%, and Helium Medium won its first run.',
+    result: 'GPT-6.3 got 50%, Fable got 17%, and GPT-6.1 Terra got 0%.',
     video: true,
   },
   {
@@ -133,7 +133,7 @@ export const worlds: WorldItem[] = [
     name: 'Grocery',
     folder: 'worlds/grocery3d',
     text: 'Watch real checkout lines at a busy store and pick the lane that clears first.',
-    result: 'On synthetic eight-lane runs, Helium Medium got 83%, Fable got 67%, and GPT-6.3 got 33%.',
+    result: 'On synthetic eight-lane runs, Fable got 67%, GPT-6.1 Terra got 50%, and GPT-6.3 got 33%.',
     video: true,
   },
   {
@@ -141,7 +141,7 @@ export const worlds: WorldItem[] = [
     name: 'Pyraminx',
     folder: 'worlds/pyraminx',
     text: "Solve a pyramid-shaped Rubik's cube.",
-    result: 'Fable and Helium Medium tied at 89%; GPT-6.3 got 33%.',
+    result: 'Fable got 89%, GPT-6.3 got 33%, and GPT-6.1 Terra got 0%.',
     video: true,
   },
   {
@@ -165,7 +165,7 @@ export const worlds: WorldItem[] = [
     name: 'Labyrinth',
     folder: 'worlds/labyrinth',
     text: 'Tilt a wooden board to roll a marble along a painted line, past the holes beside it. The marble keeps its speed. The clip is the reference player on the new board; no model has run on it yet.',
-    result: 'On the maze board, GPT-6.3 got 100%, and Fable and Helium Medium got 67%.',
+    result: 'On the maze board, GPT-6.3 got 100%, Fable got 67%, and GPT-6.1 Terra got 0%.',
     video: true,
   },
   {
@@ -244,7 +244,7 @@ export const worlds: WorldItem[] = [
     name: 'Backwards',
     folder: 'worlds/backwards',
     text: 'Write Python code in reverse.',
-    result: 'Helium Medium got 100%, Fable got 92%, and GPT-6.3 got 75%.',
+    result: 'Fable got 92%, GPT-6.3 got 75%, and GPT-6.1 Terra got 50%.',
   },
   {
     id: 'cups',

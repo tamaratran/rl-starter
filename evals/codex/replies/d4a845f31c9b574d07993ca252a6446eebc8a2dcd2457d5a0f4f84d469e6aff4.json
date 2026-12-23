@@ -1,0 +1,1 @@
+{"request_hash": "d4a845f31c9b574d07993ca252a6446eebc8a2dcd2457d5a0f4f84d469e6aff4", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Burundi"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.23}

@@ -1,0 +1,1 @@
+{"request_hash": "262f78c95a46e3cf740533c7eb91637a028fb7e673c27351321d28c7fdccaf2b", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "vigil"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 15.43}

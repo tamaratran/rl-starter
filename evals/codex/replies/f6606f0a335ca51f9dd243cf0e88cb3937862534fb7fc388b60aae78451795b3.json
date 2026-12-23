@@ -1,0 +1,1 @@
+{"request_hash": "f6606f0a335ca51f9dd243cf0e88cb3937862534fb7fc388b60aae78451795b3", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"move": "use", "x": 293, "y": 320}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.16}

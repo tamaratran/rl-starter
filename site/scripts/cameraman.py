@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = {
     "gpt-6.3-astra": "codex/command-codex-gpt-6.3-astra",
     "claude-fable-5-2": "claude-code/command-claude_code-claude-fable-5-2",
-    "gemini-helium-medium": "antigravity/command-antigravity_strict-gemini-helium-medium",
+    "gpt-6.1-terra": "codex/command-codex-gpt-6.1-terra",
 }
 
 

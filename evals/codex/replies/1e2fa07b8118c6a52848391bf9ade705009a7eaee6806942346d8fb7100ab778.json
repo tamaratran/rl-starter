@@ -1,0 +1,1 @@
+{"request_hash": "1e2fa07b8118c6a52848391bf9ade705009a7eaee6806942346d8fb7100ab778", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Initial view faces away from station; scan left.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.2}
