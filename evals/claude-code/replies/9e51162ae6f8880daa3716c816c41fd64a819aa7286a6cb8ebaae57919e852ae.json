@@ -1,0 +1,1 @@
+{"request_hash": "9e51162ae6f8880daa3716c816c41fd64a819aa7286a6cb8ebaae57919e852ae", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"keys": "scarletlocations"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.5}

@@ -1,0 +1,1 @@
+{"request_hash": "bfe3e57782ef98f37305f2be57049d97291c0f11d687c6232458576179932a5e", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"keys": "intercontinental"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.03}
