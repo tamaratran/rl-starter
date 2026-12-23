@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 import worlds  # noqa: F401
-from worlds.jigsaw import DRAGS, HEIGHT, REACH, SIZES, WIDTH, replay
+from worlds.jigsaw import DRAGS, HEIGHT, PICTURES, REACH, SIZES, WIDTH, Jigsaw, replay
 from worlds.jigsaw.film import SIZE, film, pictures
 
 
@@ -156,3 +156,8 @@ def test_a_saved_episode_films_and_a_changed_grade_is_refused(tmp_path):
     record["verdict"] = {**record["verdict"], "largest": 24}
     with pytest.raises(ValueError):
         list(pictures(record, "Solver"))
+
+
+def test_a_hard_picture_is_only_played_when_asked_for():
+    assert {Jigsaw(24).reset(seed=seed)[1]["picture"] for seed in range(30)} == set(PICTURES)
+    assert Jigsaw(24, "sea").reset(seed=0)[1]["picture"] == "sea"
