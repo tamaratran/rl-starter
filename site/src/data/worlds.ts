@@ -55,7 +55,7 @@ export const worlds: WorldItem[] = [
     name: 'Keysound',
     folder: 'worlds/keysound',
     text: 'Figure out what someone typed just from the sound of their keyboard. The clip is me typing a note, with the sound under it.',
-    result: 'GPT-6.3 and Fable both got 0%. Helium Medium got 4 of 16 keys in its one round.',
+    result: 'No model got a whole phrase. Over 6 real recordings GPT-6.3 averaged 29% of keys and Fable 17%; Helium Medium got 4 of 16 keys in its one round.',
     video: true,
   },
   {

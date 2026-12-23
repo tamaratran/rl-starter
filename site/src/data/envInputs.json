@@ -25,7 +25,12 @@
   "aspect": 3.3803,
   "answers": {
    "claude-fable-5-2": {
-    "text": "centrallocations",
+    "text": "isntitalocalsite",
+    "won": false,
+    "reason": "too many wrong keys"
+   },
+   "gpt-6.3-astra": {
+    "text": "asecretselection",
     "won": false,
     "reason": "too many wrong keys"
    }
@@ -766,5 +771,28 @@
   ],
   "total": 1,
   "aspect": 1.5
+ },
+ "hotelreal": {
+  "prompt": "These pictures are frames, in order, 2 per second, from a muted video filmed by a hotel guest who walks round the room showing which of the hotel's things a guest takes home and which stay in the room. The on-screen captions are blurred out. Watch what the guest does with each thing. For each of these things, say whether the guest takes it or leaves it. (One request per room, with that room's list of things.)",
+  "images": [],
+  "total": 118,
+  "video": "/rl/runs/hotelreal.mp4",
+  "aspect": 1.6875,
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen",
+    "won": true,
+    "reason": "every thing right in all three rooms"
+   },
+   "claude-fable-5-2": {
+    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen",
+    "won": true,
+    "reason": "every thing right in all three rooms"
+   }
+  },
+  "correct": {
+   "label": "The correct answer",
+   "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen\nEverything else on the lists stays."
+  }
  }
 }

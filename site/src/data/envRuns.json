@@ -283,14 +283,14 @@
     },
     "keysound": {
       "gpt-6.3-astra": {
-        "score": 0.0,
+        "score": 0.2917,
         "wins": 0,
-        "attempts": 2
+        "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.0,
+        "score": 0.1667,
         "wins": 0,
-        "attempts": 2
+        "attempts": 6
       },
       "gemini-helium-medium": {
         "score": 0.25,
