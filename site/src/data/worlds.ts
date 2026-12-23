@@ -38,7 +38,7 @@ export const worlds: WorldItem[] = [
     name: 'Cameraman',
     folder: 'worlds/cameraman',
     text: 'Look through the viewfinder and film each dancer in a 3D office so all six shots match the original video.',
-    result: 'Helium Medium got 100%, GPT-6.3 got 83%, and Fable got 17%.',
+    result: 'Scored 0 to 1 for how closely the recording matches the real video: GPT-6.3 got 0.78, Fable 0.58, and Helium Medium 0.57.',
     video: true,
   },
   {
@@ -62,7 +62,7 @@ export const worlds: WorldItem[] = [
     name: 'Dockyard',
     folder: 'worlds/dockyard3d',
     text: 'Back a truck into a loading bay using only the side mirrors.',
-    result: 'GPT-6.3 parked it 22% of the time; Fable and Helium Medium got 0%.',
+    result: 'Nobody parked it: GPT-6.3, Fable and Helium Medium all got 0%.',
     video: true,
   },
   {
@@ -77,7 +77,7 @@ export const worlds: WorldItem[] = [
     name: 'Concert',
     folder: 'worlds/concert3d',
     text: 'Stand in a 3D concert hall of 330 people and turn and walk through the crowd to reach your friend, seeing only the view from eye level.',
-    result: 'Helium Medium got 33%, while GPT-6.3 and Fable got 17%.',
+    result: 'GPT-6.3 got 50%, and Fable and Helium Medium got 33%.',
     video: true,
   },
   {
@@ -93,7 +93,7 @@ export const worlds: WorldItem[] = [
     name: 'Mirror Cube',
     folder: 'worlds/mirror',
     text: 'Solve a silver mirror cube from two photos, where every piece is the same color and has to be matched by shape.',
-    result: 'GPT-6.3 got 56% and Fable got 33%.',
+    result: 'GPT-6.3 got 44% and Fable got 33%.',
     video: true,
   },
   {
@@ -109,7 +109,7 @@ export const worlds: WorldItem[] = [
     name: 'Spacewalk',
     folder: 'worlds/spacewalk3d',
     text: 'Float out of the airlock, fix a broken panel, and get back before oxygen runs out.',
-    result: 'GPT-6.3 got 67%, Fable got 50%, and Helium Medium won its first run.',
+    result: 'GPT-6.3 got 50%, Fable got 17%, and Helium Medium won its first run.',
     video: true,
   },
   {
@@ -125,7 +125,7 @@ export const worlds: WorldItem[] = [
     name: 'Bags',
     folder: 'worlds/bags',
     text: 'Tell which designer handbags in resale photos are fake.',
-    result: 'GPT-6.3 led at 72% and Fable got 56%.',
+    result: 'GPT-6.3 led at 78% and Fable got 56%.',
     video: true,
   },
   {
@@ -133,7 +133,7 @@ export const worlds: WorldItem[] = [
     name: 'Grocery',
     folder: 'worlds/grocery3d',
     text: 'Watch real checkout lines at a busy store and pick the lane that clears first.',
-    result: 'On synthetic eight-lane runs, GPT-6.3 and Helium Medium tied at 83%, and Fable got 67%.',
+    result: 'On synthetic eight-lane runs, Helium Medium got 83%, Fable got 67%, and GPT-6.3 got 33%.',
     video: true,
   },
   {
@@ -157,7 +157,7 @@ export const worlds: WorldItem[] = [
     name: 'Lip Read',
     folder: 'worlds/lipread',
     text: 'Watch a muted interview clip and read the speaker’s lips.',
-    result: 'GPT-6.3 got 81% overall and Fable got 39%.',
+    result: 'GPT-6.3 got 92% overall and Fable got 39%.',
     video: true,
   },
   {
@@ -165,7 +165,7 @@ export const worlds: WorldItem[] = [
     name: 'Labyrinth',
     folder: 'worlds/labyrinth',
     text: 'Tilt a wooden board to roll a marble along a painted line, past the holes beside it. The marble keeps its speed. The clip is the reference player on the new board; no model has run on it yet.',
-    result: 'On the maze board, GPT-6.3 and Fable got 100%, and Helium Medium got 67%.',
+    result: 'On the maze board, GPT-6.3 got 100%, and Fable and Helium Medium got 67%.',
     video: true,
   },
   {
@@ -237,14 +237,14 @@ export const worlds: WorldItem[] = [
     name: 'Poker Showdown',
     folder: 'worlds/poker',
     text: 'Watch a televised poker hand with the cards hidden and call the winner.',
-    result: 'GPT-6.3 got 100% and Fable got 75%.',
+    result: 'Over 16 hands, Fable got 88% and GPT-6.3 got 81%.',
   },
   {
     id: 'backwards',
     name: 'Backwards',
     folder: 'worlds/backwards',
     text: 'Write Python code in reverse.',
-    result: 'Helium Medium got 100%, Fable got 96%, and GPT-6.3 got 63%.',
+    result: 'Helium Medium got 100%, Fable got 92%, and GPT-6.3 got 75%.',
   },
   {
     id: 'cups',

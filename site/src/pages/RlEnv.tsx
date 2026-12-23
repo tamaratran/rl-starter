@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
+import envCallsData from '../data/envCalls.json';
 
 interface EnvInput {
   prompt: string;
@@ -70,6 +71,130 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
     </div>
   </section>
 );
+
+interface SavedCall {
+  prompt: string;
+  pictures: string[];
+  answer: unknown;
+}
+
+interface SavedRun {
+  variant?: string;
+  seed?: number;
+  score: number;
+  reason?: string;
+  calls: SavedCall[];
+}
+
+const envCalls = envCallsData as Record<string, string[]>;
+const callPill = (on: boolean) =>
+  `rounded-full px-3.5 py-1 text-[14px] ${
+    on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
+  }`;
+const callStep = 'rounded-full border border-[#e5e5e5] px-3.5 py-1 hover:border-[#bbb] disabled:opacity-40';
+
+// One saved attempt per model, call by call: what was sent and what came back.
+const SavedCalls = ({ envId }: { envId: string }) => {
+  const available = models.filter((m) => envCalls[envId]?.includes(m.slug));
+  const [slug, setSlug] = useState(available[0]?.slug);
+  const [run, setRun] = useState<SavedRun>();
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    setRun(undefined);
+    setStep(0);
+    if (!slug) return;
+    let current = true;
+    fetch(`/rl/calls/${envId}/${slug}.json`)
+      .then((r) => r.json())
+      .then((saved: SavedRun) => current && setRun(saved))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [envId, slug]);
+
+  if (!slug) return null;
+  const call = run?.calls[Math.min(step, run.calls.length - 1)];
+
+  return (
+    <section className="mt-12">
+      <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] font-medium text-[#111]">
+        Every call of one attempt
+      </h2>
+      <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
+        The pictures and text sent to the model on each call of one saved attempt, and what it sent back.
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {available.map((m) => (
+          <button key={m.slug} onClick={() => setSlug(m.slug)} className={callPill(m.slug === slug)}>
+            {m.name}
+          </button>
+        ))}
+        {run && (
+          <span className="ml-auto text-[14px] tabular-nums text-[#777]">
+            {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
+            {run.reason ? `: ${run.reason}` : ''}
+          </span>
+        )}
+      </div>
+
+      {run && call && (
+        <div className="mt-4 overflow-hidden rounded-[20px] border border-[#eaeaea] bg-white">
+          <div className="flex items-center justify-between gap-3 border-b border-[#f1f1f1] px-4 py-3 text-[14px]">
+            <button onClick={() => setStep(step - 1)} disabled={step === 0} className={callStep}>
+              ← Previous
+            </button>
+            <span className="tabular-nums text-[#555]">
+              Call {step + 1} of {run.calls.length}
+            </span>
+            <button
+              onClick={() => setStep(step + 1)}
+              disabled={step >= run.calls.length - 1}
+              className={callStep}
+            >
+              Next →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2">
+            <div className="space-y-3 bg-[#f7f7f7] p-4">
+              <h3 className={specTitle}>
+                {call.pictures.length === 0
+                  ? 'No picture sent'
+                  : call.pictures.length === 1
+                    ? 'Picture sent'
+                    : `${call.pictures.length} pictures sent`}
+              </h3>
+              {call.pictures.map((picture, i) => (
+                <img
+                  key={`${picture}-${i}`}
+                  src={`/rl/calls/pictures/${picture}`}
+                  alt={`Picture ${i + 1} sent to the model`}
+                  className="mx-auto block max-h-[560px] max-w-full rounded-[10px] border border-[#e5e5e5]"
+                />
+              ))}
+            </div>
+            <div className="min-w-0 space-y-5 p-4">
+              <div>
+                <h3 className={specTitle}>Text sent</h3>
+                <p className="max-h-[360px] overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-[#333]">
+                  {call.prompt}
+                </p>
+              </div>
+              <div>
+                <h3 className={specTitle}>Model answered</h3>
+                <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] bg-[#f4f4f5] p-3 text-[12.5px] leading-[1.5] text-[#222]">
+                  {JSON.stringify(call.answer, null, 1)}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
 
 // Fill the panel when the shapes are close; otherwise show the whole picture.
 const fitClass = (own: number | null, panel: number) =>
@@ -337,7 +462,7 @@ const RlEnv = () => {
                 {video ? (
                   <div className="relative overflow-hidden bg-[#111]" style={{ aspectRatio: aspect }}>
                     <ModelVideo src={video} label={`${model.name} attempting ${world.name}`} aspect={aspect} />
-                    {run && (
+                    {run?.won !== undefined && (
                       <div
                         aria-hidden="true"
                         className={`pointer-events-none absolute inset-0 border-[4px] ${
@@ -355,7 +480,7 @@ const RlEnv = () => {
                   </div>
                 )}
                 <div className="px-3 py-3 text-[14px] leading-[1.5] text-[#b9bcc6]">
-                  {video && run && (
+                  {video && run?.won !== undefined && (
                     <p className={run.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
                       clip: {run.won ? 'passed' : 'failed'}
                       {run.variant ? ` (${run.variant})` : ''}
@@ -379,6 +504,8 @@ const RlEnv = () => {
             );
           })}
         </div>
+
+        <SavedCalls key={world.id} envId={world.id} />
 
         <nav className="mt-14 flex items-center justify-between border-t border-[#eeeeee] pt-6 text-[15px]">
           <Link to={`/env/${prevWorld.id}`} className="text-[#555] hover:text-[#111]">

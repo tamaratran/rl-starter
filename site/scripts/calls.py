@@ -1,0 +1,97 @@
+"""Copy one saved attempt per model and environment into the site, call by call.
+
+    python site/scripts/calls.py
+
+For each environment page this writes `site/public/rl/calls/<env>/<model>.json`: the attempt's
+score and, for every request in order, the text sent, the pictures sent and the model's reply.
+The pictures are the saved files re-encoded as WebP, the same size in pixels, in
+`site/public/rl/calls/pictures/`; the files as sent stay under `evals/<run>/replies/inputs/`.
+"""
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "site/public/rl/calls"
+FOLDERS = [
+    "cameraman-v1/codex",
+    "cameraman-v1/claude-code",
+    "cameraman-v1/antigravity",
+    "extra",
+    "bench",
+    "codex",
+    "claude-code",
+]
+MODELS = {
+    "gpt-6.3-astra": "gpt-6.3-astra",
+    "fable-5-2": "claude-fable-5-2",
+    "helium-medium": "gemini-helium-medium",
+}
+
+
+def attempts():
+    """The first saved attempt that lists its requests, per environment and model."""
+    found = {}
+    for folder in FOLDERS:
+        for path in sorted((ROOT / "evals" / folder).glob("*.jsonl")):
+            for line in path.read_text().splitlines():
+                row = json.loads(line)
+                slug = next(
+                    (s for part, s in MODELS.items() if part in row.get("model", "")),
+                    None,
+                )
+                if slug and row.get("requests"):
+                    found.setdefault(
+                        (row["environment"], slug), (ROOT / "evals" / folder, row)
+                    )
+    return found
+
+
+def main():
+    shutil.rmtree(OUT, ignore_errors=True)
+    (OUT / "pictures").mkdir(parents=True)
+    index = {}
+    pages = set(
+        re.findall(
+            r"^    id: '(\w+)'",
+            (ROOT / "site/src/data/worlds.ts").read_text(),
+            re.MULTILINE,
+        )
+    )
+    for (name, slug), (folder, row) in sorted(attempts().items()):
+        if name not in pages:
+            continue
+        calls = []
+        for key in row["requests"]:
+            sent = json.loads((folder / "replies/inputs" / f"{key}.json").read_text())
+            reply = json.loads((folder / "replies" / f"{key}.json").read_text())
+            pictures = [
+                f"{Path(picture).stem[:16]}.webp" for picture in sent["pictures"]
+            ]
+            for picture, small in zip(sent["pictures"], pictures):
+                if not (OUT / "pictures" / small).exists():
+                    saved = Image.open(folder / "replies/inputs/pictures" / picture)
+                    saved.save(OUT / "pictures" / small, quality=80)
+            calls.append(
+                {
+                    "prompt": sent["prompt"],
+                    "pictures": pictures,
+                    "answer": reply.get("proposal"),
+                }
+            )
+        keep = ("variant", "seed", "score", "reason")
+        run = {k: row[k] for k in keep if k in row} | {"calls": calls}
+        (OUT / name).mkdir(exist_ok=True)
+        (OUT / name / f"{slug}.json").write_text(json.dumps(run) + "\n")
+        index.setdefault(name, []).append(slug)
+    (ROOT / "site/src/data/envCalls.json").write_text(
+        json.dumps(index, indent=1) + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()
