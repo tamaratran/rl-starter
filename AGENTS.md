@@ -35,6 +35,6 @@ Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3
 
 - **Complete (6/19 — all 3 models):** `cameraman`, `concert3d`, `grocery3d`, `labyrinth`, `pyraminx`, `spacewalk3d`
 - **Missing Gemini Helium Medium (13/19 — GPT-6.3 Astra + Claude Fable 5.2 ready):** `alarm`, `cups`, `dockyard3d`, `eyeread`, `geoguesser`, `hotelquake`, `jigsaw`, `lipread`, `longword`, `retro`, `sudoku1000`, `timedreply`, `vinyl`
-- **Single-replay environments (10 — no per-model simulation clips):** `backwards`, `bags`, `cottagebowl`, `forgery`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
+- **Single-replay environments (8 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.

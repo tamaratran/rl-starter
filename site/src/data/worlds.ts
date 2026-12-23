@@ -89,14 +89,6 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'forgery',
-    name: 'Forgery',
-    folder: 'worlds/forgery',
-    text: 'Click every spot where a forged painting differs from the original.',
-    result: 'GPT-6.3 got 44% and Fable got 22%.',
-    video: true,
-  },
-  {
     id: 'mirror',
     name: 'Mirror Cube',
     folder: 'worlds/mirror',
@@ -230,14 +222,6 @@ export const worlds: WorldItem[] = [
     href: 'https://www.tiktok.com/@super',
     text: 'Watch a real guest go round three hotel rooms and say what they take home and what they leave.',
     result: 'Not counted in the scores. GPT-6.3 and Fable got every item right in every run.',
-    video: true,
-  },
-  {
-    id: 'cottagebowl',
-    name: 'Cottage Bowl',
-    folder: 'worlds/cottagebowl',
-    text: 'Put shuffled stills from a real cottage cheese bowl video back in order. Footage by @chelseasmessyapron, @cookingwithnoa and @ketorecipes on TikTok.',
-    result: 'Not counted in the scores. On stills a fraction of a second apart, GPT-6.3 went 12/12 and Fable went 11/12.',
     video: true,
   },
   {

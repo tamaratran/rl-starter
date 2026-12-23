@@ -66,14 +66,6 @@
   "total": 1,
   "aspect": 1.4545
  },
- "forgery": {
-  "prompt": "The picture is a gallery wall 1060 pixels wide and 1526 high. The framed painting on top is the original; the one underneath is a forger's copy of it. The copy differs from the original in exactly 3 places. Each is a small round patch that was repainted: recoloured, mirrored, enlarged, or painted over with what was beside it. The copy is also a shade different all over, as any copy is, and that is not a difference. Find all 3. Call submit_plan with `marks`: one [x, y] per difference, in pixels of this picture from its top-left corner, placed on the changed spot in either painting. You win only if every difference is marked and no mark is anywhere else.",
-  "images": [
-   "/rl/inputs/forgery/00.jpg"
-  ],
-  "total": 1,
-  "aspect": 0.6948
- },
  "mirror": {
   "prompt": "The two photographs are one Mirror cube on a table: a 3x3x3 twisty puzzle whose 26 pieces all carry the same silver foil and are all different sizes. Solved, it is a smooth rectangular block with every face flat. It has been mixed by 2 random turns, so pieces stick out. Solve it: make it the smooth block again. The left photograph shows its top (U), front (F, on the left) and right (R). For the right photograph it was picked up and turned over, so it shows the bottom (D) on top, the left side (L) on the left and the back (B) on the right. Turns are named as seen in the left photograph: U U' U2 D D' D2 L L' L2 R R' R2 F F' F2 B B' B2. A letter alone turns that outer layer a quarter clockwise as seen looking straight at it, ' is counter-clockwise, 2 is a half turn. The layers turn about the same centre as on an ordinary cube, which is not the middle of the block. Turns never move the puzzle as a whole. Call submit_plan with up to 60 turns separated by spaces in `turns`; you then get new photographs.\nCall 1 of at most 6. Your turns so far, by call: [].",
   "images": [
@@ -242,17 +234,6 @@
   ],
   "total": 1,
   "aspect": 1.6
- },
- "cottagebowl": {
-  "prompt": "These stills were cut from one short video of someone making a bowl with cottage cheese, and are shown in a shuffled order. The video itself was edited out of order, so order them by what happened in the kitchen: an ingredient is raw before it is cooked, cooked before it goes in the dish, and the dish gains toppings one at a time. Give the stills' numbers from the first thing that happened to the last. Where two steps could have happened in either order, either is accepted.\n\nThe 4 pictures are the stills, numbered 1 to 4 in the order given here. Call submit_plan with every still's number once in `order`.",
-  "images": [
-   "/rl/inputs/cottagebowl/00.jpg",
-   "/rl/inputs/cottagebowl/01.jpg",
-   "/rl/inputs/cottagebowl/02.jpg",
-   "/rl/inputs/cottagebowl/03.jpg"
-  ],
-  "total": 4,
-  "aspect": 0.8
  },
  "poker": {
   "prompt": "You are a high-stakes live poker broadcast analyst watching consecutive hands from the same heads-up match. Hole cards, win probabilities, and outs are redacted until showdown. Use both the betting line / board texture AND the players' faces, eye contact, posture, hand gestures, and body language — plus your running profile of how each player acted in earlier revealed hands — to predict who wins each showdown.\n\nPicture 1: the masked storyboard.\nHand 1 of 16: Hand 1: Turn All-In Showdown\nEvent: PokerGO High Stakes Duel II · Round 3 ($400,000 Heads-Up Match) | Pot: 325,200\nPlayer 0 (Left): Phil Hellmuth (BB, stack ALL-IN, ALL-IN)\nPlayer 1 (Right): Daniel Negreanu (BTN, stack 74K, CALL)\nPublic Board: 3c 3s 2s 5c Th\nAction:\n  - Flop: Board 3c 3s 2s — action builds\n  - Turn: 5c — Hellmuth shoves all-in for 325,200 pot; Negreanu tanks and calls\n  - River: Th — cards revealed\nContext: Negreanu studies Hellmuth facing a massive turn shove before making the call.\n\nInspect the 2x2 masked broadcast storyboard (faces, expressions, posture, betting progression) and predict who wins the showdown (0 or 1). Call submit_plan with 0 or 1 in `winner`.",

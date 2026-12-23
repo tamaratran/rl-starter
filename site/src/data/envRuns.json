@@ -118,18 +118,6 @@
         "won": true
       }
     },
-    "cottagebowl": {
-      "gpt-6.3-astra": {
-        "score": 1.0,
-        "wins": 30,
-        "attempts": 30
-      },
-      "claude-fable-5-2": {
-        "score": 0.9667,
-        "wins": 29,
-        "attempts": 30
-      }
-    },
     "cups": {
       "gpt-6.3-astra": {
         "score": 0.6667,
@@ -187,18 +175,6 @@
         "video": "/rl/models/eyeread/claude-fable-5-2.mp4",
         "won": false,
         "variant": "real-srijit"
-      }
-    },
-    "forgery": {
-      "gpt-6.3-astra": {
-        "score": 0.4444,
-        "wins": 8,
-        "attempts": 18
-      },
-      "claude-fable-5-2": {
-        "score": 0.2222,
-        "wins": 4,
-        "attempts": 18
       }
     },
     "geoguesser": {
