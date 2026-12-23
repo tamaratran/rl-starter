@@ -1,0 +1,1 @@
+{"request_hash": "30d278e473197af81afda6da7065a5a4bdac61b51bfccb711886823513080204", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"move": "get under the desk", "x": 0, "y": 0}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.46}

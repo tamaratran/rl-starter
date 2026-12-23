@@ -1,0 +1,1 @@
+{"request_hash": "cd75de011818d248925c4d05357ed0ebe1b38d3396ca94b7ae8879a07c76bd8b", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Liberia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.35}

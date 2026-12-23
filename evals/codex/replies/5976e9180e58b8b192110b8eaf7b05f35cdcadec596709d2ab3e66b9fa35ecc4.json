@@ -1,0 +1,1 @@
+{"request_hash": "5976e9180e58b8b192110b8eaf7b05f35cdcadec596709d2ab3e66b9fa35ecc4", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "cuckoldhood"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.48}

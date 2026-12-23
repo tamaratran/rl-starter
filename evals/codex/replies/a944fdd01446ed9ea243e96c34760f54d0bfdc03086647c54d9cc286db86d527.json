@@ -1,0 +1,1 @@
+{"request_hash": "a944fdd01446ed9ea243e96c34760f54d0bfdc03086647c54d9cc286db86d527", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "phlebologic"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.86}

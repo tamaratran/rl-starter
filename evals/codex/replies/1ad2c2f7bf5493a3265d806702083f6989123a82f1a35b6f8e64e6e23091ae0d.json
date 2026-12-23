@@ -1,0 +1,1 @@
+{"request_hash": "1ad2c2f7bf5493a3265d806702083f6989123a82f1a35b6f8e64e6e23091ae0d", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "facilitator"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 27.07}

@@ -1,0 +1,1 @@
+{"request_hash": "a1498892178d69f47d5c4bb02732932f397f1d65683eabb2a335551558ac405b", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Station likely behind initial view; rotate to locate it.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.62}

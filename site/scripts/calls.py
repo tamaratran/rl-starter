@@ -26,12 +26,10 @@ OUT = ROOT / "site/public/rl/calls"
 FOLDERS = [
     "cameraman-v1/codex",
     "cameraman-v1/claude-code",
-    "cameraman-v1/antigravity",
     "extra",
     "bench",
     "codex",
     "claude-code",
-    "antigravity",
     "hotelreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
@@ -45,7 +43,7 @@ REAL = {
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
-    "helium-medium": "gemini-helium-medium",
+    "gpt-6.1-terra": "gpt-6.1-terra",
 }
 
 
@@ -66,7 +64,12 @@ def attempts():
                     name = row["environment"]
                     if name == "cups" and str(row.get("variant")).startswith("real-"):
                         name = "cups_real"
-                    found.setdefault((name, slug), (ROOT / "evals" / folder, row))
+                    old = found.get((name, slug))
+                    # Cups shows the same real round for every model: the first by name.
+                    if not old or (
+                        name == "cups_real" and row["variant"] < old[1]["variant"]
+                    ):
+                        found[name, slug] = (ROOT / "evals" / folder, row)
     for key in [key for key in found if key[0] in REAL.values()]:
         del found[key]  # a drawn attempt never stands in for a missing real one
     for (name, slug), attempt in list(found.items()):

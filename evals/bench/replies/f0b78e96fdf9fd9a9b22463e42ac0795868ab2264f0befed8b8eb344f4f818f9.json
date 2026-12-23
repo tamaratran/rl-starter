@@ -1,0 +1,1 @@
+{"request_hash": "f0b78e96fdf9fd9a9b22463e42ac0795868ab2264f0befed8b8eb344f4f818f9", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"program": "Unable to produce and verify the required character-reversed submission or call submit_plan in this environment."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.95}

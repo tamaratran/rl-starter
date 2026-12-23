@@ -1,0 +1,1 @@
+{"request_hash": "f0a784eee6dfa2f0176819241585da5f2f921a20a833afb731d924712852dcc8", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"walk": "I couldn\u2019t determine a verified route or call submit_plan because the tool environment is unavailable."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.74}

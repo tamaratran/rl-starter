@@ -13,10 +13,10 @@
       "provider": "anthropic"
     },
     {
-      "slug": "gemini-helium-medium",
-      "name": "Gemini Helium Medium",
-      "short": "Helium Med",
-      "provider": "google"
+      "slug": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "short": "Terra",
+      "provider": "openai"
     }
   ],
   "environments": {
@@ -36,6 +36,11 @@
         "video": "/rl/models/alarm/claude-fable-5-2.mp4",
         "won": false,
         "variant": ""
+      },
+      "gpt-6.1-terra": {
+        "score": 0.4,
+        "wins": 5,
+        "attempts": 5
       }
     },
     "backwards": {
@@ -49,9 +54,9 @@
         "wins": 22,
         "attempts": 24
       },
-      "gemini-helium-medium": {
-        "score": 1.0,
-        "wins": 24,
+      "gpt-6.1-terra": {
+        "score": 0.5,
+        "wins": 12,
         "attempts": 24
       }
     },
@@ -66,9 +71,9 @@
         "wins": 10,
         "attempts": 18
       },
-      "gemini-helium-medium": {
-        "score": 0.2778,
-        "wins": 5,
+      "gpt-6.1-terra": {
+        "score": 0.3333,
+        "wins": 6,
         "attempts": 18
       }
     },
@@ -85,11 +90,9 @@
         "video": "/rl/models/cameraman/claude-fable-5-2.mp4",
         "variant": "studio"
       },
-      "gemini-helium-medium": {
-        "score": 0.5743,
-        "attempts": 6,
-        "video": "/rl/models/cameraman/gemini-helium-medium.mp4",
-        "variant": "studio"
+      "gpt-6.1-terra": {
+        "score": 0.0551,
+        "attempts": 6
       }
     },
     "concert3d": {
@@ -109,12 +112,10 @@
         "won": false,
         "variant": "330 people"
       },
-      "gemini-helium-medium": {
-        "score": 0.3333,
-        "wins": 2,
-        "attempts": 6,
-        "video": "/rl/models/concert3d/gemini-helium-medium.mp4",
-        "won": true
+      "gpt-6.1-terra": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6
       }
     },
     "cups": {
@@ -128,10 +129,10 @@
         "wins": 2,
         "attempts": 9
       },
-      "gemini-helium-low": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 1
+      "gpt-6.1-terra": {
+        "score": 0.4444,
+        "wins": 4,
+        "attempts": 9
       }
     },
     "dockyard3d": {
@@ -151,7 +152,7 @@
         "won": false,
         "variant": "straight"
       },
-      "gemini-helium-medium": {
+      "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
         "attempts": 9
@@ -174,9 +175,9 @@
         "won": false,
         "variant": "real-srijit"
       },
-      "gemini-helium-medium": {
-        "score": 1.0,
-        "wins": 1,
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
         "attempts": 1
       }
     },
@@ -197,9 +198,9 @@
         "won": true,
         "variant": ""
       },
-      "gemini-helium-medium": {
-        "score": 0.7222,
-        "wins": 13,
+      "gpt-6.1-terra": {
+        "score": 0.5556,
+        "wins": 10,
         "attempts": 18
       }
     },
@@ -220,12 +221,10 @@
         "won": true,
         "variant": "8 lanes"
       },
-      "gemini-helium-medium": {
-        "score": 0.8333,
-        "wins": 5,
-        "attempts": 6,
-        "video": "/rl/models/grocery3d/gemini-helium-medium.mp4",
-        "won": true
+      "gpt-6.1-terra": {
+        "score": 0.5,
+        "wins": 3,
+        "attempts": 6
       }
     },
     "hotelquake": {
@@ -245,10 +244,10 @@
         "won": false,
         "variant": "shaking"
       },
-      "gemini-helium-low": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 1
+      "gpt-6.1-terra": {
+        "score": 0.3333,
+        "wins": 3,
+        "attempts": 9
       }
     },
     "hotelreal": {
@@ -284,6 +283,11 @@
         "video": "/rl/models/jigsaw/claude-fable-5-2.mp4",
         "won": true,
         "variant": "24 pieces"
+      },
+      "gpt-6.1-terra": {
+        "score": 0.218,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "keysound": {
@@ -296,11 +300,6 @@
         "score": 0.1667,
         "wins": 0,
         "attempts": 6
-      },
-      "gemini-helium-medium": {
-        "score": 0.25,
-        "wins": 0,
-        "attempts": 1
       },
       "gpt-6.1-terra": {
         "score": 0.1458,
@@ -325,12 +324,10 @@
         "won": true,
         "variant": "8x6 board"
       },
-      "gemini-helium-medium": {
-        "score": 0.6667,
-        "wins": 4,
-        "attempts": 6,
-        "video": "/rl/models/labyrinth/gemini-helium-medium.mp4",
-        "won": true
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "lipread": {
@@ -344,10 +341,10 @@
         "wins": 6,
         "attempts": 12
       },
-      "gemini-helium-low": {
-        "score": 1.0,
-        "wins": 1,
-        "attempts": 1
+      "gpt-6.1-terra": {
+        "score": 0.5,
+        "wins": 6,
+        "attempts": 12
       }
     },
     "longword": {
@@ -367,9 +364,9 @@
         "won": true,
         "variant": ""
       },
-      "gemini-helium-medium": {
-        "score": 0.2917,
-        "wins": 7,
+      "gpt-6.1-terra": {
+        "score": 0.1667,
+        "wins": 4,
         "attempts": 24
       }
     },
@@ -384,9 +381,9 @@
         "wins": 3,
         "attempts": 12
       },
-      "gemini-helium-medium": {
-        "score": 0.25,
-        "wins": 3,
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
         "attempts": 12
       }
     },
@@ -401,10 +398,10 @@
         "wins": 6,
         "attempts": 9
       },
-      "gemini-helium-low": {
-        "score": 1.0,
-        "wins": 1,
-        "attempts": 1
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 9
       }
     },
     "mirror": {
@@ -418,10 +415,10 @@
         "wins": 3,
         "attempts": 9
       },
-      "gemini-helium-low": {
+      "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 1
+        "attempts": 9
       }
     },
     "poker": {
@@ -435,9 +432,9 @@
         "wins": 14,
         "attempts": 16
       },
-      "gemini-helium-medium": {
-        "score": 0.625,
-        "wins": 10,
+      "gpt-6.1-terra": {
+        "score": 0.75,
+        "wins": 12,
         "attempts": 16
       }
     },
@@ -458,13 +455,10 @@
         "won": true,
         "variant": "3"
       },
-      "gemini-helium-medium": {
-        "score": 0.8889,
-        "wins": 8,
-        "attempts": 9,
-        "video": "/rl/models/pyraminx/gemini-helium-medium.mp4",
-        "won": true,
-        "variant": "3"
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 9
       }
     },
     "retro": {
@@ -478,10 +472,10 @@
         "wins": 2,
         "attempts": 6
       },
-      "gemini-helium-medium": {
-        "score": 1.0,
-        "wins": 1,
-        "attempts": 1
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "spacewalk3d": {
@@ -501,12 +495,10 @@
         "won": false,
         "variant": "8 panels"
       },
-      "gemini-helium-medium": {
-        "score": 1.0,
-        "wins": 1,
-        "attempts": 1,
-        "video": "/rl/models/spacewalk3d/gemini-helium-medium.mp4",
-        "won": true
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "sudoku1000": {
@@ -526,9 +518,9 @@
         "won": true,
         "variant": "1 cell, 4 blanks"
       },
-      "gemini-helium-medium": {
-        "score": 1.0,
-        "wins": 18,
+      "gpt-6.1-terra": {
+        "score": 0.6389,
+        "wins": 8,
         "attempts": 18
       }
     },
@@ -549,7 +541,7 @@
         "won": false,
         "variant": ""
       },
-      "gemini-helium-medium": {
+      "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
         "attempts": 6
@@ -572,9 +564,9 @@
         "won": true,
         "variant": "4 notes, white keys"
       },
-      "gemini-helium-medium": {
-        "score": 0.0556,
-        "wins": 1,
+      "gpt-6.1-terra": {
+        "score": 0.7222,
+        "wins": 13,
         "attempts": 18
       }
     },
@@ -594,15 +586,13 @@
         "video": "/rl/models/cottagebowl3d/claude-fable-5-2.mp4",
         "won": false,
         "variant": "2 bowls"
+      },
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     }
   },
-  "variants": [
-    {
-      "slug": "gemini-helium-low",
-      "name": "Gemini Helium Low",
-      "of": "gemini-helium-medium",
-      "note": "1 round"
-    }
-  ]
+  "variants": []
 }

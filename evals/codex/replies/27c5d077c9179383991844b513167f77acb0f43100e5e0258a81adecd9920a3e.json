@@ -1,0 +1,1 @@
+{"request_hash": "27c5d077c9179383991844b513167f77acb0f43100e5e0258a81adecd9920a3e", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Oxygen is low; station structure is visible at the upper left. Turn toward it and inspect.", "moves": ["turn left", "look up"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.0}

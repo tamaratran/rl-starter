@@ -1,0 +1,1 @@
+{"request_hash": "7e7a45954aaa9b3bca1dccce158db03056ad94035d7e97b56ca59726f1a55f80", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Switzerland"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.99}

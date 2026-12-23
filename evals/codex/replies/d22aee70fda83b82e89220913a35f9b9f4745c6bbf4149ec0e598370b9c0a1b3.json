@@ -1,0 +1,1 @@
+{"request_hash": "d22aee70fda83b82e89220913a35f9b9f4745c6bbf4149ec0e598370b9c0a1b3", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Continue scanning left; the airlock was previously visible to the right. Oxygen is low.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.61}

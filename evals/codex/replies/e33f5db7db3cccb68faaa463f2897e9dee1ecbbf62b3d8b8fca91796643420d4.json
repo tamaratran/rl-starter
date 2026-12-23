@@ -1,0 +1,1 @@
+{"request_hash": "e33f5db7db3cccb68faaa463f2897e9dee1ecbbf62b3d8b8fca91796643420d4", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"moves": "Unable to determine the seven moves reliably from these frames."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.62}

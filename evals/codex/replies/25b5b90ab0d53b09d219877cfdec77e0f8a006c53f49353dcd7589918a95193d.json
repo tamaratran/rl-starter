@@ -1,0 +1,1 @@
+{"request_hash": "25b5b90ab0d53b09d219877cfdec77e0f8a006c53f49353dcd7589918a95193d", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"moves": "Unable to determine a reliable legal sequence from the images."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 16.27}
