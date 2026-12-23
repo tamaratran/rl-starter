@@ -23,15 +23,15 @@
     "alarm": {
       "gpt-6.3-astra": {
         "score": 0.4,
-        "wins": 5,
+        "wins": 0,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.3-astra.mp4",
-        "won": true,
+        "won": false,
         "variant": ""
       },
       "claude-fable-5-2": {
         "score": 0.6,
-        "wins": 1,
+        "wins": 0,
         "attempts": 5,
         "video": "/rl/models/alarm/claude-fable-5-2.mp4",
         "won": false,
