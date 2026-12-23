@@ -7,12 +7,9 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 <!-- results -->
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| GPT-6.3 Astra | 87.0% | 67/75 | $0.415 | yes |
-| Claude Opus 5.5 | 74.1% | 61/75 | $0.101 | yes |
-| Claude Fable 5.2 | 69.8% | 59/75 | $0.262 |  |
-| GPT-6 Astra | 67.3% | 58/75 | $0.385 |  |
-| Claude Sonnet 5.5 | 62.7% | 48/75 | $0.083 | yes |
-| Claude Haiku 5.5 | 52.3% | 42/75 | $0.0055 | yes |
+| Gemini Helium (Medium) via antigravity | 85.8% | 68/75 | n/a |  |
+| GPT-6.3 Astra | 82.9% | 58/75 | $0.528 | yes |
+| Claude Fable 5.2 | 69.3% | 58/75 | $0.372 | yes |
 <!-- /results -->
 
 Score is the win rate averaged over nine environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 75 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
@@ -54,7 +51,7 @@ uv run --frozen --extra bench python -m worlds.bench --check
 # Compare models and harnesses on any mix of core + extra environments
 uv run --frozen --extra bench python -m worlds.bench \
   anthropic:claude-sonnet-5-5 claude-code:claude-sonnet-5-5 codex:gpt-6.3-astra \
-  --env marble,pixeldiff --limit 2
+  --env marble,maze --limit 2
 
 # Run the full core suite, extra suite, or everything
 uv run --frozen --extra bench python -m worlds.bench openrouter:google/gemini-2.5-pro --suite core
@@ -119,7 +116,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
-| [Backwards](worlds/backwards/) | Write a working Python function last character first. |
+| [Backwards](worlds/backwards/) | Write Python code in reverse. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide up to seven cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
@@ -136,7 +133,9 @@ Open an environment folder to see its animated preview and run it independently.
 | [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells of a 1000x1000 sudoku, given as text the row, column and box that cross at each. |
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
+| [One Hand](worlds/onehand/) | Write a Python program whose letters and digits all come from the left half of the keyboard, so no `print`, `for`, `if`, `in` or `return`. |
 | [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
+| [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 | [Jigsaw](worlds/jigsaw/) | Put a scattered jigsaw together by dragging pieces on a screenshot, with no picture to copy. |

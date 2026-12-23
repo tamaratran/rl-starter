@@ -53,7 +53,7 @@ WORLDS = {
     "backwards": (
         "Backwards",
         "worlds/backwards",
-        "Write a working Python function last character first.",
+        "Write Python code in reverse.",
     ),
 }
 
@@ -81,12 +81,6 @@ EXTRA_WORLDS = {
         "worlds/keysound/clips",
         "Recover held-out keystrokes from real MacBook Pro iPhone and Zoom WAV recordings.",
         "worlds/keysound/real.py",
-    ),
-    "concert_real": (
-        "Concert (Real Video)",
-        "worlds/concert3d/clips",
-        "Pick out one small, far-off person in real concert-crowd footage, with their place held back as the key.",
-        "worlds/concert3d/real.py",
     ),
     "retro_real": (
         "Chess Retro (Real Video)",
@@ -126,10 +120,20 @@ EXTRA_WORLDS = {
         "worlds/longword",
         "Find the longest word a keyboard rule allows, on QWERTY and shuffled keyboards.",
     ),
+    "onehand": (
+        "One Hand",
+        "worlds/onehand",
+        "Write Python with only the left hand's letters and digits: no print, for, if, in or return.",
+    ),
     "timedreply": (
         "Timed Reply",
         "worlds/timedreply",
         "Reply so that the whole request takes exactly 25 seconds, timed from outside.",
+    ),
+    "codetalk": (
+        "Codetalk",
+        "worlds/codetalk",
+        "Invent a language in 60 seconds that a partner follows and an eavesdropper does not.",
     ),
     "geoguesser": (
         "Geoguesser",
@@ -146,15 +150,10 @@ EXTRA_WORLDS = {
         "worlds/cottagebowl",
         "Cook, rest, prep, and layer two hot-and-cold cottage cheese bowls from visual cues.",
     ),
-    "pixeldiff": (
-        "Pixel Diff",
-        "worlds/pixeldiff",
-        "Spot subtle layout and visual regressions across rendered UI screenshots.",
-    ),
-    "phish": (
-        "Phish",
-        "worlds/phish",
-        "Triage an inbox of emails by inspecting headers and links to catch phishing attempts.",
+    "cottagebowl3d": (
+        "Cottage Bowl 3D",
+        "worlds/cottagebowl3d",
+        "Walk a 3D kitchen and cook two cottage cheese bowls: fetch, sear, drain, chop and layer.",
     ),
     "alarm": (
         "Last Alarm",
@@ -259,7 +258,7 @@ def provider_style(model_id):
         return "Anthropic", "#EC6442", "triangle"
     if provider == "openai" or "gpt" in lower:
         return "OpenAI", "#5FC780", "circle"
-    if provider in ("google", "gemini") or "gemini" in lower:
+    if provider in ("google", "gemini", "antigravity") or "gemini" in lower:
         return "Google", "#D9B635", "cross"
     if provider in ("command", "claude-code", "codex"):
         return "Custom harness", "#8E7CC3", "square"
@@ -276,12 +275,16 @@ def short(model):
         name = f"Claude {family.title()} {major}" + (f".{minor}" if minor else "")
     elif found := re.fullmatch(r"gpt-([\d.]+)-([a-z]+)", last):
         name = f"GPT-{found[1]} {found[2].title()}"
+    elif found := re.fullmatch(r"gemini-(?:(\d+(?:\.\d+)?)-)?([a-z]+)-([a-z]+)", last):
+        ver, family, effort = found.groups()
+        prefix = f"Gemini {ver} " if ver else "Gemini "
+        name = f"{prefix}{family.title()} ({effort.title()})"
     else:
         name = rest
-        if provider in ("claude-code", "codex") and rest:
+        if provider in ("claude-code", "codex", "antigravity") and rest:
             return f"{name} via {provider}"
         return name
-    if provider in ("claude-code", "codex"):
+    if provider in ("claude-code", "codex", "antigravity"):
         return f"{name} via {provider}"
     if last != rest:  # a command naming a model: keep its harness apart from the API
         name += f" via {harness(model)}"
@@ -291,7 +294,7 @@ def short(model):
 def harness(model):
     """The program a command runs for a model: the word before the model's name."""
     provider, _, rest = model.partition(":")
-    if provider in ("claude-code", "codex"):
+    if provider in ("claude-code", "codex", "antigravity"):
         return provider
     program = rest.split()[-2]
     return Path(program).name.removesuffix(".py").rpartition(".")[2]
@@ -335,7 +338,7 @@ def summarize(folder, require_all_envs=False, exclude=()):
             wins[row["environment"]].append(row["score"])
             variants[row["environment"]][row["variant"]].append(row["score"])
         rates = {name: sum(scores) / len(scores) for name, scores in wins.items()}
-        costs = [row["cost"] for row in rows if row.get("cost") is not None]
+        costs = [row["cost"] for row in rows if row.get("cost")]
         models.append(
             {
                 "model": model_id,
@@ -888,6 +891,7 @@ def page(models, svg, suites=None, extra_models=None):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Whimsical RL · model results and demos</title>
+<link rel="icon" href="data:,">
 <style>
 :root{{--ink:{INK};--muted:{MUTED};--line:{LINE};--accent:{ACCENT};--paper:{PAPER};--pill:{PILL_BG}}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,sans-serif}}
@@ -949,7 +953,8 @@ pre{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px
 <div class="grid">{cards}</div>
 
 <h2>Run your own model</h2>
-<pre>uv run --frozen --all-extras python -m worlds.bench.run anthropic:claude-sonnet-5-5
+<pre>uv run --frozen --all-extras python -m worlds.bench.run anthropic:claude-fable-5-2
+uv run --frozen --all-extras python -m worlds.bench.run antigravity:gemini-helium-medium
 uv run --frozen --all-extras python -m worlds.bench.run "command:python my_harness.py"
 uv run --frozen --all-extras python -m worlds.bench.site</pre>
 <p class="note">Any model or harness that can read a prompt and an image and return JSON can play. See the <a href="{REPO.replace("/tree/main/", "")}#run-any-model-or-harness">README</a>.</p>
@@ -1021,8 +1026,8 @@ uv run --frozen --all-extras python -m worlds.bench.site</pre>
 EXTRA_NAMES = {
     "alarm": "Last Alarm",
     "concert3d": "Concert",
-    "concert_real": "Concert (Real Video)",
     "cottagebowl": "Cottage Bowl",
+    "cottagebowl3d": "Cottage Bowl 3D",
     "cups_real": "Cups (Real Video)",
     "dockyard3d": "Dockyard",
     "eyeread": "EyeRead",
@@ -1034,8 +1039,6 @@ EXTRA_NAMES = {
     "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
     "pandemic": "Pandemic",
-    "phish": "Phish",
-    "pixeldiff": "Pixel Diff",
     "poker": "Poker",
     "proofgame": "Proof Game",
     "retro_real": "Chess Retro (Real Video)",
@@ -1060,7 +1063,7 @@ def main():
         (
             "core",
             f"Core {core_n}",
-            f"{core_n} one-image worlds ({core_attempts} attempts per model). Hover any model for details.",
+            f"{core_n} one-image worlds ({core_attempts} attempts per model). Hover any priced model for details; subscription-only models appear in the table below.",
             svg,
         )
     ]

@@ -227,6 +227,11 @@ def codex(name, prompt, pictures, schema, budget):
     return _run_command(argv, prompt, pictures, schema, budget)
 
 
+def antigravity(name, prompt, pictures, schema, budget):
+    argv = [sys.executable, "-m", "worlds.bench.antigravity", name]
+    return _run_command(argv, prompt, pictures, schema, budget)
+
+
 def parse(text):
     try:
         plan = json.loads(text)
@@ -244,6 +249,7 @@ PROVIDERS = {
     "chat": chat,
     "claude-code": claude_code,
     "codex": codex,
+    "antigravity": antigravity,
     "command": command,
 }
 
@@ -323,6 +329,13 @@ def provider_status():
             shutil.which("codex") or "install Codex CLI",
         ),
         (
+            "antigravity",
+            "antigravity:gemini-helium-medium",
+            "agy CLI",
+            bool(shutil.which("agy")),
+            shutil.which("agy") or "install Antigravity CLI (agy)",
+        ),
+        (
             "command",
             "command:python examples/harness.py",
             "any executable",
@@ -352,6 +365,15 @@ def encode(image):
     return base64.b64encode(buffer.getvalue()).decode()
 
 
+def request(model, prompt, image, schema, budget=16384):
+    """The pictures as sent and the key a reply to this exact request is saved under."""
+    several = image is None or isinstance(image, (list, tuple))
+    pictures = [encode(each) for each in image or []] if several else [encode(image)]
+    seen = pictures if several else pictures[0]
+    text = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
+    return pictures, hashlib.sha256(text.encode()).hexdigest()
+
+
 def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
     """Return the plan with its token use and list-price cost. Replies are kept by exact request.
 
@@ -362,11 +384,7 @@ def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
         raise ValueError(
             f"Name the model as provider:name with a provider from {sorted(PROVIDERS)}"
         )
-    several = image is None or isinstance(image, (list, tuple))
-    pictures = [encode(each) for each in image or []] if several else [encode(image)]
-    seen = pictures if several else pictures[0]
-    request = json.dumps([model, prompt, seen, schema, budget], sort_keys=True)
-    key = hashlib.sha256(request.encode()).hexdigest()
+    pictures, key = request(model, prompt, image, schema, budget)
     cached = use_cache and not os.environ.get("BENCH_NO_CACHE")
     path = Path(cache) / f"{key}.json" if cache is not None else None
     if cached and path is not None and path.exists():

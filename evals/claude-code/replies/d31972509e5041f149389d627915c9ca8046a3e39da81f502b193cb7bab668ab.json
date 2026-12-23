@@ -1,1 +1,0 @@
-{"request_hash": "d31972509e5041f149389d627915c9ca8046a3e39da81f502b193cb7bab668ab", "model": "command:python -m worlds.bench.claude_code claude-haiku-5-5", "proposal": {"patch": ".ws-pill {\n  border-radius: 11px;\n}\n\n.ws-env {\n  border-radius: 11px;\n}\n"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.45}

@@ -1,1 +1,0 @@
-{"request_hash": "b8d318e67bd29037c9a4aa6a607d84986d8a63b02384c72b2b18d428c6b4e10e", "model": "command:python -m worlds.bench.claude_code claude-opus-5-5", "proposal": {"patch": ".promo-row {\n  gap: 10px;\n}"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.55}

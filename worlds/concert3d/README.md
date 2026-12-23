@@ -23,24 +23,10 @@ picture, reward, done, _, info = env.step([30, 2.5])  # turn 30 degrees left, wa
 - **Crowd:** 24 m by 20 m hall, people at least 0.62 m apart and packed tighter toward the stage. The friend stands at least 9 m in. Every seed has a walkable gap all the way to them.
 - **Motion:** the crowd bobs, claps, and films, the band plays, and the lights sweep the hall, all as a function of the clock, so a replay draws the same pictures. Nobody's place on the floor changes unless you walk into them.
 
-## Real footage
-
-`Whim/ConcertReal-v0` asks the same question of four real clips: walks through Tomorrowland, a stadium show, and a night lawn concert. You get 40 frames (two a second, 1280x720) and a description such as "the man in a dark cap and glasses standing at the back left of the tent". The person is small, far from the camera, and in view for two or three frames near the end.
-
-```python
-env = gym.make("Whim/ConcertReal-v0")
-frames, info = env.reset(options={"clip_index": 1})  # info["target"] says who to find
-frames, reward, done, _, info = env.step([35, 110, 450])  # frame 35, the point (110, 450)
-```
-
-- **Action:** `[frame, x, y]`: a frame the person is in, counting from 1, and a point on them in pixels.
-- **Verdict:** `pointed at the person` when the point is within 12 pixels of their box in that frame. The boxes live in each clip's `clip.json` and `key.mp4` and never reach the model.
-- **Clips:** `worlds/concert3d/clips/`; `python -m worlds.concert3d.real detach` cuts a new one.
-
 ## Film a model's walk
 
 ```sh
 uv run --frozen --all-extras python -m worlds.concert3d.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
 ```
 
-The film is rebuilt from the saved commands and refuses to write if the walk regrades differently from the saved score.
+The film shows each picture and message the model was given, its reply, and the walk that followed, beside a view of the hall from above that the model never sees. It is rebuilt from the saved commands and refuses to write if the walk regrades differently from the saved score.
