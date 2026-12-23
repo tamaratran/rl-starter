@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
@@ -53,34 +53,54 @@ const kinds: Record<EnvSpec['kind'], { label: string; note: string }> = {
 
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
-const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
-  <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 rounded-[20px] border border-[#eaeaea] bg-[#fafafa] px-6 py-6 text-[15px] leading-[1.55] text-[#333] lg:grid-cols-3">
-    <div>
-      <h2 className={specTitle}>Objective</h2>
-      <p>{spec.objective}</p>
+const icons = {
+  sees: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  does: 'M5 3l14 8-6 2-2 6L5 3Z',
+  turns: 'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4',
+};
+
+const Tile = ({ icon, title, children }: { icon: keyof typeof icons; title: string; children: ReactNode }) => (
+  <div className="rounded-[22px] bg-[#f6f6f7] px-5 py-4">
+    <div className="mb-3 flex items-center gap-2.5">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="#ff5a36" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={icons[icon]} />
+        </svg>
+      </span>
+      <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[17px] font-medium text-[#222]">{title}</h2>
     </div>
-    <div>
-      <h2 className={specTitle}>What the AI is given</h2>
-      <ul className="list-disc space-y-1 pl-5">
+    {children}
+  </div>
+);
+
+const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
+  <section className="mb-10 grid grid-cols-1 gap-4 text-[14px] leading-[1.45] text-[#444] sm:grid-cols-3">
+    <Tile icon="sees" title="Sees">
+      <ul className="space-y-1.5">
         {spec.given.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-    </div>
-    <div>
-      <h2 className={specTitle}>Actions it can take</h2>
-      <ul className="space-y-1">
+    </Tile>
+    <Tile icon="does" title="Does">
+      <ul className="flex flex-wrap gap-1.5">
         {spec.actions.map((action) => (
-          <li key={action.name}>
-            <span className="rounded bg-[#ececec] px-1.5 py-0.5 font-mono text-[13px] text-[#111]">{action.name}</span>{' '}
-            <span className="text-[#555]">{action.detail}</span>
+          <li
+            key={action.name}
+            title={action.detail}
+            className="rounded-full bg-white px-3 py-1 font-mono text-[13px] text-[#111]"
+          >
+            {action.name}
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[13px] text-[#777]">{spec.turns}</p>
-    </div>
+      {spec.actions.length === 1 && <p className="mt-2 text-[13px] text-[#777]">{spec.actions[0].detail}</p>}
+    </Tile>
+    <Tile icon="turns" title="Turns">
+      <p>{spec.turns}</p>
+    </Tile>
     {spec.accepted && (
-      <div className="lg:col-span-3">
+      <div className="sm:col-span-3">
         <h2 className={specTitle}>{spec.accepted.title}</h2>
         <div
           className="overflow-x-auto bg-[#0a0b12] px-4 py-3"
@@ -137,7 +157,6 @@ const callPill = (on: boolean) =>
   `rounded-full px-3.5 py-1 text-[14px] ${
     on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
   }`;
-const callStep = 'rounded-full border border-[#e5e5e5] px-3.5 py-1 hover:border-[#bbb] disabled:opacity-40';
 
 // One saved attempt per model, call by call: what was sent and what came back.
 const SavedCalls = ({ envId }: { envId: string }) => {
@@ -166,11 +185,8 @@ const SavedCalls = ({ envId }: { envId: string }) => {
   return (
     <section className="mt-12">
       <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] font-medium text-[#111]">
-        Every call of one attempt
+        One attempt, call by call
       </h2>
-      <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
-        The pictures and text sent to the model on each call of one saved attempt, and what it sent back.
-      </p>
       {run?.rebuilt && (
         <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
           This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
@@ -194,20 +210,25 @@ const SavedCalls = ({ envId }: { envId: string }) => {
 
       {run && call && (
         <div className="mt-4 overflow-hidden rounded-[20px] border border-[#eaeaea] bg-white">
-          <div className="flex items-center justify-between gap-3 border-b border-[#f1f1f1] px-4 py-3 text-[14px]">
-            <button onClick={() => setStep(step - 1)} disabled={step === 0} className={callStep}>
-              ← Previous
-            </button>
-            <span className="tabular-nums text-[#555]">
-              Call {step + 1} of {run.calls.length}
-            </span>
-            <button
-              onClick={() => setStep(step + 1)}
-              disabled={step >= run.calls.length - 1}
-              className={callStep}
-            >
-              Next →
-            </button>
+          <div className="flex items-center gap-2 overflow-x-auto border-b border-[#f1f1f1] px-4 py-3" role="tablist" aria-label="Calls">
+            {run.calls.map((each, i) => (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={i === step}
+                aria-label={`Call ${i + 1} of ${run.calls.length}`}
+                onClick={() => setStep(i)}
+                className={`relative h-[46px] w-[64px] shrink-0 overflow-hidden rounded-[8px] border-2 bg-[#f1f1f3] text-[13px] tabular-nums text-[#555] ${
+                  i === step ? 'border-[#ff5a36]' : 'border-transparent opacity-60 hover:opacity-100'
+                }`}
+              >
+                {each.pictures[0] ? (
+                  <img src={`/rl/calls/pictures/${each.pictures[0]}`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  i + 1
+                )}
+              </button>
+            ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2">
             <div className="space-y-3 bg-[#f7f7f7] p-4">
@@ -238,7 +259,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
               <div>
                 <h3 className={specTitle}>Text sent</h3>
                 <p
-                  className={`max-h-[360px] overflow-auto leading-[1.55] text-[#333] ${
+                  className={`max-h-[180px] overflow-auto leading-[1.55] text-[#333] ${
                     DRAWN.test(call.prompt)
                       ? 'whitespace-pre font-mono text-[12px]'
                       : 'whitespace-pre-wrap break-words text-[14px]'
@@ -580,35 +601,8 @@ const RlEnv = () => {
       </div>
 
       <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-8">
-        <details>
-          <summary className="cursor-pointer text-center text-[15px] text-[#555] hover:text-[#111]">
-            Details: the full prompt, the actions, every call
-          </summary>
-          <div className="mt-6">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              {world.id === 'cottagebowl3d' && (
-                <Link to={`/env/${world.id}/replay`} className={step}>
-                  Step through every request
-                </Link>
-              )}
-              <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
-                {world.href ? 'Source' : 'View code'}
-              </a>
-            </div>
-            <div className="mb-8 max-w-[820px]">
-              {spec && (
-                <p className="text-[14px] leading-[1.5] text-[#666]">
-                  <span className="mr-2 rounded-full bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
-                    {kinds[spec.kind].label}
-                  </span>
-                  {kinds[spec.kind].note}
-                </p>
-              )}
-              <p className="mt-3 text-[16px] leading-[1.55] text-[#333]">{world.text}</p>
-              <h2 className={`${specTitle} mt-5`}>Results</h2>
-              <p className="text-[15px] leading-[1.55] text-[#333]">{world.result}</p>
-            </div>
-
+        <div>
+          <div>
             {spec && <SpecPanel spec={spec} />}
 
             {input?.real && (
@@ -634,12 +628,12 @@ const RlEnv = () => {
               </div>
             )}
 
-            {input && (
+            {input && !envCalls[world.id]?.length && (
               <div className="max-w-[1100px]">
-                <h2 className={specTitle}>Text sent with it</h2>
+                <h2 className={specTitle}>Prompt</h2>
                 {input.note && <p className="mb-2 text-[13px] leading-[1.5] text-[#c2410c]">{input.note}</p>}
                 <p
-                  className={`max-h-[420px] overflow-auto leading-[1.55] text-[#333] ${
+                  className={`max-h-[200px] overflow-auto rounded-[14px] bg-[#f6f6f7] px-4 py-3 leading-[1.55] text-[#333] ${
                     DRAWN.test(input.prompt)
                       ? 'whitespace-pre font-mono text-[12px]'
                       : 'whitespace-pre-wrap break-words text-[14px]'
@@ -651,8 +645,18 @@ const RlEnv = () => {
             )}
 
             <SavedCalls key={world.id} envId={world.id} />
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              {world.id === 'cottagebowl3d' && (
+                <Link to={`/env/${world.id}/replay`} className={step}>
+                  Step through every request
+                </Link>
+              )}
+              <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
+                {world.href ? 'Source' : 'View code'}
+              </a>
+            </div>
           </div>
-        </details>
+        </div>
       </div>
     </div>
   );
