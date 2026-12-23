@@ -17,7 +17,9 @@ interface EnvInput {
   // For tasks answered in words: what each model answered on the clip shown.
   answers?: Record<string, { text: string; won: boolean; reason: string }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
-  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers'> & { name: string })[];
+  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
+  // The answer the grader accepts for the round shown, written by `scripts/correct.py`.
+  correct?: { label: string; text: string };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -263,11 +265,13 @@ const ModelVideo = ({
   label,
   className,
   aspect,
+  controls = true,
 }: {
   src: string;
   label: string;
   className?: string;
   aspect?: number;
+  controls?: boolean;
 }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [own, setOwn] = useState<number | null>(null);
@@ -296,7 +300,7 @@ const ModelVideo = ({
       ref={ref}
       src={src}
       aria-label={label}
-      controls
+      controls={controls}
       loop
       muted
       playsInline
@@ -307,17 +311,13 @@ const ModelVideo = ({
   );
 };
 
-const InputPanel = ({ input, name, aspect }: { input: EnvInput; name: string; aspect: number }) => {
+// What the model is shown, filling the stage: its clip, its pictures in turn, or its text.
+const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect: number }) => {
   const [frame, setFrame] = useState(0);
-  const [open, setOpen] = useState(false);
-  const [own, setOwn] = useState<number | null>(null);
   const [held, setHeld] = useState(false);
   const count = input.images.length;
 
-  useEffect(() => {
-    setFrame(0);
-    setOpen(false);
-  }, [input]);
+  useEffect(() => setFrame(0), [input]);
 
   useEffect(() => {
     if (count < 2 || held) return;
@@ -325,72 +325,60 @@ const InputPanel = ({ input, name, aspect }: { input: EnvInput; name: string; as
     return () => window.clearInterval(timer);
   }, [input, count, held]);
 
-  const long = input.prompt.length > 420;
-  const drawn = DRAWN.test(input.prompt);
+  if (!input.video && count === 0) {
+    return (
+      <p
+        className={`h-full w-full overflow-hidden px-6 pt-6 text-[#b9bcc6] sm:px-24 ${
+          DRAWN.test(input.prompt) ? 'whitespace-pre font-mono text-[11px] leading-[1.25]' : 'whitespace-pre-wrap text-[15px]'
+        }`}
+      >
+        {input.prompt}
+      </p>
+    );
+  }
 
   return (
-    <>
-      {input.video && (
-        <div className="relative overflow-hidden bg-[#111]" style={{ aspectRatio: aspect }}>
-          <ModelVideo src={input.video} label={`What the model is shown in ${name}`} aspect={aspect} />
-        </div>
-      )}
-      {!input.video && count === 0 && (
-        <div
-          className="flex w-full items-center justify-center bg-[#14151d] text-[13px] text-[#6f7380]"
-          style={{ aspectRatio: aspect }}
-        >
-          Text only
-        </div>
-      )}
-      {!input.video && count > 0 && (
-        <div
-          className="relative overflow-hidden bg-[#111]"
-          style={{ aspectRatio: aspect }}
-          onMouseEnter={() => setHeld(true)}
-          onMouseLeave={() => setHeld(false)}
-        >
+    <div
+      className="relative h-full max-w-full"
+      style={{ aspectRatio: aspect }}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+    >
+      {input.video ? (
+        <ModelVideo
+          src={input.video}
+          label={`What the model is shown in ${name}`}
+          controls={false}
+          className="absolute inset-0 h-full w-full object-contain"
+        />
+      ) : (
+        <>
           <img
             src={input.images[Math.min(frame, count - 1)]}
             alt={`What the model is shown in ${name}`}
-            onLoad={(e) => setOwn(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-            className={fitClass(own, aspect)}
+            className="absolute inset-0 h-full w-full object-contain"
           />
           {input.total > 1 && (
             <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
               {count < input.total ? `${count} of ${input.total} pictures` : `${frame + 1} / ${count}`}
             </span>
           )}
-        </div>
+        </>
       )}
-      <div className="px-3 py-3">
-        {input.note && <p className="mb-2 text-[12px] leading-[1.5] text-[#ff9b58]">{input.note}</p>}
-        <p
-          className={`text-[13px] leading-[1.55] text-[#b9bcc6] ${
-            drawn && open ? 'overflow-x-auto whitespace-pre font-mono text-[11px]' : 'whitespace-pre-wrap break-words'
-          } ${long && !open ? 'max-h-[122px] overflow-hidden' : ''}`}
-        >
-          {input.prompt}
-        </p>
-        {long && (
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="mt-2 text-[13px] font-medium text-[#ff9b58] hover:text-[#ffb784]"
-          >
-            {open ? 'Show less' : 'Show all'}
-          </button>
-        )}
-      </div>
-    </>
+    </div>
   );
 };
 
-const columnTitle =
-  "font-['Google_Sans','Noto_Sans',sans-serif] bg-[#0a0b12] px-3 py-2.5 text-[18px] font-bold leading-[1.25] text-white";
-
+const arrow =
+  'absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[24px] leading-none text-[#111] shadow hover:bg-white sm:h-[54px] sm:w-[54px]';
 const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
+const answerText = (text: string) =>
+  `mt-1 break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
+    text.length > 40 ? 'text-[15px]' : 'text-[24px]'
+  }`;
+const cardTitle = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[#777]';
+const scoreColor = (score: number) => (score >= 0.67 ? 'bg-[#2fae45]' : score > 0 ? 'bg-[#ea7a1a]' : 'bg-[#d4d4d8]');
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
@@ -434,109 +422,52 @@ const RlEnv = () => {
   const input = rounds ? { ...whole, ...rounds[Math.min(round, rounds.length - 1)] } : whole;
   const spec = envSpecs[world.id];
   const aspect = input?.aspect ?? 16 / 9;
-  const hasPerModelVideos = models.some((m) => Boolean(runs[m.slug]?.video));
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
+  const correct = input?.correct;
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <div className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 md:pt-12">
-        <header className="mb-8 border-b border-[#eeeeee] pb-8">
-          <Link
-            to="/"
-            className="font-['Google_Sans','Noto_Sans',sans-serif] text-[28px] leading-[1.15] text-[#222] hover:text-[#111] md:text-[36px]"
-          >
-            Whimsical Bench
-          </Link>
-          <p className="mt-3 max-w-[760px] text-[16px] leading-[1.55] text-[#444]">
-            Whimsical Bench is a set of {worlds.length} small environments that test whether an AI model can look at a picture, a video or
-            a sound and decide what to do. The model sends back its answer or its moves, with no tools, and the environment tells it if it
-            won. Each page shows one environment: what the AI sees, its objective, and how each model did.
+      <header className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-5 py-3 sm:px-8">
+        <Link to="/" className="font-['Google_Sans','Noto_Sans',sans-serif] text-[22px] font-medium text-[#111]">
+          Whimsical Bench
+        </Link>
+        <p className="text-[14px] text-[#666]">
+          {worlds.length} small worlds that test whether an AI can look, listen and act, with no tools.
+        </p>
+      </header>
+
+      <div className="relative flex h-[58vh] min-h-[320px] items-center justify-center overflow-hidden bg-[#0b0b0f]">
+        {input ? (
+          <Stage input={input} name={world.name} aspect={aspect} />
+        ) : world.video ? (
+          <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+        ) : (
+          <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+        )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-5 pb-5 pt-20 text-white sm:px-24">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/75">
+            {input ? 'What the AI sees' : 'Replay'} · {index + 1} / {worlds.length}
           </p>
-        </header>
-
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link to={`/env/${prevWorld.id}`} className={step}>
-              ← Previous
-            </Link>
-            <span className="text-[14px] tabular-nums text-[#666]">
-              {index + 1} of {worlds.length}
-            </span>
-            <Link to={`/env/${nextWorld.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-[#363636] bg-[#363636] px-4 py-1.5 text-[15px] text-white hover:bg-[#222]">
-              Next →
-            </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {world.id === 'cottagebowl3d' && (
-              <Link to={`/env/${world.id}/replay`} className={step}>
-                Step through every request
-              </Link>
-            )}
-            <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
-              {world.href ? 'Source' : 'View code'}
-            </a>
-          </div>
-        </div>
-
-        <header className="mb-10 max-w-[820px]">
-          <h1 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[32px] font-medium leading-[1.15] text-[#111] md:text-[42px]">
+          <h1 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[32px] font-medium leading-[1.15] sm:text-[46px]">
             {world.name}
           </h1>
-          {spec && (
-            <p className="mt-3 text-[14px] leading-[1.5] text-[#666]">
-              <span className="mr-2 rounded-full bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
-                {kinds[spec.kind].label}
-              </span>
-              {kinds[spec.kind].note}
-            </p>
-          )}
-          <p className="mt-3 text-[18px] leading-[1.55] text-[#333]">{world.text}</p>
-        </header>
-
-        {spec && <SpecPanel spec={spec} />}
-
-        <div className="mb-4 max-w-[820px]">
-          <h2 className={specTitle}>Results</h2>
-          <p className="text-[15px] leading-[1.55] text-[#333]">{world.result}</p>
+          <p className="mt-1 max-w-[900px] text-[16px] leading-[1.45] text-white/90 sm:text-[18px]">
+            {spec?.objective ?? world.text}
+          </p>
         </div>
+        <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={`${arrow} left-3 sm:left-5`}>
+          ‹
+        </Link>
+        <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={`${arrow} right-3 sm:right-5`}>
+          ›
+        </Link>
+      </div>
 
-        {!hasPerModelVideos && !input?.video && (
-          <div className="mb-8 max-w-[720px] overflow-hidden rounded-[22px] border border-[#ececec] bg-white shadow-sm">
-            {world.video ? (
-              <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} className="block w-full" />
-            ) : (
-              <img src={fallbackSource(world)} alt={`${world.name} replay`} className="block w-full" />
-            )}
-          </div>
-        )}
-
-        {input?.real && (
-          <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
-            <div
-              className="relative w-full shrink-0 overflow-hidden rounded-[14px] bg-[#111] sm:w-[260px]"
-              style={{ aspectRatio: input.real.aspect }}
-            >
-              <ModelVideo src={input.real.video} label={`Real footage behind ${world.name}`} aspect={input.real.aspect} />
-            </div>
-            <div>
-              <h2 className={specTitle}>Real footage</h2>
-              <p className="text-[15px] leading-[1.55] text-[#333]">{input.real.text}</p>
-              <a
-                href={input.real.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-block text-[14px] font-medium text-[#c2410c] hover:underline"
-              >
-                Video by {input.real.by}
-              </a>
-            </div>
-          </div>
-        )}
-
+      <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-5 sm:px-8">
         {rounds && (
-          <div className="mb-3 flex flex-wrap gap-2">
+          <div className="mb-4 flex flex-wrap gap-2">
             {rounds.map((each, number) => {
               const right = models.filter((m) => each.answers?.[m.slug]?.won).length;
               const asked = models.filter((m) => each.answers?.[m.slug]).length;
@@ -562,101 +493,146 @@ const RlEnv = () => {
           </div>
         )}
 
-        <div
-          className={`grid grid-cols-1 overflow-hidden rounded-[14px] bg-[#0a0b12] sm:grid-cols-2 ${
-            input ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-          }`}
-        >
-          {input && (
-            <div className="flex min-w-0 flex-col border-b border-[#1c1e28] lg:border-b-0">
-              <h2 className={columnTitle}>Input: what the AI sees</h2>
-              <InputPanel input={input} name={world.name} aspect={aspect} />
+        <div className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+          {correct && (
+            <div className="rounded-[14px] border-2 border-[#58c968] bg-[#f2fbf3] px-[18px] py-4">
+              <h2 className={`${cardTitle} text-[#2fae45]`}>{correct.label}</h2>
+              <p className={answerText(correct.text)}>
+                {correct.text}
+              </p>
             </div>
           )}
           {models.map((model) => {
             const run = runs[model.slug];
             const video = input?.outputs?.[model.slug] ?? run?.video;
             const answer = input?.answers?.[model.slug];
+            const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.round(score * 100) : null;
 
             return (
               <div
                 key={model.slug}
-                className="flex min-w-0 flex-col border-b border-[#1c1e28] last:border-b-0 lg:border-b-0"
+                className={`min-w-0 rounded-[14px] border-2 px-[18px] py-4 ${
+                  won === true ? 'border-[#58c968]' : won === false ? 'border-[#e4625c]' : 'border-[#eeeeee]'
+                }`}
               >
-                <h2 className={columnTitle}>{model.name}</h2>
-                {video ? (
-                  <div className="relative overflow-hidden bg-[#111]" style={{ aspectRatio: aspect }}>
+                <h2 className={cardTitle}>{model.name}</h2>
+                {answer ? (
+                  <p
+                    title={answer.reason}
+                    className={answerText(answer.text)}
+                  >
+                    <span className={answer.won ? 'text-[#2fae45]' : 'text-[#d9463f]'}>{answer.won ? '✓' : '✕'}</span>{' '}
+                    {answer.text}
+                  </p>
+                ) : video ? (
+                  <div
+                    className="relative mx-auto my-2 overflow-hidden rounded-[8px] bg-[#111]"
+                    style={{ aspectRatio: aspect, width: `min(100%, ${Math.round(380 * aspect)}px)` }}
+                  >
                     <ModelVideo src={video} label={`${model.name} attempting ${world.name}`} aspect={aspect} />
-                    {run?.won !== undefined && (
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 border-[4px] ${
-                          run.won ? 'border-[#8bdb91]' : 'border-[#e4746f]'
-                        }`}
-                      />
+                  </div>
+                ) : pct === null ? (
+                  <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">not run yet</p>
+                ) : null}
+                {!answer && video && run?.won !== undefined && (
+                  <p className={`text-[14px] ${run.won ? 'text-[#2fae45]' : 'text-[#d9463f]'}`}>
+                    {run.won ? '✓ passed' : '✕ failed'}
+                    {run.variant ? ` (${run.variant})` : ''}
+                  </p>
+                )}
+                {pct !== null && (
+                  <div className="mt-2 flex items-center gap-2.5 text-[14px] tabular-nums">
+                    <b>{pct}%</b>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eeeeee]">
+                      <div className={`h-full rounded-full ${scoreColor(score!)}`} style={{ width: `${pct}%` }} />
+                    </div>
+                    {run?.wins !== undefined && run?.attempts !== undefined && (
+                      <span className="text-[#888]">
+                        {run.wins} of {run.attempts}
+                      </span>
                     )}
                   </div>
-                ) : answer ? (
-                  <div
-                    className={`flex w-full flex-col justify-center gap-2 border-[4px] bg-[#14151d] p-4 ${
-                      answer.won ? 'border-[#8bdb91]' : 'border-[#e4746f]'
-                    }`}
-                    style={{ aspectRatio: aspect }}
-                  >
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6f7380]">Answered</p>
-                    <p className="break-words text-[15px] leading-[1.45] text-white">{answer.text}</p>
-                  </div>
-                ) : (
-                  <div
-                    className="flex w-full items-center justify-center bg-[#14151d] text-[13px] text-[#6f7380]"
-                    style={{ aspectRatio: aspect }}
-                  >
-                    No clip yet
-                  </div>
                 )}
-                <div className="px-3 py-3 text-[14px] leading-[1.5] text-[#b9bcc6]">
-                  {!video && answer && (
-                    <p className={answer.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
-                      this clip: {answer.won ? 'right' : 'wrong'} ({answer.reason})
-                    </p>
-                  )}
-                  {video && run?.won !== undefined && (
-                    <p className={run.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
-                      clip: {run.won ? 'passed' : 'failed'}
-                      {run.variant ? ` (${run.variant})` : ''}
-                    </p>
-                  )}
-                  {pct !== null ? (
-                    <p className="tabular-nums">
-                      score {pct}%
-                      {run?.wins !== undefined && run?.attempts !== undefined && (
-                        <span className="text-[#6f7380]">
-                          {' '}
-                          {run.wins} of {run.attempts} runs
-                        </span>
-                      )}
-                    </p>
-                  ) : (
-                    <p className="text-[#6f7380]">No saved score</p>
-                  )}
-                </div>
               </div>
             );
           })}
         </div>
 
-        <SavedCalls key={world.id} envId={world.id} />
+        <details className="mt-8 border-t border-[#eeeeee] pt-4">
+          <summary className="cursor-pointer text-[15px] text-[#555] hover:text-[#111]">
+            Details: the full prompt, the actions, every call
+          </summary>
+          <div className="mt-6">
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              {world.id === 'cottagebowl3d' && (
+                <Link to={`/env/${world.id}/replay`} className={step}>
+                  Step through every request
+                </Link>
+              )}
+              <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
+                {world.href ? 'Source' : 'View code'}
+              </a>
+            </div>
+            <div className="mb-8 max-w-[820px]">
+              {spec && (
+                <p className="text-[14px] leading-[1.5] text-[#666]">
+                  <span className="mr-2 rounded-full bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
+                    {kinds[spec.kind].label}
+                  </span>
+                  {kinds[spec.kind].note}
+                </p>
+              )}
+              <p className="mt-3 text-[16px] leading-[1.55] text-[#333]">{world.text}</p>
+              <h2 className={`${specTitle} mt-5`}>Results</h2>
+              <p className="text-[15px] leading-[1.55] text-[#333]">{world.result}</p>
+            </div>
 
-        <nav className="mt-14 flex items-center justify-between border-t border-[#eeeeee] pt-6 text-[15px]">
-          <Link to={`/env/${prevWorld.id}`} className="text-[#555] hover:text-[#111]">
-            ← {prevWorld.name}
-          </Link>
-          <Link to={`/env/${nextWorld.id}`} className="text-[#555] hover:text-[#111]">
-            Next: {nextWorld.name} →
-          </Link>
-        </nav>
+            {spec && <SpecPanel spec={spec} />}
+
+            {input?.real && (
+              <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
+                <div
+                  className="relative w-full shrink-0 overflow-hidden rounded-[14px] bg-[#111] sm:w-[260px]"
+                  style={{ aspectRatio: input.real.aspect }}
+                >
+                  <ModelVideo src={input.real.video} label={`Real footage behind ${world.name}`} aspect={input.real.aspect} />
+                </div>
+                <div>
+                  <h2 className={specTitle}>Real footage</h2>
+                  <p className="text-[15px] leading-[1.55] text-[#333]">{input.real.text}</p>
+                  <a
+                    href={input.real.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-[14px] font-medium text-[#c2410c] hover:underline"
+                  >
+                    Video by {input.real.by}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {input && (
+              <div className="max-w-[1100px]">
+                <h2 className={specTitle}>Text sent with it</h2>
+                {input.note && <p className="mb-2 text-[13px] leading-[1.5] text-[#c2410c]">{input.note}</p>}
+                <p
+                  className={`max-h-[420px] overflow-auto leading-[1.55] text-[#333] ${
+                    DRAWN.test(input.prompt)
+                      ? 'whitespace-pre font-mono text-[12px]'
+                      : 'whitespace-pre-wrap break-words text-[14px]'
+                  }`}
+                >
+                  {input.prompt}
+                </p>
+              </div>
+            )}
+
+            <SavedCalls key={world.id} envId={world.id} />
+          </div>
+        </details>
       </div>
     </div>
   );

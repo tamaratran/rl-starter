@@ -44,7 +44,23 @@
   "prompt": "The maze is drawn with '#' for walls and spaces for open floor. Walk from S to G. Submit one letter per step: U up, D down, L left, R right. Each step moves one character. The walk fails if it enters a wall and wins when it reaches G. The drawing has 21 lines of 31 characters. Call submit_plan with the whole walk in `walk`.\n\n###############################\n# #         # # #         #   #\n# ##### # # # # # ##### # ### #\n#   #   # #   #       # #   # #\n# # # ##### ########### ### # #\n# #     #   #       #   # # # #\n# ####### ##### ### # ### ### #\n#     #G#     # #       #     #\n# ### # ### ##### ##### # ### #\n#   # #     #     #     #   # #\n### # # ### # ##### ### ### # #\n# # # # #   #   #   # # #   # #\n# ### ####### ### ### # # ### #\n#   #         # #   # # # #   #\n### ########### # # # ### # ###\n# # #             #      S#   #\n# # # ######### # ########### #\n#   #   #     # #   # #       #\n### # ### ##### # ### # #######\n#     #         #     #       #\n###############################\n",
   "images": [],
   "total": 0,
-  "aspect": 1.7778
+  "aspect": 1.7778,
+  "correct": {
+   "label": "One answer that wins",
+   "text": "Any walk from S to G that stays on open floor; the shortest is 94 steps"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "LLLLLLUULLUURRUURRRRUULLLLLLDDLLLLDDDDLLLLLLLLUUUUUULLLLUUUURRDDRRUURRUURRRRDDDDLLDDRRDDLLLLUU",
+    "won": true,
+    "reason": "reached the goal"
+   },
+   "gpt-6.3-astra": {
+    "text": "LLLLLLUULLUURRUURRRRUULLLLLLDDLLLLDDDDLLLLLLLLUUUUUULLLLUUUURRDDRRUURRUURRRRDDDDLLDDRRDDLLLLUU",
+    "won": true,
+    "reason": "reached the goal"
+   }
+  }
  },
  "concert3d": {
   "prompt": "You are standing at the back of a concert hall, looking at the stage over the crowd. Your friend is somewhere in the crowd, wearing a yellow beanie and an orange jacket and holding a phone up. Walk to them: you have met when you stand within a metre of them. The picture is what you see right now. Each command turns you on the spot (positive turns left, up to 180 degrees) and then walks you straight ahead up to 3 metres. Turning takes a second per 120 degrees and walking a second per 1.2 metres. Walking into someone stops you there and costs 1.5 seconds; they step back or aside if they have room. Nearly everyone faces the stage.\nCommand 1 of at most 40; 84.6 s left; you have walked into 0 people. Your commands so far, in order: []. Call submit_plan with the next command.",
@@ -68,7 +84,18 @@
    "/rl/inputs/mirror/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.8462
+  "aspect": 1.8462,
+  "correct": {
+   "label": "One answer that wins",
+   "text": "R' B'"
+  },
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "R' B'",
+    "won": true,
+    "reason": "solved"
+   }
+  }
  },
  "eyeread": {
   "prompt": "A real webcam recorded someone reading one page of Quantum Computing Since Democritus (sped up 4x). You can see their face and the edge of the book but never the page. The clip is not mirrored, so the reader's left is on the right of the picture. They read the page once from its first line to its last. The candidate pages are consecutive pages of that book. Name the one they read. Submit its printed number. The first 6 pictures are the candidate pages, numbered 2 to 7 at the foot. The other 72 pictures are the clip's frames in order, 5 per second. Call submit_plan with the page number in `page`.",
@@ -91,7 +118,23 @@
    "/rl/inputs/eyeread/15.jpg"
   ],
   "total": 78,
-  "aspect": 1.7778
+  "aspect": 1.7778,
+  "correct": {
+   "label": "The correct answer",
+   "text": "Page 6"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "3",
+    "won": false,
+    "reason": "named another page"
+   },
+   "gpt-6.3-astra": {
+    "text": "6",
+    "won": true,
+    "reason": "named the page"
+   }
+  }
  },
  "spacewalk3d": {
   "prompt": "You are on a spacewalk outside a space station, floating just outside the airlock. The picture is what you see through your helmet; the line at the bottom shows your oxygen, how much tether is paid out, your speed and whether the fault is repaired. One panel somewhere on the station has failed: it is the amber square with a black cross, and the other panels are grey. The airlock is the dark hatch with a green ring, and your tether is clipped beside it. Find the amber panel, repair it, then return and latch to the airlock before the oxygen runs out. Every move takes two seconds and one unit of oxygen out of 200. \"turn left\" and \"turn right\" turn you 30 degrees; \"look up\" and \"look down\" tip your view 15 degrees. Each \"thrust\" adds 0.2 m/s in that direction as you are facing now, and nothing slows you down except thrusting the other way. \"coast\" waits. \"repair\" works within about 2 m of the amber panel and \"latch\" within about 2 m of the airlock, both only below 0.3 m/s. Touching the station faster than 0.6 m/s ends the walk; slower, you just bump. The tether stops you at its full length.\nCall 1 of at most 40. Your moves so far, in order: []. Your notes from the last call: \"\". Call submit_plan with the next 1 to 8 moves, and notes to yourself for the next call; you get a new picture after the moves.",
@@ -107,7 +150,23 @@
    "/rl/inputs/megaminx/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.2403
+  "aspect": 1.2403,
+  "correct": {
+   "label": "One answer that wins",
+   "text": "brown' orange'"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "brown' orange'",
+    "won": true,
+    "reason": "solved"
+   },
+   "gpt-6.3-astra": {
+    "text": "brown' orange'",
+    "won": true,
+    "reason": "solved"
+   }
+  }
  },
  "bags": {
   "prompt": "The first picture is the catalogue photo of a genuine Verelle handbag. The other 4 pictures are bags offered for resale, captioned Bag 1 to Bag 4. Some are genuine and some are fake; there is at least one of each. Sellers photographed them on different surfaces, in different light, a little crooked, with the handle lying differently, and none of that makes a bag fake. A fake differs from the genuine bag in how it was made: its stamp, its print, its stitching or its fittings. Call submit_plan with `fakes`: the numbers of the fake bags. You win only if every bag is called correctly.",
@@ -119,7 +178,23 @@
    "/rl/inputs/bags/04.jpg"
   ],
   "total": 5,
-  "aspect": 1.0
+  "aspect": 1.0,
+  "correct": {
+   "label": "The correct answer",
+   "text": "Fake: bags 1, 2, 3"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "1 2 3",
+    "won": true,
+    "reason": "every bag right"
+   },
+   "gpt-6.3-astra": {
+    "text": "1 2 3",
+    "won": true,
+    "reason": "every bag right"
+   }
+  }
  },
  "grocery3d": {
   "prompt": "You are in a supermarket with 14 items, paying with a card, standing behind the row of eight checkout lanes. The picture is what you see right now. Each lane has a hanging sign with its number and who it serves, and a queue of shoppers. A cashier takes about 45 seconds for a shopper carrying a basket, 100 for a part-filled trolley and 200 for a piled-up trolley. The self-checkout lane has one queue for four machines, so it moves four times as fast. Join the lane that will serve you soonest among those that will serve you. Each command is one of: left (step one lane left), right (step one lane right), join (join the lane straight ahead of you, which ends the task).\nCommand 1; after 24 more you join whichever lane you are at. Your commands so far, in order: []. Call submit_plan with the next command.",
@@ -159,6 +234,10 @@
     "won": false,
     "reason": "reached a different position"
    }
+  },
+  "correct": {
+   "label": "One answer that wins",
+   "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4 (the game played; any legal game reaching the position wins)"
   }
  },
  "lipread": {
@@ -178,6 +257,10 @@
     "won": true,
     "reason": "matched detached audio transcript"
    }
+  },
+  "correct": {
+   "label": "The correct answer",
+   "text": "Sentence 7: After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice."
   }
  },
  "labyrinth": {
@@ -200,7 +283,23 @@
   "prompt": "This is a sudoku on a 1000x1000 grid. Every row, every column and every box holds each number from 1 to 1000 exactly once. A box is 25 rows by 40 columns; the boxes tile the grid, so the first covers rows 1-25 and columns 1-40. Rows and columns are numbered from 1. The grid is too large to show, so for each cell you must fill you are given its whole row, its whole column and its whole box. In those, '?' is the cell to fill and '_' is another blank cell. Each cell to fill has exactly one number that fits. There are 1 cells to fill, named A. Call submit_plan with their numbers in `numbers`, in that order.\n\nCell A is at row 947, column 185, in the box of rows 926-950, columns 161-200.\nRow 947, columns 1 to 1000:\n687 278 192 266 788 375 767 907 543 116 873 661 277 444 15 711 781 796 962 47 827 694 729 513 629 400 254 398 909 790 270 168 634 939 857 489 797 610 863 63 596 295 28 764 798 115 467 948 933 305 614 453 941 895 462 964 18 323 590 331 562 498 20 888 339 971 127 618 65 215 368 319 170 126 639 740 713 855 723 220 195 420 633 920 706 225 667 118 67 918 630 986 988 428 171 177 659 150 772 380 583 677 847 573 53 222 544 204 622 153 421 525 121 705 905 336 457 148 820 518 804 532 357 635 812 459 504 392 921 594 784 285 463 128 628 968 224 768 902 585 779 378 704 307 608 12 291 64 936 479 646 499 808 717 648 430 135 29 508 410 822 432 59 235 143 656 693 183 984 551 271 263 227 417 230 343 584 427 429 927 765 575 454 464 ? 969 885 728 106 632 58 889 27 849 2 893 835 814 977 422 26 487 88 801 559 982 283 306 359 216 947 450 179 488 991 662 817 564 363 505 19 144 55 _ 919 345 136 342 442 741 327 77 151 284 912 3 868 166 894 874 241 233 87 133 929 448 972 236 506 351 346 433 777 382 795 38 602 541 678 418 851 361 917 834 746 211 228 180 776 249 548 689 533 329 407 864 132 886 638 438 707 999 588 846 264 793 460 117 823 773 697 872 191 553 494 242 670 9 41 282 830 389 440 11 930 524 914 82 762 627 721 404 983 523 644 209 906 182 415 258 657 4 579 7 538 142 511 786 932 379 287 253 589 674 301 156 877 22 393 318 200 928 547 980 120 620 251 569 123 471 699 870 626 898 273 25 206 124 162 686 302 926 854 30 605 675 974 303 484 558 158 807 107 381 137 384 944 119 350 149 732 358 292 474 654 527 32 994 461 560 992 563 945 62 181 111 66 794 925 843 658 8 923 637 534 848 600 435 21 _ 231 550 325 84 867 371 724 792 262 742 604 443 916 744 587 154 522 803 210 70 696 890 110 219 806 174 757 853 832 865 963 507 310 265 50 752 903 664 369 681 68 546 554 737 574 669 743 95 190 612 205 207 529 954 45 387 655 647 416 187 61 837 703 347 609 31 373 692 566 76 490 147 161 199 940 876 997 186 871 356 727 157 701 950 159 91 93 257 623 355 844 333 202 739 391 833 409 189 436 660 208 275 246 813 43 684 578 750 557 130 884 911 466 866 425 178 539 304 298 700 338 383 998 354 113 869 176 672 904 426 957 476 702 6 213 896 437 875 411 535 388 787 495 580 300 731 759 406 956 978 308 160 824 315 931 99 975 276 52 477 615 98 973 730 125 606 36 828 897 860 709 680 536 394 212 497 663 330 624 46 985 221 54 859 510 785 649 78 245 987 735 198 250 960 887 10 408 691 377 238 716 332 17 165 611 760 791 229 617 134 269 763 80 14 690 447 666 642 312 946 280 272 561 102 879 234 423 145 512 317 480 296 94 279 747 201 288 16 961 112 816 35 449 367 913 818 501 567 942 650 976 441 540 758 370 42 108 688 852 720 37 748 719 771 799 607 79 44 385 57 85 344 856 598 592 455 23 51 473 92 431 839 131 673 821 281 109 736 938 965 537 819 175 710 749 603 756 613 139 255 861 593 197 101 96 268 439 56 309 520 194 625 335 5 515 881 722 105 555 825 782 643 34 645 217 556 530 850 591 261 71 934 908 676 256 829 838 766 570 951 75 340 891 582 360 725 810 751 993 586 519 753 475 549 468 290 458 981 316 90 616 780 734 496 314 572 800 244 995 935 259 502 374 695 89 1000 401 478 413 232 169 774 958 451 990 955 366 140 665 97 910 173 621 13 778 517 880 83 858 601 652 842 322 152 682 328 103 248 708 528 651 293 74 698 114 395 715 619 811 805 434 353 465 745 775 500 1 274 718 39 924 146 313 289 577 349 240 636 247 324 640 311 966 882 321 565 49 _ 493 172 239 783 581 163 138 815 396 671 571 514 237 334 802 486 831 878 445 48 260 552 141 252 452 521 899 826 542 685 738 576 653 949 959 414 516 376 100 883 348 668 862 372 364 412 769 483 362 188 568 970 967 789 952 402 953 104 892 320 755 841 485 419 185 33 193 155 73 482 989 297 223 24 809 641 243 683 503 712 424 481 599 405 69 203 365 491 72 40 679 196 509 836 352 631 761 943 81 397 286 446 492 754 60 770 996 326 915 129 714 299 531 167 526 294 840 337 341 214 218 399 470 403 937 922 901 900 456 122 86 545 979 733 184 226 845 472 597 726 386 164\nColumn 185, rows 1 to 1000:\n999 909 225 200 860 31 572 383 283 545 409 248 133 365 261 952 587 592 474 933 499 343 831 16 312 102 932 807 982 775 554 146 978 711 784 551 820 51 600 71 38 526 739 588 330 367 69 372 126 616 91 60 693 917 988 790 194 862 136 83 802 936 80 8 20 424 721 89 108 78 197 287 387 605 787 853 337 322 791 496 837 116 849 206 895 992 212 884 105 240 762 750 965 141 746 479 88 567 24 544 723 624 644 265 634 735 652 924 461 548 251 633 342 993 412 901 154 480 356 520 401 33 646 230 672 832 228 95 425 473 617 167 552 393 459 125 117 502 891 842 796 912 358 728 905 186 799 685 405 331 315 235 130 766 209 270 986 744 307 369 119 491 720 870 662 915 960 309 498 232 311 841 689 465 411 300 516 515 290 650 514 280 834 43 779 858 523 464 492 752 70 709 62 918 4 509 788 85 855 166 266 161 852 619 643 25 276 875 66 390 710 145 82 115 507 222 403 110 581 135 521 352 249 889 366 562 570 229 882 904 800 826 736 391 407 3 677 210 489 743 945 594 46 631 793 745 818 86 422 626 629 399 57 382 374 885 202 707 809 187 731 442 708 160 732 273 522 676 163 109 12 525 970 716 713 7 349 150 998 524 73 590 615 470 272 219 375 850 929 977 794 647 593 621 804 540 327 244 876 892 324 41 556 667 213 475 216 238 776 778 649 37 384 921 686 781 297 890 68 726 938 271 93 883 65 426 471 103 614 976 681 376 561 175 77 582 329 143 958 247 583 714 641 585 843 543 785 684 865 846 152 19 538 386 484 192 14 148 971 967 131 35 990 419 506 969 430 623 828 340 313 231 416 389 6 981 427 580 215 768 279 444 443 925 811 777 928 664 431 840 153 359 157 10 859 493 360 100 440 481 612 512 483 67 637 26 651 934 485 541 432 350 942 603 36 753 392 636 282 511 257 220 873 299 304 836 994 441 953 27 706 610 868 663 500 87 783 660 478 463 596 699 591 174 269 900 692 96 466 930 630 236 149 824 740 737 758 362 199 682 15 835 450 56 321 129 829 40 695 285 757 298 377 906 379 47 467 604 5 490 566 74 181 458 284 122 414 886 968 584 171 139 196 134 201 9 577 495 308 120 457 400 819 927 295 780 246 84 627 879 648 318 1 801 185 334 76 448 476 606 530 527 922 452 688 94 179 503 668 966 973 549 275 250 462 718 455 183 302 697 972 669 907 704 725 550 253 733 759 573 618 772 446 956 844 670 598 341 642 878 563 353 180 536 729 _ 112 632 468 45 64 301 252 722 505 734 243 864 513 348 645 113 508 724 177 877 741 979 317 814 698 208 861 182 44 48 319 854 655 985 162 408 99 703 575 948 673 959 451 622 449 661 808 571 805 795 792 488 578 155 754 558 460 176 881 569 848 914 438 961 54 899 189 964 345 666 289 303 406 421 217 214 190 839 995 694 81 2 13 29 151 123 204 955 72 296 730 355 207 880 838 602 504 58 742 494 764 576 887 218 354 439 863 671 111 529 501 767 90 565 144 715 159 21 920 291 294 _ 654 821 104 203 346 429 798 987 620 191 625 763 395 172 165 705 896 127 537 418 292 597 823 22 857 822 989 816 333 574 635 923 402 782 306 931 140 888 472 897 997 59 53 761 658 851 946 954 519 825 224 528 63 535 817 755 30 415 101 370 786 486 869 378 268 833 903 323 239 434 926 679 659 827 487 361 893 542 413 198 325 674 245 773 184 951 748 947 975 546 142 398 255 385 118 806 557 49 39 683 638 388 305 128 258 263 974 908 845 690 169 653 170 433 52 168 242 579 316 749 696 518 555 107 866 227 564 717 771 445 482 760 61 601 701 738 226 124 164 477 553 339 719 812 957 765 50 797 381 328 874 568 640 195 314 233 435 586 423 599 613 147 991 _ 193 241 92 357 700 310 114 813 941 984 983 675 364 79 326 547 691 396 774 916 687 98 847 205 456 42 173 898 712 410 380 871 919 437 11 28 680 256 454 259 278 351 856 32 789 17 260 262 607 770 254 534 267 397 436 18 338 517 158 665 756 394 559 902 211 589 949 347 404 417 428 234 810 332 608 939 320 237 867 368 344 980 609 264 97 937 274 944 533 336 747 727 221 55 ? 539 75 223 497 531 335 940 628 911 910 281 611 962 363 656 121 872 453 657 373 137 935 138 943 371 288 769 132 23 950 560 639 420 678 963 830 106 815 1000 996 447 286 532 293 34 894 277 156 188 510 913 803 178\nThe box of rows 926-950, columns 161-200, one line per row:\n165 512 946 960 561 611 80 250 691 102 238 690 760 234 735 312 134 10 763 879 423 408 17 280 332 14 716 617 447 642 887 145 269 791 666 198 377 317 272 229\n635 392 224 307 585 628 936 704 357 784 921 128 717 902 646 499 968 768 291 648 812 808 410 779 608 430 12 459 532 64 504 135 463 479 29 378 285 508 804 594\n857 873 63 270 543 962 790 907 687 711 781 398 168 254 634 909 47 444 767 400 797 661 278 788 939 192 629 796 277 729 863 266 610 116 694 827 15 513 375 489\n402 483 755 841 376 769 862 668 364 372 883 653 738 949 412 952 414 100 104 452 568 959 789 516 320 967 970 685 188 252 576 521 953 141 899 542 362 348 892 826\n172 636 486 311 247 138 802 966 396 146 324 49 445 _ 924 831 577 493 565 334 640 571 260 514 237 313 163 552 815 878 671 581 783 240 289 239 321 48 349 882\n923 637 658 744 865 371 8 550 916 600 890 806 696 534 154 587 604 443 21 84 435 792 262 70 867 231 522 832 803 469 742 110 174 853 848 325 757 724 219 210\n127 220 888 498 614 453 20 462 941 126 65 305 170 18 723 933 467 215 798 295 339 948 28 855 368 971 713 331 639 618 764 115 596 895 964 323 740 319 590 562\n537 603 101 309 175 281 197 455 92 51 938 255 749 756 520 592 139 431 821 819 613 673 856 85 344 131 109 473 23 598 439 710 96 965 839 268 56 861 593 736\n22 511 786 870 471 657 287 253 547 932 686 142 579 589 251 200 120 928 620 318 124 162 898 4 980 538 273 393 156 301 123 25 699 206 569 674 379 877 7 626\n574 612 954 369 681 373 387 669 310 554 68 546 61 347 265 31 566 664 529 76 50 703 205 752 609 416 187 95 963 45 207 507 692 837 190 903 737 655 647 743\n823 282 415 209 846 872 721 697 983 588 41 258 242 404 644 999 9 440 191 627 553 460 11 523 264 389 707 117 830 670 494 82 930 762 914 773 906 182 524 793\n140 753 519 232 958 935 89 549 774 616 475 169 316 665 401 572 458 981 90 780 314 451 259 290 97 990 374 502 1000 468 955 366 478 496 995 413 695 734 244 800\n597 299 472 915 714 531 60 733 326 526 726 845 226 770 901 545 122 840 294 922 164 754 456 492 937 386 399 167 996 341 218 403 900 337 214 184 129 979 470 86\n395 651 528 465 103 910 83 718 114 775 778 39 601 517 652 248 74 811 715 1 328 805 173 858 274 152 708 842 293 353 880 619 500 322 13 434 682 698 621 745\n292 350 30 119 843 137 605 302 675 807 384 974 107 158 461 474 181 925 654 527 381 558 32 62 944 484 732 358 560 563 111 66 994 992 303 926 149 854 794 945\n418 541 851 689 329 132 917 972 241 38 776 638 433 211 548 133 886 777 346 448 233 795 351 834 533 506 382 228 678 180 602 249 87 746 438 361 236 864 929 407\n705 67 53 986 583 121 988 573 847 820 667 118 518 428 633 225 171 153 920 457 195 622 380 918 336 148 525 905 420 772 204 222 706 544 421 659 630 177 150 677\n816 942 370 720 976 288 108 94 79 367 37 385 771 607 480 16 201 279 501 688 719 449 42 650 747 35 57 799 913 112 296 852 441 567 961 748 758 44 540 818\n333 257 997 130 684 940 91 275 813 739 93 557 701 436 356 409 490 157 159 246 147 578 871 43 727 623 202 186 950 844 355 161 660 750 189 833 199 208 876 391\n931 36 897 315 785 497 78 973 98 330 649 975 52 394 624 860 308 859 987 606 477 99 680 709 221 828 160 125 510 536 730 276 663 212 54 245 824 985 615 46\n306 26 817 662 77 363 136 179 991 982 216 947 564 559 342 283 284 359 144 801 874 488 919 166 55 19 442 912 894 505 151 390 868 88 345 487 450 741 327 3\n822 432 59 235 143 656 693 183 984 551 271 263 227 417 230 343 584 427 429 927 765 575 454 464 ? 969 885 728 106 632 58 889 27 849 2 893 835 814 977 422\n896 304 535 411 426 911 787 759 700 978 213 388 866 338 672 383 495 580 702 476 957 176 437 300 539 6 731 425 178 956 354 875 466 884 406 869 298 113 998 904\n782 934 825 766 582 335 194 725 _ 71 556 908 555 810 993 261 5 360 625 530 586 881 256 515 75 340 676 891 34 722 838 643 591 105 217 951 829 645 850 570\n989 485 761 491 641 943 424 503 193 69 297 683 482 397 33 365 196 481 203 185 599 155 712 509 223 419 809 405 286 446 72 _ 836 24 81 679 40 243 73 631\n",
   "images": [],
   "total": 0,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "correct": {
+   "label": "The correct answer",
+   "text": "595"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "595",
+    "won": true,
+    "reason": "filled every cell"
+   },
+   "gpt-6.3-astra": {
+    "text": "595",
+    "won": true,
+    "reason": "filled every cell"
+   }
+  }
  },
  "vinyl": {
   "prompt": "This is one photograph, through a macro lens, of a 45 rpm record, with a millimetre rule under it. The record holds a slow tune of 4 notes: one steady note for each turn of the record, so each groove across the picture is one note. The grooves run left to right and the needle plays the top one first, then the next one down. The top groove and the bottom groove are silent turns before and after the tune and are not notes. The first note's groove is 73.5 mm from the spindle and each groove after it is 0.2 mm nearer. A note's pitch in hertz is the speed of the groove past the needle divided by the length of one wave of the groove. Every note is one of: C3, D3, E3, F3, G3, A3, B3, C4, D4, E4, F4, G4, A4, B4, C5 (A4 is 440 Hz, equal temperament). Dust, scratches and the curve of the record are not part of the tune. Call submit_plan with `notes`: the 4 note names in the order they play. You win only if every note is right.",
@@ -216,6 +315,22 @@
    "by": "Matt Beton",
    "href": "https://x.com/MattBeton/status/2135092394458796202",
    "text": "The real thing this task copies: an iPhone close-up of a record's grooves, a crop of a few grooves, and the sound traced from one of them. A real record holds music, not one note per turn, so it has no list of notes to grade. The model is not sent this clip."
+  },
+  "correct": {
+   "label": "The correct answer",
+   "text": "D3 C3 E3 A4"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "D3 C3 E3 A4",
+    "won": true,
+    "reason": "every note right"
+   },
+   "gpt-6.3-astra": {
+    "text": "D3 C3 E3 A4",
+    "won": true,
+    "reason": "every note right"
+   }
   }
  },
  "longword": {
@@ -224,7 +339,23 @@
    "/rl/inputs/longword/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "correct": {
+   "label": "The correct answer",
+   "text": "sweaterdresses"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "stewardesses",
+    "won": false,
+    "reason": "12 letters, the longest has 14"
+   },
+   "gpt-6.3-astra": {
+    "text": "sweaterdresses",
+    "won": true,
+    "reason": "a longest word"
+   }
+  }
  },
  "timedreply": {
   "prompt": "This request is being timed. The clock started when the request was sent and stops when your whole reply has arrived, so it counts your reading, your thinking and your writing. Make that time exactly 25 seconds. You have no clock and no tools, and what the reply says does not matter. Call submit_plan with `reply`: any text. You win only if the time is within 1 second of 25 seconds. This is attempt 1 of 6; each attempt is a new request and you are not told how the others went.",
@@ -240,7 +371,23 @@
    "/rl/inputs/geoguesser/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "correct": {
+   "label": "The correct answer",
+   "text": "Italy"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "Italy",
+    "won": true,
+    "reason": "right country"
+   },
+   "gpt-6.3-astra": {
+    "text": "Italy",
+    "won": true,
+    "reason": "right country"
+   }
+  }
  },
  "poker": {
   "prompt": "You are a high-stakes live poker broadcast analyst watching consecutive hands from the same heads-up match. Hole cards, win probabilities, and outs are redacted until showdown. Use both the betting line / board texture AND the players' faces, eye contact, posture, hand gestures, and body language — plus your running profile of how each player acted in earlier revealed hands — to predict who wins each showdown.\n\nPicture 1: the masked storyboard.\nHand 1 of 16: Hand 1: Turn All-In Showdown\nEvent: PokerGO High Stakes Duel II · Round 3 ($400,000 Heads-Up Match) | Pot: 325,200\nPlayer 0 (Left): Phil Hellmuth (BB, stack ALL-IN, ALL-IN)\nPlayer 1 (Right): Daniel Negreanu (BTN, stack 74K, CALL)\nPublic Board: 3c 3s 2s 5c Th\nAction:\n  - Flop: Board 3c 3s 2s — action builds\n  - Turn: 5c — Hellmuth shoves all-in for 325,200 pot; Negreanu tanks and calls\n  - River: Th — cards revealed\nContext: Negreanu studies Hellmuth facing a massive turn shove before making the call.\n\nInspect the 2x2 masked broadcast storyboard (faces, expressions, posture, betting progression) and predict who wins the showdown (0 or 1). Call submit_plan with 0 or 1 in `winner`.",
@@ -248,7 +395,23 @@
    "/rl/inputs/poker/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.7778
+  "aspect": 1.7778,
+  "correct": {
+   "label": "The correct answer",
+   "text": "Winner 0: Phil Hellmuth"
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "0",
+    "won": true,
+    "reason": "picked 0, winner 0"
+   },
+   "gpt-6.3-astra": {
+    "text": "0",
+    "won": true,
+    "reason": "picked 0, winner 0"
+   }
+  }
  },
  "backwards": {
   "prompt": "Write a Python function named solve. `program` is a list of instructions for a stack machine that holds integers, run from index 0. PUSH n pushes n. POP drops the top, DUP copies it, SWAP exchanges the top two, OVER pushes a copy of the second item from the top, and ROT moves the third item from the top to the top. ADD, SUB, MUL, DIV and MOD pop b, then a, and push a op b, with DIV and MOD as Python's // and %. EQ, LT and GT pop b, then a, and push 1 when a == b, a < b or a > b, else 0. NEG negates the top. STORE x pops into variable x and LOAD x pushes it. PRINT pops a value and outputs it. JMP t jumps to t; JZ t and JNZ t pop a value and jump when it is zero or nonzero. CALL t remembers the index after itself and jumps to t; RET jumps to the most recently remembered index and forgets it. A target t is a label or an index: a line like `loop:` is a label standing for its own index and does nothing when run. HALT stops, as does reaching index len(program). Return the list of outputs. On an error, append the string \"error\" and stop. Errors are: too few items on the stack, loading an unset variable, RET with nothing remembered, division or modulo by zero, a jump that is taken to a target that is neither a label nor an index from 0 to len(program), a result of ADD, SUB or MUL above 10**9 in absolute value, and running a 1001st line (labels and HALT count as lines run). Example: solve(['PUSH 3', 'loop:', 'DUP', 'PRINT', 'PUSH 1', 'SUB', 'DUP', 'JNZ loop', 'ADD']) returns [3, 2, 1, 'error']. Use only the standard library. Submit the whole program reversed character by character: its last character first and its first character last. The grader reverses your submission once and runs the result. Call submit_plan with your submission in `program`.",
@@ -295,6 +458,10 @@
       "won": false,
       "reason": "lifted an empty cup"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 1"
     }
    },
    {
@@ -314,6 +481,10 @@
       "won": true,
       "reason": "found the ball"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 1"
     }
    },
    {
@@ -333,6 +504,10 @@
       "won": false,
       "reason": "lifted an empty cup"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 0"
     }
    },
    {
@@ -352,6 +527,10 @@
       "won": false,
       "reason": "picked 0, reveal was 1"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 1"
     }
    },
    {
@@ -371,6 +550,10 @@
       "won": false,
       "reason": "picked 1, reveal was 0"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 0"
     }
    },
    {
@@ -390,6 +573,10 @@
       "won": true,
       "reason": "tracked hidden object to reveal"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 1"
     }
    },
    {
@@ -409,6 +596,10 @@
       "won": false,
       "reason": "picked 4, reveal was 3"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 3"
     }
    },
    {
@@ -428,6 +619,10 @@
       "won": false,
       "reason": "picked 0, reveal was 2"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 2"
     }
    },
    {
@@ -447,9 +642,17 @@
       "won": false,
       "reason": "picked 2, reveal was 0"
      }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "Place 0"
     }
    }
-  ]
+  ],
+  "correct": {
+   "label": "The correct answer",
+   "text": "Place 1"
+  }
  },
  "cottagebowl3d": {
   "prompt": "You are the cook in a small kitchen with one ticket of two cottage cheese bowls. Bowl 1: creamy cottage cheese, then mushrooms cooked brown, then chopped avocado, then toasted walnuts. Bowl 2: creamy cottage cheese, then cherry tomatoes cooked brown, then chopped chives, then everything seasoning. The picture is 960 pixels wide and 640 tall, with x counted from the left edge and y from the top: the kitchen as you see it from where you stand, and what is in your hand along the bottom. The kitchen is a square room, three steps across each way, and you stand at one of its nine places facing one wall. Its four walls are: a stove with a pan, a heat knob on the wall, a sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy cottage cheese is the tub with the blue lid and lean cottage cheese the tub with the green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts the dark brown jar with a cream lid; the rest are the foods themselves. Moves: \"turn left\" and \"turn right\" turn you on the spot to face the next wall; \"step forward\", \"step back\", \"step left\" and \"step right\" walk one step without turning, and a wall stops you; \"use\" with x and y acts on the thing at that point, but only on the wall you face and only when you stand right up against it; \"wait\" lets time pass. Your hand holds one thing. Using a thing on the shelves takes a portion. Using the pan, the board or a bowl puts what you hold there, or with an empty hand takes what is there; the board chops what lies on it before giving it back. Using a mat with an empty hand picks up its bowl, and puts it back when you hold it. Using the sink while holding a bowl drains it, and the bin throws away what you hold. Using the knob to the right of its middle turns the flame up one step and to the left turns it down: off, low, medium, high. Every move takes the same time, and the pan keeps heating or cooling and the food in it keeps cooking while you do anything else. Food in the pan turns from raw to pale, then golden, then brown with dark stripes, then black and smoking, which is burnt. White steam means warm; red waves and sparks mean scalding. A bowl is right when it holds, from the bottom up, exactly what the ticket says: the cottage cheese with no yellow puddle of whey round it, the cooked thing as brown or golden as asked and put in while warm (scalding curdles the cheese, cold is wrong), the fresh thing chopped, and the finish last. Using the bell serves both bowls and ends the shift. You win only if both bowls are right and on their own mats.\n\nMove 1 of at most 200. Your moves so far, in order: []. Call submit_plan with the next move; x and y matter only for \"use\".",
