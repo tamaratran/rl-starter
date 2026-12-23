@@ -407,7 +407,7 @@
   },
   "longword": {
     "kind": "oneshot",
-    "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter.",
+    "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter. Each of the 24 rounds has a fixed set of accepted answers, the longest words in the ENABLE word list that obey the rule on that keyboard, and an answer scores only if it is one of them.",
     "given": [
       "A picture of a keyboard with shuffled letters, the left hand's keys shaded",
       "The rule for this round"
@@ -418,7 +418,137 @@
         "detail": "one word; it wins only if no allowed word is longer"
       }
     ],
-    "turns": "One answer."
+    "turns": "One answer.",
+    "accepted": {
+      "title": "Accepted answers, by round",
+      "columns": [
+        "Rule",
+        "Keyboard rows",
+        "Accepted answers"
+      ],
+      "rounds": [
+        [
+          "left hand",
+          "qwertyuiop asdfghjkl zxcvbnm",
+          "sweaterdresses"
+        ],
+        [
+          "left hand",
+          "buhvrpyqzl cxmkdefia joswngt",
+          "komondorock"
+        ],
+        [
+          "left hand",
+          "owuhqsygzm ptclknaxr jfvdeib",
+          "codeveloped"
+        ],
+        [
+          "left hand",
+          "uwdrnmzlap ijsgbkcxq oehfvty",
+          "disingenuousnesses"
+        ],
+        [
+          "left hand",
+          "jraihpwkxs lfnqbuycg tzedmvo",
+          "dedifferentiated"
+        ],
+        [
+          "left hand",
+          "sjmdtgzhlb xuqrycewp knafvoi",
+          "dryasdusts, frankfurts"
+        ],
+        [
+          "right hand",
+          "qwertyuiop asdfghjkl zxcvbnm",
+          "hypolimnion"
+        ],
+        [
+          "right hand",
+          "buhvrpyqzl cxmkdefia joswngt",
+          "tagliatelle"
+        ],
+        [
+          "right hand",
+          "owuhqsygzm ptclknaxr jfvdeib",
+          "barbarianisms"
+        ],
+        [
+          "right hand",
+          "uwdrnmzlap ijsgbkcxq oehfvty",
+          "palatally"
+        ],
+        [
+          "right hand",
+          "jraihpwkxs lfnqbuycg tzedmvo",
+          "poppycocks"
+        ],
+        [
+          "right hand",
+          "sjmdtgzhlb xuqrycewp knafvoi",
+          "bibliophilic"
+        ],
+        [
+          "top row",
+          "qwertyuiop asdfghjkl zxcvbnm",
+          "peppertree, perpetuity, prerequire, proprietor, repertoire, typewriter"
+        ],
+        [
+          "top row",
+          "buhvrpyqzl cxmkdefia joswngt",
+          "blurry, bubbly, bulbul, burbly, hubbly, hubbub, pullup, purply, rubbly"
+        ],
+        [
+          "top row",
+          "owuhqsygzm ptclknaxr jfvdeib",
+          "homozygous"
+        ],
+        [
+          "top row",
+          "uwdrnmzlap ijsgbkcxq oehfvty",
+          "ampullar, landward, laudanum, nummular, planular, plumular"
+        ],
+        [
+          "top row",
+          "jraihpwkxs lfnqbuycg tzedmvo",
+          "hawkshaws, jipijapas"
+        ],
+        [
+          "top row",
+          "vsgzdajxcr wfeiumhpk lntqoyb",
+          "caracaras"
+        ],
+        [
+          "alternating hands",
+          "qwertyuiop asdfghjkl zxcvbnm",
+          "dismantlement, neurotoxicity"
+        ],
+        [
+          "alternating hands",
+          "buhvrpyqzl cxmkdefia joswngt",
+          "biophysicists, canthaxanthin, disguisements"
+        ],
+        [
+          "alternating hands",
+          "owuhqsygzm ptclknaxr jfvdeib",
+          "monumentalities, noncreativities"
+        ],
+        [
+          "alternating hands",
+          "uwdrnmzlap ijsgbkcxq oehfvty",
+          "antimitotics, antipolitics"
+        ],
+        [
+          "alternating hands",
+          "jraihpwkxs lfnqbuycg tzedmvo",
+          "vivisectors"
+        ],
+        [
+          "alternating hands",
+          "sjmdtgzhlb xuqrycewp knafvoi",
+          "overpromising, overpromoting, serodiagnoses, serodiagnosis, xenodiagnoses, xenodiagnosis"
+        ]
+      ]
+    }
   },
   "timedreply": {
     "kind": "oneshot",
