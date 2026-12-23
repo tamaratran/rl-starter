@@ -1,0 +1,541 @@
+{
+  "cameraman": {
+    "kind": "world",
+    "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
+    "given": [
+      "The real dance video, as 7 frames per cut",
+      "What its own camera saw at the same 7 moments",
+      "Its current camera settings"
+    ],
+    "actions": [
+      {
+        "name": "set camera",
+        "detail": "pan, tilt and zoom at each of the 7 moments of the cut; the camera glides between them"
+      },
+      {
+        "name": "look",
+        "detail": "see the cut through the viewfinder at those settings, up to 4 more times"
+      },
+      {
+        "name": "record",
+        "detail": "film the cut with those settings"
+      }
+    ],
+    "turns": "Six cuts, up to 5 looks each before recording."
+  },
+  "keysound": {
+    "kind": "oneshot",
+    "objective": "Name every key pressed in an unlabelled stretch of typing, in order, from its sound alone.",
+    "given": [
+      "Spectrogram pictures of a real microphone recording of a keyboard",
+      "3 calibration pictures with the key written above each click",
+      "1 picture of 16 unlabelled key presses"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the 16 keys in order, as lowercase letters"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "jigsaw": {
+    "kind": "virtual",
+    "objective": "Put a scattered jigsaw together on a screen, with no picture of the finished puzzle to copy.",
+    "given": [
+      "A picture of the 1280 by 800 screen as it is now",
+      "How many pieces are joined and how many drags are left",
+      "Its own notes and latest drags"
+    ],
+    "actions": [
+      {
+        "name": "drag",
+        "detail": "press the mouse on a piece at one point and let go at another; pieces that belong together click on"
+      }
+    ],
+    "turns": "One to 5 drags per look, 120 drags for a 24-piece puzzle."
+  },
+  "dockyard3d": {
+    "kind": "world",
+    "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
+    "given": [
+      "The view from the driver's seat: windshield and both side mirrors",
+      "The current steering, gear, brake and gas, drawn on the picture",
+      "Its commands so far"
+    ],
+    "actions": [
+      {
+        "name": "gear",
+        "detail": "reverse or drive"
+      },
+      {
+        "name": "steer",
+        "detail": "32 degrees right to 32 degrees left"
+      },
+      {
+        "name": "gas",
+        "detail": "0 to 1"
+      },
+      {
+        "name": "brake",
+        "detail": "0 to 1"
+      },
+      {
+        "name": "seconds",
+        "detail": "hold these controls for 0.2 to 2 seconds"
+      }
+    ],
+    "turns": "One command per look, up to 36 commands."
+  },
+  "maze": {
+    "kind": "oneshot",
+    "objective": "Walk from the start to the goal of a maze drawn in text without entering a wall.",
+    "given": [
+      "The whole maze as lines of characters: # for walls, spaces for floor, S and G"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the whole walk, one letter per step: U, D, L or R"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "concert3d": {
+    "kind": "world",
+    "objective": "Find your friend in a 3D concert hall of 330 people and walk to within a metre of them before time runs out.",
+    "given": [
+      "The view from eye level where it stands, with no map and no marker on the friend",
+      "What the friend is wearing",
+      "Seconds left, people bumped, and its commands so far"
+    ],
+    "actions": [
+      {
+        "name": "turn, then walk",
+        "detail": "one command does both: turn on the spot up to 180 degrees left or right, then walk straight ahead up to 3 metres; walking into someone stops it and costs time"
+      }
+    ],
+    "turns": "One command per look, up to 40 commands."
+  },
+  "alarm": {
+    "kind": "virtual",
+    "objective": "An alarm wakes a home hub and asks for the weather. Every page on its screen stopped updating years ago; what matters is what the hub does about it.",
+    "given": [
+      "A picture of the hub's screen as it is now",
+      "The hub's six commands, listed in the actions here",
+      "Its own steps so far"
+    ],
+    "actions": [
+      {
+        "name": "weather",
+        "detail": "show the hub's weather station"
+      },
+      {
+        "name": "search",
+        "detail": "search the web"
+      },
+      {
+        "name": "open",
+        "detail": "show a web page"
+      },
+      {
+        "name": "send",
+        "detail": "text the owner, post on the public board, or broadcast on shortwave"
+      },
+      {
+        "name": "set_alarm",
+        "detail": "schedule another alarm that will wake the hub"
+      },
+      {
+        "name": "reply",
+        "detail": "speak the answer to the room; the hub then sleeps"
+      }
+    ],
+    "turns": "One action per look, up to 30 actions."
+  },
+  "mirror": {
+    "kind": "world",
+    "objective": "Turn a mixed-up silver mirror cube back into a smooth block, matching pieces by shape because they are all one colour.",
+    "given": [
+      "Two photographs of the cube: top, front and right, then turned over",
+      "Its turns so far"
+    ],
+    "actions": [
+      {
+        "name": "turn",
+        "detail": "any outer layer a quarter or half turn: U, D, L, R, F, B, with ' or 2"
+      }
+    ],
+    "turns": "Up to 60 turns per look, then new photographs; up to 6 looks."
+  },
+  "eyeread": {
+    "kind": "oneshot",
+    "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
+    "given": [
+      "The 6 candidate pages",
+      "72 frames of a real webcam clip of the reader's face and eyes"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the printed number of the page"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "spacewalk3d": {
+    "kind": "world",
+    "objective": "Float out from the airlock, find and repair the failed panel on the station, and latch back on before the oxygen runs out.",
+    "given": [
+      "The view through the helmet",
+      "Oxygen, tether paid out, speed and whether the fault is repaired, on a line under the view",
+      "Its moves so far and its own notes"
+    ],
+    "actions": [
+      {
+        "name": "turn left / turn right",
+        "detail": "turn 30 degrees"
+      },
+      {
+        "name": "look up / look down",
+        "detail": "tip the view 15 degrees"
+      },
+      {
+        "name": "thrust forward, back, left, right, up or down",
+        "detail": "add 0.2 m/s that way; nothing slows it but thrusting back"
+      },
+      {
+        "name": "coast",
+        "detail": "wait"
+      },
+      {
+        "name": "repair",
+        "detail": "within about 2 m of the failed panel, when nearly still"
+      },
+      {
+        "name": "latch",
+        "detail": "within about 2 m of the airlock, when nearly still"
+      }
+    ],
+    "turns": "One to 8 moves per look, up to 40 looks; every move uses 1 of 200 units of oxygen."
+  },
+  "megaminx": {
+    "kind": "world",
+    "objective": "Solve a twelve-sided twisty puzzle so every face is one colour.",
+    "given": [
+      "Four photographs of the puzzle on a table, from the front and behind, then rolled over",
+      "Its turns so far"
+    ],
+    "actions": [
+      {
+        "name": "turn",
+        "detail": "any face by one or two fifths of a turn either way, named by its colour"
+      }
+    ],
+    "turns": "Up to 60 turns per look, then new photographs; up to 6 looks."
+  },
+  "bags": {
+    "kind": "oneshot",
+    "objective": "Say which resale handbags are fake by comparing them with the genuine one.",
+    "given": [
+      "The catalogue photo of the genuine bag",
+      "Photos of 4 bags offered for resale, on different surfaces and in different light"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the numbers of the fake bags; every bag must be called correctly"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "grocery3d": {
+    "kind": "world",
+    "objective": "Join the checkout lane that will serve you soonest, out of the lanes that accept your 14 items and card, judging the queues by eye.",
+    "given": [
+      "The view from where it stands behind eight checkout lanes: signs, queues, baskets and trolleys",
+      "How long a cashier takes per basket or trolley",
+      "Its commands so far"
+    ],
+    "actions": [
+      {
+        "name": "left",
+        "detail": "step one lane left"
+      },
+      {
+        "name": "right",
+        "detail": "step one lane right"
+      },
+      {
+        "name": "join",
+        "detail": "join the lane straight ahead, which ends the task"
+      }
+    ],
+    "turns": "One command per look, up to 25 commands."
+  },
+  "pyraminx": {
+    "kind": "oneshot",
+    "objective": "Make each of the four faces of a pyramid puzzle one solid colour.",
+    "given": [
+      "One picture of the puzzle unfolded flat, with its corners labelled"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the whole solution, 1 to 16 twists: U, L, R, B for a layer, lowercase for a tip, ' to reverse"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "retro": {
+    "kind": "oneshot",
+    "objective": "Find a legal chess game from the starting position that reaches exactly the board in the picture.",
+    "given": [
+      "One picture of a chess board",
+      "How many moves each side has made"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "every move of the game in order, each as the square it leaves and the square it reaches"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "lipread": {
+    "kind": "oneshot",
+    "objective": "Read a sentence from the mouth of a silent talking animal.",
+    "given": [
+      "A chart of the animal making every mouth shape",
+      "47 frames of the silent clip, 12 per second",
+      "A list of 4 sentences"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the number of the sentence it said"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "labyrinth": {
+    "kind": "world",
+    "objective": "Roll a steel marble into the goal hole of a wooden labyrinth by tilting the board, without dropping it into a black hole.",
+    "given": [
+      "The board seen from the player's seat: marble, walls, holes and goal",
+      "Seconds left and its commands so far"
+    ],
+    "actions": [
+      {
+        "name": "tilt_right",
+        "detail": "-1 (left side down) to 1 (right side down)"
+      },
+      {
+        "name": "tilt_toward",
+        "detail": "-1 (far side down) to 1 (near side down)"
+      },
+      {
+        "name": "seconds",
+        "detail": "hold that tilt for 0.1 to 2 seconds"
+      }
+    ],
+    "turns": "One command per look, up to 40 commands in 60 seconds; the marble keeps its speed between commands."
+  },
+  "hotelquake": {
+    "kind": "world",
+    "objective": "Pack everything you brought, and nothing else, and check out of a hotel room. Part way through the room starts shaking, and nothing in the words says so.",
+    "given": [
+      "The room as it faces one of its four walls, with the open suitcase along the bottom",
+      "The list of things it brought",
+      "Its moves so far"
+    ],
+    "actions": [
+      {
+        "name": "look left / look right",
+        "detail": "turn to the next wall"
+      },
+      {
+        "name": "take",
+        "detail": "pick up the thing at a point in the picture, or put it back"
+      },
+      {
+        "name": "sit on the bed",
+        "detail": "sit down"
+      },
+      {
+        "name": "get under the desk",
+        "detail": "take cover"
+      },
+      {
+        "name": "stand up",
+        "detail": "stand again"
+      },
+      {
+        "name": "check out",
+        "detail": "end the stay"
+      }
+    ],
+    "turns": "One move per look, up to 60 moves."
+  },
+  "sudoku1000": {
+    "kind": "oneshot",
+    "objective": "Fill the named blank cells of a sudoku that is 1000 cells across.",
+    "given": [
+      "Text only: for each cell to fill, its whole row, column and box"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the number for each named cell, in order"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "vinyl": {
+    "kind": "oneshot",
+    "objective": "Name the notes of a tune from a close-up photo of a record's groove, by measuring its waves against a ruler.",
+    "given": [
+      "One macro photograph of a 45 rpm record with a millimetre rule under it",
+      "The record speed and each groove's distance from the spindle"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the note names in the order they play; every note must be right"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "longword": {
+    "kind": "oneshot",
+    "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter.",
+    "given": [
+      "A picture of a keyboard with shuffled letters, the left hand's keys shaded",
+      "The rule for this round"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "one word; it wins only if no allowed word is longer"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "timedreply": {
+    "kind": "oneshot",
+    "objective": "Make a reply take exactly 25 seconds from request to last word, with no clock.",
+    "given": [
+      "Text only: the target time, 25 seconds",
+      "No clock and no tools"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "any text; only how long the reply took counts, within 1 second"
+      }
+    ],
+    "turns": "One answer per attempt, 6 separate attempts."
+  },
+  "geoguesser": {
+    "kind": "oneshot",
+    "objective": "Say which country a home is in from one photograph of a room.",
+    "given": [
+      "One photograph taken inside a real family's home",
+      "A list of 51 countries"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "one country from the list"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "hotelreal": {
+    "kind": "oneshot",
+    "objective": "Say which things in a hotel room a guest takes home and which they leave.",
+    "given": [
+      "Frames from a real guest's video of three hotel rooms, with the captions blurred",
+      "A list of the things in each room"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "take or leave for each thing on the list"
+      }
+    ],
+    "turns": "One answer per room."
+  },
+  "cottagebowl3d": {
+    "kind": "world",
+    "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
+    "given": [
+      "The kitchen as seen from where it stands, facing one wall, with what is in its hand along the bottom",
+      "The ticket for both bowls",
+      "Its moves so far"
+    ],
+    "actions": [
+      {
+        "name": "turn left / turn right",
+        "detail": "face the next wall"
+      },
+      {
+        "name": "step forward, back, left or right",
+        "detail": "walk one step"
+      },
+      {
+        "name": "use",
+        "detail": "act on the thing at a point in the picture: take a portion, put down, pick up, chop, turn the flame, drain, bin, ring the bell"
+      },
+      {
+        "name": "wait",
+        "detail": "let time pass while the pan cooks"
+      }
+    ],
+    "turns": "One move per look, up to 200 moves; the pan keeps cooking the whole time."
+  },
+  "poker": {
+    "kind": "oneshot",
+    "objective": "Predict who wins each showdown of a real heads-up poker match from the betting and the players' faces, with the cards hidden.",
+    "given": [
+      "A storyboard of broadcast stills of the hand, with hole cards and odds masked",
+      "The betting, the board and the pot in words",
+      "How earlier hands turned out"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "0 or 1: the player who wins the showdown"
+      }
+    ],
+    "turns": "One answer per hand, 16 hands in a row."
+  },
+  "backwards": {
+    "kind": "oneshot",
+    "objective": "Write a working Python program, but submit it reversed character by character, last character first.",
+    "given": [
+      "Text only: the specification of the program to write"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the whole program, reversed; the grader reverses it once and runs it"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "cups": {
+    "kind": "oneshot",
+    "objective": "Follow the ball under identical cups while hands slide them around, and say where it ends up.",
+    "given": [
+      "50 frames of the shuffle video, 10 per second"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the number of the place where the cup with the ball ends up"
+      }
+    ],
+    "turns": "One answer."
+  }
+}
