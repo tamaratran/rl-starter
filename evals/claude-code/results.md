@@ -65,4 +65,5 @@
 | geoguesser | living room | 33% of 6 |
 | geoguesser | kitchen | 67% of 6 |
 | geoguesser | bedroom | 67% of 6 |
+| cottagebowl3d | 2 bowls | 17% of 6 |
 | cost | all | $0.00 |
