@@ -374,8 +374,12 @@ const arrow =
 const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
-  `mt-1 break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
-    text.length > 40 ? 'text-[15px]' : 'text-[24px]'
+  `mt-1 max-h-[150px] overflow-auto break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
+    text.includes('\n')
+      ? 'whitespace-pre font-mono text-[11px]'
+      : text.length > 40
+        ? 'text-[15px]'
+        : 'text-[24px]'
   }`;
 const cardTitle = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[#777]';
 const scoreColor = (score: number) => (score >= 0.67 ? 'bg-[#2fae45]' : score > 0 ? 'bg-[#ea7a1a]' : 'bg-[#d4d4d8]');
@@ -535,7 +539,9 @@ const RlEnv = () => {
                   </div>
                 ) : pct === null ? (
                   <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">not run yet</p>
-                ) : null}
+                ) : (
+                  <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">no saved answer</p>
+                )}
                 {!answer && video && run?.won !== undefined && (
                   <p className={`text-[14px] ${run.won ? 'text-[#2fae45]' : 'text-[#d9463f]'}`}>
                     {run.won ? '✓ passed' : '✕ failed'}

@@ -29,7 +29,12 @@ FOLDERS = [
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
 # environments, and Cups rounds whose variant starts `real-`.
-REAL = {"lipread_real": "lipread", "retro_real": "retro", "cups_real": "cups"}
+REAL = {
+    "lipread_real": "lipread",
+    "retro_real": "retro",
+    "cups_real": "cups",
+    "keysound_real": "keysound",
+}
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
