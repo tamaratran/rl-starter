@@ -367,6 +367,16 @@ KITCHEN_SCHEMA = {
 }
 
 
+def kitchen_prompt(info, sent):
+    """The whole text sent with the picture, given the moves made so far."""
+    return (
+        f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+        f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
+        f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
+        'for "use".'
+    )
+
+
 def cottagebowl3d(model, cache, seed):
     """Cook from pictures alone: one move per call, each answered by the next picture."""
     env = gym.make("Whim/CottageBowl3D-v0").unwrapped
@@ -375,12 +385,7 @@ def cottagebowl3d(model, cache, seed):
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
-        prompt = (
-            f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
-            f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
-            f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
-            'for "use".'
-        )
+        prompt = kitchen_prompt(info, sent)
         reply = ask(model, prompt, Image.fromarray(frame), KITCHEN_SCHEMA, cache)
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
         plan = reply["proposal"]
