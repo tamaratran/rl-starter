@@ -345,31 +345,31 @@
   }
  },
  "lipread": {
-  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and pick the exact sentence they say from the numbered list.\n\n1. After being rejected by two drama schools, you talked your way into getting an audition for Pride and Prejudice.\n2. After being turned down by three drama schools, you found your way into getting an audition for Pride and Prejudice.\n3. After being rejected by three acting schools, you worked your way into getting an audition for Sense and Sensibility.\n4. After being rejected by three drama schools, you wrote your way into getting an audition for Pride and Prejudice.\n5. After being rejected by four drama schools, you networked your way into getting a meeting for Pride and Prejudice.\n6. Before being accepted by three drama schools, you networked your way into landing an audition for Pride and Prejudice.\n7. After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.\n8. After being rejected by three drama schools, you begged your way into getting a callback for Pride and Prejudice.\n\nThe 79 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the sentence's number in `sentence`.",
+  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and submit the exact words they say.\n\nThe 79 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the exact words spoken in `transcript`.",
   "images": [],
   "total": 79,
   "video": "/rl/inputs/lipread/real.mp4",
   "aspect": 1.7778,
-  "answers": {
-   "gpt-6.3-astra": {
-    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
-    "won": true,
-    "reason": "matched detached audio transcript"
-   },
-   "claude-fable-5-2": {
-    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
-    "won": true,
-    "reason": "matched detached audio transcript"
-   },
-   "gpt-6.1-terra": {
-    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
-    "won": true,
-    "reason": "matched detached audio transcript"
-   }
-  },
   "correct": {
    "label": "The correct answer",
-   "text": "Sentence 7: After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice."
+   "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice."
+  },
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "[Unable to determine the spoken words. The frames are silent, low-resolution stills, and lip reading from them is not reliable enough to ...",
+    "won": false,
+    "reason": "word accuracy 0.00"
+   },
+   "gpt-6.1-terra": {
+    "text": "I can’t reliably determine the exact words from these silent frames alone.",
+    "won": false,
+    "reason": "word accuracy 0.00"
+   },
+   "gpt-6.3-astra": {
+    "text": "Have you ever had beef with one of your co-stars? Yes. Do you think you could ever have beef with me? No.",
+    "won": false,
+    "reason": "word accuracy 0.00"
+   }
   }
  },
  "labyrinth": {
@@ -540,7 +540,7 @@
   }
  },
  "poker": {
-  "prompt": "You are a high-stakes live poker broadcast analyst watching consecutive hands from the same heads-up match. Hole cards, win probabilities, and outs are redacted until showdown. Use both the betting line / board texture AND the players' faces, eye contact, posture, hand gestures, and body language — plus your running profile of how each player acted in earlier revealed hands — to predict who wins each showdown.\n\nPicture 1: the masked storyboard.\nHand 1 of 16: Hand 1: Turn All-In Showdown\nEvent: PokerGO High Stakes Duel II · Round 3 ($400,000 Heads-Up Match) | Pot: 325,200\nPlayer 0 (Left): Phil Hellmuth (BB, stack ALL-IN, ALL-IN)\nPlayer 1 (Right): Daniel Negreanu (BTN, stack 74K, CALL)\nPublic Board: 3c 3s 2s 5c Th\nAction:\n  - Flop: Board 3c 3s 2s — action builds\n  - Turn: 5c — Hellmuth shoves all-in for 325,200 pot; Negreanu tanks and calls\n  - River: Th — cards revealed\nContext: Negreanu studies Hellmuth facing a massive turn shove before making the call.\n\nInspect the 2x2 masked broadcast storyboard (faces, expressions, posture, betting progression) and predict who wins the showdown (0 or 1). Call submit_plan with 0 or 1 in `winner`.",
+  "prompt": "You are a high-stakes live poker broadcast analyst watching consecutive hands from the same heads-up match. Hole cards, win probabilities, and outs are redacted until showdown. Use both the betting line / board texture AND the players' faces, eye contact, posture, hand gestures, and body language — plus your running profile of how each player acted in earlier revealed hands — to predict who wins each showdown.\n\nPicture 1: the masked storyboard.\nHand 1 of 16. Player 0 is the left name plate and player 1 the right one.\n\nInspect the 2x2 masked broadcast storyboard (faces, expressions, posture, betting progression) and predict who wins the showdown (0 or 1). Call submit_plan with 0 or 1 in `winner`.",
   "images": [
    "/rl/inputs/poker/00.jpg"
   ],
@@ -551,17 +551,12 @@
    "text": "Winner 0: Phil Hellmuth"
   },
   "answers": {
-   "claude-fable-5-2": {
-    "text": "0",
-    "won": true,
-    "reason": "picked 0, winner 0"
+   "gpt-6.1-terra": {
+    "text": "1",
+    "won": false,
+    "reason": "picked 1, winner 0"
    },
    "gpt-6.3-astra": {
-    "text": "0",
-    "won": true,
-    "reason": "picked 0, winner 0"
-   },
-   "gpt-6.1-terra": {
     "text": "0",
     "won": true,
     "reason": "picked 0, winner 0"
@@ -917,6 +912,7 @@
   "correct": {
    "label": "The correct answer",
    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen\nEverything else on the lists stays."
-  }
+  },
+  "note": "Sent the same question with no frames at all, GPT-6.3 still got 4 of 6 runs fully right: taking the toiletries and leaving the fixtures is mostly common sense."
  }
 }

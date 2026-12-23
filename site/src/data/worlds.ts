@@ -63,7 +63,7 @@ export const worlds: WorldItem[] = [
     name: 'Jigsaw',
     folder: 'worlds/jigsaw',
     text: 'Put a scattered jigsaw together by dragging pieces with a mouse, with no picture to copy.',
-    result: 'GPT-6.3 finished every 24- and 60-piece puzzle and made 41% of the joins on a 144-piece one. Fable finished two of three 24-piece puzzles. On a 60-piece wall of repeating tiles, where pieces look alike, GPT-6.3 made 81% of the joins and Fable 36%.',
+    result: 'On the five puzzles all three models tried (three of 24 pieces, two of 60), GPT-6.3 finished all five, Fable finished two of the 24-piece ones, and GPT-6.1 Terra finished none.',
     video: true,
   },
   {
@@ -166,7 +166,7 @@ export const worlds: WorldItem[] = [
     name: 'Lip Read',
     folder: 'worlds/lipread',
     text: 'Watch a muted interview clip and read the speaker’s lips.',
-    result: 'On six real interview clips, GPT-6.3 and Fable both picked the right sentence from a list every time. Writing the words with no list, GPT-6.3 got 13% of them and Fable declined to guess.',
+    result: 'On six real interview clips, writing down the words, GPT-6.3 got 13% of them; Fable and GPT-6.1 Terra got none. The pick-from-a-list rounds were dropped: GPT-6.3 picked all six right without seeing the clip.',
     video: true,
   },
   {
@@ -230,7 +230,7 @@ export const worlds: WorldItem[] = [
     name: 'Hotel Room',
     href: 'https://www.tiktok.com/@super',
     text: 'Watch a real guest go round three hotel rooms and say what they take home and what they leave.',
-    result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run.',
+    result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run, but GPT-6.3 also got 4 of 6 runs right with no frames at all.',
     video: true,
   },
   {
@@ -245,8 +245,8 @@ export const worlds: WorldItem[] = [
     id: 'poker',
     name: 'Poker Showdown',
     folder: 'worlds/poker',
-    text: 'Watch a televised poker hand with the cards hidden and call the winner.',
-    result: 'Over 16 hands, Fable got 88% and GPT-6.3 got 81%.',
+    text: 'Call the winner of a poker hand with the cards hidden: 4 televised hands, 12 drawn ones.',
+    result: 'Over 16 hands GPT-6.3 got 12 and GPT-6.1 Terra 11. Only 4 hands are real broadcast stills (GPT-6.3 got 4, Terra 3); the other 12 are drawn, made-up hands with the betting written in the picture. GPT-6.3 got 10 with no stills at all, so this is close to guessing. Fable has not been rerun since the betting was taken out of the words.',
   },
   {
     id: 'backwards',

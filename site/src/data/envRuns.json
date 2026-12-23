@@ -39,7 +39,7 @@
       },
       "gpt-6.1-terra": {
         "score": 0.4,
-        "wins": 5,
+        "wins": 0,
         "attempts": 5
       }
     },
@@ -269,25 +269,25 @@
     },
     "jigsaw": {
       "gpt-6.3-astra": {
-        "score": 0.914,
-        "wins": 7,
-        "attempts": 9,
+        "score": 1.0,
+        "wins": 5,
+        "attempts": 5,
         "video": "/rl/models/jigsaw/gpt-6.3-astra.mp4",
         "won": true,
         "variant": "24 pieces"
       },
       "claude-fable-5-2": {
-        "score": 0.5771,
+        "score": 0.5505,
         "wins": 2,
-        "attempts": 8,
+        "attempts": 5,
         "video": "/rl/models/jigsaw/claude-fable-5-2.mp4",
         "won": true,
         "variant": "24 pieces"
       },
       "gpt-6.1-terra": {
-        "score": 0.218,
+        "score": 0.2224,
         "wins": 0,
-        "attempts": 6
+        "attempts": 5
       }
     },
     "keysound": {
@@ -332,19 +332,19 @@
     },
     "lipread": {
       "gpt-6.3-astra": {
-        "score": 0.5652,
-        "wins": 6,
-        "attempts": 12
+        "score": 0.1304,
+        "wins": 0,
+        "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.5,
-        "wins": 6,
-        "attempts": 12
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.5,
-        "wins": 6,
-        "attempts": 12
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "longword": {
@@ -399,8 +399,8 @@
         "attempts": 9
       },
       "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.1111,
+        "wins": 1,
         "attempts": 9
       }
     },
@@ -416,25 +416,20 @@
         "attempts": 9
       },
       "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.1111,
+        "wins": 1,
         "attempts": 9
       }
     },
     "poker": {
       "gpt-6.3-astra": {
-        "score": 0.8125,
-        "wins": 13,
-        "attempts": 16
-      },
-      "claude-fable-5-2": {
-        "score": 0.875,
-        "wins": 14,
+        "score": 0.75,
+        "wins": 12,
         "attempts": 16
       },
       "gpt-6.1-terra": {
-        "score": 0.75,
-        "wins": 12,
+        "score": 0.6875,
+        "wins": 11,
         "attempts": 16
       }
     },

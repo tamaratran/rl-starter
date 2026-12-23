@@ -1764,7 +1764,9 @@ def jobs(take):
     for variant in NASA_VARIANTS:
         for seed in range(6):
             yield "lipnasa", variant, seed, partial(lipnasa, variant=variant, seed=seed)
-    for mode in ("choice", "transcribe"):
+    # No "choice" rounds: its decoys are edits of the spoken sentence, so the sentence the others
+    # resemble is the answer, and a model sent no frames picked all 6 (evals/blind).
+    for mode in ("transcribe",):
         for seed in range(6):
             yield (
                 "lipread_real",
