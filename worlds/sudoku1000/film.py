@@ -1,4 +1,4 @@
-"""Film a saved round: fly from the whole grid into each asked cell and show the answer sent.
+"""Film a saved round: fly from the grid, filling the frame, into each asked cell and its answer.
 
 python -m worlds.sudoku1000.film evals/codex/command-codex-gpt-6.3-astra.jsonl out/ --name "GPT-6.3 Astra"
 """
@@ -17,7 +17,7 @@ from . import SIZE, TALL, WIDE, Sudoku1000
 
 FPS = 20
 WIDTH, HEIGHT, BAR = 960, 560, 40
-FULL, CLOSE = HEIGHT / SIZE, 64.0
+FULL, CLOSE = WIDTH / SIZE, 64.0  # the grid fills the frame side to side
 GREEN, RED, INK = "#7fd49a", "#ff6b6b", "#e8e9ee"
 
 
