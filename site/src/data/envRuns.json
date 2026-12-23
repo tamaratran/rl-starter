@@ -127,6 +127,11 @@
         "score": 0.2222,
         "wins": 2,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "dockyard3d": {
@@ -239,6 +244,11 @@
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
         "won": true,
         "variant": "quiet"
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "hotelreal": {
@@ -281,6 +291,11 @@
         "score": 0.0,
         "wins": 0,
         "attempts": 2
+      },
+      "gemini-helium-medium": {
+        "score": 0.25,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "labyrinth": {
@@ -318,6 +333,11 @@
         "score": 0.5,
         "wins": 6,
         "attempts": 12
+      },
+      "gemini-helium-low": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "longword": {
@@ -370,6 +390,11 @@
         "score": 0.6667,
         "wins": 6,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "mirror": {
@@ -382,6 +407,11 @@
         "score": 0.3333,
         "wins": 3,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "poker": {
@@ -437,6 +467,11 @@
         "score": 0.3333,
         "wins": 2,
         "attempts": 6
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "spacewalk3d": {
@@ -551,5 +586,13 @@
         "variant": "2 bowls"
       }
     }
-  }
+  },
+  "variants": [
+    {
+      "slug": "gemini-helium-low",
+      "name": "Gemini Helium Low",
+      "of": "gemini-helium-medium",
+      "note": "1 round"
+    }
+  ]
 }

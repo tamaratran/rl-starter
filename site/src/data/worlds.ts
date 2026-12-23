@@ -28,7 +28,16 @@ export interface WorldItem {
   video?: boolean;
 }
 
+// A run of one model at another setting, shown in that model's card where the model itself has no run.
+export interface ModelVariant {
+  slug: string;
+  name: string;
+  of: string;
+  note: string;
+}
+
 export const models: ModelMeta[] = envRunsData.models as ModelMeta[];
+export const variants: ModelVariant[] = envRunsData.variants as ModelVariant[];
 export const envRuns: Record<string, Record<string, ModelEnvRun>> =
   envRunsData.environments as Record<string, Record<string, ModelEnvRun>>;
 
@@ -46,7 +55,7 @@ export const worlds: WorldItem[] = [
     name: 'Keysound',
     folder: 'worlds/keysound',
     text: 'Figure out what someone typed just from the sound of their keyboard. The clip is me typing a note, with the sound under it.',
-    result: 'GPT-6.3 and Fable both got 0%. Helium Medium has not run yet.',
+    result: 'GPT-6.3 and Fable both got 0%. Helium Medium got 4 of 16 keys in its one round.',
     video: true,
   },
   {

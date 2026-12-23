@@ -94,6 +94,11 @@
     "text": "R' B'",
     "won": true,
     "reason": "solved"
+   },
+   "gemini-helium-low": {
+    "text": "R' B2 B2 B2 B2 B2",
+    "won": false,
+    "reason": "call limit"
    }
   }
  },
@@ -165,6 +170,11 @@
     "text": "brown' orange'",
     "won": true,
     "reason": "solved"
+   },
+   "gemini-helium-low": {
+    "text": "brown' orange'",
+    "won": true,
+    "reason": "solved"
    }
   }
  },
@@ -233,6 +243,11 @@
     "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3",
     "won": false,
     "reason": "reached a different position"
+   },
+   "gemini-helium-medium": {
+    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4",
+    "won": true,
+    "reason": "reached the position"
    }
   },
   "correct": {
@@ -253,6 +268,11 @@
     "reason": "matched detached audio transcript"
    },
    "claude-fable-5-2": {
+    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
+    "won": true,
+    "reason": "matched detached audio transcript"
+   },
+   "gemini-helium-low": {
     "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
     "won": true,
     "reason": "matched detached audio transcript"
@@ -526,6 +546,11 @@
       "text": "Place 0",
       "won": false,
       "reason": "picked 0, reveal was 1"
+     },
+     "gemini-helium-low": {
+      "text": "Place 0",
+      "won": false,
+      "reason": "lifted an empty cup"
      }
     },
     "correct": {
