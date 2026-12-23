@@ -17,4 +17,4 @@ uv run --frozen --all-extras python -m worlds.backwards.evaluate
 uv run --frozen --all-extras python -m worlds.backwards.evaluate --workers fable --recorded
 ```
 
-Fable solved 11 of 12 reversed and 12 of 12 forward; its programs run 46 to 94 lines. Reversed, out of 12 in the [benchmark](../../evals/bench/): Fable 5.2 11, Opus 5.5 6, Sonnet 5.5 3, Haiku 5.5 3, GPT-6.3 Astra 3, GPT-6 Astra 2. Every model solved all 12 written forward. [Saved programs and verdicts](../../evals/backwards/runs.jsonl) · [Tasks](tasks.py) · [Reference answers](references.py)
+Fable solved 11 of 12 reversed and 12 of 12 forward; its programs run 46 to 94 lines. Reversed, out of 12 in the [benchmark](../../evals/bench/): Fable 5.2 10, Opus 5.5 6, Sonnet 5.5 3, Haiku 5.5 3, GPT-6.3 Astra 6, GPT-6 Astra 2. Every model solved all 12 written forward. [Saved programs and verdicts](../../evals/backwards/runs.jsonl) · [Tasks](tasks.py) · [Reference answers](references.py)

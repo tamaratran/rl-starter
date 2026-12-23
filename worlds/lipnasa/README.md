@@ -40,7 +40,7 @@ Six seeds a setting, every tool off, the Claude models through Claude Code and t
 | `4-any-length` | 3 | 1 | 3 | 6 | 6 | 6 |
 | `8-same-length` | 0 | 0 | 1 | 0 | 5 | 6 |
 | `12-same-length` | 1 | 0 | 2 | 3 | 3 | 6 |
-| `write` | 0.00 | 0.00 | 0.12 | 0.00 | 0.29 | 0.12 |
+| `write` | 0.00 | 0.00 | 0.12 | 0.00 | 0.29 | 0.11 |
 
 GPT-6.3 Astra names every listed phrase and writes almost none of the words: on `write` nearly every answer is a fluent sentence that shares at most a word or two with what was said. So the lists are solved by the top model and writing is beyond all six.
 

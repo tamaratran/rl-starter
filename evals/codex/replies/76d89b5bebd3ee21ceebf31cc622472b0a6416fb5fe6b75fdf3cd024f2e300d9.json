@@ -1,0 +1,1 @@
+{"request_hash": "76d89b5bebd3ee21ceebf31cc622472b0a6416fb5fe6b75fdf3cd024f2e300d9", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Have you ever had beef with one of your co-stars? Yes. Do you think you could ever have beef with me? No."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 24.48}

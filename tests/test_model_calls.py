@@ -144,7 +144,7 @@ def test_busy_servers_are_retried_and_errors_keep_the_key_out(net, tmp_path):
     with pytest.raises(RuntimeError) as error:
         models.ask("anthropic:claude-test", "Again.", IMAGE, SCHEMA, tmp_path)
     assert "529" in str(error.value) and "test-secret" not in str(error.value)
-    assert len(sent) == 7 and len(list(tmp_path.iterdir())) == 1
+    assert len(sent) == 7 and len(list(tmp_path.glob("*.json"))) == 1
 
     queue.append(Reply({"error": "bad key"}, 401))
     with pytest.raises(RuntimeError):

@@ -44,5 +44,5 @@ Wins of six seeds a tier. The Claude models ran through Claude Code on a Max pla
 | Tier | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GPT-6 Astra | GPT-6.3 Astra |
 |---|---:|---:|---:|---:|---:|---:|
 | 3 large changes | 1 | 3 | 3 | 4 | 3 | 5 |
-| 5 small changes | 0 | 0 | 0 | 0 | 0 | 2 |
+| 5 small changes | 0 | 0 | 0 | 0 | 0 | 3 |
 | 8 tiny changes | 0 | 0 | 0 | 0 | 0 | 1 |

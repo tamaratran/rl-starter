@@ -411,6 +411,7 @@ def keep(cache, key, prompt, pictures, schema):
             file.write_bytes(data)
         names.append(name)
     sent = {"prompt": prompt, "pictures": names, "schema": schema}
+    folder.mkdir(parents=True, exist_ok=True)
     note.write_text(json.dumps(sent) + "\n")
 
 

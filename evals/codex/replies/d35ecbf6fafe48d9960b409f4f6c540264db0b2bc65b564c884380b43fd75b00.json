@@ -1,0 +1,1 @@
+{"request_hash": "d35ecbf6fafe48d9960b409f4f6c540264db0b2bc65b564c884380b43fd75b00", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"words": "my personal family situation"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.73}

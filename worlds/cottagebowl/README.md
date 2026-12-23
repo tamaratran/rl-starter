@@ -26,7 +26,7 @@ Put shuffled stills from a real video of a cottage cheese bowl being made back i
 
 ```python
 env = gym.make("Whim/CottageBowlReal-v0", stills=6)
-pictures, info = env.reset(seed=0)   # (6, 480, 384, 3) and the task wording
+pictures, info = env.reset(seed=0)  # (6, 480, 384, 3) and the task wording
 _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 ```
 
@@ -50,6 +50,6 @@ _, reward, *_, verdict = env.step([3, 0, 5, 1, 4, 2])
 | `6-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 | `8-stills` | 6 | 6 | 6 | 6 | 6 | 6 |
 | `6-finer` | 1 | 2 | 1 | 6 | 6 | 6 |
-| `8-finer` | 0 | 1 | 3 | 5 | 4 | 6 |
+| `8-finer` | 0 | 1 | 3 | 5 | 4 | 5 |
 
-Every model wins every round on the three coarse tiers, so they are solved and tell no two models apart. The finer tiers separate Haiku, Sonnet and Opus from the rest, but GPT-6.3 Astra wins all 12 rounds and Fable 5.2 wins 11. Most losses are close: 18 of the 31 lost rounds have exactly one pair of stills the wrong way round. No call failed, timed out or was refused, and all 180 saved attempts regrade to the same score. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24 on the coarse tiers, one in 720 on `6-finer` and one in 40,320 on `8-finer`. The Claude runs and the Astra runs fetched the videos on different machines.
+Every model wins every round on the three coarse tiers, so they are solved and tell no two models apart. The finer tiers separate Haiku, Sonnet and Opus from the rest, but GPT-6.3 Astra and Fable 5.2 each win 11 of 12 rounds. Most losses are close: 18 of the 31 lost rounds have exactly one pair of stills the wrong way round. No call failed, timed out or was refused, and all 180 saved attempts regrade to the same score. No control was run with the pictures blanked or swapped; guessing wins at most one round in 24 on the coarse tiers, one in 720 on `6-finer` and one in 40,320 on `8-finer`. The Claude runs and the Astra runs fetched the videos on different machines.

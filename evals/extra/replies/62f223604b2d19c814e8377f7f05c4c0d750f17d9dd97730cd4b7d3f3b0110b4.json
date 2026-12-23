@@ -1,0 +1,1 @@
+{"request_hash": "62f223604b2d19c814e8377f7f05c4c0d750f17d9dd97730cd4b7d3f3b0110b4", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"gear": "R", "steer_deg": 0, "gas": 0.1, "brake": 0, "seconds": 1}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.77}

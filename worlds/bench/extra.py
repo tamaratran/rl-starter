@@ -1897,13 +1897,15 @@ def attempt(model, cache, job):
     rows = []
     try:
         with calls() as made:
-            played = play(model, cache)
-        row["requests"] = made
-        for score, reason, reply, extra in [played] if name != "poker" else played:
+            played = (
+                [play(model, cache)] if name != "poker" else list(play(model, cache))
+            )
+        for score, reason, reply, extra in played:
             keep = ("request_hash", "input_tokens", "output_tokens", "cost", "seconds")
+            asked = made if name != "poker" else [reply["request_hash"]]
             rows.append(
                 row
-                | {"score": score, "reason": reason}
+                | {"requests": asked, "score": score, "reason": reason}
                 | extra
                 | {k: reply[k] for k in keep}
             )

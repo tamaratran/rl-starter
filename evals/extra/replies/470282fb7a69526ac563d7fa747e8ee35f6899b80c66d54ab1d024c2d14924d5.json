@@ -1,0 +1,1 @@
+{"request_hash": "470282fb7a69526ac563d7fa747e8ee35f6899b80c66d54ab1d024c2d14924d5", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"gear": "R", "steer_deg": 0, "gas": 0.15, "brake": 0, "seconds": 0.6}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.37}

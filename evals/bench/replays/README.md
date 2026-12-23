@@ -18,7 +18,7 @@ One video per model and task variant, replayed from the saved actions of the fir
 | pyraminx | 5 | [won](anthropic-claude-fable-5-2/pyraminx-5.mp4) | [lost](openai-gpt-6.3-astra/pyraminx-5.mp4) | [won](antigravity-gemini-helium-medium/pyraminx-5.mp4) |
 | pyraminx | 7 | [won](anthropic-claude-fable-5-2/pyraminx-7.mp4) | [lost](openai-gpt-6.3-astra/pyraminx-7.mp4) | [won](antigravity-gemini-helium-medium/pyraminx-7.mp4) |
 | dockyard | straight | [won](anthropic-claude-fable-5-2/dockyard-straight.mp4) | [won](openai-gpt-6.3-astra/dockyard-straight.mp4) | [won](antigravity-gemini-helium-medium/dockyard-straight.mp4) |
-| dockyard | angle | [lost](anthropic-claude-fable-5-2/dockyard-angle.mp4) | [won](openai-gpt-6.3-astra/dockyard-angle.mp4) | [won](antigravity-gemini-helium-medium/dockyard-angle.mp4) |
-| dockyard | pullup | [lost](anthropic-claude-fable-5-2/dockyard-pullup.mp4) | [won](openai-gpt-6.3-astra/dockyard-pullup.mp4) | [lost](antigravity-gemini-helium-medium/dockyard-pullup.mp4) |
+| dockyard | angle | [won](anthropic-claude-fable-5-2/dockyard-angle.mp4) | [won](openai-gpt-6.3-astra/dockyard-angle.mp4) | [won](antigravity-gemini-helium-medium/dockyard-angle.mp4) |
+| dockyard | pullup | [won](anthropic-claude-fable-5-2/dockyard-pullup.mp4) | [won](openai-gpt-6.3-astra/dockyard-pullup.mp4) | [lost](antigravity-gemini-helium-medium/dockyard-pullup.mp4) |
 | cameraman | studio | [lost](anthropic-claude-fable-5-2/cameraman-studio.mp4) | [won](openai-gpt-6.3-astra/cameraman-studio.mp4) | [won](antigravity-gemini-helium-medium/cameraman-studio.mp4) |
 | cameraman | reverse-marks | [won](anthropic-claude-fable-5-2/cameraman-reverse-marks.mp4) | [won](openai-gpt-6.3-astra/cameraman-reverse-marks.mp4) | [won](antigravity-gemini-helium-medium/cameraman-reverse-marks.mp4) |

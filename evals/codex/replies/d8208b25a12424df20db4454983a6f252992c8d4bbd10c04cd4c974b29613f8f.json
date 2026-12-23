@@ -1,0 +1,1 @@
+{"request_hash": "d8208b25a12424df20db4454983a6f252992c8d4bbd10c04cd4c974b29613f8f", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"sentence": 10}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 30.55}
