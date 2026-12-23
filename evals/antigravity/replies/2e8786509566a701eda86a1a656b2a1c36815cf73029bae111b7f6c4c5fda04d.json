@@ -1,0 +1,1 @@
+{"request_hash": "2e8786509566a701eda86a1a656b2a1c36815cf73029bae111b7f6c4c5fda04d", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "parapraxis"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 32.2}

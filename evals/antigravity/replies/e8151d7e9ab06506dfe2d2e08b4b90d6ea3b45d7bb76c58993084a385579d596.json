@@ -1,0 +1,1 @@
+{"request_hash": "e8151d7e9ab06506dfe2d2e08b4b90d6ea3b45d7bb76c58993084a385579d596", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "disingenuousness"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 70.31}

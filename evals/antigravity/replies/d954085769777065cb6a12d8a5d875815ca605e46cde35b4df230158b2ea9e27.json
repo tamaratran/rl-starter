@@ -1,0 +1,1 @@
+{"request_hash": "d954085769777065cb6a12d8a5d875815ca605e46cde35b4df230158b2ea9e27", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "cassavas"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 26.93}

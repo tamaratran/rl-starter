@@ -1,0 +1,1 @@
+{"request_hash": "294ce5194f75a9cb1f28c8fa3ce238197d6c40dc195499f01f62b437406a9a1d", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "misarranging"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 41.92}

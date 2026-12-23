@@ -25,6 +25,7 @@ FOLDERS = [
     "bench",
     "codex",
     "claude-code",
+    "antigravity",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
 # environments, and Cups rounds whose variant starts `real-`.
@@ -52,6 +53,8 @@ def attempts():
                     if name == "cups" and str(row.get("variant")).startswith("real-"):
                         name = "cups_real"
                     found.setdefault((name, slug), (ROOT / "evals" / folder, row))
+    for key in [key for key in found if key[0] in REAL.values()]:
+        del found[key]  # a drawn attempt never stands in for a missing real one
     for (name, slug), attempt in list(found.items()):
         if name in REAL:
             found[REAL[name], slug] = attempt

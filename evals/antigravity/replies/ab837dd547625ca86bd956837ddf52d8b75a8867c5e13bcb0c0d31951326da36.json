@@ -1,0 +1,1 @@
+{"request_hash": "ab837dd547625ca86bd956837ddf52d8b75a8867c5e13bcb0c0d31951326da36", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"country": "Russia"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.46}

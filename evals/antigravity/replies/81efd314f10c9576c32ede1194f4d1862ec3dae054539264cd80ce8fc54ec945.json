@@ -1,0 +1,1 @@
+{"request_hash": "81efd314f10c9576c32ede1194f4d1862ec3dae054539264cd80ce8fc54ec945", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"country": "Cameroon"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 25.77}

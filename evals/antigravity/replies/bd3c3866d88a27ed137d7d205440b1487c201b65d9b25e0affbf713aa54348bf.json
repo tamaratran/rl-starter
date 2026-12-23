@@ -1,0 +1,1 @@
+{"request_hash": "bd3c3866d88a27ed137d7d205440b1487c201b65d9b25e0affbf713aa54348bf", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "predicaments"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 87.13}

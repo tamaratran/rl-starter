@@ -1,0 +1,1 @@
+{"request_hash": "86b4448d5973889f9d3826616705ea0338e97ddc486fdbb1f60d07940efd40de", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "politician"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 91.03}

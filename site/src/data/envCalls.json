@@ -5,6 +5,7 @@
  ],
  "bags": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "cameraman": [
@@ -26,10 +27,12 @@
  ],
  "eyeread": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "geoguesser": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "grocery3d": [
@@ -50,14 +53,17 @@
  ],
  "longword": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "maze": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "megaminx": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "mirror": [
@@ -66,6 +72,7 @@
  ],
  "poker": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "pyraminx": [
@@ -83,14 +90,17 @@
  ],
  "sudoku1000": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "timedreply": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ],
  "vinyl": [
   "claude-fable-5-2",
+  "gemini-helium-medium",
   "gpt-6.3-astra"
  ]
 }
