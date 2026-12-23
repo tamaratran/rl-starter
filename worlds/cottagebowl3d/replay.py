@@ -77,6 +77,8 @@ def main():
             frames, run = replay(row)
             stem = f"{model_slug(row['model']).rpartition('-claude_code-')[2]}"
             stem = f"{stem.removeprefix('command-codex-')}-seed{row['seed']}"
+            if any(entry["run"] == f"{stem}.json" for entry in index):
+                raise ValueError(f"two saved runs would both be written as {stem}")
             encode(
                 (np.ascontiguousarray(f).tobytes() for f in frames),
                 args.out / f"{stem}.mp4",
