@@ -1,0 +1,1 @@
+{"request_hash": "ac04a202a618038c34cd0ef0d55d794c5d3f3badab5c2da9503d6ac19eb73d8f", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "hurlyburly"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 27.5}

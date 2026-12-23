@@ -65,6 +65,11 @@
         "score": 0.5556,
         "wins": 10,
         "attempts": 18
+      },
+      "gemini-helium-medium": {
+        "score": 0.2778,
+        "wins": 5,
+        "attempts": 18
       }
     },
     "cameraman": {
@@ -163,6 +168,11 @@
         "video": "/rl/models/eyeread/claude-fable-5-2.mp4",
         "won": false,
         "variant": "real-srijit"
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "geoguesser": {
@@ -181,6 +191,11 @@
         "video": "/rl/models/geoguesser/claude-fable-5-2.mp4",
         "won": true,
         "variant": ""
+      },
+      "gemini-helium-medium": {
+        "score": 0.7222,
+        "wins": 13,
+        "attempts": 18
       }
     },
     "grocery3d": {
@@ -321,6 +336,11 @@
         "video": "/rl/models/longword/claude-fable-5-2.mp4",
         "won": true,
         "variant": ""
+      },
+      "gemini-helium-medium": {
+        "score": 0.2917,
+        "wins": 7,
+        "attempts": 24
       }
     },
     "maze": {
@@ -330,6 +350,11 @@
         "attempts": 12
       },
       "claude-fable-5-2": {
+        "score": 0.25,
+        "wins": 3,
+        "attempts": 12
+      },
+      "gemini-helium-medium": {
         "score": 0.25,
         "wins": 3,
         "attempts": 12
@@ -368,6 +393,11 @@
       "claude-fable-5-2": {
         "score": 0.875,
         "wins": 14,
+        "attempts": 16
+      },
+      "gemini-helium-medium": {
+        "score": 0.625,
+        "wins": 10,
         "attempts": 16
       }
     },
@@ -450,6 +480,11 @@
         "video": "/rl/models/sudoku1000/claude-fable-5-2.mp4",
         "won": true,
         "variant": "1 cell, 4 blanks"
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 18,
+        "attempts": 18
       }
     },
     "timedreply": {
@@ -468,6 +503,11 @@
         "video": "/rl/models/timedreply/claude-fable-5-2.mp4",
         "won": false,
         "variant": ""
+      },
+      "gemini-helium-medium": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "vinyl": {
@@ -486,6 +526,11 @@
         "video": "/rl/models/vinyl/claude-fable-5-2.mp4",
         "won": true,
         "variant": "4 notes, white keys"
+      },
+      "gemini-helium-medium": {
+        "score": 0.0556,
+        "wins": 1,
+        "attempts": 18
       }
     },
     "cottagebowl3d": {

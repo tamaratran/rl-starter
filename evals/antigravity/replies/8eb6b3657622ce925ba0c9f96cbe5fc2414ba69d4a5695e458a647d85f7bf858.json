@@ -1,0 +1,1 @@
+{"request_hash": "8eb6b3657622ce925ba0c9f96cbe5fc2414ba69d4a5695e458a647d85f7bf858", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "landward"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 37.72}

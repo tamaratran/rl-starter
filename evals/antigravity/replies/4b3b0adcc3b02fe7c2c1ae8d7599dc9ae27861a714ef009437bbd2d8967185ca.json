@@ -1,0 +1,1 @@
+{"request_hash": "4b3b0adcc3b02fe7c2c1ae8d7599dc9ae27861a714ef009437bbd2d8967185ca", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "stewardesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 46.42}

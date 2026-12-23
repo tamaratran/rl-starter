@@ -1,0 +1,1 @@
+{"request_hash": "45512e2d8fc9b4c4dc50380997c9bfbbf1507dcffbe83785bffc3ca7c95cd85d", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"turns": "sky2 pink' blue2"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 160.49}

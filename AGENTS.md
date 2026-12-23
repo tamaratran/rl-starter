@@ -41,12 +41,13 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Environment specs (`site/src/data/envSpecs.json`)
 
-Every id in `site/src/data/worlds.ts` needs one entry here. The detail page (`site/src/pages/RlEnv.tsx`) shows it above the results.
+Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next; `/` opens the first one); it shows this entry above the results.
 
 - `kind`: `world` (the model is put in a 3D or physical world, acts, and gets a new picture), `virtual` (the model works a screen the same way), or `oneshot` (the model is shown the input once and gives one answer).
 - `objective`: what counts as a win, in one sentence.
 - `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
 - `actions`: every action the environment accepts, with its limits, taken from the environment's code. These are the environment's own commands; evaluated models have no tool access.
 - `turns`: how many actions per look and in total.
+- `accepted` (optional): for a task scored against a fixed answer set, the answers that score in each round (`title`, `columns`, `rounds`). Longword's come from `worlds.longword.longest(rule, keys)` for the 24 rounds in `worlds/bench/extra.py`.
 
 Update the entry whenever an environment's prompt, actions or limits change.
