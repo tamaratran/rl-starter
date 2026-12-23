@@ -149,7 +149,7 @@ export const worlds: WorldItem[] = [
     name: 'Chess Retro',
     folder: 'worlds/retro',
     text: 'Watch a real over-the-board chess clip and reconstruct a legal opening that reaches that exact board position.',
-    result: 'On synthetic boards, Fable got 89% and GPT-6.3 got 78%.',
+    result: 'On six real over-the-board clips, GPT-6.3 reached the position every time and Fable twice.',
     video: true,
   },
   {
@@ -157,7 +157,7 @@ export const worlds: WorldItem[] = [
     name: 'Lip Read',
     folder: 'worlds/lipread',
     text: 'Watch a muted interview clip and read the speaker’s lips.',
-    result: 'GPT-6.3 got 92% overall and Fable got 39%.',
+    result: 'On six real interview clips, GPT-6.3 and Fable both picked the right sentence from a list every time. Writing the words with no list, GPT-6.3 got 13% of them and Fable declined to guess.',
     video: true,
   },
   {

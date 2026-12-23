@@ -143,39 +143,42 @@
   }
  },
  "retro": {
-  "prompt": "The picture is a chess board seen from White's side: files a to h run left to right and rank 1 is at the bottom. This position came up in a game that began from the normal starting position, after exactly 12 moves by White and 12 by Black, so it is White's turn. Find a game that reaches it. Submit all 24 moves in order, White's first, separated by spaces, each as the square it leaves and the square it reaches, like e2e4, with the new piece's letter after a promotion, like a7a8q; a castling move is the king's move, like e1g1. Every move must be legal, and after the last one every square must hold exactly what the picture shows. Call submit_plan with the moves in `moves`.",
-  "images": [
-   "/rl/inputs/retro/00.jpg"
-  ],
-  "total": 1,
-  "aspect": 0.92,
-  "outputs": {
-   "gpt-6.3-astra": "/rl/outputs/retro/gpt-6.3-astra.mp4",
-   "claude-fable-5-2": "/rl/outputs/retro/claude-fable-5-2.mp4"
+  "prompt": "The pictures are frames from a real muted camera clip of a physical wooden chessboard after exactly 4 moves by White and 3 moves by Black (7 half-moves total, so it is Black's turn). White is on the left, Black is on the right; a1 is the top-left dark corner (near the clock) and h1 is the bottom-left light corner (closest to the camera), so files a-h run top-to-bottom and ranks 1-8 run left-to-right. The game began from the standard chess starting position. Find any legal game of exactly 7 half-moves that reaches the exact physical board position shown. Submit all 7 moves in UCI notation separated by spaces (e.g. e2e4 e7e5; castling is e1g1/e8g8; promotion appends q/r/b/n).\nCall submit_plan with the space-separated UCI move sequence in `moves`.",
+  "images": [],
+  "total": 6,
+  "video": "/rl/inputs/retro/real.mp4",
+  "aspect": 1.5,
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4",
+    "won": true,
+    "reason": "reached the position"
+   },
+   "claude-fable-5-2": {
+    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3",
+    "won": false,
+    "reason": "reached a different position"
+   }
   }
  },
  "lipread": {
-  "prompt": "Someone filmed an animal talking, on a phone, with no sound. It says one sentence once, at an ordinary speaking pace, starting and ending with its mouth shut. Its mouth takes one shape for each sound of each word, running into the next as speech does; sounds that look alike share a shape, so p, b and m cannot be told apart, nor can f and v. The chart shows this animal making every shape, each labelled with its sounds. The jaw only ever slides sideways when the animal is chewing, which is not speech. Pick the sentence it said from the list.\n\n1. a fat pigeon hid the yellow boots during the storm\n2. the postman washed my blanket over the fence\n3. our teacher washed a jar of honey under the sofa\n4. the postman licked five apples at midnight\n\nThe first picture is the chart of mouth shapes. The other 47 pictures are the clip's frames in order, 12 per second. Call submit_plan with the sentence's number in `sentence`.",
-  "images": [
-   "/rl/inputs/lipread/00.jpg",
-   "/rl/inputs/lipread/01.jpg",
-   "/rl/inputs/lipread/02.jpg",
-   "/rl/inputs/lipread/03.jpg",
-   "/rl/inputs/lipread/04.jpg",
-   "/rl/inputs/lipread/05.jpg",
-   "/rl/inputs/lipread/06.jpg",
-   "/rl/inputs/lipread/07.jpg",
-   "/rl/inputs/lipread/08.jpg",
-   "/rl/inputs/lipread/09.jpg",
-   "/rl/inputs/lipread/10.jpg",
-   "/rl/inputs/lipread/11.jpg",
-   "/rl/inputs/lipread/12.jpg",
-   "/rl/inputs/lipread/13.jpg",
-   "/rl/inputs/lipread/14.jpg",
-   "/rl/inputs/lipread/15.jpg"
-  ],
-  "total": 48,
-  "aspect": 1.7877
+  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and pick the exact sentence they say from the numbered list.\n\n1. After being rejected by two drama schools, you talked your way into getting an audition for Pride and Prejudice.\n2. After being turned down by three drama schools, you found your way into getting an audition for Pride and Prejudice.\n3. After being rejected by three acting schools, you worked your way into getting an audition for Sense and Sensibility.\n4. After being rejected by three drama schools, you wrote your way into getting an audition for Pride and Prejudice.\n5. After being rejected by four drama schools, you networked your way into getting a meeting for Pride and Prejudice.\n6. Before being accepted by three drama schools, you networked your way into landing an audition for Pride and Prejudice.\n7. After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.\n8. After being rejected by three drama schools, you begged your way into getting a callback for Pride and Prejudice.\n\nThe 79 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the sentence's number in `sentence`.",
+  "images": [],
+  "total": 79,
+  "video": "/rl/inputs/lipread/real.mp4",
+  "aspect": 1.7778,
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
+    "won": true,
+    "reason": "matched detached audio transcript"
+   },
+   "claude-fable-5-2": {
+    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
+    "won": true,
+    "reason": "matched detached audio transcript"
+   }
+  }
  },
  "labyrinth": {
   "prompt": "You are playing a wooden marble labyrinth. The picture shows the board from your seat: the steel marble, the walls, the black holes, and the goal, which is the hole with the green ring. You tilt the board and the marble rolls downhill. Each command holds one tilt for some seconds: tilt_right from -1 (left side down, marble rolls left) to 1 (right side down, marble rolls right), tilt_toward from -1 (far side down, marble rolls away from you, up the picture) to 1 (near side down, marble rolls toward you, down the picture), and seconds from 0.1 to 2.0. The marble keeps its speed between commands and bounces a little off walls. You win when the marble drops into the goal; you lose if it drops into a black hole.\nCommand 1 of at most 40, with 60.0 seconds left on the clock. Your commands so far, in order, as [tilt_right, tilt_toward, seconds]: []. Call submit_plan with the next command.",

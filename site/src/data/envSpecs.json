@@ -289,10 +289,10 @@
   },
   "retro": {
     "kind": "oneshot",
-    "objective": "Find a legal chess game from the starting position that reaches exactly the board in the picture.",
+    "objective": "Find a legal chess game from the starting position that reaches exactly the board in a real over-the-board clip.",
     "given": [
-      "One picture of a chess board",
-      "How many moves each side has made"
+      "Frames from a muted camera clip of a physical chessboard",
+      "How many moves each side has made, and which way the board faces"
     ],
     "actions": [
       {
@@ -304,16 +304,15 @@
   },
   "lipread": {
     "kind": "oneshot",
-    "objective": "Read a sentence from the mouth of a silent talking animal.",
+    "objective": "Read what a person says in a muted clip from a real interview.",
     "given": [
-      "A chart of the animal making every mouth shape",
-      "Every frame of the silent clip, in order",
-      "A numbered list of sentences to choose from"
+      "Every frame of the muted clip, in order, 12 per second",
+      "A numbered list of eight sentences to choose from, or no list at all"
     ],
     "actions": [
       {
         "name": "answer",
-        "detail": "the number of the sentence it said"
+        "detail": "the number of the sentence said, or the exact words when there is no list"
       }
     ],
     "turns": "One answer."
