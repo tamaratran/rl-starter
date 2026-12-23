@@ -14,7 +14,7 @@ env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN \
   "command:python -m worlds.bench.claude_code claude-fable-5-2" \
   --env cameraman --output evals/cameraman-v1/claude-code
 
-ANTIGRAVITY_LOG=evals/cameraman-v1/antigravity/usage.jsonl \
+ANTIGRAVITY_LOG=evals/cameraman-v1/antigravity-usage.log \
   uv run --frozen --all-extras python -m worlds.bench.run \
   "command:python -m worlds.bench.antigravity_strict gemini-helium-medium" \
   --env cameraman --output evals/cameraman-v1/antigravity
@@ -31,7 +31,7 @@ The camera path taken from the real video scores 0.89 and one locked camera per 
 Codex and Claude Code run with every tool switched off. Antigravity cannot: it takes no pictures
 in the request and its tools cannot be removed, so the model reads each picture with `read_file`
 and `worlds/bench/antigravity_strict.py` fails any call that used another tool or read another file.
-`antigravity/usage.jsonl` lists the tools of every call; all 174 are `read_file` only. Its six
+`antigravity-usage.log` lists the tools of every call; all 174 are `read_file` only. Its six
 `ERROR` lines are calls that hit the plan's five-hour limit and were run again after it reset.
 
 The score is how closely the drawn dancer sits where the real dancer does on every frame. It is
