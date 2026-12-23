@@ -48,5 +48,6 @@ Every id in `site/src/data/worlds.ts` needs one entry here. The detail page (`si
 - `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
 - `actions`: every action the environment accepts, with its limits, taken from the environment's code. These are the environment's own commands; evaluated models have no tool access.
 - `turns`: how many actions per look and in total.
+- `accepted` (optional): for a task scored against a fixed answer set, the answers that score in each round (`title`, `columns`, `rounds`). Longword's come from `worlds.longword.longest(rule, keys)` for the 24 rounds in `worlds/bench/extra.py`.
 
 Update the entry whenever an environment's prompt, actions or limits change.

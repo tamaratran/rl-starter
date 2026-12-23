@@ -28,6 +28,8 @@ interface EnvSpec {
   given: string[];
   actions: { name: string; detail: string }[];
   turns: string;
+  // For tasks scored against a fixed answer set: the answers that score, round by round.
+  accepted?: { title: string; columns: string[]; rounds: string[][] };
 }
 
 const envSpecs = envSpecsData as Record<string, EnvSpec>;
@@ -75,6 +77,33 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
       </ul>
       <p className="mt-3 text-[13px] text-[#777]">{spec.turns}</p>
     </div>
+    {spec.accepted && (
+      <div className="lg:col-span-3">
+        <h2 className={specTitle}>{spec.accepted.title}</h2>
+        <div className="overflow-x-auto bg-[#0a0b12] px-4 py-3">
+          <table className="w-full border-collapse text-left font-mono text-[12.5px] leading-[1.5] text-[#d8dae3]">
+            <thead>
+              <tr>
+                {spec.accepted.columns.map((column) => (
+                  <th key={column} className="pb-1.5 pr-5 font-normal text-[#7d8194]">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {spec.accepted.rounds.map((round) => (
+                <tr key={round.join('|')} className="border-t border-[#1d1f2b] align-top">
+                  <td className="whitespace-nowrap py-1 pr-5">{round[0]}</td>
+                  <td className="whitespace-nowrap py-1 pr-5 text-[#7d8194]">{round[1]}</td>
+                  <td className="whitespace-nowrap py-1 text-[#8bdb91] lg:whitespace-normal">{round[2]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
   </section>
 );
 
