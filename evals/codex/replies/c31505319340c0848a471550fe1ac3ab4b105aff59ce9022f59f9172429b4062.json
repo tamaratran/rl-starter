@@ -1,0 +1,1 @@
+{"request_hash": "c31505319340c0848a471550fe1ac3ab4b105aff59ce9022f59f9172429b4062", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"keys": "alicetreatsacolt"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 59.01}

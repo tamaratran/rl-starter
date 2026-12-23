@@ -1,0 +1,1 @@
+{"request_hash": "9e3fc025775a3e26d91f5f53385c0c47f138935e49c3e9478010d23cfe99e8dc", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"keys": "listlittleeastin"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 71.93}

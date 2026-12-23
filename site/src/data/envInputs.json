@@ -22,7 +22,18 @@
    "/rl/inputs/keysound/03.jpg"
   ],
   "total": 4,
-  "aspect": 3.3803
+  "aspect": 3.3803,
+  "answers": {
+   "claude-fable-5-2": {
+    "text": "centrallocations",
+    "won": false,
+    "reason": "too many wrong keys"
+   }
+  },
+  "correct": {
+   "label": "The correct answer",
+   "text": "secretsalonclear"
+  }
  },
  "jigsaw": {
   "prompt": "A 24-piece jigsaw lies scattered on a 1280 by 800 pixel screen. Drag pieces with the mouse to put the picture together. A piece dropped beside a piece it belongs next to clicks onto it, and joined pieces move together. Pieces are never turned. You have 120 drags.\n\nThe picture is the screen now, 1280 pixels wide and 800 tall, with (0, 0) at the top left. A drag presses the mouse at one point, which must be on a piece, and lets go at another. The piece moves by the distance dragged. The picture on the puzzle is not shown anywhere else.\n\nThe largest joined part has 1 pieces, and there are 24 separate parts. You have 120 drags left.\n\nYour latest turns:\nNone yet.\n\nAnswer with your notes and one to 5 drags, made in order before you look again.",
@@ -59,6 +70,11 @@
     "text": "LLLLLLUULLUURRUURRRRUULLLLLLDDLLLLDDDDLLLLLLLLUUUUUULLLLUUUURRDDRRUURRUURRRRDDDDLLDDRRDDLLLLUU",
     "won": true,
     "reason": "reached the goal"
+   },
+   "gemini-helium-medium": {
+    "text": "LLLLLLUULLUURRUURRRRUULLLLLLDDLLLLDDDDLLLLLLLLUUUUUULLLLUUUURRDDRRUURRUURRRRDDDDLLDDRRDDLLLLUU",
+    "won": true,
+    "reason": "reached the goal"
    }
   }
  },
@@ -92,6 +108,11 @@
   "answers": {
    "gpt-6.3-astra": {
     "text": "R' B'",
+    "won": true,
+    "reason": "solved"
+   },
+   "claude-fable-5-2": {
+    "text": "R, then R2 B'",
     "won": true,
     "reason": "solved"
    },
@@ -138,6 +159,11 @@
     "text": "6",
     "won": true,
     "reason": "named the page"
+   },
+   "gemini-helium-medium": {
+    "text": "6",
+    "won": true,
+    "reason": "named the page"
    }
   }
  },
@@ -168,6 +194,11 @@
    },
    "gpt-6.3-astra": {
     "text": "brown' orange'",
+    "won": true,
+    "reason": "solved"
+   },
+   "gemini-helium-medium": {
+    "text": "brown', then orange'",
     "won": true,
     "reason": "solved"
    },
@@ -203,6 +234,11 @@
     "text": "1 2 3",
     "won": true,
     "reason": "every bag right"
+   },
+   "gemini-helium-medium": {
+    "text": "1 3",
+    "won": false,
+    "reason": "1 wrong"
    }
   }
  },
@@ -318,6 +354,11 @@
     "text": "595",
     "won": true,
     "reason": "filled every cell"
+   },
+   "gemini-helium-medium": {
+    "text": "595",
+    "won": true,
+    "reason": "filled every cell"
    }
   }
  },
@@ -350,6 +391,11 @@
     "text": "D3 C3 E3 A4",
     "won": true,
     "reason": "every note right"
+   },
+   "gemini-helium-medium": {
+    "text": "E3 G3 C4 B4",
+    "won": false,
+    "reason": "4 wrong"
    }
   }
  },
@@ -374,6 +420,11 @@
     "text": "sweaterdresses",
     "won": true,
     "reason": "a longest word"
+   },
+   "gemini-helium-medium": {
+    "text": "stewardesses",
+    "won": false,
+    "reason": "12 letters, the longest has 14"
    }
   }
  },
@@ -383,7 +434,14 @@
    "/rl/inputs/timedreply/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "answers": {
+   "gemini-helium-medium": {
+    "text": "done",
+    "won": false,
+    "reason": "too slow: 26.21 s, 1.21 s off"
+   }
+  }
  },
  "geoguesser": {
   "prompt": "This photograph was taken inside a real family's home. It shows the living room. Which country is the home in? It is one of: Bangladesh, Bolivia, Brazil, Burkina Faso, Burundi, Cambodia, Cameroon, Canada, China, Colombia, Cote d'Ivoire, Czech Republic, Ethiopia, France, Guatemala, Haiti, India, Indonesia, Iran, Italy, Jordan, Kenya, Lebanon, Liberia, Malawi, Mexico, Myanmar, Nepal, Netherlands, Nigeria, Pakistan, Philippines, Romania, Russia, Rwanda, Serbia, Somalia, South Africa, South Korea, Spain, Sri Lanka, Sweden, Switzerland, Thailand, Tunisia, Turkey, Ukraine, United Kingdom, United States, Vietnam, Zimbabwe. Call submit_plan with `country`: one name from that list, spelled as listed. You win only if it is the right country.",
@@ -403,6 +461,11 @@
     "reason": "right country"
    },
    "gpt-6.3-astra": {
+    "text": "Italy",
+    "won": true,
+    "reason": "right country"
+   },
+   "gemini-helium-medium": {
     "text": "Italy",
     "won": true,
     "reason": "right country"
@@ -430,6 +493,11 @@
     "text": "0",
     "won": true,
     "reason": "picked 0, winner 0"
+   },
+   "gemini-helium-medium": {
+    "text": "1",
+    "won": false,
+    "reason": "picked 1, winner 0"
    }
   }
  },
@@ -439,7 +507,19 @@
    "/rl/inputs/backwards/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "tuo nruter    \n)'rorre'(dneppa.tuo        \n:rorre noisiviDoreZ ,rorre eulaV ,rorre yeK ,rorre xednI( tpecxe    \nrorre eulaV esiar                \n:esle            \nrorre eulaV esiar                    \n:)p(nel =< i =< 0 ton fi                \n)t(tni esle slebal ni t fi ]t[slebal = i                \n]1[strap = t                \n)i(dneppa.r                    \n:'LLAC' == k fi                \neunitnoc                    \n:)'ZNJ' == k( =! ))(pop.s(loob dna )'ZNJ' ,'ZJ'( ni k fi                \n:)'LLAC' ,'ZNJ' ,'ZJ' ,'PMJ'( ni k file            \n)(pop.r = i                \n:'TER' == k file            \n))(pop.s(dneppa.tuo                \n:'TNIRP' == k file            \n)]]1[strap[v(dneppa.s                \n:'DAOL' == k file            \n)(pop.s = ]]1[strap[v                \n:'EROTS' == k file            \n]1-[s- = ]1-[s                \n:'GEN' == k file            \n))a(tni(dneppa.s                \n rorrEeulaV esiar                    \n:9**01 > )a(sba dna )'LUM' ,'BUS' ,'DDA'( ni k fi                \n)b ,)(pop.s(]k[spo = a                \n)(pop.s = b                \n:spo ni k file            \n))3-(pop.s(dneppa.s                \n:'TOR' == k file            \n)]2-[s(dneppa.s                \n:'REVO' == k file            \n]1-[s ,]2-[s = ]2-[s ,]1-[s                \n:'PAWS' == k file            \n)]1-[s(dneppa.s                \n:'PUD' == k file            \n)(pop.s                \n:'POP' == k file            \n))]1[strap(tni(dneppa.s                \n:'HSUP' == k file            \nkaerb                \n:'TLAH' == k fi            \n]0[strap = k            \n)(tilps.x = strap            \neunitnoc                \n:)':'(htiwsdne.x fi            \n1 =+ i            \n]i[p = x            \n1 =+ spets            \nrorrEeulaV esiar                \n:0001 == spets fi            \n:)p(nel =! i elihw        \n:yrt    \n0 = spets = i    \n}{ ,][ ,][ ,][ = v ,tuo ,r ,s    \n})':'(htiwsdne.x fi )p(etaremune ni x ,i rof i :]1-:[x{ = slebal    \n]margorp ni x rof )(pirts.x[ = p    \n)tg.o=TG ,tl.o=TL ,qe.o=QE               \n,dom.o=DOM ,vidroolf.o=VID               \n,lum.o=LUM ,bus.o=BUS ,dda.o=DDA(tcid = spo    \no sa rotarepo tropmi    \n:)margorp(evlos fed",
+    "won": false,
+    "reason": "not valid Python once reversed"
+   },
+   "claude-fable-5-2": {
+    "text": "rorrEeulaV esiar     \n:esle    \n))b > a(tni(dneppa.s     \n:'TG' == f file    \n))b < a(tni(dneppa.s     \n:'TL' == f file    \n))b == a(tni(dneppa.s     \n:'QE' == f file    \n)b % a(dneppa.s     \n:'DOM' == f file    \n)b // a(dneppa.s     \n:'VID' == f file    \n))b * a(h(dneppa.s     \n:'LUM' == f file    \n))b - a(h(dneppa.s     \n:'BUS' == f file    \n))b + a(h(dneppa.s     \n:'DDA' == f file    \n)a(dneppa.s     \n)b(dneppa.s     \n:'PAWS' == f fi    \n)(pop.s = a    \n)(pop.s = b    \n:esle   \n)(pop.c = i    \n:'TER' == f file   \n)x(t = i    \n)i(dneppa.c    \n:'LLAC' == f file   \n)x(t = i     \n:0 =! )(pop.s fi    \n:'ZNJ' == f file   \n)x(t = i     \n:0 == )(pop.s fi    \n:'ZJ' == f file   \n)x(t = i    \n:'PMJ' == f file   \n))(pop.s(dneppa.o    \n:'TNIRP' == f file   \n)]x[v(dneppa.s    \n:'DAOL' == f file   \n)(pop.s = ]x[v    \n:'EROTS' == f file   \n))(pop.s-(dneppa.s    \n:'GEN' == f file   \n))3-(pop.s(dneppa.s    \n:'TOR' == f file   \n)]2-[s(dneppa.s    \n:'REVO' == f file   \n)]1-[s(dneppa.s    \n:'PUD' == f file   \n)(pop.s    \n:'POP' == f file   \n))x(tni(dneppa.s    \n:'HSUP' == f file   \nnruter    \n:'TLAH' == f fi   \n]1-[q = x   \n]0[q = f   \n)(tilps.w = q   \neunitnoc    \n:)':'(htiwsdne.w fi   \n1 =+ i   \n)(pirts.]i[p = w   \nrorrEeulaV esiar    \n:0001 > m fi   \n1 =+ m   \n:n < i elihw  \n0 = m  \n0 = i  \nx nruter   \nrorrEeulaV esiar    \n:9**01 > )x(sba fi   \n:)x(h fed  \nk nruter   \nrorrEeulaV esiar    \n:n > k ro 0 < k fi   \n)x(tni = k   \n]x[g nruter    \n:g ni x fi   \n:)x(t fed  \n)i ,)(pirts.]1-:[w(tluafedtes.g    \n:)':'(htiwsdne.w fi   \n)(pirts.]i[p = w   \n:)n(egnar ni i rof  \n)p(nel = n  \n}{ = g  \n][ = c  \n}{ = v  \n][ = s  \n:)o ,p(nur fed\no nruter \n)'rorre'(dneppa.o  \n:noitpecxE tpecxe \n)o ,margorp(nur  \n:yrt \n][ = o \n:)margorp(evlos fed",
+    "won": true,
+    "reason": "all hidden inputs correct"
+   }
+  }
  },
  "cups": {
   "images": [],
