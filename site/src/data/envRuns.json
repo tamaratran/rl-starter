@@ -65,6 +65,11 @@
         "score": 0.5556,
         "wins": 10,
         "attempts": 18
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "cameraman": {
@@ -122,6 +127,11 @@
         "score": 0.2222,
         "wins": 2,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "dockyard3d": {
@@ -163,6 +173,11 @@
         "video": "/rl/models/eyeread/claude-fable-5-2.mp4",
         "won": false,
         "variant": "real-srijit"
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "geoguesser": {
@@ -181,6 +196,11 @@
         "video": "/rl/models/geoguesser/claude-fable-5-2.mp4",
         "won": true,
         "variant": ""
+      },
+      "gemini-helium-low": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "grocery3d": {
@@ -224,6 +244,11 @@
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
         "won": true,
         "variant": "quiet"
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "hotelreal": {
@@ -266,6 +291,11 @@
         "score": 0.0,
         "wins": 0,
         "attempts": 2
+      },
+      "gemini-helium-medium": {
+        "score": 0.25,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "labyrinth": {
@@ -303,6 +333,11 @@
         "score": 0.5,
         "wins": 6,
         "attempts": 12
+      },
+      "gemini-helium-low": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "longword": {
@@ -321,6 +356,11 @@
         "video": "/rl/models/longword/claude-fable-5-2.mp4",
         "won": true,
         "variant": ""
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "maze": {
@@ -345,6 +385,11 @@
         "score": 0.6667,
         "wins": 6,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "mirror": {
@@ -357,6 +402,11 @@
         "score": 0.3333,
         "wins": 3,
         "attempts": 9
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "poker": {
@@ -407,6 +457,11 @@
         "score": 0.3333,
         "wins": 2,
         "attempts": 6
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1
       }
     },
     "spacewalk3d": {
@@ -450,6 +505,11 @@
         "video": "/rl/models/sudoku1000/claude-fable-5-2.mp4",
         "won": true,
         "variant": "1 cell, 4 blanks"
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "timedreply": {
@@ -486,6 +546,11 @@
         "video": "/rl/models/vinyl/claude-fable-5-2.mp4",
         "won": true,
         "variant": "4 notes, white keys"
+      },
+      "gemini-helium-low": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1
       }
     },
     "cottagebowl3d": {
@@ -506,5 +571,13 @@
         "variant": "2 bowls"
       }
     }
-  }
+  },
+  "variants": [
+    {
+      "slug": "gemini-helium-low",
+      "name": "Gemini Helium Low",
+      "of": "gemini-helium-medium",
+      "note": "1 round"
+    }
+  ]
 }

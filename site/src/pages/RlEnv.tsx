@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { REPO, envRuns, fallbackSource, models, worlds } from '../data/worlds';
+import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
@@ -469,8 +469,9 @@ const RlEnv = () => {
         {rounds && (
           <div className="mb-4 flex flex-wrap gap-2">
             {rounds.map((each, number) => {
-              const right = models.filter((m) => each.answers?.[m.slug]?.won).length;
-              const asked = models.filter((m) => each.answers?.[m.slug]).length;
+              const given = Object.values(each.answers ?? {});
+              const right = given.filter((answer) => answer.won).length;
+              const asked = given.length;
               return (
                 <button
                   key={each.name}
@@ -503,9 +504,14 @@ const RlEnv = () => {
             </div>
           )}
           {models.map((model) => {
-            const run = runs[model.slug];
-            const video = input?.outputs?.[model.slug] ?? run?.video;
-            const answer = input?.answers?.[model.slug];
+            const other = runs[model.slug]
+              ? undefined
+              : variants.find((each) => each.of === model.slug && runs[each.slug]);
+            const slug = other?.slug ?? model.slug;
+            const name = other?.name ?? model.name;
+            const run = runs[slug];
+            const video = input?.outputs?.[slug] ?? run?.video;
+            const answer = input?.answers?.[slug];
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.round(score * 100) : null;
@@ -517,7 +523,10 @@ const RlEnv = () => {
                   won === true ? 'border-[#58c968]' : won === false ? 'border-[#e4625c]' : 'border-[#eeeeee]'
                 }`}
               >
-                <h2 className={cardTitle}>{model.name}</h2>
+                <h2 className={cardTitle}>
+                  {name}
+                  {other && <span className="ml-2 text-[13px] font-normal text-[#888]">{other.note}</span>}
+                </h2>
                 {answer ? (
                   <p
                     title={answer.reason}
@@ -531,7 +540,7 @@ const RlEnv = () => {
                     className="relative mx-auto my-2 overflow-hidden rounded-[8px] bg-[#111]"
                     style={{ aspectRatio: aspect, width: `min(100%, ${Math.round(380 * aspect)}px)` }}
                   >
-                    <ModelVideo src={video} label={`${model.name} attempting ${world.name}`} aspect={aspect} />
+                    <ModelVideo src={video} label={`${name} attempting ${world.name}`} aspect={aspect} />
                   </div>
                 ) : pct === null ? (
                   <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">not run yet</p>

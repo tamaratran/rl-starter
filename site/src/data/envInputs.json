@@ -94,6 +94,11 @@
     "text": "R' B'",
     "won": true,
     "reason": "solved"
+   },
+   "gemini-helium-low": {
+    "text": "R' B2 B2 B2 B2 B2",
+    "won": false,
+    "reason": "call limit"
    }
   }
  },
@@ -133,6 +138,11 @@
     "text": "6",
     "won": true,
     "reason": "named the page"
+   },
+   "gemini-helium-low": {
+    "text": "4",
+    "won": false,
+    "reason": "named another page"
    }
   }
  },
@@ -165,6 +175,11 @@
     "text": "brown' orange'",
     "won": true,
     "reason": "solved"
+   },
+   "gemini-helium-low": {
+    "text": "brown' orange'",
+    "won": true,
+    "reason": "solved"
    }
   }
  },
@@ -193,6 +208,11 @@
     "text": "1 2 3",
     "won": true,
     "reason": "every bag right"
+   },
+   "gemini-helium-low": {
+    "text": "1 3",
+    "won": false,
+    "reason": "1 wrong"
    }
   }
  },
@@ -233,6 +253,11 @@
     "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3",
     "won": false,
     "reason": "reached a different position"
+   },
+   "gemini-helium-medium": {
+    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4",
+    "won": true,
+    "reason": "reached the position"
    }
   },
   "correct": {
@@ -253,6 +278,11 @@
     "reason": "matched detached audio transcript"
    },
    "claude-fable-5-2": {
+    "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
+    "won": true,
+    "reason": "matched detached audio transcript"
+   },
+   "gemini-helium-low": {
     "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice.",
     "won": true,
     "reason": "matched detached audio transcript"
@@ -298,6 +328,11 @@
     "text": "595",
     "won": true,
     "reason": "filled every cell"
+   },
+   "gemini-helium-low": {
+    "text": "469",
+    "won": false,
+    "reason": "filled a cell wrongly"
    }
   }
  },
@@ -330,6 +365,11 @@
     "text": "D3 C3 E3 A4",
     "won": true,
     "reason": "every note right"
+   },
+   "gemini-helium-low": {
+    "text": "E3 G3 A3 A4",
+    "won": false,
+    "reason": "3 wrong"
    }
   }
  },
@@ -354,6 +394,11 @@
     "text": "sweaterdresses",
     "won": true,
     "reason": "a longest word"
+   },
+   "gemini-helium-low": {
+    "text": "stewardesses",
+    "won": false,
+    "reason": "12 letters, the longest has 14"
    }
   }
  },
@@ -383,6 +428,11 @@
     "reason": "right country"
    },
    "gpt-6.3-astra": {
+    "text": "Italy",
+    "won": true,
+    "reason": "right country"
+   },
+   "gemini-helium-low": {
     "text": "Italy",
     "won": true,
     "reason": "right country"
@@ -526,6 +576,11 @@
       "text": "Place 0",
       "won": false,
       "reason": "picked 0, reveal was 1"
+     },
+     "gemini-helium-low": {
+      "text": "Place 0",
+      "won": false,
+      "reason": "lifted an empty cup"
      }
     },
     "correct": {
