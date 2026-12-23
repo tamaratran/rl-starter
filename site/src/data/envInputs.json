@@ -24,13 +24,13 @@
   "total": 4,
   "aspect": 3.3803,
   "answers": {
-   "claude-fable-5-2": {
-    "text": "isntitalocalsite",
+   "gpt-6.3-astra": {
+    "text": "asecretselection",
     "won": false,
     "reason": "too many wrong keys"
    },
-   "gpt-6.3-astra": {
-    "text": "asecretselection",
+   "claude-fable-5-2": {
+    "text": "isntitalocalsite",
     "won": false,
     "reason": "too many wrong keys"
    }

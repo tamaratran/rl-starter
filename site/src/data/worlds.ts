@@ -55,7 +55,7 @@ export const worlds: WorldItem[] = [
     name: 'Keysound',
     folder: 'worlds/keysound',
     text: 'Figure out what someone typed just from the sound of their keyboard. The clip is me typing a note, with the sound under it.',
-    result: 'No model got a whole phrase. Over 6 real recordings GPT-6.3 averaged 29% of keys and Fable 17%; Helium Medium got 4 of 16 keys in its one round.',
+    result: 'Over six rounds of 16 keys, GPT-6.3 named 29% of the keys and Fable 17%. Helium Medium got 4 of 16 keys in its one round. Nobody got a whole round right.',
     video: true,
   },
   {
@@ -63,7 +63,7 @@ export const worlds: WorldItem[] = [
     name: 'Jigsaw',
     folder: 'worlds/jigsaw',
     text: 'Put a scattered jigsaw together by dragging pieces with a mouse, with no picture to copy.',
-    result: 'GPT-6.3 finished every 24- and 60-piece puzzle and made 41% of the joins on a 144-piece one. Fable finished two of three 24-piece puzzles.',
+    result: 'GPT-6.3 finished every 24- and 60-piece puzzle and made 41% of the joins on a 144-piece one. Fable finished two of three 24-piece puzzles. On a 60-piece wall of repeating tiles, where pieces look alike, GPT-6.3 made 81% of the joins and Fable 36%.',
     video: true,
   },
   {
