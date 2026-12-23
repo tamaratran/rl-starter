@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
+import envSpecsData from '../data/envSpecs.json';
 
 interface EnvInput {
   prompt: string;
@@ -13,6 +14,62 @@ interface EnvInput {
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
+
+interface EnvSpec {
+  kind: 'world' | 'virtual' | 'oneshot';
+  objective: string;
+  given: string[];
+  actions: { name: string; detail: string }[];
+  turns: string;
+}
+
+const envSpecs = envSpecsData as Record<string, EnvSpec>;
+
+const kinds: Record<EnvSpec['kind'], { label: string; note: string }> = {
+  world: {
+    label: 'Interactive 3D world',
+    note: 'The AI is placed in a 3D world. It sees a picture of it, picks an action, and sees what changed.',
+  },
+  virtual: {
+    label: 'Virtual environment',
+    note: 'The AI works a screen. It sees a picture of it, picks an action, and sees what changed.',
+  },
+  oneshot: {
+    label: 'One look, one answer',
+    note: 'The AI is shown the input once and gives a single answer.',
+  },
+};
+
+const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
+
+const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
+  <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 rounded-[20px] border border-[#eaeaea] bg-[#fafafa] px-6 py-6 text-[15px] leading-[1.55] text-[#333] lg:grid-cols-3">
+    <div>
+      <h2 className={specTitle}>Objective</h2>
+      <p>{spec.objective}</p>
+    </div>
+    <div>
+      <h2 className={specTitle}>What the AI is given</h2>
+      <ul className="list-disc space-y-1 pl-5">
+        {spec.given.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 className={specTitle}>Actions it can take</h2>
+      <ul className="space-y-1">
+        {spec.actions.map((action) => (
+          <li key={action.name}>
+            <span className="rounded bg-[#ececec] px-1.5 py-0.5 font-mono text-[13px] text-[#111]">{action.name}</span>{' '}
+            <span className="text-[#555]">{action.detail}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[13px] text-[#777]">{spec.turns}</p>
+    </div>
+  </section>
+);
 
 // Fill the panel when the shapes are close; otherwise show the whole picture.
 const fitClass = (own: number | null, panel: number) =>
@@ -186,6 +243,7 @@ const RlEnv = () => {
 
   const runs = envRuns[world.id] ?? {};
   const input = envInputs[world.id];
+  const spec = envSpecs[world.id];
   const aspect = input?.aspect ?? 16 / 9;
   const hasPerModelVideos = models.some((m) => Boolean(runs[m.slug]?.video));
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
@@ -225,9 +283,23 @@ const RlEnv = () => {
           <h1 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[32px] font-medium leading-[1.15] text-[#111] md:text-[42px]">
             {world.name}
           </h1>
+          {spec && (
+            <p className="mt-3 text-[14px] leading-[1.5] text-[#666]">
+              <span className="mr-2 rounded-full bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
+                {kinds[spec.kind].label}
+              </span>
+              {kinds[spec.kind].note}
+            </p>
+          )}
           <p className="mt-3 text-[18px] leading-[1.55] text-[#333]">{world.text}</p>
-          <p className="mt-3 text-[15px] leading-[1.55] text-[#666]">{world.result}</p>
         </header>
+
+        {spec && <SpecPanel spec={spec} />}
+
+        <div className="mb-4 max-w-[820px]">
+          <h2 className={specTitle}>Results</h2>
+          <p className="text-[15px] leading-[1.55] text-[#333]">{world.result}</p>
+        </div>
 
         {!hasPerModelVideos && (
           <div className="mb-8 max-w-[720px] overflow-hidden rounded-[22px] border border-[#ececec] bg-white shadow-sm">
@@ -246,7 +318,7 @@ const RlEnv = () => {
         >
           {input && (
             <div className="flex min-w-0 flex-col border-b border-[#1c1e28] lg:border-b-0">
-              <h2 className={columnTitle}>Input</h2>
+              <h2 className={columnTitle}>Input: what the AI sees</h2>
               <InputPanel input={input} name={world.name} aspect={aspect} />
             </div>
           )}

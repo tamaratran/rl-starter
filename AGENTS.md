@@ -38,3 +38,15 @@ Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3
 - **Single-replay environments (8 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
+
+## Environment specs (`site/src/data/envSpecs.json`)
+
+Every id in `site/src/data/worlds.ts` needs one entry here. The detail page (`site/src/pages/RlEnv.tsx`) shows it above the results.
+
+- `kind`: `world` (the model is put in a 3D or physical world, acts, and gets a new picture), `virtual` (the model works a screen the same way), or `oneshot` (the model is shown the input once and gives one answer).
+- `objective`: what counts as a win, in one sentence.
+- `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
+- `actions`: every action the environment accepts, with its limits, taken from the environment's code. These are the environment's own commands; evaluated models have no tool access.
+- `turns`: how many actions per look and in total.
+
+Update the entry whenever an environment's prompt, actions or limits change.
