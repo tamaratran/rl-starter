@@ -63,4 +63,5 @@
 | geoguesser | kitchen | 67% of 6 |
 | geoguesser | bedroom | 67% of 6 |
 | cottagebowl3d | 2 bowls | 17% of 6 |
+| cups_real | real-cup-shuffle | 17% of 6 |
 | cost | all | $0.00 |
