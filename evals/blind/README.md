@@ -29,3 +29,5 @@ Write to a folder of its own: the result file is named after the wrapped model.
 
 Rows are in `gpt-6.3-astra.jsonl`. One model, one run each. Not checked this way: the core
 environments, the 3D ones, Sudoku 1000 (text only), Jigsaw, Alarm, Keysound, Timed Reply.
+
+Poker caveat: only 4 of its 16 hands (0, 5, 10, 15) are stills from real footage. The other 12 are drawn tables of invented hands, and the drawing itself shows the board, the pot, the betting and a commentary line, so cutting the prompt did not take those words away from the model. On the 4 real hands Astra got 4 and Terra 3; on the 12 drawn ones both got 8.
