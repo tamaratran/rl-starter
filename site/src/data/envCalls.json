@@ -1,0 +1,96 @@
+{
+ "backwards": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "bags": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "cameraman": [
+  "claude-fable-5-2",
+  "gemini-helium-medium",
+  "gpt-6.3-astra"
+ ],
+ "concert3d": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "cups": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "dockyard3d": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "eyeread": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "geoguesser": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "grocery3d": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "hotelquake": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "labyrinth": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "lipread": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "longword": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "maze": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "megaminx": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "mirror": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "poker": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "pyraminx": [
+  "claude-fable-5-2",
+  "gemini-helium-medium",
+  "gpt-6.3-astra"
+ ],
+ "retro": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "spacewalk3d": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "sudoku1000": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "timedreply": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
+ "vinyl": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ]
+}
