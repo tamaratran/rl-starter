@@ -80,7 +80,12 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
     {spec.accepted && (
       <div className="lg:col-span-3">
         <h2 className={specTitle}>{spec.accepted.title}</h2>
-        <div className="overflow-x-auto bg-[#0a0b12] px-4 py-3">
+        <div
+          className="overflow-x-auto bg-[#0a0b12] px-4 py-3"
+          role="region"
+          aria-label={spec.accepted.title}
+          tabIndex={0}
+        >
           <table className="w-full border-collapse text-left font-mono text-[12.5px] leading-[1.5] text-[#d8dae3]">
             <thead>
               <tr>
