@@ -6,24 +6,35 @@ import pytest
 
 import worlds  # noqa: F401
 from worlds.bench import extra
-from worlds.cottagebowl3d import LIMIT, MOVES, CottageBowl3D, replay, solve
+from worlds.cottagebowl3d import LIMIT, MOVES, CottageBowl3D, replay, scene, solve
 from worlds.cottagebowl3d.scene import (
     HEIGHT,
+    PACE,
     SPOTS,
     THINGS,
     VIEWS,
     WALL_OF,
     WIDTH,
     area,
+    at,
     thumb,
+    turned,
 )
 
 
+def stand(env, wall):
+    """Put the cook within reach of the middle of a wall, facing it."""
+    env.view = VIEWS.index(wall)
+    env.place = list(turned(0, 1, env.view))
+
+
 def use(env, name, side=0):
-    """Face the right wall and click the middle of a thing."""
-    env.view = VIEWS.index(WALL_OF.get(name, "shelves"))
+    """Stand at the right wall and click the middle of a thing."""
+    stand(env, WALL_OF.get(name, "shelves"))
     x0, y0, x1, y1 = area(name, env.slots)
-    return env.step((2, int((x0 + x1) / 2 + side * 12), int((y0 + y1) / 2)))
+    return env.step(
+        (MOVES.index("use"), int((x0 + x1) / 2 + side * 12), int((y0 + y1) / 2))
+    )
 
 
 def test_registered_with_the_documented_spaces():
@@ -51,13 +62,18 @@ def test_every_thing_can_be_clicked_and_nothing_overlaps():
     env = CottageBowl3D()
     env.reset(seed=3)
     for name in [*SPOTS, *THINGS]:
-        env.view = VIEWS.index(WALL_OF.get(name, "shelves"))
+        stand(env, WALL_OF.get(name, "shelves"))
         x0, y0, x1, y1 = area(name, env.slots)
         assert env.under((x0 + x1) / 2, (y0 + y1) / 2) == name
-    assert env.under(5, 5) is None or env.view == VIEWS.index("shelves")
-    env.view = VIEWS.index("stove")
-    assert env.under(10, 480) == "pan"  # the handle
-    assert env.under(583, 305) == "sink"  # the top of the tap
+        stand(env, "stove")
+    x, y, deep = SPOTS["pan"]
+    assert (
+        env.under(*at((x - 120, y - 30, deep - 110), [0, 0, 0])[:2]) == "pan"
+    )  # the handle's end
+    x, y, deep = SPOTS["sink"]
+    assert (
+        env.under(*at((x, y - 80, deep + 90), [0, 0, 0])[:2]) == "sink"
+    )  # the top of the tap
 
 
 def test_a_held_bowl_shows_every_layer():
@@ -125,10 +141,10 @@ def test_the_shift_ends_at_the_limit():
     env = CottageBowl3D()
     env.reset(seed=1)
     for _ in range(LIMIT):
-        _, reward, done, _, info = env.step((3, 0, 0))
+        _, reward, done, _, info = env.step((MOVES.index("wait"), 0, 0))
     assert done and reward == 0 and info["reason"] == "never rang the bell"
     with pytest.raises(RuntimeError):
-        env.step((3, 0, 0))
+        env.step((MOVES.index("wait"), 0, 0))
 
 
 def test_the_bench_plays_one_move_per_call(monkeypatch):
@@ -163,4 +179,47 @@ def test_the_bench_plays_one_move_per_call(monkeypatch):
     score, reason, _, more = extra.cottagebowl3d("m", None, 1)
     assert (score, reason) == (0.0, "sent no move")
     assert more["actions"] == [["use", WIDTH - 1, 0]]
+    assert more["replies"] == [
+        {"move": "use", "x": 5000, "y": -3},
+        {"move": "fly", "x": 0, "y": 0},
+    ]
     assert sum(job[0] == "cottagebowl3d" for job in extra.jobs(None)) == 6
+
+
+def test_the_cook_walks_the_floor_and_reaches_only_the_wall_stood_at():
+    env = CottageBowl3D()
+    env.reset(seed=0)
+    stand(env, "stove")
+    x0, y0, x1, y1 = area("bin", env.slots)
+    spot = (MOVES.index("use"), int((x0 + x1) / 2), int((y0 + y1) / 2))
+    near = env.render()
+    *_, info = env.step((MOVES.index("step back"), 0, 0))
+    assert not info["within_reach"] and not np.array_equal(near, env.render())
+    assert env.under(*spot[1:]) is None  # too far to touch
+    for _ in range(3):  # the far wall stops the cook
+        env.step((MOVES.index("step back"), 0, 0))
+    assert env.stood() == (0, -1)
+    env.step((MOVES.index("turn right"), 0, 0))
+    assert env.stood() == (1, 0) and env.info()["wall"] == "counter"
+    env.step((MOVES.index("turn left"), 0, 0))
+    for _ in range(2):
+        env.step((MOVES.index("step forward"), 0, 0))
+    env.step((MOVES.index("step right"), 0, 0))
+    assert env.stood() == (1, 1)
+    x0, y0, x1, y1 = area("bin", env.slots, right=PACE)  # seen from one step along
+    assert env.under((x0 + x1) / 2, (y0 + y1) / 2) == "bin"
+    wide = env.render()
+    assert not np.array_equal(near, wide)
+
+
+def test_walls_to_either_side_are_drawn(monkeypatch):
+    env = CottageBowl3D()
+    env.reset(seed=0)
+    env.view = VIEWS.index(
+        "pass"
+    )  # from the far left corner, the shelves run along the left
+    env.place = list(turned(-1, -1, env.view))
+    whole = env.render()
+    monkeypatch.setattr(scene, "EMPTY", {})
+    monkeypatch.setitem(scene.ROOMS, "shelves", lambda c, z: None)
+    assert not np.array_equal(whole, env.render())

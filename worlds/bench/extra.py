@@ -327,8 +327,9 @@ def hotelroom(model, cache, seed):
 KITCHEN_GOAL = (
     "You are the cook in a small kitchen with one ticket of two cottage cheese bowls. "
     "{brief} The picture is 960 pixels wide and 640 tall, with x counted from the left edge "
-    "and y from the top: the kitchen as you face one wall, and what is in your hand along "
-    "the bottom. The kitchen has four walls: a stove with a pan, a heat knob on the wall, a "
+    "and y from the top: the kitchen as you see it from where you stand, and what is in your "
+    "hand along the bottom. The kitchen is a square room, three steps across each way, and "
+    "you stand at one of its nine places facing one wall. Its four walls are: a stove with a pan, a heat knob on the wall, a "
     "sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for "
     "bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and "
     "the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy "
@@ -336,8 +337,11 @@ KITCHEN_GOAL = (
     "green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with "
     "a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts "
     "the dark brown jar with a cream lid; the rest are the foods themselves. Moves: "
-    '"look left" and "look right" turn you to the next wall; "use" with x and y acts on the '
-    'thing at that point; "wait" lets time pass. Your hand holds one thing. Using a thing on '
+    '"turn left" and "turn right" turn you on the spot to face the next wall; "step '
+    'forward", "step back", "step left" and "step right" walk one step without turning, '
+    'and a wall stops you; "use" with x and y acts on the thing at that point, but only on '
+    "the wall you face and only when you stand right up against it; "
+    '"wait" lets time pass. Your hand holds one thing. Using a thing on '
     "the shelves takes a portion. Using the pan, the board or a bowl puts what you hold "
     "there, or with an empty hand takes what is there; the board chops what lies on it "
     "before giving it back. Using a mat with an empty hand picks up its bowl, and puts it "
@@ -367,7 +371,7 @@ def cottagebowl3d(model, cache, seed):
     """Cook from pictures alone: one move per call, each answered by the next picture."""
     env = gym.make("Whim/CottageBowl3D-v0").unwrapped
     frame, info = env.reset(seed=seed)
-    sent = []
+    sent, replies = [], []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
@@ -380,6 +384,7 @@ def cottagebowl3d(model, cache, seed):
         reply = ask(model, prompt, Image.fromarray(frame), KITCHEN_SCHEMA, cache)
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
         plan = reply["proposal"]
+        replies.append(plan)
         move, x, y = plan.get("move"), plan.get("x", 0), plan.get("y", 0)
         point = all(isinstance(n, int) and not isinstance(n, bool) for n in (x, y))
         if move not in KITCHEN_MOVES or not point:
@@ -389,7 +394,8 @@ def cottagebowl3d(model, cache, seed):
         sent.append([move, x, y])
         frame, _, done, _, info = env.step((KITCHEN_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    extra = {"actions": sent, "replies": replies}  # the reply to each request, as sent
+    return float(info["success"]), reason or info["reason"], reply, extra
 
 
 QUAKE_GOAL = ROOM_GOAL.replace(
