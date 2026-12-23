@@ -11,6 +11,7 @@ import json
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from PIL import Image
@@ -86,14 +87,13 @@ def attempt(frames, model, room, run):
         "video filmed by a hotel guest who walks round the room showing which of the hotel's "
         "things a guest takes home and which stay in the room. The on-screen captions are "
         "blurred out. Watch what the guest does with each thing. For each of these things, "
-        "say whether the guest takes it or leaves it: " + "; ".join(sorted(things)) + ". "
+        "say whether the guest takes it or leaves it: "
+        + "; ".join(sorted(things))
+        + ". "
         f"Call submit_plan with `take` or `leave` for every one. (run {run})"
     )
     row = {"model": model, "environment": "hotelreal", "variant": room, "seed": run}
-    try:
-        reply = ask(model, prompt, pictures, schema, str(OUT / "replies"))
-    except Exception as error:  # a failed call is a recorded loss
-        return row | {"score": 0.0, "reason": f"no reply: {str(error)[:200]}", "error": True}
+    reply = ask(model, prompt, pictures, schema, str(OUT / "replies"))
     sent = reply["proposal"] or {}
     wrong = [n for n, v in things.items() if sent.get(key(n)) != v]
     return row | {
@@ -109,7 +109,9 @@ def main():
     for model in sys.argv[2:]:
         jobs = [(room, run) for room in ROOMS for run in range(RUNS)]
         with ThreadPoolExecutor(3) as pool:
-            rows = list(pool.map(lambda job: attempt(frames, model, *job), jobs))
+            rows = list(
+                pool.map(partial(attempt, frames, model), *zip(*jobs, strict=True))
+            )
         path = OUT / f"{model_slug(model)}.jsonl"
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(model, sum(r["score"] for r in rows), "of", len(rows))
