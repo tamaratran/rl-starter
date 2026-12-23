@@ -83,7 +83,7 @@ def main():
                 (WIDTH, HEIGHT),
                 FPS,
             )
-            run |= {"video": f"{stem}.mp4", "fps": FPS}
+            run |= {"video": f"{stem}.mp4", "fps": FPS, "size": [WIDTH, HEIGHT]}
             (args.out / f"{stem}.json").write_text(json.dumps(run) + "\n")
             keys = ("model", "seed", "score", "reason")
             index.append({k: run[k] for k in keys} | {"run": f"{stem}.json"})
