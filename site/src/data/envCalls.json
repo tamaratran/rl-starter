@@ -47,6 +47,10 @@
   "claude-fable-5-2",
   "gpt-6.3-astra"
  ],
+ "hotelreal": [
+  "claude-fable-5-2",
+  "gpt-6.3-astra"
+ ],
  "jigsaw": [
   "gpt-6.3-astra",
   "claude-fable-5-2"
