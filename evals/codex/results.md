@@ -15,9 +15,6 @@
 | bags | 4-obvious | 100% of 6 |
 | bags | 8-obvious | 83% of 6 |
 | bags | 12-subtle | 33% of 6 |
-| forgery | 3-large | 83% of 6 |
-| forgery | 5-small | 33% of 6 |
-| forgery | 8-tiny | 17% of 6 |
 | voicelie | 4-callers-distinct | 100% of 6 |
 | voicelie | 6-callers-mixed | 33% of 6 |
 | voicelie | 6-callers-alike | 50% of 6 |

@@ -774,59 +774,6 @@ def megaminx(model, cache, depth, seed):
     return turning(model, cache, env, frame, info, goal, {"depth": depth})
 
 
-FORGERIES = ((3, "large"), (5, "small"), (8, "tiny"))
-FORGERY_GOAL = (
-    "The picture is a gallery wall {width} pixels wide and {height} high. The framed "
-    "painting on top is the original; the one underneath is a forger's copy of it. The "
-    "copy differs from the original in exactly {changes} places. Each is a small round "
-    "patch that was repainted: recoloured, mirrored, enlarged, or painted over with what "
-    "was beside it. The copy is also a shade different all over, as any copy is, and that "
-    "is not a difference. Find all {changes}. Call submit_plan with `marks`: one [x, y] "
-    "per difference, in pixels of this picture from its top-left corner, placed on the "
-    "changed spot in either painting. You win only if every difference is marked and no "
-    "mark is anywhere else."
-)
-FORGERY_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "marks": {
-            "type": "array",
-            "items": {"type": "array", "items": {"type": "integer"}},
-        }
-    },
-    "required": ["marks"],
-    "additionalProperties": False,
-}
-
-
-def forgery(model, cache, changes, size, seed):
-    env = gym.make("Whim/Forgery-v0", changes=changes, size=size).unwrapped
-    frame, _ = env.reset(seed=seed)
-    high, wide = frame.shape[:2]
-    goal = FORGERY_GOAL.format(width=wide, height=high, changes=changes)
-    reply = ask(model, goal, Image.fromarray(frame), FORGERY_SCHEMA, cache)
-    marks = reply["proposal"].get("marks")
-    whole = lambda n: isinstance(n, int) and not isinstance(n, bool)
-    if (
-        not isinstance(marks, list)
-        or not marks
-        or len(marks) > 4 * changes
-        or not all(
-            isinstance(m, list)
-            and len(m) == 2
-            and whole(m[0])
-            and whole(m[1])
-            and 0 <= m[0] < wide
-            and 0 <= m[1] < high
-            for m in marks
-        )
-    ):
-        return 0.0, "sent no marks", reply, {}
-    *_, verdict = env.step(marks)
-    extra = {"marks": marks, "found": verdict["found"], "wrong": verdict["wrong"]}
-    return float(verdict["success"]), verdict["reason"], reply, extra
-
-
 BAG_ROWS = {
     "4-obvious": {"count": 4, "tells": 2, "quiet": False},
     "8-obvious": {"count": 8, "tells": 1, "quiet": False},
@@ -1783,14 +1730,6 @@ def jobs(take):
     for row in BAG_ROWS:
         for seed in range(6):
             yield "bags", row, seed, partial(bags, row=row, seed=seed)
-    for changes, size in FORGERIES:
-        for seed in range(6):
-            yield (
-                "forgery",
-                f"{changes}-{size}",
-                seed,
-                partial(forgery, changes=changes, size=size, seed=seed),
-            )
     for cells in MAZES:
         for seed in range(3):
             yield (
