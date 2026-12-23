@@ -233,16 +233,16 @@
         "wins": 3,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "quiet"
+        "won": false,
+        "variant": "shaking"
       },
       "claude-fable-5-2": {
         "score": 0.3333,
         "wins": 3,
         "attempts": 9,
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "quiet"
+        "won": false,
+        "variant": "shaking"
       },
       "gpt-6.1-terra": {
         "score": 0.3333,
