@@ -6,6 +6,8 @@ import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
 
 interface EnvInput {
+  note?: string;
+  real?: { video: string; aspect: number; by: string; href: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -326,6 +328,7 @@ const InputPanel = ({ input, name, aspect }: { input: EnvInput; name: string; as
         </div>
       )}
       <div className="px-3 py-3">
+        {input.note && <p className="mb-2 text-[12px] leading-[1.5] text-[#ff9b58]">{input.note}</p>}
         <p
           className={`text-[13px] leading-[1.55] text-[#b9bcc6] ${
             drawn && open ? 'overflow-x-auto whitespace-pre font-mono text-[11px]' : 'whitespace-pre-wrap break-words'
@@ -450,6 +453,29 @@ const RlEnv = () => {
             ) : (
               <img src={fallbackSource(world)} alt={`${world.name} replay`} className="block w-full" />
             )}
+          </div>
+        )}
+
+        {input?.real && (
+          <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
+            <div
+              className="relative w-full shrink-0 overflow-hidden rounded-[14px] bg-[#111] sm:w-[260px]"
+              style={{ aspectRatio: input.real.aspect }}
+            >
+              <ModelVideo src={input.real.video} label={`Real footage behind ${world.name}`} aspect={input.real.aspect} />
+            </div>
+            <div>
+              <h2 className={specTitle}>Real footage</h2>
+              <p className="text-[15px] leading-[1.55] text-[#333]">{input.real.text}</p>
+              <a
+                href={input.real.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block text-[14px] font-medium text-[#c2410c] hover:underline"
+              >
+                Video by {input.real.by}
+              </a>
+            </div>
           </div>
         )}
 

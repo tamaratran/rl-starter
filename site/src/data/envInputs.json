@@ -208,7 +208,15 @@
    "/rl/inputs/vinyl/00.jpg"
   ],
   "total": 1,
-  "aspect": 1.6
+  "aspect": 1.6,
+  "note": "This picture is drawn by code, not photographed. The tune is one steady note per turn so one still can hold it.",
+  "real": {
+   "video": "/rl/inputs/vinyl/real.mp4",
+   "aspect": 0.8,
+   "by": "Matt Beton",
+   "href": "https://x.com/MattBeton/status/2135092394458796202",
+   "text": "The real thing this task copies: an iPhone close-up of a record's grooves, a crop of a few grooves, and the sound traced from one of them. A real record holds music, not one note per turn, so it has no list of notes to grade. The model is not sent this clip."
+  }
  },
  "longword": {
   "prompt": "This is a keyboard. Its three rows of keys read, left to right: qwertyuiop, asdfghjkl, zxcvbnm. The left hand types the first five keys of each row, shaded in the picture, and the right hand types the rest. Find the longest English word that uses only the keys of the left hand. A word counts only if it is in the ENABLE word list, which holds plurals and other inflected forms; the word may repeat letters. Call submit_plan with `word`: one word in lower case. You win only if no word in the list that obeys the rule is longer than yours.",
