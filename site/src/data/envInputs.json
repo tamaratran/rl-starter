@@ -138,11 +138,6 @@
     "text": "6",
     "won": true,
     "reason": "named the page"
-   },
-   "gemini-helium-low": {
-    "text": "4",
-    "won": false,
-    "reason": "named another page"
    }
   }
  },
@@ -208,11 +203,6 @@
     "text": "1 2 3",
     "won": true,
     "reason": "every bag right"
-   },
-   "gemini-helium-low": {
-    "text": "1 3",
-    "won": false,
-    "reason": "1 wrong"
    }
   }
  },
@@ -328,11 +318,6 @@
     "text": "595",
     "won": true,
     "reason": "filled every cell"
-   },
-   "gemini-helium-low": {
-    "text": "469",
-    "won": false,
-    "reason": "filled a cell wrongly"
    }
   }
  },
@@ -365,11 +350,6 @@
     "text": "D3 C3 E3 A4",
     "won": true,
     "reason": "every note right"
-   },
-   "gemini-helium-low": {
-    "text": "E3 G3 A3 A4",
-    "won": false,
-    "reason": "3 wrong"
    }
   }
  },
@@ -394,11 +374,6 @@
     "text": "sweaterdresses",
     "won": true,
     "reason": "a longest word"
-   },
-   "gemini-helium-low": {
-    "text": "stewardesses",
-    "won": false,
-    "reason": "12 letters, the longest has 14"
    }
   }
  },
@@ -428,11 +403,6 @@
     "reason": "right country"
    },
    "gpt-6.3-astra": {
-    "text": "Italy",
-    "won": true,
-    "reason": "right country"
-   },
-   "gemini-helium-low": {
     "text": "Italy",
     "won": true,
     "reason": "right country"

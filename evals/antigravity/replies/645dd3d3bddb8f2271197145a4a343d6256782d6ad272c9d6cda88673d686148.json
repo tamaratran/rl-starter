@@ -1,0 +1,1 @@
+{"request_hash": "645dd3d3bddb8f2271197145a4a343d6256782d6ad272c9d6cda88673d686148", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "rupturewort"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 24.53}

@@ -1,0 +1,1 @@
+{"request_hash": "911d4e60331bdda41a3add8b34031c054f080a8de55705fddc823823b78904c0", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"country": "Pakistan"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.05}
