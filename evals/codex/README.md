@@ -68,3 +68,9 @@ Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` an
 - One Pyraminx call hung for 14 minutes and was stopped and asked again.
 - Every row lists its `requests`; what each one sent is in `replies/inputs/`. Only the pictures of
   the attempt shown on the site are kept, to keep the repository small.
+
+## Audit fixes
+
+- Terra's 24 replies that said the `submit_plan` tool was unavailable were asked again with the current adapter note (Megaminx, Mirror, Vinyl, Maze, Retro, Backwards). Megaminx and Mirror each went from 0 to 1 of 9; the rest did not change.
+- Poker was rerun for GPT-6.3 Astra (12 of 16) and GPT-6.1 Terra (11 of 16) with the board, betting and commentary taken out of the prompt. The earlier Poker rows in `evals/extra/` used the old prompt and are removed. Fable is not rerun.
+- The Lip Read `choice` rows are removed: see `evals/blind/README.md`.

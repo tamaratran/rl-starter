@@ -3,9 +3,6 @@
 | sudoku1000 | 1 cell, 4 blanks | 50% of 6 | 100% of 6 |
 | sudoku1000 | 3 cells, 10 blanks | 72% of 6 | 100% of 6 |
 | sudoku1000 | 6 cells, 25 blanks | 69% of 6 | 100% of 6 |
-| vinyl | 4 notes, white keys | 100% of 6 | 100% of 6 |
-| vinyl | 8 notes, white keys | 100% of 6 | 100% of 6 |
-| vinyl | 12 notes, all keys | 17% of 6 | 83% of 6 |
 | longword | left hand | 0% of 6 | 67% of 6 |
 | longword | right hand | 33% of 6 | 83% of 6 |
 | longword | top row | 33% of 6 | 67% of 6 |
@@ -14,26 +11,13 @@
 | geoguesser | living room | 50% of 6 | 50% of 6 |
 | geoguesser | kitchen | 67% of 6 | 83% of 6 |
 | geoguesser | bedroom | 50% of 6 | 50% of 6 |
-| poker | match | 75% of 16 |  |
-| maze | 10x15 | 0% of 3 |  |
-| maze | 25x40 | 0% of 3 |  |
-| maze | 60x100 | 0% of 3 |  |
-| maze | 250x400 | 0% of 3 |  |
 | bags | 4-obvious | 67% of 6 | 100% of 6 |
 | bags | 8-obvious | 33% of 6 | 100% of 6 |
 | bags | 12-subtle | 0% of 6 | 33% of 6 |
 | eyeread | real-srijit | 0% of 1 | 100% of 1 |
 | hotelquake | shaking | 0% of 6 | 0% of 6 |
 | hotelquake | quiet | 100% of 3 | 100% of 3 |
-| megaminx | 2turns | 0% of 3 | 100% of 3 |
-| megaminx | 6turns | 0% of 3 | 100% of 3 |
-| megaminx | 40turns | 0% of 3 | 0% of 3 |
-| mirror | 2turns | 0% of 3 | 100% of 3 |
-| mirror | 6turns | 0% of 3 | 33% of 3 |
-| mirror | 25turns | 0% of 3 | 0% of 3 |
-| lipread_real | choice | 100% of 6 | 100% of 6 |
 | lipread_real | transcribe | 0% of 6 | 13% of 6 |
-| retro_real | real-otb-chess | 0% of 6 | 100% of 6 |
 | cups_real | real-cup-shuffle | 50% of 6 | 83% of 6 |
 | dockyard3d | straight | 0% of 3 |  |
 | dockyard3d | angle | 0% of 3 |  |
@@ -52,6 +36,21 @@
 | cups | real-cat-r2 | 100% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 0% of 1 | 100% of 1 |
 | keysound_real | real-macbook-wav | 15% of 6 | 29% of 6 |
+| poker | match | 69% of 16 | 75% of 16 |
+| megaminx | 2turns | 33% of 3 | 100% of 3 |
+| megaminx | 6turns | 0% of 3 | 100% of 3 |
+| megaminx | 40turns | 0% of 3 | 0% of 3 |
+| vinyl | 4 notes, white keys | 100% of 6 | 100% of 6 |
+| vinyl | 8 notes, white keys | 100% of 6 | 100% of 6 |
+| vinyl | 12 notes, all keys | 17% of 6 | 83% of 6 |
+| maze | 10x15 | 0% of 3 |  |
+| maze | 25x40 | 0% of 3 |  |
+| maze | 60x100 | 0% of 3 |  |
+| maze | 250x400 | 0% of 3 |  |
+| mirror | 2turns | 33% of 3 | 100% of 3 |
+| mirror | 6turns | 0% of 3 | 33% of 3 |
+| mirror | 25turns | 0% of 3 | 0% of 3 |
+| retro_real | real-otb-chess | 0% of 6 | 100% of 6 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

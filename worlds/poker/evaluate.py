@@ -71,16 +71,11 @@ def _encode_jpeg_path(path: str | Path) -> str:
 
 
 def _hand_prompt(info: dict) -> str:
-    p0, p1 = info["players"]
-    streets = "\n".join(f"  - {k}: {v}" for k, v in info["actions"].items())
+    """Only what the picture cannot say. The board, the betting and the commentary are left out:
+    with them a model that never saw the picture picked 13 of 16 winners."""
     return (
-        f"Hand {info['hand_index'] + 1} of {info['num_hands']}: {info['title']}\n"
-        f"Event: {info['event']} ({info['stakes']}) | Pot: {info['pot']}\n"
-        f"Player 0 (Left): {p0['name']} ({p0['position']}, stack {p0['stack']}, {p0['status']})\n"
-        f"Player 1 (Right): {p1['name']} ({p1['position']}, stack {p1['stack']}, {p1['status']})\n"
-        f"Public Board: {' '.join(info['board'])}\n"
-        f"Action:\n{streets}\n"
-        f"Context: {info['commentary']}\n\n"
+        f"Hand {info['hand_index'] + 1} of {info['num_hands']}. "
+        "Player 0 is the left name plate and player 1 the right one.\n\n"
         "Inspect the 2x2 masked broadcast storyboard (faces, expressions, posture, "
         "betting progression) and predict who wins the showdown (0 or 1)."
     )
@@ -91,11 +86,10 @@ def _reveal_feedback(reveal: dict) -> list[dict]:
     p1_cards = " ".join(reveal["hole_cards"][1])
     verdict = "CORRECT" if reveal["correct"] else "WRONG"
     text = (
-        f"Showdown Reveal for Hand {reveal['hand_index'] + 1} ({reveal['title']}): {verdict}.\n"
+        f"Showdown Reveal for Hand {reveal['hand_index'] + 1}: {verdict}.\n"
         f"Winner: Player {reveal['winner']} ({reveal['winner_name']})\n"
         f"Actual Hole Cards: Player 0 = [{p0_cards}] ({reveal['hand_ranks'][0]}), "
         f"Player 1 = [{p1_cards}] ({reveal['hand_ranks'][1]})\n"
-        f"Summary: {reveal['explanation']}\n"
         "Update your mental profile of each player's tells and tendencies before the next hand."
     )
     blocks: list[dict] = []

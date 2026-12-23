@@ -6,7 +6,6 @@
 | maze | 250x400 | 0% of 3 | 0% of 3 |
 | keysound | sentences | 0% of 1 | 0% of 1 |
 | keysound | random | 0% of 1 | 0% of 1 |
-| poker | match | 88% of 16 | 81% of 16 |
 | dockyard3d | straight | 0% of 3 | 0% of 3 |
 | dockyard3d | angle | 0% of 3 | 0% of 3 |
 | dockyard3d | pullup | 0% of 3 | 0% of 3 |
