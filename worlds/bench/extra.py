@@ -327,8 +327,9 @@ def hotelroom(model, cache, seed):
 KITCHEN_GOAL = (
     "You are the cook in a small kitchen with one ticket of two cottage cheese bowls. "
     "{brief} The picture is 960 pixels wide and 640 tall, with x counted from the left edge "
-    "and y from the top: the kitchen as you face one wall, and what is in your hand along "
-    "the bottom. The kitchen has four walls: a stove with a pan, a heat knob on the wall, a "
+    "and y from the top: the kitchen as you see it from where you stand, and what is in your "
+    "hand along the bottom. The kitchen is a square room, three steps across each way, and "
+    "you stand at one of its nine places facing one wall. Its four walls are: a stove with a pan, a heat knob on the wall, a "
     "sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for "
     "bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and "
     "the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy "
@@ -336,8 +337,11 @@ KITCHEN_GOAL = (
     "green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with "
     "a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts "
     "the dark brown jar with a cream lid; the rest are the foods themselves. Moves: "
-    '"look left" and "look right" turn you to the next wall; "use" with x and y acts on the '
-    'thing at that point; "wait" lets time pass. Your hand holds one thing. Using a thing on '
+    '"turn left" and "turn right" turn you on the spot to face the next wall; "step '
+    'forward", "step back", "step left" and "step right" walk one step without turning, '
+    'and a wall stops you; "use" with x and y acts on the thing at that point, but only on '
+    "the wall you face and only when you stand right up against it; "
+    '"wait" lets time pass. Your hand holds one thing. Using a thing on '
     "the shelves takes a portion. Using the pan, the board or a bowl puts what you hold "
     "there, or with an empty hand takes what is there; the board chops what lies on it "
     "before giving it back. Using a mat with an empty hand picks up its bowl, and puts it "
@@ -363,23 +367,29 @@ KITCHEN_SCHEMA = {
 }
 
 
+def kitchen_prompt(info, sent):
+    """The whole text sent with the picture, given the moves made so far."""
+    return (
+        f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+        f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
+        f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
+        'for "use".'
+    )
+
+
 def cottagebowl3d(model, cache, seed):
     """Cook from pictures alone: one move per call, each answered by the next picture."""
     env = gym.make("Whim/CottageBowl3D-v0").unwrapped
     frame, info = env.reset(seed=seed)
-    sent = []
+    sent, replies = [], []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
-        prompt = (
-            f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
-            f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
-            f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
-            'for "use".'
-        )
+        prompt = kitchen_prompt(info, sent)
         reply = ask(model, prompt, Image.fromarray(frame), KITCHEN_SCHEMA, cache)
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
         plan = reply["proposal"]
+        replies.append(plan)
         move, x, y = plan.get("move"), plan.get("x", 0), plan.get("y", 0)
         point = all(isinstance(n, int) and not isinstance(n, bool) for n in (x, y))
         if move not in KITCHEN_MOVES or not point:
@@ -389,7 +399,8 @@ def cottagebowl3d(model, cache, seed):
         sent.append([move, x, y])
         frame, _, done, _, info = env.step((KITCHEN_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    extra = {"actions": sent, "replies": replies}  # the reply to each request, as sent
+    return float(info["success"]), reason or info["reason"], reply, extra
 
 
 QUAKE_GOAL = ROOM_GOAL.replace(
@@ -761,59 +772,6 @@ def megaminx(model, cache, depth, seed):
     faces = ", ".join(dict.fromkeys(m.rstrip("2'") for m in info["moves"]))
     goal = MEGAMINX_GOAL.format(depth=depth, faces=faces, most=CUBE_TURNS)
     return turning(model, cache, env, frame, info, goal, {"depth": depth})
-
-
-FORGERIES = ((3, "large"), (5, "small"), (8, "tiny"))
-FORGERY_GOAL = (
-    "The picture is a gallery wall {width} pixels wide and {height} high. The framed "
-    "painting on top is the original; the one underneath is a forger's copy of it. The "
-    "copy differs from the original in exactly {changes} places. Each is a small round "
-    "patch that was repainted: recoloured, mirrored, enlarged, or painted over with what "
-    "was beside it. The copy is also a shade different all over, as any copy is, and that "
-    "is not a difference. Find all {changes}. Call submit_plan with `marks`: one [x, y] "
-    "per difference, in pixels of this picture from its top-left corner, placed on the "
-    "changed spot in either painting. You win only if every difference is marked and no "
-    "mark is anywhere else."
-)
-FORGERY_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "marks": {
-            "type": "array",
-            "items": {"type": "array", "items": {"type": "integer"}},
-        }
-    },
-    "required": ["marks"],
-    "additionalProperties": False,
-}
-
-
-def forgery(model, cache, changes, size, seed):
-    env = gym.make("Whim/Forgery-v0", changes=changes, size=size).unwrapped
-    frame, _ = env.reset(seed=seed)
-    high, wide = frame.shape[:2]
-    goal = FORGERY_GOAL.format(width=wide, height=high, changes=changes)
-    reply = ask(model, goal, Image.fromarray(frame), FORGERY_SCHEMA, cache)
-    marks = reply["proposal"].get("marks")
-    whole = lambda n: isinstance(n, int) and not isinstance(n, bool)
-    if (
-        not isinstance(marks, list)
-        or not marks
-        or len(marks) > 4 * changes
-        or not all(
-            isinstance(m, list)
-            and len(m) == 2
-            and whole(m[0])
-            and whole(m[1])
-            and 0 <= m[0] < wide
-            and 0 <= m[1] < high
-            for m in marks
-        )
-    ):
-        return 0.0, "sent no marks", reply, {}
-    *_, verdict = env.step(marks)
-    extra = {"marks": marks, "found": verdict["found"], "wrong": verdict["wrong"]}
-    return float(verdict["success"]), verdict["reason"], reply, extra
 
 
 BAG_ROWS = {
@@ -1772,14 +1730,6 @@ def jobs(take):
     for row in BAG_ROWS:
         for seed in range(6):
             yield "bags", row, seed, partial(bags, row=row, seed=seed)
-    for changes, size in FORGERIES:
-        for seed in range(6):
-            yield (
-                "forgery",
-                f"{changes}-{size}",
-                seed,
-                partial(forgery, changes=changes, size=size, seed=seed),
-            )
     for cells in MAZES:
         for seed in range(3):
             yield (

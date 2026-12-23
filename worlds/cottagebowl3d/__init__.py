@@ -9,6 +9,7 @@ from gymnasium import spaces
 
 from .scene import (
     HEIGHT,
+    PACE,
     ROOM,
     SCALDING,
     SPOTS,
@@ -18,13 +19,28 @@ from .scene import (
     WARM,
     WIDTH,
     area,
-    at,
     draw,
     stage,
+    turned,
 )
 
-MOVES = ("look left", "look right", "use", "wait")
-LIMIT = 120
+MOVES = (
+    "turn left",
+    "turn right",
+    "step forward",
+    "step back",
+    "step left",
+    "step right",
+    "use",
+    "wait",
+)
+STEPS = {
+    "step forward": (0, 1),
+    "step back": (0, -1),
+    "step left": (-1, 0),
+    "step right": (1, 0),
+}
+LIMIT = 200
 COLD = 22
 TARGET = (
     COLD,
@@ -95,6 +111,9 @@ class CottageBowl3D(gym.Env):
         self.board, self.hand, self.pan = None, None, None
         self.heat, self.pan_temp = 0, COLD
         self.view = int(rng.integers(len(VIEWS)))
+        # where the cook stands on the 3x3 floor, as the stove wall would count it:
+        # steps right of the middle and steps towards that wall
+        self.place = [int(rng.integers(-1, 2)), int(rng.integers(-1, 2))]
         self.moves, self.reason = 0, "cooking"
         return self.render(), self.info()
 
@@ -112,13 +131,20 @@ class CottageBowl3D(gym.Env):
             "reason": self.reason,
             "brief": self.brief(),
             "wall": VIEWS[self.view],
+            "within_reach": self.stood()[1] == 1,
             "moves_left": LIMIT - self.moves,
             "success": self.reason == "both bowls right",
         }
 
+    def stood(self):
+        """Steps right of the middle of the wall faced, and steps towards it."""
+        return turned(*self.place, -self.view)
+
     def state(self):
+        right, forward = self.stood()
         return {
             "view": VIEWS[self.view],
+            "eye": (right * PACE, (1 - forward) * PACE),
             "slots": self.slots,
             "mats": self.mats,
             "board": self.board,
@@ -131,6 +157,9 @@ class CottageBowl3D(gym.Env):
     def under(self, x, y):
         """What a click on the wall you face lands on, the smallest thing first."""
         wall = VIEWS[self.view]
+        right, forward = self.stood()
+        if forward < 1:  # too far from the wall to touch anything on it
+            return None
         names = (
             list(self.slots)
             if wall == "shelves"
@@ -138,7 +167,7 @@ class CottageBowl3D(gym.Env):
         )
         hits = []
         for name in names:
-            x0, y0, x1, y1 = area(name, self.slots)
+            x0, y0, x1, y1 = area(name, self.slots, right * PACE)
             if x0 <= x <= x1 and y0 <= y <= y1 and y < ROOM:
                 hits.append(((x1 - x0) * (y1 - y0), name))
         return min(hits)[1] if hits else None
@@ -153,7 +182,8 @@ class CottageBowl3D(gym.Env):
             if hand is None:
                 self.hand = some(name)
         elif name == "knob":
-            turn = -1 if x < at(SPOTS["knob"])[0] else 1
+            x0, _, x1, _ = area("knob", right=self.stood()[0] * PACE)
+            turn = -1 if x < (x0 + x1) / 2 else 1
             self.heat = min(max(self.heat + turn, 0), 3)
         elif name == "pan":
             if hand is None and self.pan:
@@ -215,8 +245,14 @@ class CottageBowl3D(gym.Env):
         self.moves += 1
         if MOVES[move] == "use":
             self.use(x, y)
+        elif MOVES[move] in STEPS:
+            right, forward = turned(*STEPS[MOVES[move]], self.view)
+            self.place = [
+                min(max(self.place[0] + right, -1), 1),
+                min(max(self.place[1] + forward, -1), 1),
+            ]
         elif MOVES[move] != "wait":
-            turn = -1 if MOVES[move] == "look left" else 1
+            turn = -1 if MOVES[move] == "turn left" else 1
             self.view = (self.view + turn) % len(VIEWS)
         if self.reason == "cooking":
             self.tick()
@@ -268,9 +304,17 @@ def solve(env):
         room.step(actions[-1])
 
     def face(wall):
+        """Walk to the middle of a wall: back off, turn, and step up to it."""
+        if VIEWS[room.view] != wall:
+            while room.stood()[1] > 0:
+                act("step back")
         gap = (VIEWS.index(wall) - room.view) % len(VIEWS)
         for _ in range(min(gap, 4 - gap)):
-            act("look right" if gap <= 2 else "look left")
+            act("turn right" if gap <= 2 else "turn left")
+        while room.stood()[0]:
+            act("step left" if room.stood()[0] > 0 else "step right")
+        while room.stood()[1] < 1:
+            act("step forward")
 
     def use(name, side=0):
         if name in room.slots:

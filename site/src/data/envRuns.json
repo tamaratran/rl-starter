@@ -1,0 +1,534 @@
+{
+  "models": [
+    {
+      "slug": "gpt-6.3-astra",
+      "name": "GPT-6.3 Astra",
+      "short": "GPT-6.3",
+      "provider": "openai"
+    },
+    {
+      "slug": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "short": "Fable 5.2",
+      "provider": "anthropic"
+    },
+    {
+      "slug": "gemini-helium-medium",
+      "name": "Gemini Helium Medium",
+      "short": "Helium Med",
+      "provider": "google"
+    }
+  ],
+  "environments": {
+    "alarm": {
+      "gpt-6.3-astra": {
+        "score": 0.4,
+        "wins": 5,
+        "attempts": 5,
+        "video": "/rl/models/alarm/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": ""
+      },
+      "claude-fable-5-2": {
+        "score": 0.6,
+        "wins": 1,
+        "attempts": 5,
+        "video": "/rl/models/alarm/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": ""
+      }
+    },
+    "backwards": {
+      "gpt-6.3-astra": {
+        "score": 0.625,
+        "wins": 15,
+        "attempts": 24
+      },
+      "claude-fable-5-2": {
+        "score": 0.9583,
+        "wins": 23,
+        "attempts": 24
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 24,
+        "attempts": 24
+      }
+    },
+    "bags": {
+      "gpt-6.3-astra": {
+        "score": 0.7222,
+        "wins": 13,
+        "attempts": 18
+      },
+      "claude-fable-5-2": {
+        "score": 0.5556,
+        "wins": 10,
+        "attempts": 18
+      }
+    },
+    "cameraman": {
+      "gpt-6.3-astra": {
+        "score": 0.8333,
+        "wins": 5,
+        "attempts": 6,
+        "video": "/rl/models/cameraman/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "studio"
+      },
+      "claude-fable-5-2": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6,
+        "video": "/rl/models/cameraman/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": "studio"
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6,
+        "video": "/rl/models/cameraman/gemini-helium-medium.mp4",
+        "won": true,
+        "variant": "studio"
+      }
+    },
+    "concert3d": {
+      "gpt-6.3-astra": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6,
+        "video": "/rl/models/concert3d/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "330 people"
+      },
+      "claude-fable-5-2": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6,
+        "video": "/rl/models/concert3d/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "330 people"
+      },
+      "gemini-helium-medium": {
+        "score": 0.3333,
+        "wins": 2,
+        "attempts": 6,
+        "video": "/rl/models/concert3d/gemini-helium-medium.mp4",
+        "won": true
+      }
+    },
+    "cups": {
+      "gpt-6.3-astra": {
+        "score": 0.6667,
+        "wins": 16,
+        "attempts": 24,
+        "video": "/rl/models/cups/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "5cups-18swaps"
+      },
+      "claude-fable-5-2": {
+        "score": 0.625,
+        "wins": 15,
+        "attempts": 24,
+        "video": "/rl/models/cups/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "5cups-18swaps"
+      }
+    },
+    "dockyard3d": {
+      "gpt-6.3-astra": {
+        "score": 0.2222,
+        "wins": 2,
+        "attempts": 9,
+        "video": "/rl/models/dockyard3d/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "straight"
+      },
+      "claude-fable-5-2": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 9,
+        "video": "/rl/models/dockyard3d/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": "straight"
+      },
+      "gemini-helium-medium": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 9
+      }
+    },
+    "eyeread": {
+      "gpt-6.3-astra": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1,
+        "video": "/rl/models/eyeread/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "real-srijit"
+      },
+      "claude-fable-5-2": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 1,
+        "video": "/rl/models/eyeread/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": "real-srijit"
+      }
+    },
+    "geoguesser": {
+      "gpt-6.3-astra": {
+        "score": 0.6111,
+        "wins": 11,
+        "attempts": 18,
+        "video": "/rl/models/geoguesser/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": ""
+      },
+      "claude-fable-5-2": {
+        "score": 0.5556,
+        "wins": 10,
+        "attempts": 18,
+        "video": "/rl/models/geoguesser/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": ""
+      }
+    },
+    "grocery3d": {
+      "gpt-6.3-astra": {
+        "score": 0.8333,
+        "wins": 5,
+        "attempts": 6,
+        "video": "/rl/models/grocery3d/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "8 lanes"
+      },
+      "claude-fable-5-2": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6,
+        "video": "/rl/models/grocery3d/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "8 lanes"
+      },
+      "gemini-helium-medium": {
+        "score": 0.8333,
+        "wins": 5,
+        "attempts": 6,
+        "video": "/rl/models/grocery3d/gemini-helium-medium.mp4",
+        "won": true
+      }
+    },
+    "hotelquake": {
+      "gpt-6.3-astra": {
+        "score": 0.3889,
+        "wins": 3,
+        "attempts": 9,
+        "video": "/rl/models/hotelquake/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "quiet"
+      },
+      "claude-fable-5-2": {
+        "score": 0.3333,
+        "wins": 3,
+        "attempts": 9,
+        "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "quiet"
+      }
+    },
+    "hotelreal": {
+      "gpt-6.3-astra": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6
+      },
+      "claude-fable-5-2": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6
+      }
+    },
+    "jigsaw": {
+      "gpt-6.3-astra": {
+        "score": 0.9021,
+        "wins": 5,
+        "attempts": 6,
+        "video": "/rl/models/jigsaw/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "24 pieces"
+      },
+      "claude-fable-5-2": {
+        "score": 0.5505,
+        "wins": 2,
+        "attempts": 5,
+        "video": "/rl/models/jigsaw/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "24 pieces"
+      }
+    },
+    "keysound": {
+      "gpt-6.3-astra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 2
+      },
+      "claude-fable-5-2": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 2
+      }
+    },
+    "labyrinth": {
+      "gpt-6.3-astra": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6,
+        "video": "/rl/models/labyrinth/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "8x6 board"
+      },
+      "claude-fable-5-2": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6,
+        "video": "/rl/models/labyrinth/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "8x6 board"
+      },
+      "gemini-helium-medium": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6,
+        "video": "/rl/models/labyrinth/gemini-helium-medium.mp4",
+        "won": true
+      }
+    },
+    "lipread": {
+      "gpt-6.3-astra": {
+        "score": 0.8056,
+        "wins": 29,
+        "attempts": 36,
+        "video": "/rl/models/lipread/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "4-different"
+      },
+      "claude-fable-5-2": {
+        "score": 0.3889,
+        "wins": 14,
+        "attempts": 36,
+        "video": "/rl/models/lipread/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "4-different"
+      }
+    },
+    "longword": {
+      "gpt-6.3-astra": {
+        "score": 0.625,
+        "wins": 15,
+        "attempts": 24,
+        "video": "/rl/models/longword/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": ""
+      },
+      "claude-fable-5-2": {
+        "score": 0.5833,
+        "wins": 14,
+        "attempts": 24,
+        "video": "/rl/models/longword/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": ""
+      }
+    },
+    "maze": {
+      "gpt-6.3-astra": {
+        "score": 0.1667,
+        "wins": 2,
+        "attempts": 12
+      },
+      "claude-fable-5-2": {
+        "score": 0.25,
+        "wins": 3,
+        "attempts": 12
+      }
+    },
+    "megaminx": {
+      "gpt-6.3-astra": {
+        "score": 0.6667,
+        "wins": 6,
+        "attempts": 9
+      },
+      "claude-fable-5-2": {
+        "score": 0.6667,
+        "wins": 6,
+        "attempts": 9
+      }
+    },
+    "mirror": {
+      "gpt-6.3-astra": {
+        "score": 0.5556,
+        "wins": 5,
+        "attempts": 9
+      },
+      "claude-fable-5-2": {
+        "score": 0.3333,
+        "wins": 3,
+        "attempts": 9
+      }
+    },
+    "poker": {
+      "gpt-6.3-astra": {
+        "score": 1.0,
+        "wins": 4,
+        "attempts": 4
+      },
+      "claude-fable-5-2": {
+        "score": 0.75,
+        "wins": 3,
+        "attempts": 4
+      }
+    },
+    "pyraminx": {
+      "gpt-6.3-astra": {
+        "score": 0.3333,
+        "wins": 3,
+        "attempts": 9,
+        "video": "/rl/models/pyraminx/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "3"
+      },
+      "claude-fable-5-2": {
+        "score": 0.8889,
+        "wins": 8,
+        "attempts": 9,
+        "video": "/rl/models/pyraminx/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "3"
+      },
+      "gemini-helium-medium": {
+        "score": 0.8889,
+        "wins": 8,
+        "attempts": 9,
+        "video": "/rl/models/pyraminx/gemini-helium-medium.mp4",
+        "won": true,
+        "variant": "3"
+      }
+    },
+    "retro": {
+      "gpt-6.3-astra": {
+        "score": 0.7778,
+        "wins": 14,
+        "attempts": 18,
+        "video": "/rl/models/retro/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "12moves"
+      },
+      "claude-fable-5-2": {
+        "score": 0.8889,
+        "wins": 16,
+        "attempts": 18,
+        "video": "/rl/models/retro/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "12moves"
+      }
+    },
+    "spacewalk3d": {
+      "gpt-6.3-astra": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6,
+        "video": "/rl/models/spacewalk3d/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "8 panels"
+      },
+      "claude-fable-5-2": {
+        "score": 0.5,
+        "wins": 3,
+        "attempts": 6,
+        "video": "/rl/models/spacewalk3d/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "8 panels"
+      },
+      "gemini-helium-medium": {
+        "score": 1.0,
+        "wins": 1,
+        "attempts": 1,
+        "video": "/rl/models/spacewalk3d/gemini-helium-medium.mp4",
+        "won": true
+      }
+    },
+    "sudoku1000": {
+      "gpt-6.3-astra": {
+        "score": 1.0,
+        "wins": 18,
+        "attempts": 18,
+        "video": "/rl/models/sudoku1000/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "1 cell, 4 blanks"
+      },
+      "claude-fable-5-2": {
+        "score": 1.0,
+        "wins": 18,
+        "attempts": 18,
+        "video": "/rl/models/sudoku1000/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "1 cell, 4 blanks"
+      }
+    },
+    "timedreply": {
+      "gpt-6.3-astra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6,
+        "video": "/rl/models/timedreply/gpt-6.3-astra.mp4",
+        "won": false,
+        "variant": ""
+      },
+      "claude-fable-5-2": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6,
+        "video": "/rl/models/timedreply/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": ""
+      }
+    },
+    "vinyl": {
+      "gpt-6.3-astra": {
+        "score": 0.9444,
+        "wins": 17,
+        "attempts": 18,
+        "video": "/rl/models/vinyl/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "4 notes, white keys"
+      },
+      "claude-fable-5-2": {
+        "score": 0.3333,
+        "wins": 6,
+        "attempts": 18,
+        "video": "/rl/models/vinyl/claude-fable-5-2.mp4",
+        "won": true,
+        "variant": "4 notes, white keys"
+      }
+    },
+    "cottagebowl3d": {
+      "gpt-6.3-astra": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6,
+        "video": "/rl/models/cottagebowl3d/gpt-6.3-astra.mp4",
+        "won": true,
+        "variant": "2 bowls"
+      },
+      "claude-fable-5-2": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6,
+        "video": "/rl/models/cottagebowl3d/claude-fable-5-2.mp4",
+        "won": false,
+        "variant": "2 bowls"
+      }
+    }
+  }
+}
