@@ -265,17 +265,17 @@
     },
     "jigsaw": {
       "gpt-6.3-astra": {
-        "score": 0.9021,
-        "wins": 5,
-        "attempts": 6,
+        "score": 0.914,
+        "wins": 7,
+        "attempts": 9,
         "video": "/rl/models/jigsaw/gpt-6.3-astra.mp4",
         "won": true,
         "variant": "24 pieces"
       },
       "claude-fable-5-2": {
-        "score": 0.5505,
+        "score": 0.5771,
         "wins": 2,
-        "attempts": 5,
+        "attempts": 8,
         "video": "/rl/models/jigsaw/claude-fable-5-2.mp4",
         "won": true,
         "variant": "24 pieces"
@@ -283,14 +283,14 @@
     },
     "keysound": {
       "gpt-6.3-astra": {
-        "score": 0.0,
+        "score": 0.2917,
         "wins": 0,
-        "attempts": 2
+        "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.0,
+        "score": 0.1667,
         "wins": 0,
-        "attempts": 2
+        "attempts": 6
       },
       "gemini-helium-medium": {
         "score": 0.25,
