@@ -41,7 +41,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Environment specs (`site/src/data/envSpecs.json`)
 
-Every id in `site/src/data/worlds.ts` needs one entry here. The detail page (`site/src/pages/RlEnv.tsx`) shows it above the results.
+Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next; `/` opens the first one); it shows this entry above the results.
 
 - `kind`: `world` (the model is put in a 3D or physical world, acts, and gets a new picture), `virtual` (the model works a screen the same way), or `oneshot` (the model is shown the input once and gives one answer).
 - `objective`: what counts as a win, in one sentence.
