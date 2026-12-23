@@ -188,7 +188,7 @@ export const worlds: WorldItem[] = [
     id: 'vinyl',
     name: 'Vinyl',
     folder: 'worlds/vinyl',
-    text: "Name the notes of a tune from one close-up photo of a record's groove, by measuring its waves against a ruler. The clip is GPT-6.3 on twelve notes, missing one.",
+    text: "Name the notes of a tune from one close-up picture of a record's groove, by measuring its waves against a ruler. The picture is drawn by code; the real footage it copies is below. The clip is GPT-6.3 on twelve notes, missing one.",
     result: 'Not counted in the scores. GPT-6.3 got 94% and Fable got 33%.',
     video: true,
   },
