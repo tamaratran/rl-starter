@@ -2,7 +2,7 @@
 
 ## Canonical Model Lineup
 
-Evaluations, charts, and the Whimsical Bench site (`tamaratran/minimalist-personal-site`) use **only 3 models**:
+Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalbench.com) use **only 3 models**:
 
 | Display Name | Model Target (`worlds.bench`) | Provider | Notes |
 |---|---|---|---|
@@ -12,3 +12,29 @@ Evaluations, charts, and the Whimsical Bench site (`tamaratran/minimalist-person
 
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
 - Core 9 results for Helium Medium live in `evals/bench/antigravity-gemini-helium-medium.jsonl`; cached Extra replies live in `evals/extra/replies/`.
+
+## Whimsical Bench Site (`site/`)
+
+The site is a standalone Vite app in `site/`: `cd site && npm install && npm run dev`. Vercel builds it with `site` as the root directory.
+
+Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 models**:
+
+| Display Name | Short Label | Slug | Provider | `rl-starter` Harness / Model ID |
+|---|---|---|---|---|
+| GPT-6.3 Astra | GPT-6.3 | `gpt-6.3-astra` | `openai` | `openai:gpt-6.3-astra` |
+| Claude Fable 5.2 | Fable 5.2 | `claude-fable-5-2` | `anthropic` | `anthropic:claude-fable-5-2` |
+| Gemini Helium Medium | Helium Med | `gemini-helium-medium` | `google` | `antigravity:gemini-helium-medium` |
+
+- Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
+- Gemini Helium Medium is evaluated via the Antigravity CLI (`antigravity:gemini-helium-medium`, see `worlds/bench/antigravity.py` and `evals/bench/antigravity-gemini-helium-medium.jsonl`).
+- Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
+
+## Per-Model Replay Clip Coverage (19 Simulation Environments)
+
+Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
+
+- **Complete (6/19 — all 3 models):** `cameraman`, `concert3d`, `grocery3d`, `labyrinth`, `pyraminx`, `spacewalk3d`
+- **Missing Gemini Helium Medium (13/19 — GPT-6.3 Astra + Claude Fable 5.2 ready):** `alarm`, `cups`, `dockyard3d`, `eyeread`, `geoguesser`, `hotelquake`, `jigsaw`, `lipread`, `longword`, `retro`, `sudoku1000`, `timedreply`, `vinyl`
+- **Single-replay environments (10 — no per-model simulation clips):** `backwards`, `bags`, `cottagebowl`, `forgery`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
+
+When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
