@@ -24,8 +24,13 @@
   "total": 4,
   "aspect": 3.3803,
   "answers": {
+   "gpt-6.3-astra": {
+    "text": "asecretselection",
+    "won": false,
+    "reason": "too many wrong keys"
+   },
    "claude-fable-5-2": {
-    "text": "centrallocations",
+    "text": "isntitalocalsite",
     "won": false,
     "reason": "too many wrong keys"
    }
