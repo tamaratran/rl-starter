@@ -28,13 +28,13 @@
     "objective": "Name every key pressed in an unlabelled stretch of typing, in order, from its sound alone.",
     "given": [
       "Spectrogram pictures of a real microphone recording of a keyboard",
-      "3 calibration pictures with the key written above each click",
-      "1 picture of 16 unlabelled key presses"
+      "Calibration pictures with the key written above each click",
+      "Pictures of one unlabelled stretch of key presses"
     ],
     "actions": [
       {
         "name": "answer",
-        "detail": "the 16 keys in order, as lowercase letters"
+        "detail": "every key in the unlabelled stretch, in order, as lowercase letters"
       }
     ],
     "turns": "One answer."
@@ -53,7 +53,7 @@
         "detail": "press the mouse on a piece at one point and let go at another; pieces that belong together click on"
       }
     ],
-    "turns": "One to 5 drags per look, 120 drags for a 24-piece puzzle."
+    "turns": "One to 5 drags per look. In total, 5 drags and 2 looks for every piece: 120 drags and 48 looks for a 24-piece puzzle."
   },
   "dockyard3d": {
     "kind": "world",
@@ -172,8 +172,8 @@
     "kind": "oneshot",
     "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
     "given": [
-      "The 6 candidate pages",
-      "72 frames of a real webcam clip of the reader's face and eyes"
+      "The candidate pages, as pictures",
+      "Every frame of a real webcam clip of the reader's face and eyes, in order"
     ],
     "actions": [
       {
@@ -239,7 +239,7 @@
     "objective": "Say which resale handbags are fake by comparing them with the genuine one.",
     "given": [
       "The catalogue photo of the genuine bag",
-      "Photos of 4 bags offered for resale, on different surfaces and in different light"
+      "Photos of 4, 8 or 12 bags offered for resale, on different surfaces and in different light"
     ],
     "actions": [
       {
@@ -271,7 +271,7 @@
         "detail": "join the lane straight ahead, which ends the task"
       }
     ],
-    "turns": "One command per look, up to 25 commands."
+    "turns": "One command per look, up to 24 commands; after the 24th it joins the lane it is at."
   },
   "pyraminx": {
     "kind": "oneshot",
@@ -307,8 +307,8 @@
     "objective": "Read a sentence from the mouth of a silent talking animal.",
     "given": [
       "A chart of the animal making every mouth shape",
-      "47 frames of the silent clip, 12 per second",
-      "A list of 4 sentences"
+      "Every frame of the silent clip, in order",
+      "A numbered list of sentences to choose from"
     ],
     "actions": [
       {
@@ -528,7 +528,8 @@
     "kind": "oneshot",
     "objective": "Follow the ball under identical cups while hands slide them around, and say where it ends up.",
     "given": [
-      "50 frames of the shuffle video, 10 per second"
+      "Every frame of the shuffle video, in order",
+      "How many places there are"
     ],
     "actions": [
       {
