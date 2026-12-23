@@ -28,7 +28,16 @@ export interface WorldItem {
   video?: boolean;
 }
 
+// A run of one model at another setting, shown in that model's card where the model itself has no run.
+export interface ModelVariant {
+  slug: string;
+  name: string;
+  of: string;
+  note: string;
+}
+
 export const models: ModelMeta[] = envRunsData.models as ModelMeta[];
+export const variants: ModelVariant[] = envRunsData.variants as ModelVariant[];
 export const envRuns: Record<string, Record<string, ModelEnvRun>> =
   envRunsData.environments as Record<string, Record<string, ModelEnvRun>>;
 
@@ -46,7 +55,7 @@ export const worlds: WorldItem[] = [
     name: 'Keysound',
     folder: 'worlds/keysound',
     text: 'Figure out what someone typed just from the sound of their keyboard. The clip is me typing a note, with the sound under it.',
-    result: 'GPT-6.3 and Fable both got 0%. GPT-6.1 Terra has not run yet.',
+    result: 'Over six rounds of 16 keys, GPT-6.3 named 29% of the keys, Fable 17% and GPT-6.1 Terra 15%. Nobody got a whole round right.',
     video: true,
   },
   {
@@ -54,7 +63,7 @@ export const worlds: WorldItem[] = [
     name: 'Jigsaw',
     folder: 'worlds/jigsaw',
     text: 'Put a scattered jigsaw together by dragging pieces with a mouse, with no picture to copy.',
-    result: 'GPT-6.3 finished every 24- and 60-piece puzzle and made 41% of the joins on a 144-piece one. Fable finished two of three 24-piece puzzles.',
+    result: 'GPT-6.3 finished every 24- and 60-piece puzzle and made 41% of the joins on a 144-piece one. Fable finished two of three 24-piece puzzles. On a 60-piece wall of repeating tiles, where pieces look alike, GPT-6.3 made 81% of the joins and Fable 36%.',
     video: true,
   },
   {
@@ -221,7 +230,7 @@ export const worlds: WorldItem[] = [
     name: 'Hotel Room',
     href: 'https://www.tiktok.com/@super',
     text: 'Watch a real guest go round three hotel rooms and say what they take home and what they leave.',
-    result: 'Not counted in the scores. GPT-6.3 and Fable got every item right in every run.',
+    result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run.',
     video: true,
   },
   {

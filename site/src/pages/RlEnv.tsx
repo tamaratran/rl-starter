@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { REPO, envRuns, fallbackSource, models, worlds } from '../data/worlds';
+import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
@@ -125,6 +125,7 @@ interface SavedRun {
   seed?: number;
   score: number;
   reason?: string;
+  rebuilt?: boolean;
   calls: SavedCall[];
 }
 
@@ -170,6 +171,12 @@ const SavedCalls = ({ envId }: { envId: string }) => {
       <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
         The pictures and text sent to the model on each call of one saved attempt, and what it sent back.
       </p>
+      {run?.rebuilt && (
+        <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
+          This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
+          replaying those actions, and the replay ends on the saved score.
+        </p>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {available.map((m) => (
@@ -328,7 +335,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
   if (!input.video && count === 0) {
     return (
       <p
-        className={`h-full w-full overflow-hidden px-6 pt-6 text-[#b9bcc6] sm:px-24 ${
+        className={`h-full w-full overflow-hidden rounded-[6px] bg-[#fafafa] px-5 py-4 text-left text-[#555] ${
           DRAWN.test(input.prompt) ? 'whitespace-pre font-mono text-[11px] leading-[1.25]' : 'whitespace-pre-wrap text-[15px]'
         }`}
       >
@@ -339,7 +346,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
   return (
     <div
-      className="relative h-full max-w-full"
+      className="relative h-full max-w-full overflow-hidden rounded-[6px]"
       style={{ aspectRatio: aspect }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
@@ -369,16 +376,20 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
   );
 };
 
-const arrow =
-  'absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[24px] leading-none text-[#111] shadow hover:bg-white sm:h-[54px] sm:w-[54px]';
+const arrow = 'rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]';
+const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
+const card = 'flex min-w-0 flex-col rounded-[22px] border bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
 const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
-  `mt-1 break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
-    text.length > 40 ? 'text-[15px]' : 'text-[24px]'
+  `mt-1 max-h-[150px] overflow-auto break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
+    text.includes('\n')
+      ? 'whitespace-pre font-mono text-[11px]'
+      : text.length > 40
+        ? 'text-[15px]'
+        : 'text-[24px]'
   }`;
-const cardTitle = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[#777]';
-const scoreColor = (score: number) => (score >= 0.67 ? 'bg-[#2fae45]' : score > 0 ? 'bg-[#ea7a1a]' : 'bg-[#d4d4d8]');
+const cardTitle = 'text-[14px] text-[#666]';
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
@@ -392,15 +403,10 @@ const RlEnv = () => {
     window.scrollTo(0, 0);
     const previous = document.title;
     document.title = world ? `${world.name} — Whimsical Bench` : 'Whimsical Bench';
-    const fonts = document.createElement('link');
-    fonts.rel = 'stylesheet';
-    fonts.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&family=Google+Sans:wght@400;500&display=swap';
-    document.head.appendChild(fonts);
     const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [link, link.href] as const);
     icons.forEach(([link]) => (link.href = '/rl/favicon.svg'));
     return () => {
       document.title = previous;
-      fonts.remove();
       icons.forEach(([link, href]) => (link.href = href));
     };
   }, [world]);
@@ -429,48 +435,48 @@ const RlEnv = () => {
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <header className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-5 py-3 sm:px-8">
-        <Link to="/" className="font-['Google_Sans','Noto_Sans',sans-serif] text-[22px] font-medium text-[#111]">
+      <header className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-5 pb-2 pt-6 text-center">
+        <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
           Whimsical Bench
         </Link>
-        <p className="text-[14px] text-[#666]">
+        <p className="text-[14px] text-[#777]">
           {worlds.length} small worlds that test whether an AI can look, listen and act, with no tools.
         </p>
       </header>
 
-      <div className="relative flex h-[58vh] min-h-[320px] items-center justify-center overflow-hidden bg-[#0b0b0f]">
-        {input ? (
-          <Stage input={input} name={world.name} aspect={aspect} />
-        ) : world.video ? (
-          <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
-        ) : (
-          <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
-        )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-5 pb-5 pt-20 text-white sm:px-24">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/75">
-            {input ? 'What the AI sees' : 'Replay'} · {index + 1} / {worlds.length}
-          </p>
-          <h1 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[32px] font-medium leading-[1.15] sm:text-[46px]">
-            {world.name}
-          </h1>
-          <p className="mt-1 max-w-[900px] text-[16px] leading-[1.45] text-white/90 sm:text-[18px]">
-            {spec?.objective ?? world.text}
-          </p>
+      <div className="mx-auto max-w-[1160px] px-5 pb-10 pt-6 text-center">
+        <p className="text-[14px] text-[#ff5a36]">
+          {spec ? kinds[spec.kind].label : input ? 'What the AI sees' : 'Replay'} · {index + 1} / {worlds.length}
+        </p>
+        <h1 className={`${display} mt-1 text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
+        <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
+        <div className="mt-5 flex justify-center gap-2.5">
+          <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
+            ← Previous
+          </Link>
+          <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
+            Next →
+          </Link>
         </div>
-        <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={`${arrow} left-3 sm:left-5`}>
-          ‹
-        </Link>
-        <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={`${arrow} right-3 sm:right-5`}>
-          ›
-        </Link>
+        <div className="mt-7 flex h-[26vh] min-h-[170px] items-center justify-center sm:h-[46vh] sm:min-h-[300px]">
+          {input ? (
+            <Stage input={input} name={world.name} aspect={aspect} />
+          ) : world.video ? (
+            <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full rounded-[6px] object-contain" />
+          ) : (
+            <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full rounded-[6px] object-contain" />
+          )}
+        </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-5 sm:px-8">
+      <div className="bg-[#fafafa] px-5 py-10">
+        <div className="mx-auto max-w-[1160px]">
         {rounds && (
-          <div className="mb-4 flex flex-wrap gap-2">
+          <div className="mb-5 flex flex-wrap justify-center gap-2">
             {rounds.map((each, number) => {
-              const right = models.filter((m) => each.answers?.[m.slug]?.won).length;
-              const asked = models.filter((m) => each.answers?.[m.slug]).length;
+              const given = Object.values(each.answers ?? {});
+              const right = given.filter((answer) => answer.won).length;
+              const asked = given.length;
               return (
                 <button
                   key={each.name}
@@ -480,7 +486,7 @@ const RlEnv = () => {
                   className={`rounded-full border px-3 py-1 text-[13px] ${
                     number === round
                       ? 'border-[#363636] bg-[#363636] text-white'
-                      : 'border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
+                      : 'border-[#e5e5e5] bg-white text-[#363636] hover:border-[#bbb]'
                   }`}
                 >
                   {each.name}
@@ -495,17 +501,22 @@ const RlEnv = () => {
 
         <div className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
           {correct && (
-            <div className="rounded-[14px] border-2 border-[#58c968] bg-[#f2fbf3] px-[18px] py-4">
-              <h2 className={`${cardTitle} text-[#2fae45]`}>{correct.label}</h2>
+            <div className={`${card} border-[#bfe6c6]`}>
+              <h2 className={cardTitle}>{correct.label}</h2>
               <p className={answerText(correct.text)}>
                 {correct.text}
               </p>
             </div>
           )}
           {models.map((model) => {
-            const run = runs[model.slug];
-            const video = input?.outputs?.[model.slug] ?? run?.video;
-            const answer = input?.answers?.[model.slug];
+            const other = runs[model.slug]
+              ? undefined
+              : variants.find((each) => each.of === model.slug && runs[each.slug]);
+            const slug = other?.slug ?? model.slug;
+            const name = other?.name ?? model.name;
+            const run = runs[slug];
+            const video = input?.outputs?.[slug] ?? run?.video;
+            const answer = input?.answers?.[slug];
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.round(score * 100) : null;
@@ -513,40 +524,46 @@ const RlEnv = () => {
             return (
               <div
                 key={model.slug}
-                className={`min-w-0 rounded-[14px] border-2 px-[18px] py-4 ${
-                  won === true ? 'border-[#58c968]' : won === false ? 'border-[#e4625c]' : 'border-[#eeeeee]'
-                }`}
+                className={`${card} border-[#ececec]`}
               >
-                <h2 className={cardTitle}>{model.name}</h2>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className={cardTitle}>
+                    {name}
+                    {other && <span className="ml-2 text-[13px] text-[#999]">{other.note}</span>}
+                  </h2>
+                  {won !== undefined && (
+                    <span className={`shrink-0 text-[13px] font-medium ${won ? 'text-[#2fae45]' : 'text-[#d9463f]'}`}>
+                      {won ? 'passed' : 'failed'}
+                    </span>
+                  )}
+                </div>
                 {answer ? (
                   <p
                     title={answer.reason}
                     className={answerText(answer.text)}
                   >
-                    <span className={answer.won ? 'text-[#2fae45]' : 'text-[#d9463f]'}>{answer.won ? '✓' : '✕'}</span>{' '}
                     {answer.text}
                   </p>
                 ) : video ? (
                   <div
-                    className="relative mx-auto my-2 overflow-hidden rounded-[8px] bg-[#111]"
+                    className="relative mx-auto my-3 overflow-hidden rounded-[12px] bg-[#111]"
                     style={{ aspectRatio: aspect, width: `min(100%, ${Math.round(380 * aspect)}px)` }}
                   >
-                    <ModelVideo src={video} label={`${model.name} attempting ${world.name}`} aspect={aspect} />
+                    <ModelVideo src={video} label={`${name} attempting ${world.name}`} aspect={aspect} />
                   </div>
                 ) : pct === null ? (
                   <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">not run yet</p>
-                ) : null}
+                ) : (
+                  <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">no saved answer</p>
+                )}
                 {!answer && video && run?.won !== undefined && (
-                  <p className={`text-[14px] ${run.won ? 'text-[#2fae45]' : 'text-[#d9463f]'}`}>
-                    {run.won ? '✓ passed' : '✕ failed'}
-                    {run.variant ? ` (${run.variant})` : ''}
-                  </p>
+                  <p className="text-[13px] text-[#777]">Shown run{run.variant ? `: ${run.variant}` : ''}</p>
                 )}
                 {pct !== null && (
-                  <div className="mt-2 flex items-center gap-2.5 text-[14px] tabular-nums">
-                    <b>{pct}%</b>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eeeeee]">
-                      <div className={`h-full rounded-full ${scoreColor(score!)}`} style={{ width: `${pct}%` }} />
+                  <div className="mt-auto flex items-center gap-2.5 border-t border-[#f0f0f0] pt-3 text-[13px] tabular-nums">
+                    <span className={`${display} text-[18px] text-[#222]`}>{pct}%</span>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#f1f1f3]">
+                      <div className="h-full rounded-full bg-[#2fae45]" style={{ width: `${pct}%` }} />
                     </div>
                     {run?.wins !== undefined && run?.attempts !== undefined && (
                       <span className="text-[#888]">
@@ -559,9 +576,12 @@ const RlEnv = () => {
             );
           })}
         </div>
+        </div>
+      </div>
 
-        <details className="mt-8 border-t border-[#eeeeee] pt-4">
-          <summary className="cursor-pointer text-[15px] text-[#555] hover:text-[#111]">
+      <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-8">
+        <details>
+          <summary className="cursor-pointer text-center text-[15px] text-[#555] hover:text-[#111]">
             Details: the full prompt, the actions, every call
           </summary>
           <div className="mt-6">

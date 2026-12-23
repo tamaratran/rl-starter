@@ -66,6 +66,5 @@ Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` an
 - On about 18 rounds (Maze, Megaminx, Mirror, Backwards, Vinyl) it answered that the `submit_plan`
   tool was not available instead of answering; those rounds are scored as losses, as sent.
 - One Pyraminx call hung for 14 minutes and was stopped and asked again.
-- Keysound and Hotel Room (real) were not run.
 - Every row lists its `requests`; what each one sent is in `replies/inputs/`. Only the pictures of
   the attempt shown on the site are kept, to keep the repository small.

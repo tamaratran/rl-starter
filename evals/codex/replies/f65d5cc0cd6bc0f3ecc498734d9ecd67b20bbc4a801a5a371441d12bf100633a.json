@@ -1,0 +1,1 @@
+{"request_hash": "f65d5cc0cd6bc0f3ecc498734d9ecd67b20bbc4a801a5a371441d12bf100633a", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"keys": "reonoscoienitlac"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 39.32}

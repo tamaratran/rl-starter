@@ -1,4 +1,9 @@
 {
+ "alarm": [
+  "gpt-6.3-astra",
+  "claude-fable-5-2",
+  "gpt-6.1-terra"
+ ],
  "backwards": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
@@ -48,6 +53,16 @@
   "gpt-6.3-astra"
  ],
  "hotelquake": [
+  "claude-fable-5-2",
+  "gpt-6.1-terra",
+  "gpt-6.3-astra"
+ ],
+ "jigsaw": [
+  "gpt-6.3-astra",
+  "claude-fable-5-2",
+  "gpt-6.1-terra"
+ ],
+ "keysound": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"

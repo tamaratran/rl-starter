@@ -17,7 +17,7 @@ from PIL import Image
 import worlds  # noqa: F401
 from worlds.bench.models import PROVIDERS, encode
 
-from . import HEIGHT, SIZES, WIDTH
+from . import HARD, HEIGHT, PICTURES, SIZES, WIDTH
 
 RUNS = Path(__file__).resolve().parents[2] / "evals" / "jigsaw"
 BATCH = 5  # drags a model may make between looks
@@ -125,6 +125,7 @@ def main():
     parser.add_argument("models", nargs="+", help="provider:name, as in worlds.bench")
     parser.add_argument("--pieces", type=int, choices=sorted(SIZES), default=24)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    parser.add_argument("--picture", choices=PICTURES + HARD, help="default: drawn by the seed")
     parser.add_argument("--looks", type=int, help="pictures the model may ask for")
     parser.add_argument("--output", type=Path, default=RUNS)
     args = parser.parse_args()
@@ -133,9 +134,10 @@ def main():
         if model.split(":", 1)[0] not in PROVIDERS:
             raise SystemExit(f"Name the model as provider:name from {sorted(PROVIDERS)}")  # fmt: skip
         for seed in args.seeds:
-            record = episode(model, seed, args.pieces, looks=args.looks)
+            record = episode(model, seed, args.pieces, args.picture, args.looks)
             name = model.split(":", 1)[1].replace("/", "-")
-            path = args.output / f"{name}-{args.pieces}-{seed}.json"
+            kind = f"{args.picture}-" if args.picture else ""
+            path = args.output / f"{name}-{kind}{args.pieces}-{seed}.json"
             path.write_text(json.dumps(record, indent=1) + "\n")
             print(model, args.pieces, seed, json.dumps(record["verdict"]))
 
