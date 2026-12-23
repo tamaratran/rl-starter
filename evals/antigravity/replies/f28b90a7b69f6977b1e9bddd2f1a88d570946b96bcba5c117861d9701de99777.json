@@ -1,0 +1,1 @@
+{"request_hash": "f28b90a7b69f6977b1e9bddd2f1a88d570946b96bcba5c117861d9701de99777", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"turns": "sky brown'"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 105.0}

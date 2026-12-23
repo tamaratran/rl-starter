@@ -1,0 +1,1 @@
+{"request_hash": "bfb409b4130c5304693162e527b3334a01030d09e7dc9d1ad732b7b66497da3c", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "lapidification"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 101.07}

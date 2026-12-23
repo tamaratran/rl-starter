@@ -1,0 +1,1 @@
+{"request_hash": "96ad09ee02cf7acaa32124e2bef5ef1ba204d12369cc01cdd9d9a674f6a467d9", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"word": "hypolimnion"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 43.3}

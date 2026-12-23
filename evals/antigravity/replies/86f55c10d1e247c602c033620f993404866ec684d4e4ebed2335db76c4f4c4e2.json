@@ -1,0 +1,1 @@
+{"request_hash": "86f55c10d1e247c602c033620f993404866ec684d4e4ebed2335db76c4f4c4e2", "model": "command:python -m worlds.bench.antigravity_strict gemini-helium-medium", "proposal": {"country": "Myanmar"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.45}
