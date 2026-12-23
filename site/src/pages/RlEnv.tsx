@@ -87,6 +87,9 @@ interface SavedRun {
 }
 
 const envCalls = envCallsData as Record<string, string[]>;
+
+// Prompts that draw a grid in characters need fixed-width columns.
+const DRAWN = /^#{8,}$/m;
 const callPill = (on: boolean) =>
   `rounded-full px-3.5 py-1 text-[14px] ${
     on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
@@ -178,7 +181,13 @@ const SavedCalls = ({ envId }: { envId: string }) => {
             <div className="min-w-0 space-y-5 p-4">
               <div>
                 <h3 className={specTitle}>Text sent</h3>
-                <p className="max-h-[360px] overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-[#333]">
+                <p
+                  className={`max-h-[360px] overflow-auto leading-[1.55] text-[#333] ${
+                    DRAWN.test(call.prompt)
+                      ? 'whitespace-pre font-mono text-[12px]'
+                      : 'whitespace-pre-wrap break-words text-[14px]'
+                  }`}
+                >
                   {call.prompt}
                 </p>
               </div>
@@ -270,8 +279,7 @@ const InputPanel = ({ input, name, aspect }: { input: EnvInput; name: string; as
   }, [input, count, held]);
 
   const long = input.prompt.length > 420;
-  // Prompts that draw a grid in characters need fixed-width columns.
-  const drawn = /^#{8,}$/m.test(input.prompt);
+  const drawn = DRAWN.test(input.prompt);
 
   return (
     <>
