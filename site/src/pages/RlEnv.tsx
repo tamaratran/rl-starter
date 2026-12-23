@@ -462,7 +462,7 @@ const RlEnv = () => {
                 {video ? (
                   <div className="relative overflow-hidden bg-[#111]" style={{ aspectRatio: aspect }}>
                     <ModelVideo src={video} label={`${model.name} attempting ${world.name}`} aspect={aspect} />
-                    {run && (
+                    {run?.won !== undefined && (
                       <div
                         aria-hidden="true"
                         className={`pointer-events-none absolute inset-0 border-[4px] ${
@@ -480,7 +480,7 @@ const RlEnv = () => {
                   </div>
                 )}
                 <div className="px-3 py-3 text-[14px] leading-[1.5] text-[#b9bcc6]">
-                  {video && run && (
+                  {video && run?.won !== undefined && (
                     <p className={run.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
                       clip: {run.won ? 'passed' : 'failed'}
                       {run.variant ? ` (${run.variant})` : ''}
