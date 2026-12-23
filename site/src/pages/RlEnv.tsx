@@ -125,6 +125,7 @@ interface SavedRun {
   seed?: number;
   score: number;
   reason?: string;
+  rebuilt?: boolean;
   calls: SavedCall[];
 }
 
@@ -170,6 +171,12 @@ const SavedCalls = ({ envId }: { envId: string }) => {
       <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
         The pictures and text sent to the model on each call of one saved attempt, and what it sent back.
       </p>
+      {run?.rebuilt && (
+        <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
+          This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
+          replaying those actions, and the replay ends on the saved score.
+        </p>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {available.map((m) => (
