@@ -251,7 +251,7 @@ export const worlds: WorldItem[] = [
     name: 'Cups',
     folder: 'worlds/cups',
     text: 'Follow the ball under identical cups while two hands rapidly slide them around.',
-    result: 'On the real tabletop rounds, GPT-6.3 went 3/3 and Fable got 2/3. On synthetic runs, GPT-6.3 got 67% and Fable got 63%.',
+    result: 'On three real rounds filmed on a floor, GPT-6.3 found the ball every time and Fable once.',
     video: true,
   },
 ];

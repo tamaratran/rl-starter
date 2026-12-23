@@ -26,8 +26,9 @@ FOLDERS = [
     "codex",
     "claude-code",
 ]
-# Pages whose task is real footage show the attempts on it, not on the drawn version.
-REAL = {"lipread_real": "lipread", "retro_real": "retro"}
+# Pages whose task is real footage show the attempts on it, not on the drawn version: these
+# environments, and Cups rounds whose variant starts `real-`.
+REAL = {"lipread_real": "lipread", "retro_real": "retro", "cups_real": "cups"}
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
@@ -47,9 +48,10 @@ def attempts():
                     None,
                 )
                 if slug and row.get("requests"):
-                    found.setdefault(
-                        (row["environment"], slug), (ROOT / "evals" / folder, row)
-                    )
+                    name = row["environment"]
+                    if name == "cups" and str(row.get("variant")).startswith("real-"):
+                        name = "cups_real"
+                    found.setdefault((name, slug), (ROOT / "evals" / folder, row))
     for (name, slug), attempt in list(found.items()):
         if name in REAL:
             found[REAL[name], slug] = attempt

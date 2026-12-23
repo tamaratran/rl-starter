@@ -114,20 +114,14 @@
     },
     "cups": {
       "gpt-6.3-astra": {
-        "score": 0.6667,
-        "wins": 16,
-        "attempts": 24,
-        "video": "/rl/models/cups/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "5cups-18swaps"
+        "score": 1.0,
+        "wins": 3,
+        "attempts": 3
       },
       "claude-fable-5-2": {
-        "score": 0.625,
-        "wins": 15,
-        "attempts": 24,
-        "video": "/rl/models/cups/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "5cups-18swaps"
+        "score": 0.3333,
+        "wins": 1,
+        "attempts": 3
       }
     },
     "dockyard3d": {
