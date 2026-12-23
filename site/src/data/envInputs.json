@@ -259,10 +259,11 @@
   "aspect": 1.6
  },
  "cups": {
-  "prompt": "The video shows identical metal cups upside down on a floor while a cat watches. At the start, a cup is lifted to show a small ball underneath, then set down, and two hands rapidly slide the cups around. Places are numbered from 0 at the left. Submit the number of the place where the cup with the ball ends up. The 68 pictures are the video's frames in order, 8 per second. There are 3 places. Call submit_plan with the number in `place`.",
   "images": [],
+  "name": "Metal cups, cat 1",
+  "prompt": "The video shows identical metal cups upside down on a floor while a cat watches. At the start, a cup is lifted to show a small ball underneath, then set down, and two hands rapidly slide the cups around. Places are numbered from 0 at the left. Submit the number of the place where the cup with the ball ends up. The 68 pictures are the video's frames in order, 8 per second. There are 3 places. Call submit_plan with the number in `place`.",
   "total": 68,
-  "video": "/rl/inputs/cups/real.mp4",
+  "video": "/rl/inputs/cups/round1.mp4",
   "aspect": 1.8667,
   "answers": {
    "gpt-6.3-astra": {
@@ -275,7 +276,180 @@
     "won": false,
     "reason": "lifted an empty cup"
    }
-  }
+  },
+  "rounds": [
+   {
+    "name": "Metal cups, cat 1",
+    "prompt": "The video shows identical metal cups upside down on a floor while a cat watches. At the start, a cup is lifted to show a small ball underneath, then set down, and two hands rapidly slide the cups around. Places are numbered from 0 at the left. Submit the number of the place where the cup with the ball ends up. The 68 pictures are the video's frames in order, 8 per second. There are 3 places. Call submit_plan with the number in `place`.",
+    "total": 68,
+    "video": "/rl/inputs/cups/round1.mp4",
+    "aspect": 1.8667,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "found the ball"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 0",
+      "won": false,
+      "reason": "lifted an empty cup"
+     }
+    }
+   },
+   {
+    "name": "Metal cups, cat 2",
+    "prompt": "The video shows identical metal cups upside down on a floor while a cat watches. At the start, a cup is lifted to show a small ball underneath, then set down, and two hands rapidly slide the cups around. Places are numbered from 0 at the left. Submit the number of the place where the cup with the ball ends up. The 51 pictures are the video's frames in order, 8 per second. There are 3 places. Call submit_plan with the number in `place`.",
+    "total": 51,
+    "video": "/rl/inputs/cups/round2.mp4",
+    "aspect": 1.8667,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "found the ball"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "found the ball"
+     }
+    }
+   },
+   {
+    "name": "Metal cups, cat 3",
+    "prompt": "The video shows identical metal cups upside down on a floor while a cat watches. At the start, a cup is lifted to show a small ball underneath, then set down, and two hands rapidly slide the cups around. Places are numbered from 0 at the left. Submit the number of the place where the cup with the ball ends up. The 68 pictures are the video's frames in order, 8 per second. There are 4 places. Call submit_plan with the number in `place`.",
+    "total": 68,
+    "video": "/rl/inputs/cups/round3.mp4",
+    "aspect": 1.8667,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 0",
+      "won": true,
+      "reason": "found the ball"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 3",
+      "won": false,
+      "reason": "lifted an empty cup"
+     }
+    }
+   },
+   {
+    "name": "Dog treat, 3 cups",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 3 cups/shells (numbered 0 to 2 from left to right) hiding a dog treat. The 70 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 70,
+    "video": "/rl/inputs/cups/round4.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 0",
+      "won": false,
+      "reason": "picked 0, reveal was 1"
+     }
+    }
+   },
+   {
+    "name": "Dog treat, 3 cups again",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 3 cups/shells (numbered 0 to 2 from left to right) hiding a dog treat. The 72 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 72,
+    "video": "/rl/inputs/cups/round5.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 0",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 1",
+      "won": false,
+      "reason": "picked 1, reveal was 0"
+     }
+    }
+   },
+   {
+    "name": "Dog treat, 4 cups",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 4 cups/shells (numbered 0 to 3 from left to right) hiding a dog treat. The 81 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 81,
+    "video": "/rl/inputs/cups/round6.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 1",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     }
+    }
+   },
+   {
+    "name": "Dog treat, 5 cups",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 5 cups/shells (numbered 0 to 4 from left to right) hiding a dog treat. The 114 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 114,
+    "video": "/rl/inputs/cups/round7.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 3",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 4",
+      "won": false,
+      "reason": "picked 4, reveal was 3"
+     }
+    }
+   },
+   {
+    "name": "Styrofoam cups",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 3 cups/shells (numbered 0 to 2 from left to right) hiding a candy bar. The 60 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 60,
+    "video": "/rl/inputs/cups/round8.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 2",
+      "won": true,
+      "reason": "tracked hidden object to reveal"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 0",
+      "won": false,
+      "reason": "picked 0, reveal was 2"
+     }
+    }
+   },
+   {
+    "name": "Walnut shells",
+    "prompt": "The video is a muted real-world cup or shell-game clip cut strictly before the reveal. A hidden object (treat, candy, or pea) is placed under one cup and shuffled by real hands across the table. Final cup positions are numbered from 0 at the left (0 = leftmost, ..., N-1 = rightmost). Submit the 0-based index where the hidden object ends up. There are 3 cups/shells (numbered 0 to 2 from left to right) hiding a white pea. The 68 pictures are the muted clip's frames in order, 4 per second. Call submit_plan with the final 0-based place in `place`.",
+    "total": 68,
+    "video": "/rl/inputs/cups/round9.mp4",
+    "aspect": 1.7778,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Place 2",
+      "won": false,
+      "reason": "picked 2, reveal was 0"
+     },
+     "claude-fable-5-2": {
+      "text": "Place 2",
+      "won": false,
+      "reason": "picked 2, reveal was 0"
+     }
+    }
+   }
+  ]
  },
  "cottagebowl3d": {
   "prompt": "You are the cook in a small kitchen with one ticket of two cottage cheese bowls. Bowl 1: creamy cottage cheese, then mushrooms cooked brown, then chopped avocado, then toasted walnuts. Bowl 2: creamy cottage cheese, then cherry tomatoes cooked brown, then chopped chives, then everything seasoning. The picture is 960 pixels wide and 640 tall, with x counted from the left edge and y from the top: the kitchen as you see it from where you stand, and what is in your hand along the bottom. The kitchen is a square room, three steps across each way, and you stand at one of its nine places facing one wall. Its four walls are: a stove with a pan, a heat knob on the wall, a sink and a green waste bin; a counter with two mats (one dot for bowl 1, two dots for bowl 2), a bowl on each, and a chopping board; open shelves with every ingredient; and the pass with a bell. No thing in the kitchen is labelled. On the shelves, creamy cottage cheese is the tub with the blue lid and lean cottage cheese the tub with the green lid; chili crisp is the red jar with a black lid, hot honey the yellow jar with a yellow lid, everything seasoning the pale jar with a grey lid and toasted walnuts the dark brown jar with a cream lid; the rest are the foods themselves. Moves: \"turn left\" and \"turn right\" turn you on the spot to face the next wall; \"step forward\", \"step back\", \"step left\" and \"step right\" walk one step without turning, and a wall stops you; \"use\" with x and y acts on the thing at that point, but only on the wall you face and only when you stand right up against it; \"wait\" lets time pass. Your hand holds one thing. Using a thing on the shelves takes a portion. Using the pan, the board or a bowl puts what you hold there, or with an empty hand takes what is there; the board chops what lies on it before giving it back. Using a mat with an empty hand picks up its bowl, and puts it back when you hold it. Using the sink while holding a bowl drains it, and the bin throws away what you hold. Using the knob to the right of its middle turns the flame up one step and to the left turns it down: off, low, medium, high. Every move takes the same time, and the pan keeps heating or cooling and the food in it keeps cooking while you do anything else. Food in the pan turns from raw to pale, then golden, then brown with dark stripes, then black and smoking, which is burnt. White steam means warm; red waves and sparks mean scalding. A bowl is right when it holds, from the bottom up, exactly what the ticket says: the cottage cheese with no yellow puddle of whey round it, the cooked thing as brown or golden as asked and put in while warm (scalding curdles the cheese, cold is wrong), the fresh thing chopped, and the finish last. Using the bell serves both bowls and ends the shift. You win only if both bowls are right and on their own mats.\n\nMove 1 of at most 200. Your moves so far, in order: []. Call submit_plan with the next move; x and y matter only for \"use\".",
