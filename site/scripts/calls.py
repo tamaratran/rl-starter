@@ -26,6 +26,8 @@ FOLDERS = [
     "codex",
     "claude-code",
 ]
+# Pages whose task is real footage show the attempts on it, not on the drawn version.
+REAL = {"lipread_real": "lipread", "retro_real": "retro"}
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
@@ -48,6 +50,9 @@ def attempts():
                     found.setdefault(
                         (row["environment"], slug), (ROOT / "evals" / folder, row)
                     )
+    for (name, slug), attempt in list(found.items()):
+        if name in REAL:
+            found[REAL[name], slug] = attempt
     return found
 
 

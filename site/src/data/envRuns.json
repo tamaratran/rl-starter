@@ -301,20 +301,14 @@
     },
     "lipread": {
       "gpt-6.3-astra": {
-        "score": 0.9167,
-        "wins": 33,
-        "attempts": 36,
-        "video": "/rl/models/lipread/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "4-different"
+        "score": 0.5652,
+        "wins": 6,
+        "attempts": 12
       },
       "claude-fable-5-2": {
-        "score": 0.3889,
-        "wins": 14,
-        "attempts": 36,
-        "video": "/rl/models/lipread/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "4-different"
+        "score": 0.5,
+        "wins": 6,
+        "attempts": 12
       }
     },
     "longword": {
@@ -411,20 +405,14 @@
     },
     "retro": {
       "gpt-6.3-astra": {
-        "score": 0.7778,
-        "wins": 14,
-        "attempts": 18,
-        "video": "/rl/models/retro/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "12moves"
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.8889,
-        "wins": 16,
-        "attempts": 18,
-        "video": "/rl/models/retro/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "12moves"
+        "score": 0.3333,
+        "wins": 2,
+        "attempts": 6
       }
     },
     "spacewalk3d": {

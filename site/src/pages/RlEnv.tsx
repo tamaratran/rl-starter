@@ -12,6 +12,8 @@ interface EnvInput {
   video?: string;
   aspect?: number;
   outputs?: Record<string, string>;
+  // For tasks answered in words: what each model answered on the clip shown.
+  answers?: Record<string, { text: string; won: boolean; reason: string }>;
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -169,14 +171,21 @@ const SavedCalls = ({ envId }: { envId: string }) => {
                     ? 'Picture sent'
                     : `${call.pictures.length} pictures sent`}
               </h3>
-              {call.pictures.map((picture, i) => (
-                <img
-                  key={`${picture}-${i}`}
-                  src={`/rl/calls/pictures/${picture}`}
-                  alt={`Picture ${i + 1} sent to the model`}
-                  className="mx-auto block max-h-[560px] max-w-full rounded-[10px] border border-[#e5e5e5]"
-                />
-              ))}
+              <div
+                className={
+                  call.pictures.length > 4 ? 'grid max-h-[640px] grid-cols-3 gap-2 overflow-y-auto' : 'space-y-3'
+                }
+              >
+                {call.pictures.map((picture, i) => (
+                  <img
+                    key={`${picture}-${i}`}
+                    src={`/rl/calls/pictures/${picture}`}
+                    alt={`Picture ${i + 1} sent to the model`}
+                    loading="lazy"
+                    className="mx-auto block max-h-[560px] max-w-full rounded-[10px] border border-[#e5e5e5]"
+                  />
+                ))}
+              </div>
             </div>
             <div className="min-w-0 space-y-5 p-4">
               <div>
@@ -434,7 +443,7 @@ const RlEnv = () => {
           <p className="text-[15px] leading-[1.55] text-[#333]">{world.result}</p>
         </div>
 
-        {!hasPerModelVideos && (
+        {!hasPerModelVideos && !input?.video && (
           <div className="mb-8 max-w-[720px] overflow-hidden rounded-[22px] border border-[#ececec] bg-white shadow-sm">
             {world.video ? (
               <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} className="block w-full" />
@@ -458,6 +467,7 @@ const RlEnv = () => {
           {models.map((model) => {
             const run = runs[model.slug];
             const video = input?.outputs?.[model.slug] ?? run?.video;
+            const answer = input?.answers?.[model.slug];
             const score = run?.score;
             const pct = score !== undefined ? Math.round(score * 100) : null;
 
@@ -479,6 +489,16 @@ const RlEnv = () => {
                       />
                     )}
                   </div>
+                ) : answer ? (
+                  <div
+                    className={`flex w-full flex-col justify-center gap-2 border-[4px] bg-[#14151d] p-4 ${
+                      answer.won ? 'border-[#8bdb91]' : 'border-[#e4746f]'
+                    }`}
+                    style={{ aspectRatio: aspect }}
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6f7380]">Answered</p>
+                    <p className="break-words text-[15px] leading-[1.45] text-white">{answer.text}</p>
+                  </div>
                 ) : (
                   <div
                     className="flex w-full items-center justify-center bg-[#14151d] text-[13px] text-[#6f7380]"
@@ -488,6 +508,11 @@ const RlEnv = () => {
                   </div>
                 )}
                 <div className="px-3 py-3 text-[14px] leading-[1.5] text-[#b9bcc6]">
+                  {!video && answer && (
+                    <p className={answer.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
+                      this clip: {answer.won ? 'right' : 'wrong'} ({answer.reason})
+                    </p>
+                  )}
                   {video && run?.won !== undefined && (
                     <p className={run.won ? 'text-[#8bdb91]' : 'text-[#e4746f]'}>
                       clip: {run.won ? 'passed' : 'failed'}
