@@ -45,6 +45,8 @@ CLOSED = (
     "code-mode host is disabled"  # Codex says this when nothing it is given can run
 )
 
+NOTE = "Your final JSON answer is the request's submit_plan; no tool is needed."
+
 
 def line(model, images, schema, out, binary="codex"):
     """The Codex command for one request, with every tool off."""
@@ -108,7 +110,7 @@ def main():
         schema.write_text(json.dumps(strict(copy.deepcopy(request["schema"]))))
         done = subprocess.run(
             line(sys.argv[1], images, schema, out),
-            input=request["prompt"],  # a big maze is too long for an argument
+            input=f"{request['prompt']}\n\n{NOTE}",  # too long for an argument
             capture_output=True,
             text=True,
             env=quiet,

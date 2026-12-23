@@ -261,6 +261,11 @@
         "score": 1.0,
         "wins": 6,
         "attempts": 6
+      },
+      "gpt-6.1-terra": {
+        "score": 1.0,
+        "wins": 6,
+        "attempts": 6
       }
     },
     "jigsaw": {
@@ -296,6 +301,11 @@
         "score": 0.25,
         "wins": 0,
         "attempts": 1
+      },
+      "gpt-6.1-terra": {
+        "score": 0.1458,
+        "wins": 0,
+        "attempts": 6
       }
     },
     "labyrinth": {

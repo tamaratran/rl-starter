@@ -33,6 +33,11 @@
     "text": "isntitalocalsite",
     "won": false,
     "reason": "too many wrong keys"
+   },
+   "gpt-6.1-terra": {
+    "text": "theerrainslstone",
+    "won": false,
+    "reason": "too many wrong keys"
    }
   },
   "correct": {
@@ -785,6 +790,11 @@
     "reason": "every thing right in all three rooms"
    },
    "claude-fable-5-2": {
+    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen",
+    "won": true,
+    "reason": "every thing right in all three rooms"
+   },
+   "gpt-6.1-terra": {
     "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen",
     "won": true,
     "reason": "every thing right in all three rooms"
