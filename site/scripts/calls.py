@@ -32,6 +32,7 @@ FOLDERS = [
     "codex",
     "claude-code",
     "antigravity",
+    "hotelreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
 # environments, and Cups rounds whose variant starts `real-`.
@@ -59,6 +60,8 @@ def attempts():
                     (s for part, s in MODELS.items() if part in row.get("model", "")),
                     None,
                 )
+                if folder == "hotelreal":  # its runner saves the one request's hash
+                    row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
                     if name == "cups" and str(row.get("variant")).startswith("real-"):
