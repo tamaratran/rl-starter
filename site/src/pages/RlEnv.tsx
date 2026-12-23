@@ -54,7 +54,7 @@ const kinds: Record<EnvSpec['kind'], { label: string; note: string }> = {
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
 const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
-  <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 rounded-[20px] border border-[#eaeaea] bg-[#fafafa] px-6 py-6 text-[15px] leading-[1.55] text-[#333] lg:grid-cols-3">
+  <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 border border-[#eaeaea] bg-[#fafafa] px-6 py-6 text-[15px] leading-[1.55] text-[#333] lg:grid-cols-3">
     <div>
       <h2 className={specTitle}>Objective</h2>
       <p>{spec.objective}</p>
@@ -134,10 +134,10 @@ const envCalls = envCallsData as Record<string, string[]>;
 // Prompts that draw a grid in characters need fixed-width columns.
 const DRAWN = /^#{8,}$/m;
 const callPill = (on: boolean) =>
-  `rounded-full px-3.5 py-1 text-[14px] ${
+  ` px-3.5 py-1 text-[14px] ${
     on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
   }`;
-const callStep = 'rounded-full border border-[#e5e5e5] px-3.5 py-1 hover:border-[#bbb] disabled:opacity-40';
+const callStep = ' border border-[#e5e5e5] px-3.5 py-1 hover:border-[#bbb] disabled:opacity-40';
 
 // One saved attempt per model, call by call: what was sent and what came back.
 const SavedCalls = ({ envId }: { envId: string }) => {
@@ -165,7 +165,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
 
   return (
     <section className="mt-12">
-      <h2 className="font-['Inter',sans-serif] text-[24px] font-medium text-[#111]">
+      <h2 className="font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[24px] font-medium text-[#111]">
         Every call of one attempt
       </h2>
       <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
@@ -193,7 +193,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
       </div>
 
       {run && call && (
-        <div className="mt-4 overflow-hidden rounded-[20px] border border-[#eaeaea] bg-white">
+        <div className="mt-4 overflow-hidden border border-[#eaeaea] bg-white">
           <div className="flex items-center justify-between gap-3 border-b border-[#f1f1f1] px-4 py-3 text-[14px]">
             <button onClick={() => setStep(step - 1)} disabled={step === 0} className={callStep}>
               ← Previous
@@ -229,7 +229,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
                     src={`/rl/calls/pictures/${picture}`}
                     alt={`Picture ${i + 1} sent to the model`}
                     loading="lazy"
-                    className="mx-auto block max-h-[560px] max-w-full rounded-[10px] border border-[#e5e5e5]"
+                    className="mx-auto block max-h-[560px] max-w-full border border-[#e5e5e5]"
                   />
                 ))}
               </div>
@@ -249,7 +249,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
               </div>
               <div>
                 <h3 className={specTitle}>Model answered</h3>
-                <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] bg-[#f4f4f5] p-3 text-[12.5px] leading-[1.5] text-[#222]">
+                <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words bg-[#f4f4f5] p-3 text-[12.5px] leading-[1.5] text-[#222]">
                   {JSON.stringify(call.answer, null, 1)}
                 </pre>
               </div>
@@ -346,7 +346,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
   return (
     <div
-      className="relative h-full max-w-full overflow-hidden rounded-[18px]"
+      className="relative h-full max-w-full"
       style={{ aspectRatio: aspect }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
@@ -366,7 +366,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
             className="absolute inset-0 h-full w-full object-contain"
           />
           {input.total > 1 && (
-            <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+            <span className="pointer-events-none absolute right-2 top-2 bg-black/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
               {count < input.total ? `${count} of ${input.total} pictures` : `${frame + 1} / ${count}`}
             </span>
           )}
@@ -376,12 +376,11 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
   );
 };
 
-const arrow =
-  'rounded-full bg-[#f5f5f7] px-4 py-2 text-[14px] text-[#111] hover:bg-[#e8e8ed]';
+const arrow = 'text-[15px] text-[#111] underline decoration-[#bbb] underline-offset-4 hover:decoration-[#111]';
 const step =
-  'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
+  'inline-flex items-center gap-1.5 border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
-  `mt-1 max-h-[150px] overflow-auto break-words font-['Inter',sans-serif] leading-[1.3] text-[#111] ${
+  `mt-1 max-h-[150px] overflow-auto break-words font-['Helvetica_Neue',Helvetica,Arial,sans-serif] leading-[1.3] text-[#111] ${
     text.includes('\n')
       ? 'whitespace-pre font-mono text-[11px]'
       : text.length > 40
@@ -389,8 +388,8 @@ const answerText = (text: string) =>
         : 'text-[24px]'
   }`;
 const cardTitle = 'text-[15px] font-bold text-[#111]';
-const card = 'relative flex min-w-0 flex-col rounded-[22px] px-5 py-5';
-const pill = 'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em]';
+const card = 'flex min-w-0 flex-col border-t border-[#111] pt-3';
+const verdict = 'shrink-0 text-[14px]';
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
@@ -404,24 +403,19 @@ const RlEnv = () => {
     window.scrollTo(0, 0);
     const previous = document.title;
     document.title = world ? `${world.name} — Whimsical Bench` : 'Whimsical Bench';
-    const fonts = document.createElement('link');
-    fonts.rel = 'stylesheet';
-    fonts.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
-    document.head.appendChild(fonts);
     const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [link, link.href] as const);
     icons.forEach(([link]) => (link.href = '/rl/favicon.svg'));
     return () => {
       document.title = previous;
-      fonts.remove();
       icons.forEach(([link, href]) => (link.href = href));
     };
   }, [world]);
 
   if (!world) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 font-['Inter',sans-serif] text-[#363636]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[#363636]">
         <p className="mb-4 text-[20px]">Environment not found.</p>
-        <Link to="/" className="rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]">
+        <Link to="/" className=" bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]">
           Back to the first environment
         </Link>
       </div>
@@ -440,22 +434,22 @@ const RlEnv = () => {
   const correct = input?.correct;
 
   return (
-    <div className="min-h-screen bg-white font-['Inter',sans-serif] text-[17px] leading-[1.6] text-[#1d1d1f]">
+    <div className="min-h-screen bg-white font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[17px] leading-[1.6] text-[#1d1d1f]">
       <header className="mx-auto flex max-w-[1440px] flex-wrap items-baseline gap-x-5 gap-y-1 px-5 py-5 sm:px-10">
-        <Link to="/" className="text-[22px] font-extrabold tracking-[-0.02em] text-[#111]">
+        <Link to="/" className="text-[18px] font-bold text-[#111]">
           Whimsical Bench
         </Link>
-        <p className="text-[14px] text-[#86868b]">
+        <p className="text-[14px] text-[#777]">
           {worlds.length} small worlds that test whether an AI can look, listen and act, with no tools.
         </p>
-        <p className="ml-auto text-[13px] tabular-nums text-[#86868b]">
+        <p className="ml-auto text-[13px] tabular-nums text-[#777]">
           {index + 1} / {worlds.length}
         </p>
       </header>
 
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <div className="flex h-[34vh] min-h-[220px] items-center sm:h-[48vh] sm:min-h-[280px] justify-center overflow-hidden rounded-[28px] bg-[#f5f5f7] p-4 sm:p-7">
-          <div className="flex h-full max-w-full items-center justify-center overflow-hidden rounded-[18px]">
+        <div className="flex h-[34vh] min-h-[220px] items-center sm:h-[48vh] sm:min-h-[280px] justify-center overflow-hidden bg-[#f4f4f2] p-4 sm:p-6">
+          <div className="flex h-full max-w-full items-center justify-center overflow-hidden">
             {input ? (
               <Stage input={input} name={world.name} aspect={aspect} />
             ) : world.video ? (
@@ -465,16 +459,16 @@ const RlEnv = () => {
             )}
           </div>
         </div>
-        <p className="mt-8 text-[15px] font-bold text-[#0071e3]">
+        <p className="mt-7 text-[14px] text-[#777]">
           {spec ? kinds[spec.kind].label : input ? 'What the AI sees' : 'Replay'}
         </p>
-        <h1 className="mt-2 text-[44px] font-extrabold leading-[1.02] tracking-[-0.04em] text-[#111] sm:text-[76px]">
+        <h1 className="mt-1 text-[32px] font-bold leading-[1.15] text-[#111] sm:text-[40px]">
           {world.name}
         </h1>
-        <p className="mt-4 max-w-[820px] text-[18px] leading-[1.5] text-[#6e6e73] sm:text-[19px]">
+        <p className="mt-2 max-w-[760px] text-[17px] leading-[1.5] text-[#444]">
           {spec?.objective ?? world.text}
         </p>
-        <div className="mt-6 flex gap-2.5">
+        <div className="mt-4 flex gap-6">
           <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
             ← Previous
           </Link>
@@ -497,10 +491,10 @@ const RlEnv = () => {
                   type="button"
                   onClick={() => setRound(number)}
                   aria-pressed={number === round}
-                  className={`rounded-full border px-3 py-1 text-[13px] ${
+                  className={`border px-2.5 py-1 text-[13px] ${
                     number === round
                       ? 'border-[#111] bg-[#111] text-white'
-                      : 'border-transparent bg-[#f5f5f7] text-[#111] hover:bg-[#e8e8ed]'
+                      : 'border-[#d5d5d5] text-[#111] hover:border-[#111]'
                   }`}
                 >
                   {each.name}
@@ -513,9 +507,9 @@ const RlEnv = () => {
           </div>
         )}
 
-        <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        <div className={`grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
           {correct && (
-            <div className={`${card} bg-[#e8f5ea]`}>
+            <div className={card}>
               <h2 className={cardTitle}>{correct.label}</h2>
               <p className={answerText(correct.text)}>
                 {correct.text}
@@ -538,16 +532,16 @@ const RlEnv = () => {
             return (
               <div
                 key={model.slug}
-                className={`${card} bg-[#f5f5f7]`}
+                className={card}
               >
                 <div className="flex items-start justify-between gap-3">
                   <h2 className={cardTitle}>
                     {name}
-                    {other && <span className="ml-2 text-[13px] font-normal text-[#86868b]">{other.note}</span>}
+                    {other && <span className="ml-2 text-[13px] font-normal text-[#777]">{other.note}</span>}
                   </h2>
                   {won !== undefined && (
-                    <span className={`${pill} ${won ? 'bg-[#d9f2df] text-[#1d8a3a]' : 'bg-[#fde3e5] text-[#d70015]'}`}>
-                      {won ? 'Passed' : 'Failed'}
+                    <span className={`${verdict} ${won ? 'text-[#1a7f37]' : 'text-[#c62828]'}`}>
+                      {won ? 'passed' : 'failed'}
                     </span>
                   )}
                 </div>
@@ -560,29 +554,29 @@ const RlEnv = () => {
                   </p>
                 ) : video ? (
                   <div
-                    className="relative mx-auto my-3 overflow-hidden rounded-[14px] bg-[#111]"
+                    className="relative mx-auto my-3 overflow-hidden bg-[#111]"
                     style={{ aspectRatio: aspect, width: `min(100%, ${Math.round(380 * aspect)}px)` }}
                   >
                     <ModelVideo src={video} label={`${name} attempting ${world.name}`} aspect={aspect} />
                   </div>
                 ) : pct === null ? (
-                  <p className="mt-1 font-['Inter',sans-serif] text-[22px] text-[#b0b0b5]">not run yet</p>
+                  <p className="mt-1 font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[22px] text-[#aaa]">not run yet</p>
                 ) : (
-                  <p className="mt-1 font-['Inter',sans-serif] text-[22px] text-[#b0b0b5]">no saved answer</p>
+                  <p className="mt-1 font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[22px] text-[#aaa]">no saved answer</p>
                 )}
                 {!answer && video && run?.won !== undefined && (
-                  <p className="text-[13px] text-[#86868b]">
+                  <p className="text-[13px] text-[#777]">
                     Shown run{run.variant ? `: ${run.variant}` : ''}
                   </p>
                 )}
                 {pct !== null && (
                   <div className="mt-auto flex items-center gap-3 pt-4 text-[13px] tabular-nums">
-                    <b className="text-[32px] font-extrabold leading-none tracking-[-0.03em] text-[#111]">{pct}%</b>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e3e3e6]">
-                      <div className="h-full rounded-full bg-[#111]" style={{ width: `${pct}%` }} />
+                    <b className="text-[20px] leading-none text-[#111]">{pct}%</b>
+                    <div className="h-[3px] flex-1 bg-[#e5e5e5]">
+                      <div className="h-full bg-[#111]" style={{ width: `${pct}%` }} />
                     </div>
                     {run?.wins !== undefined && run?.attempts !== undefined && (
-                      <span className="text-[#86868b]">
+                      <span className="text-[#777]">
                         {run.wins} of {run.attempts}
                       </span>
                     )}
@@ -611,7 +605,7 @@ const RlEnv = () => {
             <div className="mb-8 max-w-[820px]">
               {spec && (
                 <p className="text-[14px] leading-[1.5] text-[#666]">
-                  <span className="mr-2 rounded-full bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
+                  <span className="mr-2 bg-[#ffedd5] px-2.5 py-0.5 font-semibold text-[#9a3412]">
                     {kinds[spec.kind].label}
                   </span>
                   {kinds[spec.kind].note}
@@ -627,7 +621,7 @@ const RlEnv = () => {
             {input?.real && (
               <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
                 <div
-                  className="relative w-full shrink-0 overflow-hidden rounded-[14px] bg-[#111] sm:w-[260px]"
+                  className="relative w-full shrink-0 overflow-hidden bg-[#111] sm:w-[260px]"
                   style={{ aspectRatio: input.real.aspect }}
                 >
                   <ModelVideo src={input.real.video} label={`Real footage behind ${world.name}`} aspect={input.real.aspect} />
