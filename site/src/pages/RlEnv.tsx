@@ -16,6 +16,8 @@ interface EnvInput {
   outputs?: Record<string, string>;
   // For tasks answered in words: what each model answered on the clip shown.
   answers?: Record<string, { text: string; won: boolean; reason: string }>;
+  // Several clips of the same task, each with its own input and answers; the page shows one at a time.
+  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers'> & { name: string })[];
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -357,6 +359,9 @@ const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
   const index = worlds.findIndex((w) => w.id === id);
   const world = index >= 0 ? worlds[index] : undefined;
+  const [round, setRound] = useState(0);
+
+  useEffect(() => setRound(0), [id]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -387,7 +392,9 @@ const RlEnv = () => {
   }
 
   const runs = envRuns[world.id] ?? {};
-  const input = envInputs[world.id];
+  const whole = envInputs[world.id];
+  const rounds = whole?.rounds;
+  const input = rounds ? { ...whole, ...rounds[Math.min(round, rounds.length - 1)] } : whole;
   const spec = envSpecs[world.id];
   const aspect = input?.aspect ?? 16 / 9;
   const hasPerModelVideos = models.some((m) => Boolean(runs[m.slug]?.video));
@@ -476,6 +483,33 @@ const RlEnv = () => {
                 Video by {input.real.by}
               </a>
             </div>
+          </div>
+        )}
+
+        {rounds && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {rounds.map((each, number) => {
+              const right = models.filter((m) => each.answers?.[m.slug]?.won).length;
+              const asked = models.filter((m) => each.answers?.[m.slug]).length;
+              return (
+                <button
+                  key={each.name}
+                  type="button"
+                  onClick={() => setRound(number)}
+                  aria-pressed={number === round}
+                  className={`rounded-full border px-3 py-1 text-[13px] ${
+                    number === round
+                      ? 'border-[#363636] bg-[#363636] text-white'
+                      : 'border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
+                  }`}
+                >
+                  {each.name}
+                  <span className={number === round ? 'ml-1.5 text-[#bbb]' : 'ml-1.5 text-[#888]'}>
+                    {right}/{asked}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 

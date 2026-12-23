@@ -250,8 +250,8 @@ export const worlds: WorldItem[] = [
     id: 'cups',
     name: 'Cups',
     folder: 'worlds/cups',
-    text: 'Follow the ball under identical cups while two hands rapidly slide them around.',
-    result: 'On three real rounds filmed on a floor, GPT-6.3 found the ball every time and Fable once.',
+    text: 'Follow the hidden object under identical cups or shells while hands slide them around.',
+    result: 'On nine real rounds (metal cups, a dog treat under three to five cups, styrofoam cups, walnut shells), GPT-6.3 was right 8 times and Fable 2. Pick a round to see its clip and answers.',
     video: true,
   },
 ];

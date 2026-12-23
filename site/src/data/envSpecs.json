@@ -525,7 +525,7 @@
   },
   "cups": {
     "kind": "oneshot",
-    "objective": "Follow the ball under identical cups while hands slide them around, and say where it ends up.",
+    "objective": "Follow the hidden object under identical cups or shells while hands slide them around, and say where it ends up.",
     "given": [
       "Every frame of the shuffle video, in order",
       "How many places there are"
@@ -533,7 +533,7 @@
     "actions": [
       {
         "name": "answer",
-        "detail": "the number of the place where the cup with the ball ends up"
+        "detail": "the number of the place where the hidden object ends up, counting from 0 at the left"
       }
     ],
     "turns": "One answer."
