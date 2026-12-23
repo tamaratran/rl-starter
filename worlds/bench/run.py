@@ -20,7 +20,7 @@ from worlds.backwards.tasks import EXERCISES
 from worlds.cameraman.moving import HIGH, KEYS, LOW, WORST
 from worlds.orchestration.tasks import case_id, cases, task_for
 
-from .models import ask
+from .models import ask, calls
 from .site import model_slug
 
 SEEDS = (970101, 970102, 970103)
@@ -164,6 +164,13 @@ def cameraman(model, options, seed, cache):
 
 
 def attempt(model, job, cache):
+    """One attempt's result row; `requests` lists its requests in order, see `models.keep`."""
+    with calls() as made:
+        row = play(model, job, cache)
+    return row | {"requests": made}
+
+
+def play(model, job, cache):
     name, options, seed = job
     row = {"model": model, "environment": name, "variant": label(name, options)}
     row |= {"options": options, "seed": seed}

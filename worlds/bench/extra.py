@@ -49,7 +49,7 @@ from worlds.spacewalk3d import MOVES as WALK_MOVES
 from worlds.store import MOVES as STORE_MOVES
 from worlds.voicelie import VARIANTS as VOICE_VARIANTS
 
-from .models import ask
+from .models import ask, calls
 from .site import model_slug, short
 
 TRICKS = (
@@ -1896,7 +1896,9 @@ def attempt(model, cache, job):
     row = {"model": model, "environment": name, "variant": variant, "seed": seed}
     rows = []
     try:
-        played = play(model, cache)
+        with calls() as made:
+            played = play(model, cache)
+        row["requests"] = made
         for score, reason, reply, extra in [played] if name != "poker" else played:
             keep = ("request_hash", "input_tokens", "output_tokens", "cost", "seconds")
             rows.append(

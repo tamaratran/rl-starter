@@ -12,6 +12,8 @@ command:<shell>      Any harness: reads JSON on stdin, prints the plan as JSON
 """
 
 import base64
+import contextlib
+import contextvars
 import hashlib
 import json
 import os
@@ -374,6 +376,44 @@ def request(model, prompt, image, schema, budget=16384):
     return pictures, hashlib.sha256(text.encode()).hexdigest()
 
 
+CALLS = contextvars.ContextVar("calls", default=None)
+
+
+@contextlib.contextmanager
+def calls():
+    """Collect, in order, the key of every request `ask` makes inside this block."""
+    made = []
+    token = CALLS.set(made)
+    try:
+        yield made
+    finally:
+        CALLS.reset(token)
+
+
+def keep(cache, key, prompt, pictures, schema):
+    """Save what this request sent, under the replies: `inputs/<key>.json` names the pictures.
+
+    Pictures are rendered again on every run and differ by a few bytes between machines, so
+    the reply alone cannot show what the model saw. Each picture is stored once by its content.
+    """
+    folder = Path(cache) / "inputs"
+    note = folder / f"{key}.json"
+    if note.exists():
+        return
+    names = []
+    for picture in pictures:
+        data = base64.b64decode(picture)
+        kind = "jpg" if data[:2] == b"\xff\xd8" else "png"
+        name = f"{hashlib.sha256(data).hexdigest()}.{kind}"
+        file = folder / "pictures" / name
+        if not file.exists():
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+        names.append(name)
+    sent = {"prompt": prompt, "pictures": names, "schema": schema}
+    note.write_text(json.dumps(sent) + "\n")
+
+
 def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
     """Return the plan with its token use and list-price cost. Replies are kept by exact request.
 
@@ -385,9 +425,12 @@ def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
             f"Name the model as provider:name with a provider from {sorted(PROVIDERS)}"
         )
     pictures, key = request(model, prompt, image, schema, budget)
+    if CALLS.get() is not None:
+        CALLS.get().append(key)
     cached = use_cache and not os.environ.get("BENCH_NO_CACHE")
     path = Path(cache) / f"{key}.json" if cache is not None else None
     if cached and path is not None and path.exists():
+        keep(cache, key, prompt, pictures, schema)
         return json.loads(path.read_text())
     started = time.time()
     plan, read, written = PROVIDERS[provider](name, prompt, pictures, schema, budget)
@@ -404,4 +447,5 @@ def ask(model, prompt, image, schema, cache, budget=16384, use_cache=True):
     if path is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(reply) + "\n")
+        keep(cache, key, prompt, pictures, schema)
     return reply
