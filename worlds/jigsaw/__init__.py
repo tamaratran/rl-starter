@@ -18,6 +18,8 @@ WIDTH, HEIGHT = 1280, 800
 # Columns, rows and the side of one piece in pixels, for each size of puzzle.
 SIZES = {24: (6, 4, 108), 60: (10, 6, 72), 144: (16, 9, 48)}
 PICTURES = ("harbor", "market", "garden")
+# Pictures whose pieces look alike. A seed never draws one; ask for it with `picture=`.
+HARD = ("sky", "sea", "tiles")
 DRAGS = 5  # drags allowed for every piece in the puzzle
 REACH = 0.3  # of a piece's side: how near its place a dropped piece must be to click on
 PAD = 0.4  # of a piece's side: room around a piece's square for its tabs
@@ -105,8 +107,8 @@ class Jigsaw(gym.Env):
     def __init__(self, pieces=24, picture=None, render_mode=None):
         if pieces not in SIZES:
             raise ValueError(f"A puzzle has {', '.join(map(str, SIZES))} pieces")
-        if picture is not None and picture not in PICTURES:
-            raise ValueError(f"The pictures are {', '.join(PICTURES)}")
+        if picture is not None and picture not in PICTURES + HARD:
+            raise ValueError(f"The pictures are {', '.join(PICTURES + HARD)}")
         self.pieces, self.chosen, self.render_mode = pieces, picture, render_mode
         self.cols, self.rows, self.side = SIZES[pieces]
         self.pad = round(PAD * self.side)
