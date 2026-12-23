@@ -355,9 +355,12 @@ const InputPanel = ({ input, name, aspect }: { input: EnvInput; name: string; as
 const columnTitle =
   "font-['Google_Sans','Noto_Sans',sans-serif] bg-[#0a0b12] px-3 py-2.5 text-[18px] font-bold leading-[1.25] text-white";
 
+const step =
+  'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
+
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
-  const index = worlds.findIndex((w) => w.id === id);
+  const index = id === undefined ? 0 : worlds.findIndex((w) => w.id === id);
   const world = index >= 0 ? worlds[index] : undefined;
   const [round, setRound] = useState(0);
 
@@ -385,7 +388,7 @@ const RlEnv = () => {
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 font-['Noto_Sans',sans-serif] text-[#363636]">
         <p className="mb-4 text-[20px]">Environment not found.</p>
         <Link to="/" className="rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]">
-          ← Back to Whimsical Bench
+          Back to the first environment
         </Link>
       </div>
     );
@@ -401,34 +404,46 @@ const RlEnv = () => {
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
-  const backPath = /(^|\.)whimsicalbench\.com$/.test(window.location.hostname) ? '/' : '/rl';
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
       <div className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 md:pt-12">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <header className="mb-8 border-b border-[#eeeeee] pb-8">
           <Link
-            to={backPath}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]"
+            to="/"
+            className="font-['Google_Sans','Noto_Sans',sans-serif] text-[28px] leading-[1.15] text-[#222] hover:text-[#111] md:text-[36px]"
           >
-            ← All environments
+            Whimsical Bench
           </Link>
-          {world.id === 'cottagebowl3d' && (
-            <Link
-              to={`/env/${world.id}/replay`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]"
-            >
-              Step through every request
+          <p className="mt-3 max-w-[760px] text-[16px] leading-[1.55] text-[#444]">
+            Whimsical Bench is a set of {worlds.length} small environments that test whether an AI model can look at a picture, a video or
+            a sound and decide what to do. The model sends back its answer or its moves, with no tools, and the environment tells it if it
+            won. Each page shows one environment: what the AI sees, its objective, and how each model did.
+          </p>
+        </header>
+
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link to={`/env/${prevWorld.id}`} className={step}>
+              ← Previous
             </Link>
-          )}
-          <a
-            href={codeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full bg-[#363636] px-4 py-1.5 text-[14px] text-white hover:bg-[#222]"
-          >
-            {world.href ? 'Source' : 'View code'}
-          </a>
+            <span className="text-[14px] tabular-nums text-[#666]">
+              {index + 1} of {worlds.length}
+            </span>
+            <Link to={`/env/${nextWorld.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-[#363636] bg-[#363636] px-4 py-1.5 text-[15px] text-white hover:bg-[#222]">
+              Next →
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {world.id === 'cottagebowl3d' && (
+              <Link to={`/env/${world.id}/replay`} className={step}>
+                Step through every request
+              </Link>
+            )}
+            <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
+              {world.href ? 'Source' : 'View code'}
+            </a>
+          </div>
         </div>
 
         <header className="mb-10 max-w-[820px]">
@@ -605,7 +620,7 @@ const RlEnv = () => {
             ← {prevWorld.name}
           </Link>
           <Link to={`/env/${nextWorld.id}`} className="text-[#555] hover:text-[#111]">
-            {nextWorld.name} →
+            Next: {nextWorld.name} →
           </Link>
         </nav>
       </div>
