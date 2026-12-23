@@ -1,0 +1,33 @@
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import RunReplay from "../components/RunReplay";
+import { worlds } from "../data/worlds";
+
+const RlReplay = () => {
+  const { id } = useParams<{ id: string }>();
+  const world = worlds.find((w) => w.id === id);
+
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${world?.name ?? "Replay"} replay — Whimsical Bench`;
+    return () => {
+      document.title = previous;
+    };
+  }, [world]);
+
+  return (
+    <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
+      <div className="mx-auto max-w-[1160px] px-5 pb-20 pt-8 md:pt-12">
+        <Link
+          to={`/env/${id}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]"
+        >
+          ← {world?.name ?? "Environment"}
+        </Link>
+        <RunReplay env={id ?? ""} />
+      </div>
+    </div>
+  );
+};
+
+export default RlReplay;

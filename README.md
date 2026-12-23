@@ -16,6 +16,8 @@ Score is the win rate averaged over nine environments, each counted equally. Cos
 
 **Website.** `index.html` at the repository root shows the chart, the per-environment results and a preview of every environment. Open it locally with `python -m http.server` from the repository root, or publish it with GitHub Pages from the `main` branch root.
 
+The Whimsical Bench site at [whimsicalbench.com](https://whimsicalbench.com) is the app in `site/`: `cd site && npm install && npm run dev`.
+
 ## Quick start
 
 Use Python 3.10+ and [uv](https://docs.astral.sh/uv/).
