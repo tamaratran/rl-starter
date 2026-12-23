@@ -72,9 +72,12 @@ def key(name):
 
 def attempt(frames, model, room, run):
     things = ROOMS[room]
-    pictures = [
-        Image.open(p).convert("RGB") for p in sorted((frames / room).glob("*.jpg"))
-    ]
+    paths = sorted(
+        (frames / room).glob("*.jpg"), key=lambda p: int(re.sub(r"\D", "", p.stem))
+    )
+    if not paths:
+        raise SystemExit(f"no frames for {room} in {frames}")
+    pictures = [Image.open(path).convert("RGB") for path in paths]
     fields = {key(n): {"type": "string", "enum": ["take", "leave"]} for n in things}
     schema = {"type": "object", "properties": fields, "required": sorted(fields)}
     schema["additionalProperties"] = False
