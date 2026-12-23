@@ -225,11 +225,6 @@ EXTRA_WORLDS = {
         "worlds/bags",
         "Match luggage across airport carousel frames.",
     ),
-    "forgery": (
-        "Forgery",
-        "worlds/forgery",
-        "Spot manipulated regions in paired images.",
-    ),
     "maze": (
         "Maze",
         "worlds/maze",
