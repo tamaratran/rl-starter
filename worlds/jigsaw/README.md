@@ -22,6 +22,8 @@ table, reward, finished, out_of_drags, verdict = env.step([412, 300, 640, 388])
 
 The seed picks the picture (`harbor`, `market` or `garden`, or pass `picture=`), cuts the tabs and blanks, and scatters the pieces. The three pictures were generated for this environment.
 
+Three more pictures have pieces that look alike: `sky`, `sea` and `tiles`. A seed never draws one, so earlier seeds keep their picture; ask for one with `picture="tiles"` or `--picture tiles`. They were generated for this environment too.
+
 Run a model and save its drags to `evals/jigsaw/`, then film a saved run:
 
 ```sh
@@ -45,3 +47,12 @@ Average score over the runs saved in `evals/jigsaw/`, played on the subscription
 | `claude-opus-5-5` | 41% | 12% | 7% |
 | `claude-sonnet-5-5` | 6% | 3% | |
 | `claude-haiku-5-5` | 4% | 0% | |
+
+One 60-piece run each (seed 0) on the pictures whose pieces look alike, next to the two 60-piece runs above:
+
+| Model | `garden`, `market` | `sky` | `sea` | `tiles` |
+|---|---:|---:|---:|---:|
+| `gpt-6.3-astra` | 100%, 100% | 100% | 100% | 81% |
+| `claude-fable-5-2` | 25%, 24% | 68% | 83% | 36% |
+
+Only `tiles` is harder. `sky` and `sea` fade smoothly from light to dark, which tells a model roughly where each piece goes.
