@@ -1,0 +1,1 @@
+{"request_hash": "02eaba9087303542487fd6c365444208e07fb18be17ac55577f02d2e26548802", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "antiskepticisms"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.63}

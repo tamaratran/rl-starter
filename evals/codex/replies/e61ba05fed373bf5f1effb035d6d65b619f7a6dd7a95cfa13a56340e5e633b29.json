@@ -1,0 +1,1 @@
+{"request_hash": "e61ba05fed373bf5f1effb035d6d65b619f7a6dd7a95cfa13a56340e5e633b29", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Station is outside the current view; rotate to locate it.", "moves": ["turn right", "turn right", "turn right"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.09}

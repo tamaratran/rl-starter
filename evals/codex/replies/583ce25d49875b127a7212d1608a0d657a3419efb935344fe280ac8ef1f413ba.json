@@ -1,0 +1,1 @@
+{"request_hash": "583ce25d49875b127a7212d1608a0d657a3419efb935344fe280ac8ef1f413ba", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Myanmar"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.95}

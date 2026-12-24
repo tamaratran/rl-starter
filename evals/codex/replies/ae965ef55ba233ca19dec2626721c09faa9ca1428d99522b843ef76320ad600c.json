@@ -1,0 +1,1 @@
+{"request_hash": "ae965ef55ba233ca19dec2626721c09faa9ca1428d99522b843ef76320ad600c", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Nigeria"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.51}

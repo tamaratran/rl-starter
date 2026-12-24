@@ -1,0 +1,1 @@
+{"request_hash": "68f88547ad33e64716cf26787cc443a96b4b5b0b4e7a41295ba48a610f31d235", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"notes": "Continue rotating to locate the amber panel.", "moves": ["turn left", "turn left", "turn left"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 3.27}

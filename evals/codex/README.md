@@ -49,3 +49,28 @@ HotelRoomQuake and Sudoku1000 were run the same way with `--env hotelquake --env
 Vinyl was run the same way with `--env vinyl`, six seeds on each of its three sizes. No call failed, timed out or was refused.
 
 Longword, Geoguesser and TimedReply were run the same way with `--env longword --env geoguesser` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed, timed out or was refused. TimedReply's time is the whole call, including the command line program starting up.
+
+## GPT-6.1 Terra
+
+GPT-6.1 Terra replaced Gemini Helium Medium as the third model on the site. It was run the same way,
+on the ChatGPT subscription with every tool off:
+
+```sh
+CODEX_LOG=evals/codex/usage-terra.log uv run --frozen --all-extras python -m worlds.bench.extra \
+  "command:python -m worlds.bench.codex gpt-6.1-terra" --env <environment> --parallel 3 --output evals/codex
+```
+
+Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` and `evals/bench/`
+(`python -m worlds.bench`), and its Alarm and Jigsaw runs in `evals/alarm/` and `evals/jigsaw/`.
+
+- On about 18 rounds (Maze, Megaminx, Mirror, Backwards, Vinyl) it answered that the `submit_plan`
+  tool was not available instead of answering; those rounds are scored as losses, as sent.
+- One Pyraminx call hung for 14 minutes and was stopped and asked again.
+- Every row lists its `requests`; what each one sent is in `replies/inputs/`. Only the pictures of
+  the attempt shown on the site are kept, to keep the repository small.
+
+## Audit fixes
+
+- Terra's 24 replies that said the `submit_plan` tool was unavailable were asked again with the current adapter note (Megaminx, Mirror, Vinyl, Maze, Retro, Backwards). Megaminx and Mirror each went from 0 to 1 of 9; the rest did not change.
+- Poker was rerun for GPT-6.3 Astra (12 of 16) and GPT-6.1 Terra (11 of 16) with the board, betting and commentary taken out of the prompt. The earlier Poker rows in `evals/extra/` used the old prompt and are removed. Fable is not rerun.
+- The Lip Read `choice` rows are removed: see `evals/blind/README.md`.

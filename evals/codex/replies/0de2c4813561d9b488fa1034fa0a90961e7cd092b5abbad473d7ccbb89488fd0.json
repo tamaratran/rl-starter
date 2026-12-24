@@ -1,0 +1,1 @@
+{"request_hash": "0de2c4813561d9b488fa1034fa0a90961e7cd092b5abbad473d7ccbb89488fd0", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "indigenousnesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.23}

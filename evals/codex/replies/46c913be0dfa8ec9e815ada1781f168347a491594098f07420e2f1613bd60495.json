@@ -1,0 +1,1 @@
+{"request_hash": "46c913be0dfa8ec9e815ada1781f168347a491594098f07420e2f1613bd60495", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "differentiated"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.15}

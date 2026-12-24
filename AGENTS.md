@@ -8,10 +8,14 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 |---|---|---|---|
 | GPT-6.3 Astra | `openai:gpt-6.3-astra` | OpenAI | Rows with saved inputs were run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
 | Claude Fable 5.2 | `anthropic:claude-fable-5-2` | Anthropic | Rows with saved inputs were run on the Claude subscription through Claude Code (`worlds/bench/claude_code.py`), tools off |
-| Gemini Helium Medium | `antigravity:gemini-helium-medium` | Google | Run via Antigravity CLI (`worlds/bench/antigravity.py`) on Google AI subscription |
+| GPT-6.1 Terra | `codex:gpt-6.1-terra` | OpenAI | Run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
 
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
-- Core 9 results for Helium Medium live in `evals/bench/antigravity-gemini-helium-medium.jsonl`; cached Extra replies live in `evals/extra/replies/`.
+- Gemini Helium Medium left the lineup when its Google AI subscription quota ran out; its saved runs stay in `evals/bench/antigravity-gemini-helium-medium.jsonl` and `evals/antigravity/` but are not shown on the site.
+
+## No-pictures baseline
+
+Before a picture environment's score goes on the site, run it once with the pictures taken away (`worlds/bench/blind.py`, results in `evals/blind/README.md`). If the score barely drops, the prompt gives the answer away: fix the prompt or drop the rounds, do not publish the score.
 
 ## Whimsical Bench Site (`site/`)
 
@@ -23,18 +27,18 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 |---|---|---|---|---|
 | GPT-6.3 Astra | GPT-6.3 | `gpt-6.3-astra` | `openai` | `openai:gpt-6.3-astra` |
 | Claude Fable 5.2 | Fable 5.2 | `claude-fable-5-2` | `anthropic` | `anthropic:claude-fable-5-2` |
-| Gemini Helium Medium | Helium Med | `gemini-helium-medium` | `google` | `antigravity:gemini-helium-medium` |
+| GPT-6.1 Terra | Terra | `gpt-6.1-terra` | `openai` | `codex:gpt-6.1-terra` |
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
-- Gemini Helium Medium is evaluated via the Antigravity CLI (`antigravity:gemini-helium-medium`, see `worlds/bench/antigravity.py` and `evals/bench/antigravity-gemini-helium-medium.jsonl`).
+- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v1/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` and `evals/jigsaw/`.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
 ## Per-Model Replay Clip Coverage (19 Simulation Environments)
 
 Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
 
-- **Complete (6/19 — all 3 models):** `cameraman`, `concert3d`, `grocery3d`, `labyrinth`, `pyraminx`, `spacewalk3d`
-- **Missing Gemini Helium Medium (13/19 — GPT-6.3 Astra + Claude Fable 5.2 ready):** `alarm`, `cups`, `dockyard3d`, `eyeread`, `geoguesser`, `hotelquake`, `jigsaw`, `lipread`, `longword`, `retro`, `sudoku1000`, `timedreply`, `vinyl`
+- **Complete (0/19 — all 3 models):** none yet
+- **Missing GPT-6.1 Terra (19/19 — GPT-6.3 Astra + Claude Fable 5.2 ready):** `alarm`, `cameraman`, `concert3d`, `cups`, `dockyard3d`, `eyeread`, `geoguesser`, `grocery3d`, `hotelquake`, `jigsaw`, `labyrinth`, `lipread`, `longword`, `pyraminx`, `retro`, `spacewalk3d`, `sudoku1000`, `timedreply`, `vinyl`
 - **Single-replay environments (8 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.

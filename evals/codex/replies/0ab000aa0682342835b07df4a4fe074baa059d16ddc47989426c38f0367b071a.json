@@ -1,0 +1,1 @@
+{"request_hash": "0ab000aa0682342835b07df4a4fe074baa059d16ddc47989426c38f0367b071a", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "flagellate"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.25}

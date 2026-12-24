@@ -1,0 +1,1 @@
+{"request_hash": "e858508e7d637c81191e9e399e24e1c83295b5a358233540884255fa3ec32851", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"walk": "I couldn\u2019t compute or submit the walk: the execution and submission tools are unavailable."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.68}

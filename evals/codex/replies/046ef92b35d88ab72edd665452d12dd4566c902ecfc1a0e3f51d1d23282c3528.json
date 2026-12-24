@@ -1,0 +1,1 @@
+{"request_hash": "046ef92b35d88ab72edd665452d12dd4566c902ecfc1a0e3f51d1d23282c3528", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"country": "Rwanda"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.47}

@@ -1,0 +1,1 @@
+{"request_hash": "4052c81f8610e05058e0f956fe0ecc21b63ca313790eed67f8402f1c9832e1d1", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "caracaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 9.72}

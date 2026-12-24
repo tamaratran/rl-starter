@@ -1,0 +1,1 @@
+{"request_hash": "e33ba86d45ca15cc1beddb365aaade3daa8e0d6735e91858a5eeb99e4c3b3d18", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"gear": "R", "steer_deg": 0, "gas": 0.3, "brake": 0, "seconds": 1}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.33}

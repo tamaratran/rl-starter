@@ -602,6 +602,10 @@ const RlEnv = () => {
               </div>
             )}
 
+            {input?.note && !!envCalls[world.id]?.length && (
+              <p className="max-w-[1100px] text-[13px] leading-[1.5] text-[#c2410c]">{input.note}</p>
+            )}
+
             {input && !envCalls[world.id]?.length && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>

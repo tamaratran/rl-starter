@@ -306,13 +306,12 @@
     "kind": "oneshot",
     "objective": "Read what a person says in a muted clip from a real interview.",
     "given": [
-      "Every frame of the muted clip, in order, 12 per second",
-      "A numbered list of eight sentences to choose from, or no list at all"
+      "Every frame of the muted clip, in order, 12 per second"
     ],
     "actions": [
       {
         "name": "answer",
-        "detail": "the number of the sentence said, or the exact words when there is no list"
+        "detail": "the exact words spoken"
       }
     ],
     "turns": "One answer."
@@ -625,10 +624,10 @@
   },
   "poker": {
     "kind": "oneshot",
-    "objective": "Predict who wins each showdown of a real heads-up poker match from the betting and the players' faces, with the cards hidden.",
+    "objective": "Predict who wins each poker showdown with the cards hidden. Only 4 of the 16 hands are stills from a real televised match; the other 12 are drawn tables of made-up hands with the board, the betting and a commentator's line written on them.",
     "given": [
-      "A storyboard of broadcast stills of the hand, with hole cards and odds masked",
-      "The betting, the board and the pot in words",
+      "4 hands: a storyboard of real broadcast stills, hole cards and odds masked",
+      "12 hands: a drawn table showing the board, the pot, each street's betting and a commentary line",
       "How earlier hands turned out"
     ],
     "actions": [

@@ -1,0 +1,33 @@
+# No-pictures baseline
+
+The same requests as the benchmark, sent with every picture taken away
+(`worlds/bench/blind.py`), to GPT-6.3 Astra on the ChatGPT subscription through Codex, tools off.
+An environment about its pictures should score at chance here.
+
+    python -m worlds.bench.extra \
+      "command:python -m worlds.bench.blind python -m worlds.bench.codex gpt-6.3-astra" \
+      --env poker --no-cache --output /tmp/blind
+
+Write to a folder of its own: the result file is named after the wrapped model.
+
+| Environment | With pictures | No pictures | Reading |
+|---|---:|---:|---|
+| lipread_real, choice | 6 of 6 | 6 of 6 | Answerable from the list: the decoys are edits of the true sentence. Rounds removed. |
+| lipread_real, transcribe | 13% of words | 0 of 6 | Needs the clip. |
+| poker, old prompt | 13 of 16 | 13 of 16 | The board, betting and commentary in words gave it away. Prompt cut to the picture. |
+| poker, new prompt | 12 of 16 | 10 of 16 | Player 0 wins 9 of the 16 hands; 16 hands cannot tell 12 from 10. |
+| hotelreal | 6 of 6 | 4 of 6 | Mostly common sense about what a guest takes. |
+| longword | 15 of 24 | 12 of 24 | The rule is in the prompt; the picture adds little. |
+| cups_real | 5 of 6 | 1 of 6 | Chance. |
+| retro_real | 6 of 6 | 0 of 6 | |
+| eyeread | 1 of 1 | 0 of 1 | |
+| geoguesser | 11 of 18 | 0 of 18 | |
+| bags | 14 of 18 | 0 of 18 | |
+| megaminx | 6 of 9 | 0 of 9 | |
+| mirror | 4 of 9 | 0 of 9 | |
+| vinyl | 17 of 18 | 0 of 18 | |
+
+Rows are in `gpt-6.3-astra.jsonl`. One model, one run each. Not checked this way: the core
+environments, the 3D ones, Sudoku 1000 (text only), Jigsaw, Alarm, Keysound, Timed Reply.
+
+Poker caveat: only 4 of its 16 hands (0, 5, 10, 15) are stills from real footage. The other 12 are drawn tables of invented hands, and the drawing itself shows the board, the pot, the betting and a commentary line, so cutting the prompt did not take those words away from the model. On the 4 real hands Astra got 4 and Terra 3; on the 12 drawn ones both got 8.

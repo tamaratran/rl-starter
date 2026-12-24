@@ -66,12 +66,13 @@ def cups(variant, seed):
 
 
 def lipread(variant, seed):
-    make = lambda: gym.make("Whim/LipReadReal-v0", mode="choice")  # noqa: E731
+    make = lambda: gym.make("Whim/LipReadReal-v0", mode="transcribe")  # noqa: E731
     start = seeded(seed, clip_index=seed)
     env = make().unwrapped
-    _, info = start(env)
-    number = only(make, start, range(len(info["sentences"])))
-    return ONE, f"Sentence {number + 1}: {info['sentences'][number]}"
+    start(env)
+    spoken = env.clip["transcript"]
+    assert wins(make, start, spoken)
+    return ONE, spoken
 
 
 def eyeread(variant, seed):
@@ -124,7 +125,10 @@ def maze(variant, seed):
     make = lambda: gym.make("Whim/Maze-v0", rows=rows, cols=cols)  # noqa: E731
     env = make().unwrapped
     env.reset(seed=seed)
-    return ANY, f"Any walk from S to G that stays on open floor; the shortest is {env.shortest} steps"
+    return (
+        ANY,
+        f"Any walk from S to G that stays on open floor; the shortest is {env.shortest} steps",
+    )
 
 
 def turns(world, name, variant, seed):
@@ -173,7 +177,9 @@ FOUND = {
     "vinyl": vinyl,
     "maze": maze,
     "mirror": lambda variant, seed: turns("Whim/Mirror-v0", "mirror", variant, seed),
-    "megaminx": lambda variant, seed: turns("Whim/Megaminx-v0", "megaminx", variant, seed),
+    "megaminx": lambda variant, seed: turns(
+        "Whim/Megaminx-v0", "megaminx", variant, seed
+    ),
     "retro": retro,
     "longword": longword,
 }
@@ -220,8 +226,15 @@ def main():
         print(each["name"], text, flush=True)
     for name in FOUND:
         for answer in inputs[name].get("answers", {}).values():
-            if inputs[name]["correct"]["label"] == ONE and name not in ("lipread", "poker", "bags"):
-                assert answer["won"] == (answer["text"] == inputs[name]["correct"]["text"].removeprefix("Page ")), name
+            if inputs[name]["correct"]["label"] == ONE and name not in (
+                "lipread",
+                "poker",
+                "bags",
+            ):
+                assert answer["won"] == (
+                    answer["text"]
+                    == inputs[name]["correct"]["text"].removeprefix("Page ")
+                ), name
     INPUTS.write_text(json.dumps(inputs, indent=1, ensure_ascii=False) + "\n")
 
 

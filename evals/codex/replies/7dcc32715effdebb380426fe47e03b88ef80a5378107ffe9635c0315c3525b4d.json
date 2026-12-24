@@ -1,0 +1,1 @@
+{"request_hash": "7dcc32715effdebb380426fe47e03b88ef80a5378107ffe9635c0315c3525b4d", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"moves": "I can\u2019t determine a legal 16-ply sequence for the exact position with sufficient confidence from these frames."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.08}
