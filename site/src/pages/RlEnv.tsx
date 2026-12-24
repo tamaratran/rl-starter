@@ -452,13 +452,13 @@ const RlEnv = () => {
         </p>
       </header>
 
-      <div className="mx-auto max-w-[1160px] px-5 pb-10 pt-6 text-center">
+      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
         <p className="text-[14px] text-[#ff5a36]">
           {spec ? kinds[spec.kind].label : input ? 'What the AI sees' : 'Replay'} · {index + 1} / {worlds.length}
         </p>
         <h1 className={`${display} mt-1 text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
         <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
-        <div className="mt-5 flex justify-center gap-2.5">
+        <div className="mt-4 flex justify-center gap-2.5">
           <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
             ← Previous
           </Link>
@@ -468,7 +468,7 @@ const RlEnv = () => {
         </div>
       </div>
 
-      <div className="bg-[#fafafa] px-5 py-10">
+      <div className="bg-[#fafafa] px-5 py-5">
         <div className="mx-auto max-w-[1160px]">
         {rounds && (
           <div className="mb-5 flex flex-wrap justify-center gap-2">
@@ -499,8 +499,8 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
-          style={correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 42 }}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          style={correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
           <div className={`${panel} border-[#363636]`}>
             <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
@@ -580,7 +580,7 @@ const RlEnv = () => {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-8">
+      <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-5">
         <div>
           <div>
             {spec && <SpecPanel spec={spec} />}
