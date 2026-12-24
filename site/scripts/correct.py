@@ -8,7 +8,6 @@ writes it as `correct` in `site/src/data/envInputs.json`, next to what each mode
 (`answers`). Every answer written here was stepped through the environment and won.
 """
 
-import itertools
 import json
 from pathlib import Path
 
