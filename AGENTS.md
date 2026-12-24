@@ -49,17 +49,17 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 | GPT-6.1 Terra | Terra | `gpt-6.1-terra` | `openai` | `codex:gpt-6.1-terra` |
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
-- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` and `evals/jigsaw/`.
+- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`.
 - Cameraman scores on the site are `evals/cameraman-v2/`: the camera paths saved in `evals/cameraman-v1/`, graded again by `Whim/Cameraman-v2` (`python -m worlds.cameraman.regrade`), not new model runs.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
-## Per-Model Replay Clip Coverage (19 Simulation Environments)
+## Per-Model Replay Clip Coverage (17 Simulation Environments)
 
-Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
+Goal: all 17 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
 
-- **Complete (11/19 — all 3 models):** `alarm`, `cameraman`, `concert3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `jigsaw`, `labyrinth`, `pyraminx`, `spacewalk3d`, `timedreply`. `cottagebowl3d` also has all three. Each GPT-6.1 Terra clip is its first saved attempt, except `cottagebowl3d`, which uses seed 5 to match the ticket in the page input.
+- **Complete (9/17 — all 3 models):** `alarm`, `cameraman`, `concert3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `spacewalk3d`, `timedreply`. `cottagebowl3d` also has all three. Each GPT-6.1 Terra clip is its first saved attempt, except `cottagebowl3d`, which uses seed 5 to match the ticket in the page input.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `sudoku1000`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
-- **Single-replay environments (8 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
+- **Single-replay environments (7 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `mirror`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
 

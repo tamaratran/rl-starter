@@ -7,7 +7,7 @@ score and, for every request in order, the text sent, the pictures sent and the 
 The pictures are the saved files re-encoded as WebP, the same size in pixels, in
 `site/public/rl/calls/pictures/`; the files as sent stay under `evals/<run>/replies/inputs/`.
 
-Jigsaw and Last Alarm runs saved the model's notes and actions but not the requests. Their calls
+Last Alarm runs saved the model's notes and actions but not the requests. Their calls
 are rebuilt by playing the saved actions again, which draws the same screens and text, and are
 marked `rebuilt`. Run this with the project's Python so `worlds` can be imported.
 """
@@ -88,33 +88,6 @@ def picture(image):
     return name
 
 
-def jigsaw(saved):
-    import gymnasium as gym
-
-    import worlds  # noqa: F401
-    from worlds.jigsaw import play
-
-    env = gym.make("Whim/Jigsaw-v0", pieces=saved["pieces"], picture=saved["picture"]).unwrapped
-    screen, facts = env.reset(seed=saved["seed"])
-    statement = facts.pop("statement")
-    calls = []
-    for n, turn in enumerate(saved["turns"]):
-        calls.append(
-            {
-                "prompt": play.prompt(statement, saved["turns"][:n], facts, env.limit - env.drags),
-                "pictures": [picture(Image.fromarray(screen))],
-                "answer": {"notes": turn["notes"], "drags": turn["drags"]},
-            }
-        )
-        for drag, event in zip(turn["drags"], turn["events"]):
-            screen, *_, facts = env.step(drag)
-            assert facts["event"] == event, "the saved drags no longer replay"
-    assert facts["score"] == saved["verdict"]["score"]
-    reason = f"{facts['largest']} of {saved['pieces']} pieces in the largest part"
-    variant = f"{saved['pieces']} pieces, {saved['picture']}"
-    return {"variant": variant, "seed": saved["seed"], "score": facts["score"], "reason": reason, "rebuilt": True, "calls": calls}  # fmt: skip
-
-
 def alarm(saved):
     import gymnasium as gym
 
@@ -139,7 +112,6 @@ def alarm(saved):
 
 # Environments whose runs are one file per attempt: the file shown per model, and how to replay it.
 REPLAYED = {
-    "jigsaw": ("jigsaw/{slug}-24-0.json", jigsaw),
     "alarm": ("alarm/{slug}-0.json", alarm),
 }
 

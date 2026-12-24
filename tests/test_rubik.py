@@ -222,11 +222,9 @@ def test_bench_describes_giant_turns_instead_of_listing_them(monkeypatch):
     assert "10B2" not in asked[0]
 
 
-@pytest.mark.parametrize(
-    ("play", "name"), [(extra.mirror, "Mirror cube"), (extra.megaminx, "Megaminx")]
-)
-def test_bench_plays_the_odd_puzzles_by_undoing_the_scramble(monkeypatch, play, name):
-    env = gym.make(f"Whim/{name.split()[0]}-v0").unwrapped
+def test_bench_plays_the_mirror_cube_by_undoing_the_scramble(monkeypatch):
+    play, name = extra.mirror, "Mirror cube"
+    env = gym.make("Whim/Mirror-v0").unwrapped
     _, info = env.reset(seed=0, options={"depth": 2})
     answer = " ".join(info["moves"][m] for m in env.reference())
     asked = []

@@ -1,1 +1,0 @@
-{"request_hash": "dc2afed1c9d3a4605dfed60a751febf9556548a6d7757f8a2e351fa5b28d1d6d", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"turns": "sky blue'"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 14.79}

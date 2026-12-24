@@ -16,7 +16,6 @@ and the same with each other `--env`. Scores are in [results.md](results.md).
 - Antigravity is sent no pictures, so the model opens each request picture with `read_file`. The
   strict runner fails any reply that called anything else. Four Maze rounds were failed this way
   (`write_file` once, `run_command` three times) and count as losses.
-- Megaminx is incomplete: the three 40-turn rounds hit the plan's weekly limit and are not saved.
 - Timed Reply's 25 seconds include Antigravity's start-up.
 - Lip Read and Retro here are the drawn tiers, not the real-footage rounds shown on the site.
 - Not run: Mirror, Cups, HotelRoomQuake, and the real-footage Lip Read and Retro rounds.

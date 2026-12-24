@@ -1,1 +1,0 @@
-{"request_hash": "02be2e90034891d27b7253a0018354590e01c4fb47de09778eff4c24e1ee7f0c", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"turns": "red2' brown red2 blue2 pink2' blue2' yellow2 pink2' yellow2' orange2 grey' yellow2' lime yellow2"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 94.65}

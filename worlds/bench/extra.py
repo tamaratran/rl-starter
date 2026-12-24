@@ -121,7 +121,7 @@ SHOP_GOAL = (
 
 CUBE_CALLS, CUBE_TURNS = 6, 60
 CUBES = ((3, 8), (3, 25), (4, 40), (21, 2), (21, 6), (21, 600))
-MIRRORS, MINXES = (2, 6, 25), (2, 6, 40)
+MIRRORS = (2, 6, 25)
 CUBE_GOAL = (
     "The two pictures are one {size}x{size}x{size} Rubik's Cube on a table, mixed by {depth} "
     "random turns. Solve it: every face one colour. The left picture shows its top (U), "
@@ -741,21 +741,6 @@ MIRROR_GOAL = (
     "middle of the block. Turns never move the puzzle as a whole. Call submit_plan with "
     "up to {most} turns separated by spaces in `turns`; you then get new photographs."
 )
-MEGAMINX_GOAL = (
-    "The four photographs are one Megaminx on a table: a twisty puzzle with twelve "
-    "five-sided faces of eleven stickers each, mixed by {depth} random turns. Solve it: "
-    "every face one colour. Nothing is printed on it. The sticker in the middle of a "
-    "face never moves, and its colour names the face: {faces}. Photograph 1 is taken "
-    "from the front with the white face on top and the red face toward the camera. "
-    "Photograph 2 is the same puzzle, not moved, taken from behind. For photographs 3 "
-    "and 4 it was picked up and rolled over toward the camera, so the grey face is on "
-    "top, and it was photographed from the front and from behind again. A colour alone "
-    "turns that face and the pieces along its five sides a fifth of a turn clockwise as "
-    "seen looking straight at the face, ' is a fifth counter-clockwise, 2 is two fifths "
-    "clockwise and 2' two fifths counter-clockwise: for example green2'. Turns never "
-    "move the puzzle as a whole. Call submit_plan with up to {most} turns separated by "
-    "spaces in `turns`; you then get new photographs."
-)
 
 
 def mirror(model, cache, depth, seed):
@@ -764,14 +749,6 @@ def mirror(model, cache, depth, seed):
     goal = MIRROR_GOAL.format(
         depth=depth, moves=" ".join(info["moves"]), most=CUBE_TURNS
     )
-    return turning(model, cache, env, frame, info, goal, {"depth": depth})
-
-
-def megaminx(model, cache, depth, seed):
-    env = gym.make("Whim/Megaminx-v0").unwrapped
-    frame, info = env.reset(seed=seed, options={"depth": depth})
-    faces = ", ".join(dict.fromkeys(m.rstrip("2'") for m in info["moves"]))
-    goal = MEGAMINX_GOAL.format(depth=depth, faces=faces, most=CUBE_TURNS)
     return turning(model, cache, env, frame, info, goal, {"depth": depth})
 
 
@@ -1684,13 +1661,14 @@ def jobs(take):
                 seed,
                 partial(rubik, size=size, depth=depth, seed=seed),
             )
-    for name, play, depths in (
-        ("mirror", mirror, MIRRORS),
-        ("megaminx", megaminx, MINXES),
-    ):
-        for depth in depths:
-            for seed in range(3):
-                yield name, f"{depth}turns", seed, partial(play, depth=depth, seed=seed)
+    for depth in MIRRORS:
+        for seed in range(3):
+            yield (
+                "mirror",
+                f"{depth}turns",
+                seed,
+                partial(mirror, depth=depth, seed=seed),
+            )
     for cells in MAZES:
         for seed in range(3):
             yield (

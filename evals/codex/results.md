@@ -33,9 +33,6 @@
 | cups | real-cat-r2 | 100% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 0% of 1 | 100% of 1 |
 | keysound_real | real-macbook-wav | 15% of 6 | 29% of 6 |
-| megaminx | 2turns | 33% of 3 | 100% of 3 |
-| megaminx | 6turns | 0% of 3 | 100% of 3 |
-| megaminx | 40turns | 0% of 3 | 0% of 3 |
 | vinyl | 4 notes, white keys | 100% of 6 | 100% of 6 |
 | vinyl | 8 notes, white keys | 100% of 6 | 100% of 6 |
 | vinyl | 12 notes, all keys | 17% of 6 | 83% of 6 |

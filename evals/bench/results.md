@@ -10,9 +10,6 @@
 | grocery | card-basket | 100% of 3 |  | 100% of 3 | 67% of 3 |
 | concert | default | 0% of 3 |  | 33% of 3 |  |
 | marble | default | 33% of 3 |  | 67% of 3 | 33% of 3 |
-| pyraminx | 3 | 100% of 3 | 0% of 3 | 100% of 3 | 100% of 3 |
-| pyraminx | 5 | 100% of 3 | 0% of 3 | 0% of 3 | 100% of 3 |
-| pyraminx | 7 | 67% of 3 | 0% of 3 | 0% of 3 | 67% of 3 |
 | dockyard | straight | 100% of 3 |  | 100% of 3 | 100% of 3 |
 | dockyard | angle | 100% of 3 |  | 100% of 3 | 67% of 3 |
 | dockyard | pullup | 100% of 3 |  | 100% of 3 | 33% of 3 |
@@ -20,4 +17,4 @@
 | cameraman | reverse-marks | 33% of 3 |  | 67% of 3 | 100% of 3 |
 | backwards | reversed | 83% of 12 | 0% of 12 | 50% of 12 | 100% of 12 |
 | backwards | forward | 100% of 12 | 100% of 12 | 100% of 12 | 100% of 12 |
-| cost | all | $15.15 | $0.00 | $27.65 | $0.00 |
+| cost | all | $11.12 | $0.00 | $22.56 | $0.00 |

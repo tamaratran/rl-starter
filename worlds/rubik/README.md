@@ -1,6 +1,6 @@
 # Rubik
 
-Solve a full Rubik's Cube from two pictures of it. The 3x3x3 is mixed by 25 random turns and the 4x4x4 by 40, so every face is scrambled. [Pyraminx](../pyraminx/) and [Pocket Cube](../pocket_cube/) stop at three turns.
+Solve a full Rubik's Cube from two pictures of it. The 3x3x3 is mixed by 25 random turns and the 4x4x4 by 40, so every face is scrambled. [Pocket Cube](../pocket_cube/) stops at three turns.
 
 ![A 25-turn scramble being undone](preview.gif)
 

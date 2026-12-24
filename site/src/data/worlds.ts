@@ -59,14 +59,6 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'jigsaw',
-    name: 'Jigsaw',
-    folder: 'worlds/jigsaw',
-    text: 'Put a scattered jigsaw together by dragging pieces with a mouse, with no picture to copy.',
-    result: 'On the five puzzles all three models tried (three of 24 pieces, two of 60), GPT-6.3 finished all five, Fable finished two of the 24-piece ones, and GPT-6.1 Terra finished none.',
-    video: true,
-  },
-  {
     id: 'dockyard3d',
     name: 'Dockyard',
     folder: 'worlds/dockyard3d',
@@ -122,14 +114,6 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'megaminx',
-    name: 'Megaminx',
-    folder: 'worlds/megaminx',
-    text: "Solve a twelve-sided Rubik's dodecahedron with 132 stickers from four photos.",
-    result: 'GPT-6.3 and Fable both got 67%.',
-    video: true,
-  },
-  {
     id: 'bags',
     name: 'Bags',
     folder: 'worlds/bags',
@@ -143,14 +127,6 @@ export const worlds: WorldItem[] = [
     folder: 'worlds/grocery3d',
     text: 'Watch real checkout lines at a busy store and pick the lane that clears first.',
     result: 'On synthetic eight-lane runs, Fable got 67%, GPT-6.1 Terra got 50%, and GPT-6.3 got 33%.',
-    video: true,
-  },
-  {
-    id: 'pyraminx',
-    name: 'Pyraminx',
-    folder: 'worlds/pyraminx',
-    text: "Solve a pyramid-shaped Rubik's cube.",
-    result: 'Fable got 89%, GPT-6.3 got 33%, and GPT-6.1 Terra got 0%.',
     video: true,
   },
   {

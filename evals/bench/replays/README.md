@@ -14,9 +14,6 @@ One video per model and task variant, replayed from the saved actions of the fir
 | grocery | card-basket | [won](anthropic-claude-fable-5-2/grocery-card-basket.mp4) | [won](openai-gpt-6.3-astra/grocery-card-basket.mp4) | [won](antigravity-gemini-helium-medium/grocery-card-basket.mp4) |
 | concert | default | [lost](anthropic-claude-fable-5-2/concert-default.mp4) | [won](openai-gpt-6.3-astra/concert-default.mp4) |  |
 | marble | default | [lost](anthropic-claude-fable-5-2/marble-default.mp4) | [won](openai-gpt-6.3-astra/marble-default.mp4) | [lost](antigravity-gemini-helium-medium/marble-default.mp4) |
-| pyraminx | 3 | [won](anthropic-claude-fable-5-2/pyraminx-3.mp4) | [won](openai-gpt-6.3-astra/pyraminx-3.mp4) | [won](antigravity-gemini-helium-medium/pyraminx-3.mp4) |
-| pyraminx | 5 | [won](anthropic-claude-fable-5-2/pyraminx-5.mp4) | [lost](openai-gpt-6.3-astra/pyraminx-5.mp4) | [won](antigravity-gemini-helium-medium/pyraminx-5.mp4) |
-| pyraminx | 7 | [won](anthropic-claude-fable-5-2/pyraminx-7.mp4) | [lost](openai-gpt-6.3-astra/pyraminx-7.mp4) | [won](antigravity-gemini-helium-medium/pyraminx-7.mp4) |
 | dockyard | straight | [won](anthropic-claude-fable-5-2/dockyard-straight.mp4) | [won](openai-gpt-6.3-astra/dockyard-straight.mp4) | [won](antigravity-gemini-helium-medium/dockyard-straight.mp4) |
 | dockyard | angle | [won](anthropic-claude-fable-5-2/dockyard-angle.mp4) | [won](openai-gpt-6.3-astra/dockyard-angle.mp4) | [won](antigravity-gemini-helium-medium/dockyard-angle.mp4) |
 | dockyard | pullup | [won](anthropic-claude-fable-5-2/dockyard-pullup.mp4) | [won](openai-gpt-6.3-astra/dockyard-pullup.mp4) | [lost](antigravity-gemini-helium-medium/dockyard-pullup.mp4) |

@@ -7,12 +7,12 @@ Eleven small simulated worlds behind one Gymnasium interface, with a benchmark t
 <!-- results -->
 | Model | Score | Wins | Cost per attempt | On the frontier |
 |---|---:|---:|---:|:---:|
-| Gemini Helium (Medium) via antigravity | 85.8% | 68/75 | n/a |  |
-| GPT-6.3 Astra | 84.3% | 61/75 | $0.528 | yes |
-| Claude Fable 5.2 | 77.5% | 64/75 | $0.353 | yes |
+| GPT-6.3 Astra | 90.6% | 58/66 | $0.520 | yes |
+| Gemini Helium (Medium) via antigravity | 85.4% | 60/66 | n/a |  |
+| Claude Fable 5.2 | 76.0% | 56/66 | $0.327 | yes |
 <!-- /results -->
 
-Score is the win rate averaged over nine environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 75 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
+Score is the win rate averaged over eight environments, each counted equally. Cost is the mean list-price spend per attempt. A model is on the frontier when no other model is both cheaper and better. Each model plays the same 66 attempts once, with one image, one reply of up to 16,384 tokens and no retries. [How the benchmark works](evals/bench/).
 
 **Website.** `index.html` at the repository root shows the chart, the per-environment results and a preview of every environment. Open it locally with `python -m http.server` from the repository root, or publish it with GitHub Pages from the `main` branch root.
 
@@ -100,7 +100,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
 | [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube, or a 21x21x21, from two pictures of it. |
 | [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
-| [Megaminx](worlds/megaminx/) | Solve a twelve-faced Megaminx from four photographs of it. |
 | [Bags](worlds/bags/) | Tell which of two real designer handbags, filmed side by side, is the counterfeit. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
@@ -112,7 +111,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Grocery checkout](worlds/grocery/) | Identify eligible lines and join the fastest. |
 | [Hotel checkout](worlds/hotel/) | Pack the guest gifts and any pantry items included in your stay. |
 | [Cameraman](worlds/cameraman/) | Film the dancers to match the original six shots. |
-| [Pyraminx](worlds/pyraminx/) | Solve four triangular faces with 120° layer and tip twists. |
 | [Shop](worlds/shop/) | Buy the cheapest kettle that arrives on time. |
 | [Marble](worlds/marble/) | Settle a marble on the target. |
 | [Spacewalk](worlds/spacewalk/) | Repair a station panel and return to the airlock before oxygen runs out. |
@@ -139,7 +137,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
-| [Jigsaw](worlds/jigsaw/) | Put a scattered jigsaw together by dragging pieces on a screenshot, with no picture to copy. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)
 
@@ -151,13 +148,13 @@ Set `ANTHROPIC_API_KEY` and run:
 uv run --frozen --extra players --extra vision python -m worlds.vision_eval --output agent-runs
 ```
 
-Each episode starts with a fresh model context. On every turn Claude sees the task, its prior controls and notes, and a PNG of the current observation. Shop and Marble render their structured observations as images. The model picks one tool call at a time. Each environment saves its starting and ending images, model calls, executed Gymnasium actions and independently replayed verdict. Use `--env spacewalk` for a single flight or `--seed` for a different start. [See the nine recorded agent tests and replay instructions](evals/vision/).
+Each episode starts with a fresh model context. On every turn Claude sees the task, its prior controls and notes, and a PNG of the current observation. Shop and Marble render their structured observations as images. The model picks one tool call at a time. Each environment saves its starting and ending images, model calls, executed Gymnasium actions and independently replayed verdict. Use `--env spacewalk` for a single flight or `--seed` for a different start. [See the eight recorded agent tests and replay instructions](evals/vision/).
 
 ## Replay the built-in policies
 
 Dockyard also has a [trainable controller and frozen API worker experiment](evals/orchestration/). The controller can assign Astra or Fable, test the proposed maneuver in a simulator copy, and request a revision. The same parking verifier grades all policies.
 
-The [suite experiment](evals/orchestration-suite/) trains that controller on all nine environments. It compares seven strategies on 54 matched starts with independent simulator grades and a separate replay video for each of the 18 variants.
+The [suite experiment](evals/orchestration-suite/) trains that controller on all eight environments. It compares seven strategies on 45 matched starts with independent simulator grades and a separate replay video for each of the 15 variants.
 
 Run the policies from the repo root. Each action goes directly to Gymnasium. A second environment starts from the same seed, executes the saved actions and supplies both the grade and the state for the MP4. Two spectator views share a widescreen frame with the policy, playback time and final score at its edges.
 
@@ -165,7 +162,7 @@ Run the policies from the repo root. Each action goes directly to Gymnasium. A s
 uv run --frozen --extra players python -m worlds.headless --output wins
 ```
 
-The eight default policies use saved parameters learned from simulator rewards. Dockyard learns speed and braking on straight approaches. Pyraminx, Hotel, Spacewalk and Shop use Q-learning. Grocery learns a one-step checkout decision. Marble fits a tilt-and-brake controller from episode returns. Cameraman learns six settings per named stage setup from framing feedback and the terminal bonus.
+The seven default policies use saved parameters learned from simulator rewards. Dockyard learns speed and braking on straight approaches. Hotel, Spacewalk and Shop use Q-learning. Grocery learns a one-step checkout decision. Marble fits a tilt-and-brake controller from episode returns. Cameraman learns six settings per named stage setup from framing feedback and the terminal bonus.
 
 ### Train a policy and film it
 
@@ -188,7 +185,7 @@ The losing baseline command writes its movie and trace and exits with status 1. 
 
 The test range starts at seed 700000 with 50 seeds per variant. Grocery shuffles the same lane types. Cameraman takes the named setup and identifies the cut from the reference image. The seed changes the opening camera position. Both stage layouts and the choreography appear during training. Shop and Marble convert their public structured observations into small RGB images for these policies. The two-camera movies use spectator renderings.
 
-To evaluate all nine environments on a second set of seeds, run the benchmark. It saves every before/after action sequence and its independent replay grade, including losses. [Results by variant](evals/trained/report.json)
+To evaluate all eight environments on a second set of seeds, run the benchmark. It saves every before/after action sequence and its independent replay grade, including losses. [Results by variant](evals/trained/report.json)
 
 ```sh
 uv run --frozen --extra players python -m worlds.benchmark --output benchmark
