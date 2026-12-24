@@ -426,6 +426,8 @@ const RlEnv = () => {
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
   const correct = input?.correct;
+  // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
+  const wide = aspect >= 1.2;
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
@@ -479,10 +481,10 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
-          style={correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          <div className={`${panel} border-[#363636]`}>
+          <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
             <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
             <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
               {input ? (
@@ -495,7 +497,7 @@ const RlEnv = () => {
             </div>
           </div>
           {correct && (
-            <div className={`${panel} border-[#363636]`}>
+            <div className={`${panel} border-[#363636] ${wide ? 'lg:col-span-3' : ''}`}>
               <h2 className={`${panelTitle} bg-[#363636]`} title={correct.label}>Answer</h2>
               {correct.video ? (
                 <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
@@ -529,7 +531,7 @@ const RlEnv = () => {
                   : ['border-[#d9463f]', 'bg-[#d9463f]'];
 
             return (
-              <div key={model.slug} className={`${panel} ${edge}`}>
+              <div key={model.slug} className={`${panel} ${edge} ${wide ? 'lg:col-span-2' : ''}`}>
                 <h2 className={`${panelTitle} ${bar}`} title={won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
                   <span className="min-w-0">
                     {name}
