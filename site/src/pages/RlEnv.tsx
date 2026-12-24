@@ -84,6 +84,9 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
             </code>
           ))}
         </span>
+        {spec.actions.length === 1 && (
+          <span className="mt-1.5 block text-[13px] font-normal text-[#666]">{spec.actions[0].detail}</span>
+        )}
       </DetailRow>
       <DetailRow label="Turns">{spec.turns}</DetailRow>
     </dl>
