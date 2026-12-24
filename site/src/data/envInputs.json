@@ -270,6 +270,13 @@
     "won": false,
     "reason": "1 wrong"
    }
+  },
+  "real": {
+   "video": "/rl/runs/bags.mp4",
+   "aspect": 1.6043,
+   "by": "@foreignobjects",
+   "href": "https://www.tiktok.com/@foreignobjects",
+   "text": "Six real handbag pairs, one genuine and one counterfeit in each, cut from @foreignobjects' \"can you spot the fake\" clips. The scores here are not from these bags: the model is sent the drawn Verelle photos above, where code makes the fakes so the answer is certain. The model is not sent this clip."
   }
  },
  "grocery3d": {
