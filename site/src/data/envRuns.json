@@ -40,7 +40,10 @@
       "gpt-6.1-terra": {
         "score": 0.4,
         "wins": 0,
-        "attempts": 5
+        "attempts": 5,
+        "video": "/rl/models/alarm/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": ""
       }
     },
     "backwards": {
@@ -115,7 +118,10 @@
       "gpt-6.1-terra": {
         "score": 0.1667,
         "wins": 1,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "330 people"
       }
     },
     "cups": {
@@ -155,7 +161,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 9
+        "attempts": 9,
+        "video": "/rl/models/dockyard3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "straight"
       }
     },
     "eyeread": {
@@ -224,7 +233,10 @@
       "gpt-6.1-terra": {
         "score": 0.5,
         "wins": 3,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/grocery3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "8 lanes"
       }
     },
     "hotelquake": {
@@ -247,7 +259,10 @@
       "gpt-6.1-terra": {
         "score": 0.3333,
         "wins": 3,
-        "attempts": 9
+        "attempts": 9,
+        "video": "/rl/models/hotelquake/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "shaking"
       }
     },
     "hotelreal": {
@@ -287,7 +302,10 @@
       "gpt-6.1-terra": {
         "score": 0.2224,
         "wins": 0,
-        "attempts": 5
+        "attempts": 5,
+        "video": "/rl/models/jigsaw/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "24 pieces"
       }
     },
     "keysound": {
@@ -327,7 +345,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/labyrinth/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "8x6 board"
       }
     },
     "lipread": {
@@ -453,7 +474,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 9
+        "attempts": 9,
+        "video": "/rl/models/pyraminx/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "3"
       }
     },
     "retro": {
@@ -493,7 +517,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/spacewalk3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "8 panels"
       }
     },
     "sudoku1000": {
@@ -539,7 +566,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/timedreply/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": ""
       }
     },
     "vinyl": {
@@ -585,7 +615,10 @@
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 6,
+        "video": "/rl/models/cottagebowl3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "variant": "2 bowls"
       }
     }
   },
