@@ -15,7 +15,7 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 
 ## Agent tasks (`worlds/agent`)
 
-Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model>`). `worlds/cameraman/agent.py` is the first task; attempts are saved in `evals/cameraman-agent/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
+Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model>`). `worlds/cameraman/agent.py` is the first task; attempts are saved in `evals/cameraman-agent/`. `worlds/grocery3d/agent.py` is Grocery: the six benchmark shops in one attempt, saved in `evals/grocery-agent/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
 
 ## No-pictures baseline
 
