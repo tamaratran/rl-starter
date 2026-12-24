@@ -185,10 +185,10 @@ def line(name, model, out):
     return [*words, "-o", str(out), "-"]
 
 
-def run(name, model, folder=None, round=0):
+def run(name, model, folder=None, number=0):
     from e2b import Sandbox
 
-    os.environ["AGENT_ROUND"] = str(round)
+    os.environ["AGENT_ROUND"] = str(number)
 
     task = importlib.import_module(name)
     auth = Path.home() / ".codex" / "auth.json"
@@ -234,7 +234,7 @@ def run(name, model, folder=None, round=0):
         "environment": task.NAME,
         "agent": "codex",
         "model": model,
-        "round": round,
+        "round": number,
         "prompt": task.PROMPT,
         "calls": len(log.read_text().splitlines()) if log.exists() else 0,
         "seconds": round(time.time() - started),
