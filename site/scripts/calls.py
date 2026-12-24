@@ -31,6 +31,7 @@ FOLDERS = [
     "codex",
     "claude-code",
     "hotelreal",
+    "bagsreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
 # environments, and Cups rounds whose variant starts `real-`.
@@ -39,6 +40,7 @@ REAL = {
     "retro_real": "retro",
     "cups_real": "cups",
     "keysound_real": "keysound",
+    "bagsreal": "bags",
 }
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
@@ -58,7 +60,7 @@ def attempts():
                     (s for part, s in MODELS.items() if part in row.get("model", "")),
                     None,
                 )
-                if folder == "hotelreal":  # its runner saves the one request's hash
+                if folder in ("hotelreal", "bagsreal"):  # the runner saves the one request's hash
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
