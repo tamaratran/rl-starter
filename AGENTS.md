@@ -49,7 +49,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 Every environment page shows an "Answer" panel between the input and the model results.
 
 - Text answers come from `site/scripts/correct.py`.
-- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip is the real camera's path (about 89%), not a win; Timed Reply's shows a 25.0 s reply that no model made.
+- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip is the real camera's path (about 94%), not a win; where `correct.score` is below 1 the page shows every score as a share of it, so that panel reads 100%; Timed Reply's shows a 25.0 s reply that no model made.
 - Rerun the script when an environment's shown round, grading or film changes.
 
 ## Environment specs (`site/src/data/envSpecs.json`)

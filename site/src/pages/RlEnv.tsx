@@ -426,6 +426,8 @@ const RlEnv = () => {
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
   const correct = input?.correct;
+  // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
+  const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
 
@@ -507,7 +509,8 @@ const RlEnv = () => {
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
               <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
-                score {Math.round((correct.score ?? 1) * 100)}%
+                score 100%
+                {top < 1 && <span className="text-[#888]"> scores are a share of this</span>}
               </p>
             </div>
           )}
@@ -522,7 +525,7 @@ const RlEnv = () => {
             const answer = input?.answers?.[slug];
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
-            const pct = score !== undefined ? Math.round(score * 100) : null;
+            const pct = score !== undefined ? Math.min(100, Math.round((score / top) * 100)) : null;
             const [edge, bar] =
               won === undefined
                 ? ['border-[#363636]', 'bg-[#363636]']
