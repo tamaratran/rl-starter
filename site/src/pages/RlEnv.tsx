@@ -347,8 +347,8 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
   if (!input.video && count === 0) {
     return (
       <p
-        className={`h-full w-full overflow-hidden rounded-[6px] bg-[#fafafa] px-5 py-4 text-left text-[#555] ${
-          DRAWN.test(input.prompt) ? 'whitespace-pre font-mono text-[11px] leading-[1.25]' : 'whitespace-pre-wrap text-[15px]'
+        className={`h-full w-full overflow-hidden bg-[#fafafa] px-3 py-2 text-left text-[#555] ${
+          DRAWN.test(input.prompt) ? 'whitespace-pre font-mono text-[8px] leading-[1.25]' : 'whitespace-pre-wrap text-[12px] leading-[1.4]'
         }`}
       >
         {input.prompt}
@@ -358,7 +358,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
   return (
     <div
-      className="relative h-full max-w-full overflow-hidden rounded-[6px]"
+      className="relative h-full max-w-full overflow-hidden"
       style={{ aspectRatio: aspect }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
@@ -466,15 +466,6 @@ const RlEnv = () => {
             Next →
           </Link>
         </div>
-        <div className="mt-7 flex h-[26vh] min-h-[170px] items-center justify-center sm:h-[46vh] sm:min-h-[300px]">
-          {input ? (
-            <Stage input={input} name={world.name} aspect={aspect} />
-          ) : world.video ? (
-            <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full rounded-[6px] object-contain" />
-          ) : (
-            <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full rounded-[6px] object-contain" />
-          )}
-        </div>
       </div>
 
       <div className="bg-[#fafafa] px-5 py-10">
@@ -508,9 +499,21 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
-          style={correct ? undefined : { maxWidth: Math.round(3 * Math.min(380, 380 * aspect)) + 28 }}
+          className={`mx-auto grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          style={correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 42 }}
         >
+          <div className={`${panel} border-[#363636]`}>
+            <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
+            <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
+              {input ? (
+                <Stage input={input} name={world.name} aspect={aspect} />
+              ) : world.video ? (
+                <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+              ) : (
+                <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+              )}
+            </div>
+          </div>
           {correct && (
             <div className={`${panel} border-[#363636]`}>
               <h2 className={`${panelTitle} bg-[#363636]`}>{correct.label}</h2>
