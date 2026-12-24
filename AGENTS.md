@@ -15,7 +15,22 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 
 ## Agent tasks (`worlds/agent`)
 
-Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model>`). `worlds/cameraman/agent.py` is the first task; attempts are saved in `evals/cameraman-agent/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
+Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
+
+| Task module | One attempt | `--round` | Answer file |
+|---|---|---|---|
+| `worlds/cameraman/agent.py` | The whole dance | none | `camera.json`, written by the agent |
+| `worlds/grocery3d/agent.py` | The six benchmark shops | none | `lanes.json`, written by the agent |
+| `worlds/mirror/agent.py` | Three cubes (2, 6 and 25 turns) | none | `turns.json`, sealed |
+| `worlds/concert3d/agent.py` | One walk in one hall | 0 to 5 | `walk.json`, sealed |
+| `worlds/dockyard3d/agent.py` | One live drive | 0 to 8 | `drive.json`, sealed |
+| `worlds/spacewalk3d/agent.py` | One walk | 0 to 5 | `walk.json`, sealed |
+| `worlds/labyrinth/agent.py` | One board | 0 to 5 | `board.json`, sealed |
+| `worlds/hotelroom/agent.py` | One room (six shaking, three quiet) | 0 to 8 | `stay.json`, sealed |
+| `worlds/cottagebowl3d/agent.py` | One shift of 200 moves in one kitchen | 0 to 5 | `shift.json`, sealed |
+| `worlds/alarm/agent.py` | One hub | 0 to 4 | `hub.json`, sealed |
+
+A sealed file is written by the world's tool as the agent acts and signed with a key kept on the machine running the attempt (`~/.whimsical-bench/`), so the agent cannot practise in the live world and hand in a different list; such an attempt can only be graded on that machine.
 
 ## No-pictures baseline
 
