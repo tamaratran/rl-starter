@@ -76,8 +76,10 @@ def key():
     """The secret the seal is made with. It stays on this machine, outside the repository."""
     if not KEY.exists():
         KEY.parent.mkdir(parents=True, exist_ok=True)
-        KEY.touch(mode=0o600)
-        KEY.write_bytes(os.urandom(32))
+        fresh = KEY.with_suffix(".new")  # written whole, then moved into place
+        fresh.touch(mode=0o600)
+        fresh.write_bytes(os.urandom(32))
+        fresh.replace(KEY)
     return KEY.read_bytes()
 
 
