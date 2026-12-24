@@ -53,54 +53,42 @@ const kinds: Record<EnvSpec['kind'], { label: string; note: string }> = {
 
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
-const icons = {
-  sees: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  does: 'M5 3l14 8-6 2-2 6L5 3Z',
-  turns: 'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4',
-};
-
-const Tile = ({ icon, title, children }: { icon: keyof typeof icons; title: string; children: ReactNode }) => (
-  <div className="rounded-[22px] bg-[#f6f6f7] px-5 py-4">
-    <div className="mb-3 flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
-        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="#ff5a36" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d={icons[icon]} />
-        </svg>
-      </span>
-      <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[17px] font-medium text-[#222]">{title}</h2>
-    </div>
-    {children}
+const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="grid grid-cols-1 gap-1 border-b border-[#e6e6e6] py-3 sm:grid-cols-[190px_1fr] sm:gap-6">
+    <dt className="text-[#666]">{label}</dt>
+    <dd className="font-medium text-[#282828] sm:text-right">{children}</dd>
   </div>
 );
 
 const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
-  <section className="mb-10 grid grid-cols-1 gap-4 text-[14px] leading-[1.45] text-[#444] sm:grid-cols-3">
-    <Tile icon="sees" title="Sees">
-      <ul className="space-y-1.5">
+  <section className="mx-auto mb-10 max-w-[640px] text-[15px] leading-[1.5]">
+    <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
+    <dl className="border-t border-[#e6e6e6]">
+      <DetailRow label="Objective">{spec.objective}</DetailRow>
+      <DetailRow label="What the AI is given">
         {spec.given.map((item) => (
-          <li key={item}>{item}</li>
+          <span key={item} className="block">
+            {item}
+          </span>
         ))}
-      </ul>
-    </Tile>
-    <Tile icon="does" title="Does">
-      <ul className="flex flex-wrap gap-1.5">
-        {spec.actions.map((action) => (
-          <li
-            key={action.name}
-            title={action.detail}
-            className="rounded-full bg-white px-3 py-1 font-mono text-[13px] text-[#111]"
-          >
-            {action.name}
-          </li>
-        ))}
-      </ul>
-      {spec.actions.length === 1 && <p className="mt-2 text-[13px] text-[#777]">{spec.actions[0].detail}</p>}
-    </Tile>
-    <Tile icon="turns" title="Turns">
-      <p>{spec.turns}</p>
-    </Tile>
+      </DetailRow>
+      <DetailRow label="Actions">
+        <span className="flex flex-wrap gap-1.5 sm:justify-end">
+          {spec.actions.map((action) => (
+            <code
+              key={action.name}
+              title={action.detail}
+              className="rounded bg-[#efefef] px-1.5 py-0.5 font-mono text-[13px] font-normal text-[#111]"
+            >
+              {action.name}
+            </code>
+          ))}
+        </span>
+      </DetailRow>
+      <DetailRow label="Turns">{spec.turns}</DetailRow>
+    </dl>
     {spec.accepted && (
-      <div className="sm:col-span-3">
+      <div className="mt-7">
         <h2 className={specTitle}>{spec.accepted.title}</h2>
         <div
           className="overflow-x-auto bg-[#0a0b12] px-4 py-3"
@@ -399,18 +387,14 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
 const arrow = 'rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]';
 const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
-const card = 'flex min-w-0 flex-col rounded-[22px] border bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
+const panel = 'flex min-w-0 flex-col border-[3px] bg-white';
+const panelTitle = 'flex items-baseline justify-between gap-3 px-2.5 py-1.5 font-mono text-[14px] font-semibold text-white';
 const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
-  `mt-1 max-h-[150px] overflow-auto break-words font-['Google_Sans','Noto_Sans',sans-serif] leading-[1.3] text-[#111] ${
-    text.includes('\n')
-      ? 'whitespace-pre font-mono text-[11px]'
-      : text.length > 40
-        ? 'text-[15px]'
-        : 'text-[24px]'
+  `max-h-[150px] overflow-auto break-words font-mono leading-[1.35] text-[#111] ${
+    text.includes('\n') ? 'whitespace-pre text-[11px]' : text.length > 40 ? 'text-[14px]' : 'text-[20px]'
   }`;
-const cardTitle = 'text-[14px] text-[#666]';
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
@@ -520,13 +504,14 @@ const RlEnv = () => {
           </div>
         )}
 
-        <div className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        <div
+          className={`mx-auto grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${correct ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
+          style={correct ? undefined : { maxWidth: Math.round(3 * Math.min(380, 380 * aspect)) + 28 }}
+        >
           {correct && (
-            <div className={`${card} border-[#bfe6c6]`}>
-              <h2 className={cardTitle}>{correct.label}</h2>
-              <p className={answerText(correct.text)}>
-                {correct.text}
-              </p>
+            <div className={`${panel} border-[#363636]`}>
+              <h2 className={`${panelTitle} bg-[#363636]`}>{correct.label}</h2>
+              <p className={`px-2.5 py-2 ${answerText(correct.text)}`}>{correct.text}</p>
             </div>
           )}
           {models.map((model) => {
@@ -541,57 +526,46 @@ const RlEnv = () => {
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.round(score * 100) : null;
+            const [edge, bar] =
+              won === undefined
+                ? ['border-[#363636]', 'bg-[#363636]']
+                : won
+                  ? ['border-[#2fae45]', 'bg-[#2fae45]']
+                  : ['border-[#d9463f]', 'bg-[#d9463f]'];
 
             return (
-              <div
-                key={model.slug}
-                className={`${card} border-[#ececec]`}
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className={cardTitle}>
+              <div key={model.slug} className={`${panel} ${edge}`}>
+                <h2 className={`${panelTitle} ${bar}`}>
+                  <span className="min-w-0">
                     {name}
-                    {other && <span className="ml-2 text-[13px] text-[#999]">{other.note}</span>}
-                  </h2>
-                  {won !== undefined && (
-                    <span className={`shrink-0 text-[13px] font-medium ${won ? 'text-[#2fae45]' : 'text-[#d9463f]'}`}>
-                      {won ? 'passed' : 'failed'}
-                    </span>
-                  )}
-                </div>
+                    {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
+                  </span>
+                  {won !== undefined && <span className="shrink-0">{won ? 'PASS' : 'FAIL'}</span>}
+                </h2>
                 {answer ? (
-                  <p
-                    title={answer.reason}
-                    className={answerText(answer.text)}
-                  >
+                  <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}
                   </p>
                 ) : video ? (
-                  <div
-                    className="relative mx-auto my-3 overflow-hidden rounded-[12px] bg-[#111]"
-                    style={{ aspectRatio: aspect, width: `min(100%, ${Math.round(380 * aspect)}px)` }}
-                  >
+                  <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
                     <ModelVideo src={video} label={`${name} attempting ${world.name}`} aspect={aspect} />
                   </div>
-                ) : pct === null ? (
-                  <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">not run yet</p>
                 ) : (
-                  <p className="mt-1 font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] text-[#bbb]">no saved answer</p>
-                )}
-                {!answer && video && run?.won !== undefined && (
-                  <p className="text-[13px] text-[#777]">Shown run{run.variant ? `: ${run.variant}` : ''}</p>
+                  <p className="px-2.5 py-2 font-mono text-[13px] text-[#888]">
+                    {pct === null ? 'not run yet' : 'no saved answer'}
+                  </p>
                 )}
                 {pct !== null && (
-                  <div className="mt-auto flex items-center gap-2.5 border-t border-[#f0f0f0] pt-3 text-[13px] tabular-nums">
-                    <span className={`${display} text-[18px] text-[#222]`}>{pct}%</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#f1f1f3]">
-                      <div className="h-full rounded-full bg-[#2fae45]" style={{ width: `${pct}%` }} />
-                    </div>
+                  <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
+                    score {pct}%
                     {run?.wins !== undefined && run?.attempts !== undefined && (
                       <span className="text-[#888]">
+                        {' '}
                         {run.wins} of {run.attempts}
                       </span>
                     )}
-                  </div>
+                    {!answer && video && run?.variant && <span className="text-[#888]"> · {run.variant}</span>}
+                  </p>
                 )}
               </div>
             );
