@@ -21,6 +21,7 @@ from .scene import (
     ROOT,
     SHOTS,
     STAGE,
+    WALL,
     WARDROBE,
     WIDTH,
     Lens,
@@ -42,7 +43,8 @@ def background():
 def real_path(shot, mirrored=False):
     """The real camera on every frame of a cut, and how far from it the lead dancer was.
 
-    The camera's zoom follows the background's size and its aim the background's shift. The
+    The camera's zoom follows the background's size, and its aim slides far enough to shift
+    the wall behind the dancers as the background shifted. The
     dancer's size in the picture, over that zoom, is how near she stood: `STAGE` at the
     middle of the cut.
     """
@@ -55,7 +57,8 @@ def real_path(shot, mirrored=False):
     center = np.median(track[:, [1, 2, 7, 8]].mean(axis=1), axis=0)
     mark = 5 - MARKS[shot] if mirrored else MARKS[shot]
     start = np.array([mark, 0.0]) - (center - 0.5) / np.median(zoom)
-    aim = start - (shift - np.median(shift, axis=0)) / zoom[:, None]
+    slid = -shift * WALL / (zoom[:, None] * STAGE)  # the wall is what was followed
+    aim = start + slid - np.median(slid, axis=0)
     return np.column_stack([aim, zoom]), depth
 
 
