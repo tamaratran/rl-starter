@@ -82,19 +82,19 @@
     },
     "cameraman": {
       "gpt-6.3-astra": {
-        "score": 0.6716,
+        "score": 0.6412,
         "attempts": 6,
         "video": "/rl/models/cameraman/gpt-6.3-astra.mp4",
         "variant": "studio"
       },
       "claude-fable-5-2": {
-        "score": 0.5,
+        "score": 0.4813,
         "attempts": 6,
         "video": "/rl/models/cameraman/claude-fable-5-2.mp4",
         "variant": "studio"
       },
       "gpt-6.1-terra": {
-        "score": 0.0478,
+        "score": 0.0452,
         "attempts": 6
       }
     },

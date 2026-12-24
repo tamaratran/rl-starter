@@ -9,7 +9,6 @@ import numpy as np
 from PIL import Image
 
 from worlds.cameraman.moving import glide
-from worlds.cameraman.moving import view as moving_view
 from worlds.cameraman.scene import (
     CUTS,
     FPS,
@@ -79,14 +78,14 @@ def action_frames(name, env, step, action, obs, info):
             path = glide(step - 1, env.camera)
             for t, camera in zip(range(CUTS[step - 1], CUTS[step]), path):
                 yield (
-                    paired(original(t), moving_view(t, camera, env.mirrored)),
+                    paired(original(t), env.view(t, camera, env.mirrored)),
                     "Real video  /  Camera",
                     f"Shot {step}/{len(CUTS) - 1}",
                     1,
                 )
         else:
             yield (
-                paired(original(0), moving_view(0, env.camera[0], env.mirrored)),
+                paired(original(0), env.view(0, env.camera[0], env.mirrored)),
                 "Real video  /  Camera",
                 "Ready",
                 12,
