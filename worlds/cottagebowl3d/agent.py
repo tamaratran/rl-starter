@@ -32,7 +32,9 @@ from .scene import HEIGHT, WIDTH
 NAME = "cottagebowl3d-agent"
 ANSWER = "shift.json"
 SEEDS = range(6)  # the benchmark's six kitchens
-SEED = SEEDS[int(os.environ.get("AGENT_ROUND", "0"))]
+SEED = int(os.environ.get("AGENT_ROUND", "0"))
+if SEED not in SEEDS:
+    raise ValueError(f"Cottage Bowl 3D has rounds 0 to {len(SEEDS) - 1}")
 
 
 def kitchen(seed=SEED):

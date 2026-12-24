@@ -167,3 +167,14 @@ def test_the_round_picks_the_kitchen(monkeypatch):
     finally:
         monkeypatch.delenv("AGENT_ROUND")
         importlib.reload(agent)
+
+
+@pytest.mark.parametrize("number", ["-1", "6"])
+def test_a_round_that_is_not_a_kitchen_is_refused(monkeypatch, number):
+    monkeypatch.setenv("AGENT_ROUND", number)
+    try:
+        with pytest.raises(ValueError):
+            importlib.reload(agent)
+    finally:
+        monkeypatch.delenv("AGENT_ROUND")
+        importlib.reload(agent)
