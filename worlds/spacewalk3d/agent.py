@@ -75,8 +75,10 @@ def key():
     """The key that seals a walk, made once and kept on this machine, outside the repository."""
     if not KEY.exists():
         KEY.parent.mkdir(parents=True, exist_ok=True)
-        KEY.touch(mode=0o600)
-        KEY.write_bytes(secrets.token_bytes(32))
+        fresh = KEY.with_suffix(f".{os.getpid()}")
+        fresh.touch(mode=0o600)
+        fresh.write_bytes(secrets.token_bytes(32))
+        fresh.replace(KEY)  # whole or not at all: a half-made key is never used
     return KEY.read_bytes()
 
 
