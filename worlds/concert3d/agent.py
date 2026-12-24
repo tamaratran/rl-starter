@@ -1,15 +1,15 @@
 """Concert as an agent task: a shell in a VM, and one walk through the hall.
 
-    AGENT_ROUND=0 python -m worlds.agent run worlds.concert3d.agent gpt-6.3-astra
+    python -m worlds.agent run worlds.concert3d.agent gpt-6.3-astra --round 0
 
 Besides `shell` and `look` (`worlds/agent`), the agent has `view()`, the picture from where it
 stands, and `walk(turn_deg, walk_m)`, one command in the hall. The hall runs outside the VM, so
-where anyone stands never enters it. Every picture is also saved in the VM. `AGENT_ROUND` (0 to
-5) picks which of the benchmark's six halls the attempt plays.
+where anyone stands never enters it. Every picture is also saved in the VM. `--round` (0 to 5)
+picks which of the benchmark's six halls the attempt plays; it is read from `AGENT_ROUND`.
 
 There is one walk and no way back, as in the benchmark: `LIMIT` commands and the hall's own
-clock. The answer is `walk.json`, written by the tools after every command: `{"commands": [[turn_deg,
-walk_m], ...], "seal": "..."}`. The seal is made with a key kept on this machine (`KEY`), so the
+clock. The answer is `walk.json`, written by the tools after every command:
+`{"commands": [[turn_deg, walk_m], ...], "seal": "..."}`. The seal is made with a key kept on this machine (`KEY`), so the
 agent cannot swap in a walk it did not make. `grade` checks the seal and replays the commands
 through `worlds.concert3d.replay`.
 """
@@ -92,20 +92,23 @@ def record(commands, seed=SEEDS[ROUND]):
 
 
 def grade(text):
+    seed = SEEDS[ROUND]
     try:
         answer = json.loads(text)
         commands, given = answer["commands"], answer["seal"]
-        seeds = [s for s in SEEDS if hmac.compare_digest(str(given), seal(s, commands))]
+        made = hmac.compare_digest(str(given), seal(seed, commands))
     except (ValueError, KeyError, TypeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem!r}"}
-    if not seeds:
-        return {"score": 0.0, "reason": "invalid answer: not the walk made in the hall"}
-    info = replay(seeds[0], commands)[1]
+    if not made:
+        return {
+            "score": 0.0,
+            "reason": "invalid answer: not the walk made in this hall",
+        }
+    info = replay(seed, commands)[1]
     reason = "call limit" if info["reason"] == "searching" else info["reason"]
     return {
         "score": float(info["success"]),
         "reason": reason,
-        "round": seeds[0],
         "commands": len(commands),
         "bumps": info["bumps"],
         "remaining": info["remaining"],

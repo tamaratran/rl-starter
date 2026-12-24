@@ -17,8 +17,10 @@ A task is a module with:
 - `tools(server, kit)`: add the world's MCP tools; see `Kit`;
 - `grade(text)`: the answer file's text to `{"score": ..., "reason": ...}`.
 
-`worlds/cameraman/agent.py` is the first one. A task with more than one round reads which to play
-from `AGENT_ROUND`, which is passed on to the tools (`worlds/concert3d/agent.py`).
+A task with several rounds (seeds) plays one per attempt: `--round N` reaches the task's tools and
+`grade` as the environment variable `AGENT_ROUND`, and never enters the VM.
+
+`worlds/cameraman/agent.py` is the first one.
 """
 
 import argparse
@@ -67,13 +69,7 @@ class Kit:
     def note(self, tool, given, text, image=None):
         """Save one call, with the picture it returned."""
         self.count += 1
-        row = {
-            "call": self.count,
-            "at": time.time(),
-            "tool": tool,
-            "given": given,
-            "text": text,
-        }
+        row = {"call": self.count, "at": time.time(), "tool": tool, "given": given, "text": text}
         if image is not None:
             row["picture"] = f"pictures/{self.count:03d}.jpg"
             image.convert("RGB").save(self.log.parent / row["picture"], quality=85)
@@ -89,9 +85,7 @@ class Kit:
         data = io.BytesIO()
         image.convert("RGB").save(data, "PNG")
         return ImageContent(
-            type="image",
-            mimeType="image/png",
-            data=base64.b64encode(data.getvalue()).decode(),
+            type="image", mimeType="image/png", data=base64.b64encode(data.getvalue()).decode()
         )
 
     def put(self, path, image):
@@ -121,9 +115,7 @@ def serve(task):
             code = getattr(problem, "exit_code", "error")
             out = getattr(problem, "stdout", "")
             err = getattr(problem, "stderr", "") or str(problem)
-        text = f"exit {code}\n{out[-6000:]}" + (
-            f"\nstderr:\n{err[-3000:]}" if err else ""
-        )
+        text = f"exit {code}\n{out[-6000:]}" + (f"\nstderr:\n{err[-3000:]}" if err else "")
         kit.note("shell", {"command": command}, text)
         return text
 
@@ -193,8 +185,10 @@ def line(name, model, out):
     return [*words, "-o", str(out), "-"]
 
 
-def run(name, model, folder=None):
+def run(name, model, folder=None, round=0):
     from e2b import Sandbox
+
+    os.environ["AGENT_ROUND"] = str(round)
 
     task = importlib.import_module(name)
     auth = Path.home() / ".codex" / "auth.json"
@@ -240,6 +234,7 @@ def run(name, model, folder=None):
         "environment": task.NAME,
         "agent": "codex",
         "model": model,
+        "round": round,
         "prompt": task.PROMPT,
         "calls": len(log.read_text().splitlines()) if log.exists() else 0,
         "seconds": round(time.time() - started),
@@ -255,21 +250,14 @@ def run(name, model, folder=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("what", choices=["run", "serve", "grade"])
-    parser.add_argument(
-        "task", help="the task's module, such as worlds.cameraman.agent"
-    )
-    parser.add_argument(
-        "model", nargs="?", help="the model to run, or the file to grade"
-    )
+    parser.add_argument("task", help="the task's module, such as worlds.cameraman.agent")
+    parser.add_argument("model", nargs="?", help="the model to run, or the file to grade")
     parser.add_argument("--out")
+    parser.add_argument("--round", type=int, default=0, help="which round of the task to play")
     args = parser.parse_args()
     if args.what == "serve":
         serve(importlib.import_module(args.task))
     elif args.what == "grade":
-        print(
-            json.dumps(
-                importlib.import_module(args.task).grade(Path(args.model).read_text())
-            )
-        )
+        print(json.dumps(importlib.import_module(args.task).grade(Path(args.model).read_text())))
     else:
-        run(args.task, args.model, args.out)
+        run(args.task, args.model, args.out, args.round)

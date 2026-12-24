@@ -114,6 +114,7 @@ def test_a_walk_the_agent_wrote_itself_scores_nothing():
         json.dumps({"commands": won, "seal": "0" * 64}),
         json.dumps({"commands": won, "seal": json.loads(agent.record([]))["seal"]}),
         json.dumps(real | {"commands": [*won, [0, 1]]}),
+        agent.record(winning(1), seed=1),  # a walk made in another round's hall
         json.dumps({"commands": "north", "seal": 3}),
         "[]",
         "not json",
