@@ -1,8 +1,9 @@
+import importlib
 import io
 import json
 
+import numpy as np
 import pytest
-from PIL import Image
 
 from worlds.cottagebowl3d import LIMIT, MOVES, agent, solve
 from worlds.cottagebowl3d.agent import ANSWER, SEED, grade, kitchen, receipt
@@ -154,14 +155,15 @@ def test_the_prompt_and_the_first_picture_are_what_the_benchmark_gives():
     assert list(agent.files()) == ["views/000.png"]
 
 
-def test_the_tools_play_the_kitchen_the_vm_was_set_up_for():
-    data = io.BytesIO()
-    Image.fromarray(kitchen(3)[1]).save(data, "PNG")
-    kit, made = started(Kit({"views/000.png": data.getvalue()}))
-    assert made["see"]()[0].tobytes() == kitchen(3)[1].tobytes()
-    made["move"]("wait")
-    assert grade(kit.vm.files.saved[f"/home/user/{ANSWER}"])["kitchen"] == 3
-    blank = io.BytesIO()
-    Image.new("RGB", (960, 640)).save(blank, "PNG")
-    with pytest.raises(ValueError):
-        started(Kit({"views/000.png": blank.getvalue()}))
+def test_the_round_picks_the_kitchen(monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", "3")
+    other = importlib.reload(agent)
+    try:
+        assert other.SEED == 3 and other.kitchen()[2]["brief"] in other.PROMPT
+        kit, made = started()
+        assert np.array_equal(np.asarray(made["see"]()[0]), kitchen(3)[1])
+        made["move"]("wait")
+        assert grade(kit.vm.files.saved[f"/home/user/{ANSWER}"])["kitchen"] == 3
+    finally:
+        monkeypatch.delenv("AGENT_ROUND")
+        importlib.reload(agent)

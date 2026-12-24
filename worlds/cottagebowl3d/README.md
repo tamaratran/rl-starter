@@ -41,4 +41,4 @@ uv run --frozen --all-extras python -m worlds.cottagebowl3d.film evals/codex/ope
 
 ## Agent task
 
-`KITCHEN=0 python -m worlds.agent run worlds.cottagebowl3d.agent <model>` gives Codex a shell in a VM with no internet and two tools on the kitchen, which runs outside the VM: `see()` shows it as it stands and `move(move, x, y)` makes one real move. It is one shift with the same 200 moves and no undo, and the agent is told the same rules and ticket as the benchmark. Its moves are written to `shift.json` with a receipt after each one, and that file is graded by playing them again. See [agent.py](agent.py).
+`python -m worlds.agent run worlds.cottagebowl3d.agent <model> --round 0` (rounds 0 to 5 are the benchmark's six kitchens) gives Codex a shell in a VM with no internet and two tools on the kitchen, which runs outside the VM: `see()` shows it as it stands and `move(move, x, y)` makes one real move. It is one shift with the same 200 moves and no undo, and the agent is told the same rules and ticket as the benchmark. Its moves are written to `shift.json` with a receipt after each one, and that file is graded by playing them again. See [agent.py](agent.py).

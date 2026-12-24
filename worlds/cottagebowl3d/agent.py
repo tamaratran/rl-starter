@@ -1,8 +1,8 @@
 """Cottage Bowl 3D as an agent task: a shell in a VM, and one shift in the kitchen.
 
-    KITCHEN=0 python -m worlds.agent run worlds.cottagebowl3d.agent gpt-6.3-astra
+    python -m worlds.agent run worlds.cottagebowl3d.agent gpt-6.3-astra --round 0
 
-`KITCHEN` (0 to 5, default 0) picks one of the benchmark's six kitchens. Besides `shell` and
+`--round` (0 to 5, default 0) picks one of the benchmark's six kitchens. Besides `shell` and
 `look` (`worlds/agent`), the agent has `see()`, the kitchen as it stands, and `move(move, x, y)`,
 one real move of the shift. Both return the picture and save it in the VM. The kitchen runs
 outside the VM and there is one shift: every move counts toward the 200, and nothing is undone.
@@ -20,7 +20,6 @@ import json
 import os
 from typing import Annotated, Literal
 
-import numpy as np
 from PIL import Image
 from pydantic import Field
 
@@ -33,7 +32,7 @@ from .scene import HEIGHT, WIDTH
 NAME = "cottagebowl3d-agent"
 ANSWER = "shift.json"
 SEEDS = range(6)  # the benchmark's six kitchens
-SEED = SEEDS[int(os.environ.get("KITCHEN", "0"))]
+SEED = SEEDS[int(os.environ.get("AGENT_ROUND", "0"))]
 
 
 def kitchen(seed=SEED):
@@ -116,29 +115,15 @@ def files():
     return {"views/000.png": data.getvalue()}
 
 
-def started(vm):
-    """Which kitchen the VM was set up for, and the moves already made in it.
-
-    This server is started by Codex and is not passed `KITCHEN`, so it tells the kitchen from
-    the VM: the receipt in `shift.json` if a shift is under way, else the first picture.
-    """
-    import io
-
-    try:
-        return played(vm.files.read(f"{HOME}/{ANSWER}"))
-    except Exception:  # no moves yet
-        first = bytes(vm.files.read(f"{HOME}/views/000.png", format="bytes"))
-        first = np.asarray(Image.open(io.BytesIO(first)).convert("RGB"))
-    for seed in SEEDS:
-        if np.array_equal(first, kitchen(seed)[1]):
-            return seed, []
-    raise ValueError("views/000.png is not the first picture of any kitchen")
-
-
 def tools(server, kit):
     from mcp.types import TextContent
 
-    seed, old = started(kit.vm)
+    try:  # if this server is started again mid-shift, carry on where the shift stood
+        seed, old = played(kit.vm.files.read(f"{HOME}/{ANSWER}"))
+    except Exception:  # no moves yet
+        seed, old = SEED, []
+    if seed != SEED:
+        raise ValueError(f"{ANSWER} is from another kitchen")
     env, frame, _ = kitchen(seed)
     moves = []
     for name, x, y in old:
