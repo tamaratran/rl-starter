@@ -596,14 +596,9 @@ const RlEnv = () => {
               </div>
             )}
 
-            {input?.note && !!envCalls[world.id]?.length && (
-              <p className="max-w-[1100px] text-[13px] leading-[1.5] text-[#c2410c]">{input.note}</p>
-            )}
-
             {input && !envCalls[world.id]?.length && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
-                {input.note && <p className="mb-2 text-[13px] leading-[1.5] text-[#c2410c]">{input.note}</p>}
                 <p
                   className={`max-h-[200px] overflow-auto rounded-[14px] bg-[#f6f6f7] px-4 py-3 leading-[1.55] text-[#333] ${
                     DRAWN.test(input.prompt)
