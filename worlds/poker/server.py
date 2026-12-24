@@ -92,6 +92,7 @@ def list_hands():
             {
                 "index": idx,
                 "id": h.id,
+                "session_id": h.session_id,
                 "title": h.title,
                 "event": h.event,
                 "stakes": h.stakes,

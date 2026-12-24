@@ -624,11 +624,10 @@
   },
   "poker": {
     "kind": "oneshot",
-    "objective": "Predict who wins each poker showdown with the cards hidden. Only 4 of the 16 hands are stills from a real televised match; the other 12 are drawn tables of made-up hands with the board, the betting and a commentator's line written on them.",
+    "objective": "Predict who wins a real televised heads-up poker hand before the cards are turned over.",
     "given": [
-      "4 hands: a storyboard of real broadcast stills, hole cards and odds masked",
-      "12 hands: a drawn table showing the board, the pot, each street's betting and a commentary line",
-      "How earlier hands turned out"
+      "Eight frames from the broadcast of the hand, in time order, with both players' hole cards and win odds blacked out",
+      "How the earlier hands of the same match turned out, with the cards shown"
     ],
     "actions": [
       {
@@ -636,7 +635,7 @@
         "detail": "0 or 1: the player who wins the showdown"
       }
     ],
-    "turns": "One answer per hand, 16 hands in a row."
+    "turns": "One answer per hand; 35 hands from six matches, each match played in order."
   },
   "backwards": {
     "kind": "oneshot",

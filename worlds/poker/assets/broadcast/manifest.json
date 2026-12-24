@@ -1,0 +1,1964 @@
+{
+ "hands": [
+  {
+   "id": "hsd2-r1-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 1",
+   "session_id": "hsd2-r1",
+   "session_title": "High Stakes Duel II \u00b7 Round 1: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=Aj0DINo2qB4",
+   "video": "Aj0DINo2qB4.mp4",
+   "pre_start": 3204,
+   "pre_end": 3254,
+   "reveal_start": 3254,
+   "reveal_end": 3259,
+   "reveal_frame_time": 3256,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Ts",
+    "7h",
+    "Tc",
+    "Ks",
+    "Ad"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Kd",
+      "2h"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "6d",
+      "5d"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd2-r1-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 1",
+   "session_id": "hsd2-r1",
+   "session_title": "High Stakes Duel II \u00b7 Round 1: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=Aj0DINo2qB4",
+   "video": "Aj0DINo2qB4.mp4",
+   "pre_start": 3456,
+   "pre_end": 3472,
+   "reveal_start": 3472,
+   "reveal_end": 3479,
+   "reveal_frame_time": 3476,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Td",
+    "4c",
+    "4h",
+    "Qc",
+    "6s"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Jc",
+      "5h"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Tc",
+      "6h"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd2-r3-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 218,
+   "pre_end": 262,
+   "reveal_start": 262,
+   "reveal_end": 267,
+   "reveal_frame_time": 264,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "4d",
+    "6s",
+    "Qc",
+    "5h",
+    "8h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "8c",
+      "6c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Kc",
+      "Jd"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd2-r3-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 306,
+   "pre_end": 342,
+   "reveal_start": 342,
+   "reveal_end": 347,
+   "reveal_frame_time": 344,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Qd",
+    "5c",
+    "Kd",
+    "Td",
+    "Jh"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "7h",
+      "5d"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "As",
+      "6h"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 1
+  },
+  {
+   "id": "hsd2-r3-03",
+   "title": "Hand 3",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 546,
+   "pre_end": 600,
+   "reveal_start": 600,
+   "reveal_end": 605,
+   "reveal_frame_time": 602,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "9h",
+    "8c",
+    "5h",
+    "Ad",
+    "Jc"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Kd",
+      "Td"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Jh",
+      "9s"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd2-r3-04",
+   "title": "Hand 4",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 1278,
+   "pre_end": 1314,
+   "reveal_start": 1314,
+   "reveal_end": 1319,
+   "reveal_frame_time": 1316,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "9c",
+    "As",
+    "6s",
+    "6h",
+    "3c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "7d",
+      "7c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "9s",
+      "8d"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd2-r3-05",
+   "title": "Hand 5",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 1602,
+   "pre_end": 1636,
+   "reveal_start": 1636,
+   "reveal_end": 1647,
+   "reveal_frame_time": 1644,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "6s",
+    "9c",
+    "4d",
+    "5c",
+    "3s"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Qh",
+      "Tc"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "8s",
+      "2h"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd2-r3-06",
+   "title": "Hand 6",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel II \u00b7 Round 3",
+   "session_id": "hsd2-r3",
+   "session_title": "High Stakes Duel II \u00b7 Round 3: Phil Hellmuth vs Daniel Negreanu",
+   "source_url": "https://www.youtube.com/watch?v=8U_kTxcwEsk",
+   "video": "8U_kTxcwEsk.mp4",
+   "pre_start": 1680,
+   "pre_end": 1706,
+   "reveal_start": 1706,
+   "reveal_end": 1711,
+   "reveal_frame_time": 1708,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Th",
+    "Ts",
+    "Ad",
+    "6s",
+    "Kd"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Kh",
+      "7c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "8s",
+      "8d"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r2-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 2558,
+   "pre_end": 2582,
+   "reveal_start": 2582,
+   "reveal_end": 2587,
+   "reveal_frame_time": 2584,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Js",
+    "8d",
+    "7c",
+    "Qh",
+    "Tc"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "As",
+      "Ac"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "8c",
+      "5c"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r2-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 2750,
+   "pre_end": 2780,
+   "reveal_start": 2780,
+   "reveal_end": 2785,
+   "reveal_frame_time": 2782,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "5d",
+    "2c",
+    "Tc",
+    "4c",
+    "Ad"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Ah",
+      "9c"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "5s",
+      "2d"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r2-03",
+   "title": "Hand 3",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 3240,
+   "pre_end": 3344,
+   "reveal_start": 3344,
+   "reveal_end": 3349,
+   "reveal_frame_time": 3346,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Qh",
+    "6h",
+    "8d",
+    "2s",
+    "Ac"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Qc",
+      "6c"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "9h",
+      "7d"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r2-04",
+   "title": "Hand 4",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 4096,
+   "pre_end": 4138,
+   "reveal_start": 4138,
+   "reveal_end": 4143,
+   "reveal_frame_time": 4140,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "4s",
+    "2c",
+    "Qd",
+    "8h",
+    "9c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Ac",
+      "4d"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Kh",
+      "4c"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r2-05",
+   "title": "Hand 5",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 4172,
+   "pre_end": 4202,
+   "reveal_start": 4202,
+   "reveal_end": 4207,
+   "reveal_frame_time": 4204,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "7d",
+    "7c",
+    "Qs",
+    "Ac",
+    "6d"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Jd",
+      "9d"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Jc",
+      "6c"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r2-06",
+   "title": "Hand 6",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 2",
+   "session_id": "hsd3-r2",
+   "session_title": "High Stakes Duel III \u00b7 Round 2: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=cLe8jmBkFY8",
+   "video": "cLe8jmBkFY8.mp4",
+   "pre_start": 4574,
+   "pre_end": 4620,
+   "reveal_start": 4620,
+   "reveal_end": 4625,
+   "reveal_frame_time": 4622,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "6s",
+    "3s",
+    "Kh",
+    "Kd",
+    "8c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "9h",
+      "6c"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Qd",
+      "Ts"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r3-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 3",
+   "session_id": "hsd3-r3",
+   "session_title": "High Stakes Duel III \u00b7 Round 3: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=A0PaPcwVJxE",
+   "video": "A0PaPcwVJxE.mp4",
+   "pre_start": 1228,
+   "pre_end": 1270,
+   "reveal_start": 1270,
+   "reveal_end": 1275,
+   "reveal_frame_time": 1272,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "2s",
+    "2h",
+    "4h",
+    "6d",
+    "5h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Ts",
+      "9c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Qd",
+      "2c"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r3-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 3",
+   "session_id": "hsd3-r3",
+   "session_title": "High Stakes Duel III \u00b7 Round 3: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=A0PaPcwVJxE",
+   "video": "A0PaPcwVJxE.mp4",
+   "pre_start": 2094,
+   "pre_end": 2140,
+   "reveal_start": 2140,
+   "reveal_end": 2145,
+   "reveal_frame_time": 2142,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Th",
+    "3h",
+    "8c",
+    "Jd",
+    "5d"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Kh",
+      "9d"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Ad",
+      "Qc"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r3-03",
+   "title": "Hand 3",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 3",
+   "session_id": "hsd3-r3",
+   "session_title": "High Stakes Duel III \u00b7 Round 3: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=A0PaPcwVJxE",
+   "video": "A0PaPcwVJxE.mp4",
+   "pre_start": 2282,
+   "pre_end": 2314,
+   "reveal_start": 2314,
+   "reveal_end": 2319,
+   "reveal_frame_time": 2316,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Jc",
+    "6c",
+    "5s",
+    "Jd",
+    "9h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "As",
+      "5h"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "9d",
+      "5c"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r3-04",
+   "title": "Hand 4",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 3",
+   "session_id": "hsd3-r3",
+   "session_title": "High Stakes Duel III \u00b7 Round 3: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=A0PaPcwVJxE",
+   "video": "A0PaPcwVJxE.mp4",
+   "pre_start": 3274,
+   "pre_end": 3310,
+   "reveal_start": 3310,
+   "reveal_end": 3315,
+   "reveal_frame_time": 3312,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "7h",
+    "8h",
+    "9h",
+    "Kh",
+    "Ad"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Jd",
+      "9d"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Qs",
+      "Jc"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r3-05",
+   "title": "Hand 5",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 3",
+   "session_id": "hsd3-r3",
+   "session_title": "High Stakes Duel III \u00b7 Round 3: Phil Hellmuth vs Tom Dwan",
+   "source_url": "https://www.youtube.com/watch?v=A0PaPcwVJxE",
+   "video": "A0PaPcwVJxE.mp4",
+   "pre_start": 4356,
+   "pre_end": 4394,
+   "reveal_start": 4394,
+   "reveal_end": 4399,
+   "reveal_frame_time": 4396,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "6s",
+    "5h",
+    "As",
+    "7d",
+    "5c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Qc",
+      "9d"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Tom Dwan",
+     "hole_cards": [
+      "Jc",
+      "5d"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r5-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 1256,
+   "pre_end": 1304,
+   "reveal_start": 1304,
+   "reveal_end": 1309,
+   "reveal_frame_time": 1306,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Jh",
+    "5s",
+    "2d",
+    "Ah",
+    "7d"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "9d",
+      "5d"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Kc",
+      "Qs"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 1354,
+   "pre_end": 1402,
+   "reveal_start": 1402,
+   "reveal_end": 1407,
+   "reveal_frame_time": 1404,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "8h",
+    "4s",
+    "2h",
+    "5h",
+    "Ts"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "9s",
+      "6c"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "As",
+      "7c"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r5-03",
+   "title": "Hand 3",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 1694,
+   "pre_end": 1740,
+   "reveal_start": 1740,
+   "reveal_end": 1745,
+   "reveal_frame_time": 1742,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "2h",
+    "Ah",
+    "Kc",
+    "7h",
+    "4s"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "8h",
+      "6s"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Kh",
+      "5d"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r5-04",
+   "title": "Hand 4",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 2108,
+   "pre_end": 2166,
+   "reveal_start": 2166,
+   "reveal_end": 2171,
+   "reveal_frame_time": 2168,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "4c",
+    "8s",
+    "4h",
+    "Qc",
+    "2h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Ad",
+      "Jc"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "7s",
+      "5h"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-05",
+   "title": "Hand 5",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 2306,
+   "pre_end": 2334,
+   "reveal_start": 2334,
+   "reveal_end": 2341,
+   "reveal_frame_time": 2338,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "7c",
+    "4d",
+    "6c",
+    "2s",
+    "Qs"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Qc",
+      "5d"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Ah",
+      "Th"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-06",
+   "title": "Hand 6",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 2700,
+   "pre_end": 2724,
+   "reveal_start": 2724,
+   "reveal_end": 2729,
+   "reveal_frame_time": 2726,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Kc",
+    "Qd",
+    "2h",
+    "Ts",
+    "8c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "As",
+      "Td"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Jd",
+      "7h"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-07",
+   "title": "Hand 7",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 2798,
+   "pre_end": 2864,
+   "reveal_start": 2864,
+   "reveal_end": 2869,
+   "reveal_frame_time": 2866,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "As",
+    "3d",
+    "9d",
+    "Td",
+    "7h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Jc",
+      "8c"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "9s",
+      "3h"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-08",
+   "title": "Hand 8",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 3056,
+   "pre_end": 3116,
+   "reveal_start": 3116,
+   "reveal_end": 3121,
+   "reveal_frame_time": 3118,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "2h",
+    "As",
+    "8d",
+    "2c",
+    "5d"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Kc",
+      "5h"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Ac",
+      "3d"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 1
+  },
+  {
+   "id": "hsd3-r5-09",
+   "title": "Hand 9",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 3274,
+   "pre_end": 3318,
+   "reveal_start": 3318,
+   "reveal_end": 3323,
+   "reveal_frame_time": 3320,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Js",
+    "Tc",
+    "9h",
+    "9d",
+    "7s"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Qs",
+      "7c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Ad",
+      "Qh"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-10",
+   "title": "Hand 10",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 3566,
+   "pre_end": 3620,
+   "reveal_start": 3620,
+   "reveal_end": 3631,
+   "reveal_frame_time": 3628,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "5d",
+    "6h",
+    "Qd",
+    "7d",
+    "9c"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "Ac",
+      "8c"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Qs",
+      "Jh"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd3-r5-11",
+   "title": "Hand 11",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel III \u00b7 Round 5",
+   "session_id": "hsd3-r5",
+   "session_title": "High Stakes Duel III \u00b7 Round 5: Phil Hellmuth vs Jason Koon",
+   "source_url": "https://www.youtube.com/watch?v=arz8NT9Ew_s",
+   "video": "arz8NT9Ew_s.mp4",
+   "pre_start": 4436,
+   "pre_end": 4482,
+   "reveal_start": 4482,
+   "reveal_end": 4489,
+   "reveal_frame_time": 4486,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "4d",
+    "7h",
+    "2d",
+    "7d",
+    "5h"
+   ],
+   "players": [
+    {
+     "name": "Phil Hellmuth",
+     "hole_cards": [
+      "7c",
+      "6h"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Jason Koon",
+     "hole_cards": [
+      "Kd",
+      "8h"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  },
+  {
+   "id": "hsd4-r1-01",
+   "title": "Hand 1",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel IV \u00b7 Round 1",
+   "session_id": "hsd4-r1",
+   "session_title": "High Stakes Duel IV \u00b7 Round 1: Daniel Negreanu vs Eric Persson",
+   "source_url": "https://www.youtube.com/watch?v=DLEYb4ddggI",
+   "video": "DLEYb4ddggI.mp4",
+   "pre_start": 1348,
+   "pre_end": 1390,
+   "reveal_start": 1390,
+   "reveal_end": 1395,
+   "reveal_frame_time": 1392,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "5s",
+    "Ad",
+    "Kd",
+    "Jh",
+    "Kh"
+   ],
+   "players": [
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Qc",
+      "2h"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Eric Persson",
+     "hole_cards": [
+      "Ah",
+      "3d"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 1
+  },
+  {
+   "id": "hsd4-r1-02",
+   "title": "Hand 2",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel IV \u00b7 Round 1",
+   "session_id": "hsd4-r1",
+   "session_title": "High Stakes Duel IV \u00b7 Round 1: Daniel Negreanu vs Eric Persson",
+   "source_url": "https://www.youtube.com/watch?v=DLEYb4ddggI",
+   "video": "DLEYb4ddggI.mp4",
+   "pre_start": 1444,
+   "pre_end": 1490,
+   "reveal_start": 1490,
+   "reveal_end": 1495,
+   "reveal_frame_time": 1492,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "8c",
+    "2h",
+    "3d",
+    "Kc",
+    "Qh"
+   ],
+   "players": [
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Jd",
+      "9s"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Eric Persson",
+     "hole_cards": [
+      "Ad",
+      "9c"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 1
+  },
+  {
+   "id": "hsd4-r1-03",
+   "title": "Hand 3",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel IV \u00b7 Round 1",
+   "session_id": "hsd4-r1",
+   "session_title": "High Stakes Duel IV \u00b7 Round 1: Daniel Negreanu vs Eric Persson",
+   "source_url": "https://www.youtube.com/watch?v=DLEYb4ddggI",
+   "video": "DLEYb4ddggI.mp4",
+   "pre_start": 2384,
+   "pre_end": 2422,
+   "reveal_start": 2422,
+   "reveal_end": 2427,
+   "reveal_frame_time": 2424,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Tc",
+    "Kc",
+    "5h",
+    "9s",
+    "Ad"
+   ],
+   "players": [
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Ac",
+      "7s"
+     ],
+     "status": "CALL"
+    },
+    {
+     "name": "Eric Persson",
+     "hole_cards": [
+      "Qd",
+      "Th"
+     ],
+     "status": "BET"
+    }
+   ],
+   "river_line": "CB",
+   "winner": 0
+  },
+  {
+   "id": "hsd4-r1-04",
+   "title": "Hand 4",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel IV \u00b7 Round 1",
+   "session_id": "hsd4-r1",
+   "session_title": "High Stakes Duel IV \u00b7 Round 1: Daniel Negreanu vs Eric Persson",
+   "source_url": "https://www.youtube.com/watch?v=DLEYb4ddggI",
+   "video": "DLEYb4ddggI.mp4",
+   "pre_start": 2988,
+   "pre_end": 3052,
+   "reveal_start": 3052,
+   "reveal_end": 3057,
+   "reveal_frame_time": 3054,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "Js",
+    "9d",
+    "9c",
+    "Qd",
+    "7h"
+   ],
+   "players": [
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Kc",
+      "Jh"
+     ],
+     "status": "BET"
+    },
+    {
+     "name": "Eric Persson",
+     "hole_cards": [
+      "8h",
+      "4c"
+     ],
+     "status": "CALL"
+    }
+   ],
+   "river_line": "BC",
+   "winner": 0
+  },
+  {
+   "id": "hsd4-r1-05",
+   "title": "Hand 5",
+   "stakes": "Heads-up match",
+   "event": "PokerGO High Stakes Duel IV \u00b7 Round 1",
+   "session_id": "hsd4-r1",
+   "session_title": "High Stakes Duel IV \u00b7 Round 1: Daniel Negreanu vs Eric Persson",
+   "source_url": "https://www.youtube.com/watch?v=DLEYb4ddggI",
+   "video": "DLEYb4ddggI.mp4",
+   "pre_start": 3502,
+   "pre_end": 3520,
+   "reveal_start": 3520,
+   "reveal_end": 3525,
+   "reveal_frame_time": 3522,
+   "card_masks": [
+    [
+     290,
+     514,
+     478,
+     660
+    ],
+    [
+     802,
+     514,
+     990,
+     660
+    ]
+   ],
+   "board": [
+    "6c",
+    "Th",
+    "Kd",
+    "Jc",
+    "Kc"
+   ],
+   "players": [
+    {
+     "name": "Daniel Negreanu",
+     "hole_cards": [
+      "Jh",
+      "7s"
+     ],
+     "status": "CHECK"
+    },
+    {
+     "name": "Eric Persson",
+     "hole_cards": [
+      "Ah",
+      "2d"
+     ],
+     "status": "CHECK"
+    }
+   ],
+   "river_line": "KK",
+   "winner": 0
+  }
+ ]
+}

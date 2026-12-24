@@ -423,14 +423,14 @@
     },
     "poker": {
       "gpt-6.3-astra": {
-        "score": 0.75,
-        "wins": 12,
-        "attempts": 16
+        "score": 0.6286,
+        "wins": 22,
+        "attempts": 35
       },
       "gpt-6.1-terra": {
-        "score": 0.6875,
-        "wins": 11,
-        "attempts": 16
+        "score": 0.7143,
+        "wins": 25,
+        "attempts": 35
       }
     },
     "pyraminx": {

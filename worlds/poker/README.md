@@ -2,27 +2,38 @@
 
 ![Poker Showdown preview](preview.gif)
 
-Watch real televised poker broadcast clips right up to showdown with all RFID hole cards, win-equity bars, outs graphics, and commentator audio removed — keeping players' **faces, expressions, body language, chip movement, and public board/betting action** intact. Predict who wins each hand before cards are flipped, see the real showdown reveal, and carry that read into the next hand of the **same match**.
+Real televised heads-up poker, cut off just before the cards turn over. Both players' hole cards and the win-odds graphics are blacked out on every frame and the commentary is removed; **faces, posture, chips, the board and the betting graphics** stay. Predict who wins the hand, see the real showdown, and carry that read into the next hand of the **same match**.
 
-## Built-in Match
+## Built-in hands
 
-The default dataset (`worlds/poker/assets/hsd3/`) contains **4 consecutive decisive showdowns** in chronological order from PokerGO *High Stakes Duel II — Round 3* ($400,000 Heads-Up Match: **Phil Hellmuth** vs **Daniel Negreanu**, balanced 2–2):
+`worlds/poker/assets/broadcast/` holds **35 hands** from six PokerGO *High Stakes Duel* broadcasts. Every one went to a river showdown (check–check, or bet and call); none is drawn or invented.
 
-1. **Hand 1 — Turn All-In Showdown** (`3♣ 3♠ 2♠ 5♣ T♥`, pot `325,200`)
-2. **Hand 2 — River Raise & Call** (`3♠ 4♦ 9♥ 2♥ 3♥`, pot `38,000`)
-3. **Hand 3 — Flop All-In Face-Off** (`9♠ 5♣ Q♠ K♠ 5♥`, pot `182,000`)
-4. **Hand 4 — Match-Deciding Turn All-In** (`2♦ 7♠ 9♦ 8♥ 3♠`, pot `368,000`)
+| Match | Players (0 left, 1 right) | Hands | Won by 0 / 1 |
+|---|---|---:|---:|
+| `hsd2-r1` High Stakes Duel II, Round 1 | Phil Hellmuth, Daniel Negreanu | 2 | 1 / 1 |
+| `hsd2-r3` High Stakes Duel II, Round 3 | Phil Hellmuth, Daniel Negreanu | 6 | 2 / 4 |
+| `hsd3-r2` High Stakes Duel III, Round 2 | Phil Hellmuth, Tom Dwan | 6 | 4 / 2 |
+| `hsd3-r3` High Stakes Duel III, Round 3 | Phil Hellmuth, Tom Dwan | 5 | 1 / 4 |
+| `hsd3-r5` High Stakes Duel III, Round 5 | Phil Hellmuth, Jason Koon | 11 | 8 / 3 |
+| `hsd4-r1` High Stakes Duel IV, Round 1 | Daniel Negreanu, Eric Persson | 5 | 3 / 2 |
 
-## Multi-Hand Profiling Environment
+Player 0 wins 19 of the 35. Of the 14 hands with a river bet and call, the caller won 6.
 
-`Whim/PokerShowdown-v0` runs all consecutive hands of a match as **one multi-step episode**:
+How the hands were found and checked:
 
-- **Observation (`960×540×3` `uint8` RGB)**: A 2×2 chronological masked keyframe storyboard sampled from the current hand's pre-showdown clip (`T-Xs` → `PRE-SHOWDOWN`), showing both players' faces, body language, public board, stacks, and betting line with hole cards and equity redacted. The full masked MP4 path is also exposed in `info["masked_video"]`.
-- **Action (`Discrete(2)`)**: `0` = Left player (Phil Hellmuth), `1` = Right player (Daniel Negreanu).
-- **Reveal-then-advance `step(action)`**:
-  - Deterministically grades the prediction (`1.0` if correct, `0.0` otherwise) against exact 7-card Hold'em evaluation (`eval_cards.py`).
-  - Returns hand `t`'s unmasked showdown reveal (actual hole cards, hand ranks, reveal frame/MP4, winner) in `info["last_reveal"]` and appends it to `info["history"]`.
-  - Advances to hand `t+1` and returns its masked observation until the match ends, allowing agents to build a player profile across consecutive hands.
+- Candidate hands were found by reading the broadcast's action boxes every two seconds, keeping hands whose river ended check–check or bet–call and dropping any with a fold or an all-in.
+- `manifest.json` records, per hand, the source video, the window shown (`pre_start` to `pre_end`, which stops two seconds before the last river action is posted), the reveal window and the two mask boxes.
+- The hole cards and board of every hand were checked by eye against the reveal frame (`revealed/<id>.jpg`). The winner is whatever `eval_cards.py` computes from those cards, and on all 35 it is the player the broadcast's own graphic shows at 100%.
+- The source videos are not in the repository; `source_url` on each hand points to it.
+
+Limits: these matches are widely covered, so a model may recall a hand; and with the cards hidden the winner is close to a coin flip, so scores near 50% are the expected result, not a failure of the environment.
+
+## Environment
+
+- **Observation (`1480×1280×3` `uint8` RGB)**: a storyboard of eight masked frames from the hand, in time order, two per row, each labelled with its number and the seconds left before the cut. The masked MP4 is in `info["masked_video"]`.
+- **Action (`Discrete(2)`)**: `0` = left name plate, `1` = right.
+- **`step(action)`** grades the pick (`1.0` or `0.0`) against the cards actually turned over, puts the reveal (hole cards, hand ranks, reveal frame and MP4, winner) in `info["last_reveal"]` and `info["history"]`, and moves to the next hand.
+- **`reset(options={"session_id": "hsd3-r5"})`** plays one match; without it all 35 hands run in order. The benchmark (`python -m worlds.bench.extra --env poker`) plays each match as its own conversation, so the revealed history is always the same two players.
 
 ```python
 import gymnasium as gym
@@ -54,8 +65,8 @@ Open `http://127.0.0.1:8000` to:
 ## Multi-Turn Vision Model Evaluation
 
 ```sh
-# Offline baseline
-uv run --all-extras python -m worlds.poker.evaluate --policy random --seed 0
+# Offline baselines: random, always0, always1, caller (pick whoever called the river bet)
+uv run --all-extras python -m worlds.poker.evaluate --policy caller --seed 0
 
 # Multi-turn Anthropic vision model (single continuous conversation across all hands)
 ANTHROPIC_API_KEY=... uv run --all-extras python -m worlds.poker.evaluate --policy anthropic
@@ -70,4 +81,4 @@ uv run --all-extras python -m worlds.poker.ingest manifest.json ./my_match
 POKER_DATASET=./my_match uv run --all-extras uvicorn worlds.poker.server:app --port 8000
 ```
 
-Each hand in `manifest.json` specifies `pre_start`, `pre_end`, `reveal_start`, `reveal_end`, and `card_masks` (`[x1, y1, x2, y2]` boxes for hole cards, equity bars, and outs). `ingest.py` redacts every frame of the pre-showdown clip with `ffmpeg drawbox`, strips commentator audio, generates the 2×2 masked storyboard, cuts the unmasked reveal clip, and writes `hands.json`.
+Each hand in `manifest.json` specifies `pre_start`, `pre_end`, `reveal_start`, `reveal_end`, and `card_masks` (`[x1, y1, x2, y2]` boxes for hole cards, equity bars, and outs). `ingest.py` redacts every frame of the pre-showdown clip with `ffmpeg drawbox`, strips commentator audio, generates the eight-frame masked storyboard, cuts the unmasked reveal clip, and writes `hands.json`.

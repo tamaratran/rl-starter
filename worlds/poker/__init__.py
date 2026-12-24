@@ -1,18 +1,15 @@
-"""Whim/PokerShowdown-v0 — Real-video multi-hand poker showdown benchmark.
+"""Whim/PokerShowdown-v0 — predict real televised heads-up showdowns before the cards turn over.
 
-An agent watches consecutive hands from the **same** televised poker match
-(by default, 16 consecutive heads-up showdowns between Phil Hellmuth and
-Daniel Negreanu from PokerGO *High Stakes Duel II — Round 3*, including four
-real broadcast video clips) with RFID hole cards, win-equity bars, and outs
-graphics redacted — keeping players' faces, expressions, body language,
-betting actions, and community cards visible.
+Every hand is real PokerGO *High Stakes Duel* footage that ended in a river showdown. The
+observation is a storyboard of eight masked frames from the hand, in time order, with both
+players' hole cards and win-odds graphics blacked out and the commentary removed; faces,
+posture, chips, the board and the betting graphics stay.
 
-At each step ``t``, the agent predicts who wins hand ``t`` (``0`` or ``1``):
-- ``step(action)`` deterministically grades the prediction (``1.0`` or ``0.0``),
-  reveals hand ``t``'s true hole cards, showdown video/frame, and outcome in
-  ``info["last_reveal"]`` and ``info["history"]``, and advances to hand ``t+1``
-  (returning hand ``t+1``'s masked observation) so the agent can build a player
-  profile across consecutive hands of the same game.
+At each step the agent predicts who wins the hand (``0`` left name plate, ``1`` right):
+``step(action)`` grades it against the cards that were actually turned over (``1.0`` or
+``0.0``), reveals them in ``info["last_reveal"]`` and ``info["history"]``, and moves to the
+next hand. ``reset(options={"session_id": ...})`` plays the hands of one match only, so the
+revealed history is a profile of the same two players.
 """
 
 from pathlib import Path
@@ -106,6 +103,11 @@ class PokerShowdown(gym.Env):
             if hand_id not in self._by_id:
                 raise KeyError(f"Unknown hand_id: {hand_id!r}")
             self.session_hands = [self._by_id[hand_id]]
+        elif "session_id" in options:
+            wanted = options["session_id"]
+            self.session_hands = [h for h in self.hands if h.session_id == wanted]
+            if not self.session_hands:
+                raise KeyError(f"Unknown session_id: {wanted!r}")
         elif options.get("single_hand"):
             idx = int(self.np_random.integers(0, len(self.hands)))
             self.session_hands = [self.hands[idx]]

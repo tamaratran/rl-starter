@@ -129,9 +129,12 @@
       }
       const data = await res.json();
 
+      const newMatch = idx > 0 && item.session_id !== hands[idx - 1].session_id;
       if (resetMatch) {
         score = 0;
         played = 0;
+      }
+      if (resetMatch || newMatch) {
         playerWins = [0, 0];
         history = [];
         renderHistory();
