@@ -62,7 +62,7 @@ TRICKS = (
     {"clip": "cat-r2"},
     {"clip": "cat-r3"},
 )
-MAZES = ((10, 15), (25, 40), (60, 100), (250, 400))  # cells; the last is the default
+MAZES = ((100, 150), (250, 400))  # cells; the last is the default
 PAGE, LABEL = (
     8.0,
     28,

@@ -63,3 +63,7 @@ Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` an
 - Poker is now 35 real televised hands in six matches, one conversation per match (variant = match id): GPT-6.3 Astra 22 of 35, GPT-6.1 Terra 25 of 35, tools off. Baselines: no pictures 13 of 35 (`evals/blind/`), always player 0 19 of 35, always the river caller 6 of 14. The 16-hand rows below are removed with the drawn hands. Claude Fable 5.2 was run afterwards through Claude Code, tools off: 22 of 35, 0 failed calls (`evals/claude-code/`).
 - Earlier: Poker was rerun for GPT-6.3 Astra (12 of 16) and GPT-6.1 Terra (11 of 16) with the board, betting and commentary taken out of the prompt. The earlier Poker rows in `evals/extra/` used the old prompt and are removed. Fable is not rerun.
 - The Lip Read `choice` rows are removed: see `evals/blind/README.md`.
+
+## Maze at 100x150 and 250x400
+
+Maze's rounds were made ten times wider and taller, capped at 250x400 cells, so the three smaller sizes (10x15, 25x40, 60x100) became 100x150 and their saved rows were removed. GPT-6.3 Astra and GPT-6.1 Terra were run on both sizes with `--env maze`, three seeds each: 0 of 6 for both. GPT-6.3 submitted an empty walk on five rounds and walked into a wall after two steps on the other; Terra answered within seconds with an empty walk or a sentence saying it could not find one. Fable 5.2 was not run at 100x150 because Claude Code was not signed in; its three 250x400 rounds in `evals/extra` (0 of 3, through the API) are kept.

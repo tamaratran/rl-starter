@@ -39,10 +39,6 @@
 | vinyl | 4 notes, white keys | 100% of 6 | 100% of 6 |
 | vinyl | 8 notes, white keys | 100% of 6 | 100% of 6 |
 | vinyl | 12 notes, all keys | 17% of 6 | 83% of 6 |
-| maze | 10x15 | 0% of 3 |  |
-| maze | 25x40 | 0% of 3 |  |
-| maze | 60x100 | 0% of 3 |  |
-| maze | 250x400 | 0% of 3 |  |
 | mirror | 2turns | 33% of 3 | 100% of 3 |
 | mirror | 6turns | 0% of 3 | 33% of 3 |
 | mirror | 25turns | 0% of 3 | 0% of 3 |
@@ -53,6 +49,8 @@
 | poker | hsd3-r3 | 80% of 5 | 60% of 5 |
 | poker | hsd3-r5 | 73% of 11 | 73% of 11 |
 | poker | hsd4-r1 | 60% of 5 | 60% of 5 |
+| maze | 100x150 | 0% of 3 | 0% of 3 |
+| maze | 250x400 | 0% of 3 | 0% of 3 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

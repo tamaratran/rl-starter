@@ -1,9 +1,6 @@
 | Environment | Variant | Claude Fable 5.2 | GPT-6.3 Astra |
 |---|---|---:|---:|
-| maze | 10x15 | 100% of 3 | 67% of 3 |
-| maze | 25x40 | 0% of 3 | 0% of 3 |
-| maze | 60x100 | 0% of 3 | 0% of 3 |
-| maze | 250x400 | 0% of 3 | 0% of 3 |
+| maze | 250x400 | 0% of 3 |  |
 | keysound | sentences | 0% of 1 | 0% of 1 |
 | keysound | random | 0% of 1 | 0% of 1 |
 | dockyard3d | straight | 0% of 3 | 0% of 3 |
@@ -28,4 +25,4 @@
 | cups | 7cups-36swaps | 33% of 6 | 50% of 6 |
 | cups | 7cups-48swaps | 67% of 6 | 100% of 6 |
 | hotelroom | 4 walls | 100% of 6 | 100% of 6 |
-| cost | all | $51.89 | $53.95 |
+| cost | all | $47.12 | $49.66 |

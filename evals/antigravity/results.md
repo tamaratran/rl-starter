@@ -14,9 +14,6 @@
 | geoguesser | living room | 83% of 6 |
 | geoguesser | kitchen | 67% of 6 |
 | geoguesser | bedroom | 67% of 6 |
-| maze | 10x15 | 100% of 3 |
-| maze | 25x40 | 0% of 3 |
-| maze | 60x100 | 0% of 3 |
 | maze | 250x400 | 0% of 3 |
 | eyeread | real-srijit | 100% of 1 |
 | lipread | 4-different | 67% of 6 |
