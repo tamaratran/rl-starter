@@ -87,6 +87,9 @@ class CameramanMoving(gym.Env):
     below it what the camera sees in the 3D office at the same moments.
     """
 
+    differences = staticmethod(differences)
+    view = staticmethod(view)
+
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 8}
 
     def __init__(self, render_mode=None):
@@ -118,7 +121,7 @@ class CameramanMoving(gym.Env):
         shot = min(self.shot, SHOTS - 1)
         real = [np.asarray(original(frame)) for frame in moments(shot)]
         seen = [
-            np.asarray(view(frame, camera, self.mirrored))
+            np.asarray(self.view(frame, camera, self.mirrored))
             for frame, camera in zip(moments(shot), self.camera)
         ]
         return np.concatenate(
@@ -131,7 +134,7 @@ class CameramanMoving(gym.Env):
             raise RuntimeError("This take is finished")
         if not self.action_space.contains(keys):
             raise ValueError("Camera settings outside the available range")
-        self.errors.extend(differences(self.shot, keys, self.mirrored))
+        self.errors.extend(self.differences(self.shot, keys, self.mirrored))
         self.actions.append(keys.tolist())
         self.camera = keys.copy()
         done = self.shot == SHOTS

@@ -131,3 +131,21 @@ def test_moving_camera_is_scored_by_distance_from_the_real_video():
     elsewhere = [np.tile([2.5, 0.0, 0.75], (KEYS, 1))] * SHOTS
     # Following the real camera's push-ins beats holding still on the right dancer.
     assert film(followed) > 0.85 > film(locked) > 0.5 > film(elsewhere) == 0
+
+
+def test_tracked_camera_moves_and_the_dancer_walks():
+    from worlds.cameraman import moving, tracked
+    from worlds.cameraman.scene import STAGE
+
+    path, away = tracked.real_path(3)
+    assert np.ptp(path[:, 0]) > 0.05 and np.ptp(away) > 0.5 * STAGE
+    best = [tracked.closest(shot) for shot in range(SHOTS)]
+    trace = {"seed": 0, "case": "studio", "actions": best}
+    assert tracked.replay(trace)[1]["score"] > 0.9
+    old = [
+        moving.real_camera(s)[moving.moments(s) - moving.CUTS[s]] for s in range(SHOTS)
+    ]
+    assert tracked.replay(trace | {"actions": old})[1]["score"] < 0.8
+    env = gym.make("Whim/Cameraman-v2").unwrapped
+    frame, _ = env.reset(seed=0)
+    assert frame.shape == env.observation_space.shape

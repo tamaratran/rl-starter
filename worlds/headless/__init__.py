@@ -126,9 +126,11 @@ def replay_with_state(trace, visit):
     name = trace["environment"]
     budget = driving.LIMIT if name == "dockyard" else None
     world = REPLAY_SCENARIOS[name].id
-    moving = trace.get("world") == "Whim/Cameraman-v1" or np.ndim(trace["actions"]) == 3
-    if name == "cameraman" and moving:
-        world = "Whim/Cameraman-v1"  # a camera path per cut, not one fixed setting
+    paths = ("Whim/Cameraman-v1", "Whim/Cameraman-v2")  # a camera path per cut
+    if name == "cameraman" and trace.get("world") in paths:
+        world = trace["world"]
+    elif name == "cameraman" and np.ndim(trace["actions"]) == 3:
+        world = "Whim/Cameraman-v1"
     with gym.make(world, max_episode_steps=budget) as env:
         obs, info = env.reset(seed=trace["seed"], options=trace["options"])
         if visit:

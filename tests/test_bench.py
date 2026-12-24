@@ -336,8 +336,9 @@ class CodexHarness(unittest.TestCase):
 
 def test_cameraman_looks_through_the_viewfinder_before_recording(monkeypatch, tmp_path):
     from worlds.bench import run
-    from worlds.cameraman.moving import KEYS, moments, real_camera
+    from worlds.cameraman.moving import KEYS, moments
     from worlds.cameraman.scene import CUTS
+    from worlds.cameraman.tracked import real_camera
 
     asked = []
     names = ("pan", "tilt", "zoom")

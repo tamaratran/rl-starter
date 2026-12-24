@@ -6,7 +6,7 @@ Each run is played through its environment, must be graded a win there, and is f
 environment's own replay film to `site/public/rl/correct/<env>.mp4`, written as `correct` in
 `site/src/data/envInputs.json`. Where the environment has a reference player the run is its
 play; the others are played here by hand. Cameraman has no winning run: its clip is the real
-camera's path, the best its six settings a cut allow. Backwards is text: the reference
+camera's path, the best its seven settings a cut allow. Backwards is text: the reference
 program, reversed.
 """
 
@@ -257,28 +257,20 @@ def pyraminx():
 
 
 def cameraman():
-    from worlds.cameraman.moving import (
-        WORST,
-        differences,
-        glide,
-        moments,
-        real_camera,
-        view,
-    )
-    from worlds.cameraman.scene import CUTS, FPS
+    from worlds.cameraman.moving import glide
+    from worlds.cameraman.scene import CUTS, FPS, SHOTS
+    from worlds.cameraman.tracked import closest, replay, view
 
-    frames, errors = [], []
-    for shot in range(len(CUTS) - 1):
-        keys = real_camera(shot)[moments(shot) - CUTS[shot]]
-        errors += differences(shot, keys, False)
-        frames += [
-            view(frame, camera, False)
-            for frame, camera in zip(
-                range(CUTS[shot], CUTS[shot + 1]), glide(shot, keys)
-            )
-        ]
+    keys = [closest(shot) for shot in range(SHOTS)]
+    score = replay({"seed": 0, "case": "studio", "actions": keys})[1]["score"]
+    frames = [
+        view(frame, camera, False)
+        for shot in range(SHOTS)
+        for frame, camera in zip(
+            range(CUTS[shot], CUTS[shot + 1]), glide(shot, keys[shot])
+        )
+    ]
     write("cameraman", raw(frames), frames[0].size, FPS, "null", 24)
-    score = float(np.clip(1 - np.asarray(errors) / WORST, 0, 1).mean())
     made = {"label": "The real camera's path", "video": "/rl/correct/cameraman.mp4"}
     return made | {"score": round(score, 4)}
 
