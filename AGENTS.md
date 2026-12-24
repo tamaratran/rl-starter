@@ -13,6 +13,10 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
 - Gemini Helium Medium left the lineup when its Google AI subscription quota ran out; its saved runs stay in `evals/bench/antigravity-gemini-helium-medium.jsonl` and `evals/antigravity/` but are not shown on the site.
 
+## Agent tasks (`worlds/agent`)
+
+Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model>`). `worlds/cameraman/agent.py` is the first task; attempts are saved in `evals/cameraman-agent/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
+
 ## No-pictures baseline
 
 Before a picture environment's score goes on the site, run it once with the pictures taken away (`worlds/bench/blind.py`, results in `evals/blind/README.md`). If the score barely drops, the prompt gives the answer away: fix the prompt or drop the rounds, do not publish the score.

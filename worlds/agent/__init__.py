@@ -1,0 +1,256 @@
+"""Run an environment as an agent task: Codex with a shell in a fresh VM and the world's tools.
+
+    E2B_API_KEY=... python -m worlds.agent run worlds.cameraman.agent gpt-6.3-astra
+
+Each attempt starts a fresh E2B VM (`template.py`) with no internet and uploads the task's files
+to `/home/user`. Codex runs on this machine, signed in to a ChatGPT plan, with its own tools off.
+It gets `shell(command)`, which runs in the VM and never here, `look(path)`, which shows a
+picture file from the VM, and the tools the task adds. The world runs here, so its answers never
+enter the VM. When Codex stops, the task's answer file is downloaded from the VM and graded here.
+
+A task is a module with:
+
+- `NAME`: the folder under `evals/` its attempts are saved in;
+- `PROMPT`: everything the agent is told;
+- `ANSWER`: the file in `/home/user` that is graded;
+- `files()`: `{name: bytes}` to upload to `/home/user` before the agent starts;
+- `tools(server, kit)`: add the world's MCP tools; see `Kit`;
+- `grade(text)`: the answer file's text to `{"score": ..., "reason": ...}`.
+
+`worlds/cameraman/agent.py` is the first one.
+"""
+
+import argparse
+import importlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Annotated
+
+from pydantic import Field
+
+HOME = "/home/user"
+TEMPLATE = "whimsical-bench-agent"
+CALLS = 400  # tool calls per attempt
+MINUTES = 50  # the VM is deleted after this long
+# Codex's own tools, all off: its shell would run on this machine, next to the answers.
+# `code_mode_host` stays on: Codex reaches MCP tools only through its `exec`, which runs the
+# model's JavaScript in a V8 isolate with no files, network or processes, only these tools.
+OFF = (
+    "shell_tool unified_exec view_image apps plugins remote_plugin browser_use "
+    "browser_use_external in_app_browser computer_use image_generation sleep_tool tool_suggest "
+    "defer_goal_tools memories"
+).split()
+LIMITS = f"You have {CALLS} tool calls and {MINUTES} minutes."
+
+
+class Kit:
+    """What a task's tools use: the VM, the call counter and the saved log."""
+
+    def __init__(self, vm, log):
+        self.vm = vm
+        self.log = Path(log)
+        (self.log.parent / "pictures").mkdir(exist_ok=True)
+        self.count = 0
+
+    def spend(self):
+        """Call first in every tool: refuses once the attempt's calls are used."""
+        if self.count >= CALLS:
+            raise ValueError(f"All {CALLS} tool calls are used")
+
+    def note(self, tool, given, text, image=None):
+        """Save one call, with the picture it returned."""
+        self.count += 1
+        row = {"call": self.count, "at": time.time(), "tool": tool, "given": given, "text": text}
+        if image is not None:
+            row["picture"] = f"pictures/{self.count:03d}.jpg"
+            image.convert("RGB").save(self.log.parent / row["picture"], quality=85)
+        with self.log.open("a") as file:
+            file.write(json.dumps(row) + "\n")
+
+    def shown(self, image):
+        """A PIL picture as the content a tool returns."""
+        import base64
+
+        from mcp.types import ImageContent
+
+        data = io.BytesIO()
+        image.convert("RGB").save(data, "PNG")
+        return ImageContent(
+            type="image", mimeType="image/png", data=base64.b64encode(data.getvalue()).decode()
+        )
+
+    def put(self, path, image):
+        """Save a PIL picture in the VM so the agent's code can read it."""
+        data = io.BytesIO()
+        image.save(data, "PNG")
+        self.vm.files.write(path, data.getvalue())
+
+
+def serve(task):
+    """The MCP server Codex talks to. Reads its VM and log from the environment."""
+    from e2b import Sandbox
+    from mcp.server.fastmcp import FastMCP
+    from PIL import Image
+
+    kit = Kit(Sandbox.connect(os.environ["AGENT_VM"]), os.environ["AGENT_LOG"])
+    server = FastMCP("vm")
+
+    @server.tool(structured_output=False)
+    def shell(command: str, timeout: Annotated[int, Field(ge=1, le=300)] = 120):
+        """Run a bash command in the VM, in /home/user. Returns its output and exit code."""
+        kit.spend()
+        try:
+            done = kit.vm.commands.run(command, cwd=HOME, timeout=timeout)
+            code, out, err = done.exit_code, done.stdout, done.stderr
+        except Exception as problem:  # a failed command raises with its output
+            code = getattr(problem, "exit_code", "error")
+            out = getattr(problem, "stdout", "")
+            err = getattr(problem, "stderr", "") or str(problem)
+        text = f"exit {code}\n{out[-6000:]}" + (f"\nstderr:\n{err[-3000:]}" if err else "")
+        kit.note("shell", {"command": command}, text)
+        return text
+
+    @server.tool(structured_output=False)
+    def look(path: str):
+        """See a picture file from the VM (PNG or JPEG), shrunk to fit 1024 pixels."""
+        kit.spend()
+        image = Image.open(io.BytesIO(bytes(kit.vm.files.read(path, format="bytes"))))
+        image.thumbnail((1024, 1024))
+        kit.note("look", {"path": path}, "", image)
+        return [kit.shown(image)]
+
+    task.tools(server, kit)
+    server.run()
+
+
+def strays(text):
+    """Tool calls in Codex's events that did not go to the VM's tools."""
+    found = []
+    for row in text.splitlines():
+        try:
+            item = json.loads(row).get("item") or {}
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        kind = item.get("type")
+        if kind == "mcp_tool_call" and item.get("server") != "vm":
+            found.append(item.get("tool"))
+        elif kind == "tool_call" and item.get("tool") not in ("exec", "wait"):
+            found.append(item.get("tool"))
+        elif kind in ("command_execution", "file_change", "web_search"):
+            found.append(kind)
+    return sorted(set(found))
+
+
+def slim(text):
+    """Codex's events without the pictures, which `calls.jsonl` already saves."""
+
+    def cut(value):
+        if isinstance(value, dict):
+            return {k: "(picture)" if k == "data" and isinstance(v, str) else cut(v) for k, v in value.items()}  # fmt: skip
+        return [cut(v) for v in value] if isinstance(value, list) else value
+
+    rows = []
+    for row in text.splitlines():
+        try:
+            rows.append(json.dumps(cut(json.loads(row))))
+        except json.JSONDecodeError:
+            rows.append(row)
+    return "\n".join(rows) + "\n"
+
+
+def line(name, model, out):
+    """The Codex command for one attempt: its own tools off, the VM's tools on."""
+    words = ["codex", "exec", "-m", model, "--skip-git-repo-check", "--json"]
+    words += ["-s", "read-only", "--ephemeral", "--ignore-user-config"]
+    words += ["--ignore-rules", "--no-subagents", "-c", 'web_search="disabled"']
+    for feature in OFF:
+        words += ["--disable", feature]
+    here = Path(__file__).resolve().parents[2]
+    words += ["-c", f'mcp_servers.vm.command="{sys.executable}"']
+    words += ["-c", f'mcp_servers.vm.args=["-m","worlds.agent","serve","{name}"]']
+    words += ["-c", f'mcp_servers.vm.cwd="{here}"']
+    words += ["-c", "mcp_servers.vm.tool_timeout_sec=330"]
+    words += ["-c", 'mcp_servers.vm.default_tools_approval_mode="approve"']
+    names = ("E2B_API_KEY", "AGENT_VM", "AGENT_LOG")
+    words += ["-c", f"mcp_servers.vm.env_vars={json.dumps(list(names))}"]
+    return [*words, "-o", str(out), "-"]
+
+
+def run(name, model, folder=None):
+    from e2b import Sandbox
+
+    task = importlib.import_module(name)
+    auth = Path.home() / ".codex" / "auth.json"
+    if not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY"):
+        sys.exit("Codex is not signed in to a ChatGPT plan alone")
+    folder = Path(folder or f"evals/{task.NAME}/codex").resolve()
+    folder = folder / f"{model}-{time.strftime('%Y%m%d-%H%M%S')}"
+    folder.mkdir(parents=True)
+    # No internet: this repository is public, and it holds the answers.
+    vm = Sandbox.create(TEMPLATE, timeout=MINUTES * 60, allow_internet_access=False)
+    started = time.time()
+    try:
+        for file, data in task.files().items():
+            vm.files.write(f"{HOME}/{file}", data)
+        keys = ("OPENAI_API_KEY", "CODEX_API_KEY")  # the subscription, not a key
+        env = {k: v for k, v in os.environ.items() if k not in keys}
+        env |= {"AGENT_VM": vm.sandbox_id, "AGENT_LOG": str(folder / "calls.jsonl")}
+        with tempfile.TemporaryDirectory() as empty:
+            done = subprocess.run(
+                line(name, model, folder / "reply.txt"),
+                input=task.PROMPT,
+                capture_output=True,
+                text=True,
+                env=env,
+                cwd=empty,
+                timeout=MINUTES * 60 - 60,
+                check=False,
+            )
+        (folder / "events.jsonl").write_text(slim(done.stdout))
+        try:
+            answer = vm.files.read(f"{HOME}/{task.ANSWER}")
+        except Exception:
+            answer = None
+    finally:
+        vm.kill()
+    if answer:
+        (folder / task.ANSWER).write_text(answer)
+        verdict = task.grade(answer)
+    else:
+        verdict = {"score": 0.0, "reason": f"no {task.ANSWER} in the VM"}
+    log = folder / "calls.jsonl"
+    row = {
+        "environment": task.NAME,
+        "agent": "codex",
+        "model": model,
+        "prompt": task.PROMPT,
+        "calls": len(log.read_text().splitlines()) if log.exists() else 0,
+        "seconds": round(time.time() - started),
+        "codex_exit": done.returncode,
+        "other_tools": strays(done.stdout),  # anything here voids the attempt
+    } | verdict
+    (folder / "result.json").write_text(json.dumps(row, indent=1))
+    print(json.dumps({k: v for k, v in row.items() if k != "prompt"}))
+    if done.returncode:
+        print(done.stderr[-600:], file=sys.stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("what", choices=["run", "serve", "grade"])
+    parser.add_argument("task", help="the task's module, such as worlds.cameraman.agent")
+    parser.add_argument("model", nargs="?", help="the model to run, or the file to grade")
+    parser.add_argument("--out")
+    args = parser.parse_args()
+    if args.what == "serve":
+        serve(importlib.import_module(args.task))
+    elif args.what == "grade":
+        print(json.dumps(importlib.import_module(args.task).grade(Path(args.model).read_text())))
+    else:
+        run(args.task, args.model, args.out)
