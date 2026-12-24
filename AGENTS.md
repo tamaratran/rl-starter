@@ -43,6 +43,14 @@ Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
 
+## Answer panel (`correct` in `site/src/data/envInputs.json`)
+
+Every environment page shows an "Answer" panel between the input and the model results.
+
+- Text answers come from `site/scripts/correct.py`.
+- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip is the real camera's path (about 89%), not a win; Timed Reply's shows a 25.0 s reply that no model made.
+- Rerun the script when an environment's shown round, grading or film changes.
+
 ## Environment specs (`site/src/data/envSpecs.json`)
 
 Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next; `/` opens the first one); it shows this entry above the results.
