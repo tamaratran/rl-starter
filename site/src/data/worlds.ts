@@ -47,7 +47,7 @@ export const worlds: WorldItem[] = [
     name: 'Cameraman',
     folder: 'worlds/cameraman',
     text: 'Look through the viewfinder and film each dancer in a 3D office so all six shots match the original video.',
-    result: 'Scored 0 to 1 for how closely the recording matches the real video: GPT-6.3 got 0.78, Fable 0.58, and GPT-6.1 Terra 0.06.',
+    result: 'Scored against the path the real camera took, which counts as 100%: GPT-6.3 got 68%, Fable 51%, and GPT-6.1 Terra 5%.',
     video: true,
   },
   {
