@@ -260,6 +260,11 @@
     "text": "Fake: left",
     "won": true,
     "reason": "the fake is on the left"
+   },
+   "gpt-6.1-terra": {
+    "text": "Fake: left",
+    "won": true,
+    "reason": "the fake is on the left"
    }
   },
   "rounds": [
@@ -280,6 +285,11 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
@@ -306,6 +316,11 @@
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
      }
     }
    },
@@ -326,6 +341,11 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -352,6 +372,11 @@
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
      }
     }
    },
@@ -372,6 +397,11 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -398,6 +428,11 @@
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
      }
     }
    },
@@ -418,6 +453,11 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -444,6 +484,11 @@
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
      }
     }
    },
@@ -464,6 +509,11 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
@@ -490,6 +540,11 @@
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
      }
     }
    },
@@ -513,6 +568,11 @@
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
+     },
+     "gpt-6.1-terra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
      }
     }
    },
@@ -533,6 +593,11 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"

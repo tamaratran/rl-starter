@@ -134,7 +134,7 @@ export const worlds: WorldItem[] = [
     name: 'Bags',
     folder: 'worlds/bags',
     text: 'Tell which of two real designer handbags is the fake.',
-    result: 'Fable got 12 of 12 and GPT-6.3 got 11 of 12.',
+    result: 'Fable and Terra got 12 of 12 and GPT-6.3 got 11 of 12. With no pictures GPT-6.3 got 6 of 12, which is chance.',
     video: true,
   },
   {

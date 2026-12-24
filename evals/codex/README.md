@@ -20,18 +20,6 @@ How these runs differ from the API runs in `evals/extra`:
 
 So the numbers are not directly comparable with `evals/extra`.
 
-## Bags
-
-The same models were later run on the three tiers of Bags, six seeds a tier:
-
-```
-uv run --frozen --all-extras python -m worlds.bench.extra \
-  "command:python -m worlds.bench.codex gpt-6.3-astra" \
-  --env bags --output evals/codex --parallel 3
-```
-
-No call failed, timed out or was refused. The scores are in [results.md](results.md) and in the world's README.
-
 ## LipRead and VoiceLie
 
 The same models were run on the three settings each of LipRead and VoiceLie, six seeds a setting, with `--env lipread --env voicelie`. No saved call failed or timed out. The scores are in [results.md](results.md) and in the two worlds' READMEs.

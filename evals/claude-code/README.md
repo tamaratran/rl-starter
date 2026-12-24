@@ -39,18 +39,6 @@ as in `evals/extra`. `results.md` is the table; the `.jsonl` files hold one row 
 `replies/` holds the saved replies. Each saved Cups pick, each saved walk's moves and each saved
 puzzle's turns were replayed in the simulator and gave the saved score.
 
-## Bags
-
-The same models were later run on the three tiers of Bags, six seeds a tier:
-
-```
-uv run --frozen --all-extras python -m worlds.bench.extra \
-  "command:python -m worlds.bench.claude_code claude-haiku-5-5" \
-  --env bags --output evals/claude-code --parallel 3
-```
-
-No call failed, timed out or was refused. The scores are in [results.md](results.md) and in the world's README.
-
 ## LipRead and VoiceLie
 
 The same models were run on the three settings each of LipRead and VoiceLie, six seeds a setting, with `--env lipread --env voicelie`. No saved call failed or timed out. The scores are in [results.md](results.md) and in the two worlds' READMEs.

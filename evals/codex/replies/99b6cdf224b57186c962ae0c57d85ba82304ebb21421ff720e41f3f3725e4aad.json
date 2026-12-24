@@ -1,1 +1,0 @@
-{"request_hash": "99b6cdf224b57186c962ae0c57d85ba82304ebb21421ff720e41f3f3725e4aad", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"fakes": [5, 6, 7]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.36}

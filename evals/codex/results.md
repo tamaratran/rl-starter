@@ -11,9 +11,6 @@
 | geoguesser | living room | 50% of 6 | 50% of 6 |
 | geoguesser | kitchen | 67% of 6 | 83% of 6 |
 | geoguesser | bedroom | 50% of 6 | 50% of 6 |
-| bags | 4-obvious | 67% of 6 | 100% of 6 |
-| bags | 8-obvious | 33% of 6 | 100% of 6 |
-| bags | 12-subtle | 0% of 6 | 33% of 6 |
 | eyeread | real-srijit | 0% of 1 | 100% of 1 |
 | hotelquake | shaking | 0% of 6 | 0% of 6 |
 | hotelquake | quiet | 100% of 3 | 100% of 3 |

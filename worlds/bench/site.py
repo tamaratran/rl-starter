@@ -223,7 +223,7 @@ EXTRA_WORLDS = {
     "bags": (
         "Bags",
         "worlds/bags",
-        "Match luggage across airport carousel frames.",
+        "Tell which of two real designer handbags is the fake.",
     ),
     "maze": (
         "Maze",
