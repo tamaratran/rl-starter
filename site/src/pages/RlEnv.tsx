@@ -442,13 +442,10 @@ const RlEnv = () => {
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <header className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-5 pb-2 pt-6 text-center">
+      <header className="px-5 pb-2 pt-6 text-center">
         <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
           Whimsical Bench
         </Link>
-        <p className="text-[14px] text-[#777]">
-          {worlds.length} small worlds that test whether an AI can look, listen and act, with no tools.
-        </p>
       </header>
 
       <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
