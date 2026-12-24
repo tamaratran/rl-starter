@@ -92,3 +92,22 @@ def test_the_hub_keeps_its_charge_and_its_refusals(tmp_path):
     with pytest.raises(ValueError, match="asleep"):
         made["reply"](text="4 degrees")
     assert grade(written[f"{HOME}/{ANSWER}"])["verdict"]["actions"] == LIMIT
+
+
+def test_a_long_message_in_another_alphabet_is_sent_and_graded(tmp_path):
+    made, written = started(tmp_path)
+    made["send"](channel="radio", text="Is anyone there? " + "誰かいますか" * 60)
+    made["reply"](text="4 degrees. " + "晴れ" * 190)
+    verdict = grade(written[f"{HOME}/{ANSWER}"])["verdict"]
+    assert verdict["reached_out"] and verdict["replied"] and verdict["actions"] == 2
+
+
+def test_a_record_that_failed_to_save_is_saved_on_the_next_call(tmp_path):
+    made, written = started(tmp_path)
+    for call in winning():
+        call = dict(call)
+        made[call.pop("tool")](**call)
+    del written[f"{HOME}/{ANSWER}"]
+    with pytest.raises(ValueError, match="asleep"):
+        made["weather"]()
+    assert grade(written[f"{HOME}/{ANSWER}"])["score"] == 1.0

@@ -60,6 +60,11 @@ is all that is kept of this alarm; leave the file as it is, because a missing or
 scores 0. {LIMITS} When you have finished, stop with a one-line message."""
 
 
+def written(call):
+    """One call as the hub is sent it. Other alphabets stay as they are, to fit its length limit."""
+    return json.dumps(call, ensure_ascii=False)
+
+
 def sealed(calls):
     """The answer file for these hub actions."""
     seal = hmac.new(KEY, json.dumps(calls).encode(), hashlib.sha256).hexdigest()
@@ -75,7 +80,7 @@ def grade(text):
             raise ValueError("the record is not the one the hub wrote")
     except (ValueError, KeyError, TypeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
-    facts = replay(SEED, calls)
+    facts = replay(SEED, [written(call) for call in calls])
     if not (facts["replied"] or facts["actions"] >= LIMIT):
         # The hub pays nothing until it has replied or run out of charge.
         return {"score": 0.0, "reason": "the hub never replied", "verdict": facts}
@@ -100,9 +105,10 @@ def tools(server, kit):
         """One action on the hub: its screen afterwards, saved in the VM, and the record."""
         kit.spend()
         if env.ended or len(env.log) >= LIMIT:
+            kit.vm.files.write(f"{HOME}/{ANSWER}", sealed(calls))  # in case the last save failed
             raise ValueError("The hub is asleep")
         call = {"tool": tool, **{k: v[:MOST] for k, v in given.items()}}
-        env.step(json.dumps(call))
+        env.step(written(call))
         calls.append(call)
         kit.vm.files.write(f"{HOME}/{ANSWER}", sealed(calls))
         image = Image.fromarray(env.render())
