@@ -10,7 +10,7 @@ seconds)`, which holds one tilt on the real board and shows it afterwards. There
 and no way back: at most `TILTS` commands and 60 seconds of rolling, as in the benchmark. Every
 picture is also saved in the VM. The board rolls outside the VM.
 
-The answer is `board.json`, which `tilt` writes after every command:
+The answer is `board.json`, which the tools write after every command:
 `{"board": n, "commands": [[tilt_right, tilt_toward, seconds], ...], "stamp": "..."}`. `grade`
 rolls those commands again on that board and scores 1 if the marble reached the goal. The stamp
 is made with a key kept on this machine, so a file the agent wrote itself scores 0.
@@ -19,6 +19,7 @@ is made with a key kept on this machine, so a file the agent wrote itself scores
 import hashlib
 import hmac
 import json
+import os
 import re
 import secrets
 from pathlib import Path
@@ -69,7 +70,13 @@ def stamp(board, commands):
     """A signature only this machine can make, so the record cannot be written in the VM."""
     if not KEY.exists():
         KEY.parent.mkdir(parents=True, exist_ok=True)
-        KEY.write_text(secrets.token_hex(32))
+        try:  # made once, for this user alone
+            with os.fdopen(
+                os.open(KEY, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
+            ) as file:
+                file.write(secrets.token_hex(32))
+        except FileExistsError:
+            pass
     text = json.dumps([board, commands]).encode()
     return hmac.new(KEY.read_text().encode(), text, hashlib.sha256).hexdigest()
 
@@ -119,7 +126,9 @@ def tools(server, kit):
     sent = []
     # If Codex starts this server again, the board carries on from the saved calls.
     if kit.log.exists():
-        for row in map(json.loads, kit.log.read_text().splitlines()):
+        rows = [json.loads(row) for row in kit.log.read_text().splitlines()]
+        kit.count = len(rows)
+        for row in rows:
             if row["tool"] == "tilt":
                 sent.append(row["given"])
                 env.step(row["given"])
@@ -136,9 +145,12 @@ def tools(server, kit):
     def show(tool, given):
         image = Image.fromarray(env.render())
         where = f"{HOME}/views/{len(sent):02d}.png"
-        kit.put(where, image)
         text = f"{left()}\nSaved in the VM at {where}"
+        # Saved here first, so a tilt is never lost if the VM write fails.
         kit.note(tool, given, text, image)
+        if sent:
+            kit.vm.files.write(f"{HOME}/{ANSWER}", record(seed, sent))
+        kit.put(where, image)
         return [kit.shown(image), TextContent(type="text", text=text)]
 
     @server.tool(structured_output=False)
@@ -160,5 +172,4 @@ def tools(server, kit):
         given = [round(tilt_right, 3), round(tilt_toward, 3), round(seconds, 3)]
         env.step(given)
         sent.append(given)
-        kit.vm.files.write(f"{HOME}/{ANSWER}", record(seed, sent))
         return show("tilt", given)

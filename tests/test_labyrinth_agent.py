@@ -142,3 +142,23 @@ def test_the_limits_are_the_benchmarks(tmp_path):
         made["tilt"](0, 0, 0.1)
     kit_calls = len((tmp_path / "board-5/attempt/calls.jsonl").read_text().splitlines())
     assert kit_calls == agent.TILTS < CALLS
+
+
+def test_a_failed_vm_write_loses_no_tilt(tmp_path):
+    vm, made = start(tmp_path)
+    tilts = winning()
+    for tilt in tilts[:-1]:
+        made["tilt"](*tilt)
+    vm.files.write = None
+    with pytest.raises(TypeError):
+        made["tilt"](*tilts[-1])
+    vm, made = start(tmp_path)  # the server starts again, with the VM back
+    assert "reached the goal" in made["board"]()[1].text
+    assert agent.grade(vm.files.saved[f"{HOME}/board.json"])["score"] == 1
+    rows = (tmp_path / "board-5/attempt/calls.jsonl").read_text().splitlines()
+    assert json.loads(rows[-1])["call"] == len(rows) == len(tilts) + 1
+
+
+def test_the_key_is_for_this_user_alone():
+    agent.stamp(0, [])
+    assert agent.KEY.stat().st_mode & 0o077 == 0
