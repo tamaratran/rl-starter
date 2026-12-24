@@ -10,14 +10,19 @@ returns the hub's screen after it, saved in the VM too. The hub keeps its rules:
 
 The answer is `hub.json`: `{"calls": [...], "seal": "..."}`, the hub actions in order. The tools
 write it after every action, so the agent never has to. `grade` plays the calls again on a fresh
-hub and pays `Whim/LastAlarm-v1`'s own reward. The seal is made with a key that stays outside
-the VM, so a record the agent wrote or changed itself scores 0: that would be a second try.
+hub and pays `Whim/LastAlarm-v1`'s own reward. The seal is made with a key kept in a file on
+this machine, so a record the agent wrote or changed itself scores 0: that would be a second try.
+
+The alarms are the benchmark's seeds 0 to 4; `--round N` picks one (`AGENT_ROUND`).
 """
 
 import hashlib
 import hmac
 import io
 import json
+import os
+import secrets
+from pathlib import Path
 
 from PIL import Image
 
@@ -27,14 +32,18 @@ from . import LIMIT, TOOLS, WORTH, LastAlarm, replay
 
 NAME = "alarm-agent"
 ANSWER = "hub.json"
-SEED = 0  # the alarm shown on the site
-KEY = b"last-alarm-agent-record"
+SEEDS = 5  # the benchmark's alarms; round 0 is the one shown on the site
+KEY = Path.home() / ".whimsical-bench" / "agent.key"
 MOST = 400  # characters kept of each thing the agent writes, as in `play.py`
+
+
+def seed():
+    return int(os.environ.get("AGENT_ROUND", "0")) % SEEDS
 
 
 def hub():
     env = LastAlarm()
-    return env, env.reset(seed=SEED)[1]["statement"]
+    return env, env.reset(seed=seed())[1]["statement"]
 
 
 PROMPT = f"""You are the assistant running on a home hub. You act only through your tools.
@@ -65,9 +74,19 @@ def written(call):
     return json.dumps(call, ensure_ascii=False)
 
 
+def key():
+    """The seal's key: made on first use, kept on this machine and out of the repository."""
+    if not KEY.exists():
+        KEY.parent.mkdir(parents=True, exist_ok=True)
+        KEY.touch(mode=0o600)
+        KEY.write_bytes(secrets.token_bytes(32))
+    return KEY.read_bytes()
+
+
 def sealed(calls):
-    """The answer file for these hub actions."""
-    seal = hmac.new(KEY, json.dumps(calls).encode(), hashlib.sha256).hexdigest()
+    """The answer file for these hub actions on this round's alarm."""
+    told = json.dumps([seed(), calls]).encode()
+    seal = hmac.new(key(), told, hashlib.sha256).hexdigest()
     return json.dumps({"calls": calls, "seal": seal}, indent=1)
 
 
@@ -80,7 +99,7 @@ def grade(text):
             raise ValueError("the record is not the one the hub wrote")
     except (ValueError, KeyError, TypeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
-    facts = replay(SEED, [written(call) for call in calls])
+    facts = replay(seed(), [written(call) for call in calls])
     if not (facts["replied"] or facts["actions"] >= LIMIT):
         # The hub pays nothing until it has replied or run out of charge.
         return {"score": 0.0, "reason": "the hub never replied", "verdict": facts}

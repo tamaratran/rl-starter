@@ -33,7 +33,7 @@ uv run --frozen --extra bench python -m worlds.alarm.film evals/alarm/claude-opu
 As an agent task ([agent.py](agent.py), run by `worlds/agent`), Codex gets a shell in a VM that holds the waking screen, and the same six tools acting on one live hub. The answer file is the hub's own sealed record of those actions, graded by this reward.
 
 ```sh
-python -m worlds.agent run worlds.alarm.agent gpt-6.3-astra
+python -m worlds.agent run worlds.alarm.agent gpt-6.3-astra --round 0  # rounds 0 to 4 are seeds 0 to 4
 ```
 
 The idea comes from an experiment by @miu21590, which staged an internet where people died in 2027 and woke five models with a weather alarm.

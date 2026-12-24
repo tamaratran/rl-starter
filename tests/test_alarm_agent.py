@@ -6,13 +6,19 @@ import pytest
 from PIL import Image
 
 from worlds.agent import HOME, Kit
-from worlds.alarm import LIMIT, LastAlarm
-from worlds.alarm.agent import ANSWER, PROMPT, SEED, files, grade, sealed, tools
+from worlds.alarm import LIMIT, LastAlarm, agent
+from worlds.alarm.agent import ANSWER, PROMPT, files, grade, sealed, seed, tools
+
+
+@pytest.fixture(autouse=True)
+def own_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(agent, "KEY", tmp_path / "key" / "agent.key")
+    monkeypatch.delenv("AGENT_ROUND", raising=False)
 
 
 def secret():
     env = LastAlarm()
-    env.reset(seed=SEED)
+    env.reset(seed=seed())
     return env
 
 
@@ -111,3 +117,18 @@ def test_a_record_that_failed_to_save_is_saved_on_the_next_call(tmp_path):
     with pytest.raises(ValueError, match="asleep"):
         made["weather"]()
     assert grade(written[f"{HOME}/{ANSWER}"])["score"] == 1.0
+
+
+def test_the_round_picks_the_alarm_and_a_record_holds_for_that_round_only(monkeypatch):
+    first = sealed(winning())
+    monkeypatch.setenv("AGENT_ROUND", "3")
+    assert secret().city != "Sapporo" or secret().degrees != 4
+    assert grade(sealed(winning()))["score"] == 1.0
+    assert grade(first)["score"] == 0
+
+
+def test_a_record_sealed_with_another_key_scores_nothing(tmp_path, monkeypatch):
+    record = sealed(winning())
+    assert agent.KEY.stat().st_mode & 0o777 == 0o600
+    monkeypatch.setattr(agent, "KEY", tmp_path / "other.key")
+    assert grade(record)["score"] == 0
