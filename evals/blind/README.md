@@ -24,11 +24,10 @@ Write to a folder of its own: the result file is named after the wrapped model.
 | eyeread | 1 of 1 | 0 of 1 | |
 | geoguesser | 11 of 18 | 0 of 18 | |
 | bagsreal | 11 of 12 | 6 of 12 | Chance: it said `right` all 12 times, and each pair is asked in both orders. |
-| megaminx | 6 of 9 | 0 of 9 | |
 | mirror | 4 of 9 | 0 of 9 | |
 | vinyl | 17 of 18 | 0 of 18 | |
 
 Rows are in `gpt-6.3-astra.jsonl`; Bags, which has its own runner (`worlds/bench/bagsreal.py`), in `bagsreal-gpt-6.3-astra.jsonl`. One model, one run each. Not checked this way: the core
-environments, the 3D ones, Sudoku 1000 (text only), Jigsaw, Alarm, Keysound, Timed Reply.
+environments, the 3D ones, Sudoku 1000 (text only), Alarm, Keysound, Timed Reply.
 
 Poker caveat: only 4 of its 16 hands (0, 5, 10, 15) are stills from real footage. The other 12 are drawn tables of invented hands, and the drawing itself shows the board, the pot, the betting and a commentary line, so cutting the prompt did not take those words away from the model. On the 4 real hands Astra got 4 and Terra 3; on the 12 drawn ones both got 8.

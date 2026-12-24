@@ -192,70 +192,6 @@ def timedreply():
     return "A reply on time"
 
 
-def jigsaw():
-    """Drops the first piece mid-table, then every other piece in its place beside it."""
-    from worlds.jigsaw import HEIGHT, WIDTH, Jigsaw, film
-
-    env = Jigsaw(24, "garden")
-    env.reset(seed=0)
-    drags = []
-
-    def grab(piece):
-        mask = env.sprites[piece][2]
-        ys, xs = np.nonzero(mask)
-        middle = np.array(mask.shape[::-1]) / 2
-        for i in np.argsort((xs - middle[0]) ** 2 + (ys - middle[1]) ** 2):
-            x, y = env.spots[piece] - env.pad + np.array([xs[i], ys[i]])
-            if (
-                0 <= x < WIDTH
-                and 0 <= y < HEIGHT
-                and env.under(int(x), int(y)) == piece
-            ):
-                return np.array([x, y])
-        raise ValueError(f"Piece {piece} is wholly covered")
-
-    def drop(piece, spot):
-        start = grab(piece)
-        end = np.clip(start + spot - env.spots[piece], 0, [WIDTH - 1, HEIGHT - 1])
-        drags.append([int(v) for v in (*start, *end)])
-        return env.step(drags[-1])[4]
-
-    size = np.array([env.cols, env.rows]) * env.side
-    facts = drop(0, (np.array([WIDTH, HEIGHT]) - size) // 2)
-    for piece in range(1, env.pieces):
-        if env.group[piece] != env.group[0]:
-            facts = drop(piece, env.spots[0] + env.home(piece) - env.home(0))
-    assert facts["success"], facts
-    record = {"model": "reference", "seed": 0, "pieces": 24, "picture": "garden"}
-    record |= {"verdict": facts, "drags": drags}
-    return write("jigsaw", raw(film.pictures(record, NAME)), film.SIZE, film.FPS)
-
-
-def pyraminx():
-    """The page's scramble (seed 970101, three turns deep) undone, filmed as the model clips are."""
-    from worlds.headless.views import FRAME, split_at
-    from worlds.pyraminx import Pyraminx, movie
-    from worlds.pyraminx.geometry import MOVES
-
-    env = Pyraminx()
-    env.reset(seed=970101, options={"depth": 3})
-    width, height = FRAME
-    left = split_at(width) + 2
-    size = ((width - left) // 2 * 2, height // 2 * 2)
-    pictures = []
-
-    def take(step, action):
-        for frame, _, _, hold in movie.frames(env, step, action):
-            pictures.extend([frame.crop((left, 0, left + size[0], size[1]))] * hold)
-
-    take(0, None)
-    for step, move in enumerate(["R", "U'", "l"], 1):
-        *_, facts = env.step(MOVES.index(move))
-        take(step, MOVES.index(move))
-    assert facts["reason"] == "solved", facts
-    return write("pyraminx", raw(pictures), size, 8, "null", 24)
-
-
 def cameraman():
     from worlds.cameraman.moving import glide
     from worlds.cameraman.scene import CUTS, FPS, SHOTS
@@ -287,8 +223,8 @@ def backwards():
 
 
 RUNS = (
-    cameraman, jigsaw, dockyard3d, concert3d, alarm, spacewalk3d, grocery3d,
-    pyraminx, labyrinth, hotelquake, timedreply, cottagebowl3d, backwards,
+    cameraman, dockyard3d, concert3d, alarm, spacewalk3d, grocery3d,
+    labyrinth, hotelquake, timedreply, cottagebowl3d, backwards,
 )  # fmt: skip
 
 

@@ -14,9 +14,8 @@ and the same for `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`.
 Spacewalk 3D (6 walks, up to 40 calls a walk, one helmet picture per call) was run the same way
 with `--env spacewalk3d`, for `claude-opus-5-5` and `claude-fable-5-2` only.
 
-Rubik (six tiers, up to 21x21x21), Mirror and Megaminx (three tiers each, three seeds a tier, up
-to six calls a puzzle) were run the same way with `--env rubik`, `--env mirror` and
-`--env megaminx`, for all four models.
+Rubik (six tiers, up to 21x21x21) and Mirror (three tiers, three seeds a tier, up to six calls a
+puzzle) were run the same way with `--env rubik` and `--env mirror`, for all four models.
 
 How these runs differ from the API runs in `evals/extra`:
 

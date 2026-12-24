@@ -62,11 +62,6 @@
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
- "jigsaw": [
-  "gpt-6.3-astra",
-  "claude-fable-5-2",
-  "gpt-6.1-terra"
- ],
  "keysound": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
@@ -92,22 +87,12 @@
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
- "megaminx": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
  "mirror": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
  "poker": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "pyraminx": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"

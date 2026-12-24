@@ -15,7 +15,6 @@ from worlds.vision_eval import CONTROLS, GOALS, action_from_call, tool_spec, vis
 from . import dockyard
 
 LIMITS = {
-    "pyraminx": 16,
     "spacewalk": 28,
     "hotel": 12,
     "grocery": 1,

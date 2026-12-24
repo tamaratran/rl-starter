@@ -39,22 +39,6 @@
     ],
     "turns": "One answer."
   },
-  "jigsaw": {
-    "kind": "virtual",
-    "objective": "Put a scattered jigsaw together on a screen, with no picture of the finished puzzle to copy.",
-    "given": [
-      "A picture of the 1280 by 800 screen as it is now",
-      "How many pieces are joined and how many drags are left",
-      "Its own notes and latest drags"
-    ],
-    "actions": [
-      {
-        "name": "drag",
-        "detail": "press the mouse on a piece at one point and let go at another; pieces that belong together click on"
-      }
-    ],
-    "turns": "One to 5 drags per look. In total, 5 drags and 2 looks for every piece: 120 drags and 48 looks for a 24-piece puzzle."
-  },
   "dockyard3d": {
     "kind": "world",
     "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
@@ -219,21 +203,6 @@
     ],
     "turns": "One to 8 moves per look, up to 40 looks; every move uses 1 of 200 units of oxygen."
   },
-  "megaminx": {
-    "kind": "world",
-    "objective": "Solve a twelve-sided twisty puzzle so every face is one colour.",
-    "given": [
-      "Four photographs of the puzzle on a table, from the front and behind, then rolled over",
-      "Its turns so far"
-    ],
-    "actions": [
-      {
-        "name": "turn",
-        "detail": "any face by one or two fifths of a turn either way, named by its colour"
-      }
-    ],
-    "turns": "Up to 60 turns per look, then new photographs; up to 6 looks."
-  },
   "bags": {
     "kind": "oneshot",
     "objective": "Say which of two real handbags of the same model is the counterfeit.",
@@ -272,20 +241,6 @@
       }
     ],
     "turns": "One command per look, up to 24 commands; after the 24th it joins the lane it is at."
-  },
-  "pyraminx": {
-    "kind": "oneshot",
-    "objective": "Make each of the four faces of a pyramid puzzle one solid colour.",
-    "given": [
-      "One picture of the puzzle unfolded flat, with its corners labelled"
-    ],
-    "actions": [
-      {
-        "name": "answer",
-        "detail": "the whole solution, 1 to 16 twists: U, L, R, B for a layer, lowercase for a tip, ' to reverse"
-      }
-    ],
-    "turns": "One answer."
   },
   "retro": {
     "kind": "oneshot",

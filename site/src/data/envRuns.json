@@ -282,32 +282,6 @@
         "attempts": 6
       }
     },
-    "jigsaw": {
-      "gpt-6.3-astra": {
-        "score": 1.0,
-        "wins": 5,
-        "attempts": 5,
-        "video": "/rl/models/jigsaw/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "24 pieces"
-      },
-      "claude-fable-5-2": {
-        "score": 0.5505,
-        "wins": 2,
-        "attempts": 5,
-        "video": "/rl/models/jigsaw/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "24 pieces"
-      },
-      "gpt-6.1-terra": {
-        "score": 0.2224,
-        "wins": 0,
-        "attempts": 5,
-        "video": "/rl/models/jigsaw/gpt-6.1-terra.mp4",
-        "won": false,
-        "variant": "24 pieces"
-      }
-    },
     "keysound": {
       "gpt-6.3-astra": {
         "score": 0.2917,
@@ -408,23 +382,6 @@
         "attempts": 12
       }
     },
-    "megaminx": {
-      "gpt-6.3-astra": {
-        "score": 0.6667,
-        "wins": 6,
-        "attempts": 9
-      },
-      "claude-fable-5-2": {
-        "score": 0.6667,
-        "wins": 6,
-        "attempts": 9
-      },
-      "gpt-6.1-terra": {
-        "score": 0.1111,
-        "wins": 1,
-        "attempts": 9
-      }
-    },
     "mirror": {
       "gpt-6.3-astra": {
         "score": 0.4444,
@@ -457,32 +414,6 @@
         "score": 0.7143,
         "wins": 25,
         "attempts": 35
-      }
-    },
-    "pyraminx": {
-      "gpt-6.3-astra": {
-        "score": 0.3333,
-        "wins": 3,
-        "attempts": 9,
-        "video": "/rl/models/pyraminx/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "3"
-      },
-      "claude-fable-5-2": {
-        "score": 0.8889,
-        "wins": 8,
-        "attempts": 9,
-        "video": "/rl/models/pyraminx/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "3"
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 9,
-        "video": "/rl/models/pyraminx/gpt-6.1-terra.mp4",
-        "won": false,
-        "variant": "3"
       }
     },
     "retro": {

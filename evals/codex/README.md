@@ -1,6 +1,6 @@
-# Rubik, Mirror and Megaminx through Codex
+# Rubik and Mirror through Codex
 
-GPT-6.3 Astra on the six Rubik tiers and the three tiers each of Mirror and Megaminx from
+GPT-6.3 Astra on the six Rubik tiers and the three tiers of Mirror from
 `worlds/bench/extra.py`, three scrambles a tier, run through the Codex command line instead of
 the OpenAI API:
 
@@ -10,7 +10,7 @@ uv run --frozen --all-extras python -m worlds.bench.extra \
   --env rubik --output evals/codex --parallel 3
 ```
 
-and the same with `--env mirror` and `--env megaminx`. Scores are in [results.md](results.md).
+and the same with `--env mirror`. Scores are in [results.md](results.md).
 
 How these runs differ from the API runs in `evals/extra`:
 
@@ -48,18 +48,17 @@ CODEX_LOG=evals/codex/usage-terra.log uv run --frozen --all-extras python -m wor
   "command:python -m worlds.bench.codex gpt-6.1-terra" --env <environment> --parallel 3 --output evals/codex
 ```
 
-Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` and `evals/bench/`
-(`python -m worlds.bench`), and its Alarm and Jigsaw runs in `evals/alarm/` and `evals/jigsaw/`.
+Its Cameraman and Backwards rows are in `evals/cameraman-v1/codex/` and `evals/bench/`
+(`python -m worlds.bench`), and its Alarm runs in `evals/alarm/`.
 
-- On about 18 rounds (Maze, Megaminx, Mirror, Backwards, Vinyl) it answered that the `submit_plan`
+- On about 18 rounds (Maze, Mirror, Backwards, Vinyl) it answered that the `submit_plan`
   tool was not available instead of answering; those rounds are scored as losses, as sent.
-- One Pyraminx call hung for 14 minutes and was stopped and asked again.
 - Every row lists its `requests`; what each one sent is in `replies/inputs/`. Only the pictures of
   the attempt shown on the site are kept, to keep the repository small.
 
 ## Audit fixes
 
-- Terra's 24 replies that said the `submit_plan` tool was unavailable were asked again with the current adapter note (Megaminx, Mirror, Vinyl, Maze, Retro, Backwards). Megaminx and Mirror each went from 0 to 1 of 9; the rest did not change.
+- Terra's 24 replies that said the `submit_plan` tool was unavailable were asked again with the current adapter note (Mirror, Vinyl, Maze, Retro, Backwards). Mirror went from 0 to 1 of 9; the rest did not change.
 - Poker is now 35 real televised hands in six matches, one conversation per match (variant = match id): GPT-6.3 Astra 22 of 35, GPT-6.1 Terra 25 of 35, tools off. Baselines: no pictures 13 of 35 (`evals/blind/`), always player 0 19 of 35, always the river caller 6 of 14. The 16-hand rows below are removed with the drawn hands. Claude Fable 5.2 was run afterwards through Claude Code, tools off: 22 of 35, 0 failed calls (`evals/claude-code/`).
 - Earlier: Poker was rerun for GPT-6.3 Astra (12 of 16) and GPT-6.1 Terra (11 of 16) with the board, betting and commentary taken out of the prompt. The earlier Poker rows in `evals/extra/` used the old prompt and are removed. Fable is not rerun.
 - The Lip Read `choice` rows are removed: see `evals/blind/README.md`.

@@ -14,9 +14,6 @@
 | mirror | 2turns | 100% of 3 |
 | mirror | 6turns | 0% of 3 |
 | mirror | 25turns | 0% of 3 |
-| megaminx | 2turns | 100% of 3 |
-| megaminx | 6turns | 100% of 3 |
-| megaminx | 40turns | 0% of 3 |
 | voicelie | 4-callers-distinct | 100% of 6 |
 | voicelie | 6-callers-mixed | 33% of 6 |
 | voicelie | 6-callers-alike | 33% of 6 |

@@ -28,6 +28,4 @@
 | retro | 12moves | 100% of 6 |
 | retro | 20moves | 100% of 6 |
 | retro | 30moves | 33% of 6 |
-| megaminx | 2turns | 100% of 3 |
-| megaminx | 6turns | 0% of 3 |
 | cost | all | $0.00 |

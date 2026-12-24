@@ -166,9 +166,6 @@ FOUND = {
     "vinyl": vinyl,
     "maze": maze,
     "mirror": lambda variant, seed: turns("Whim/Mirror-v0", "mirror", variant, seed),
-    "megaminx": lambda variant, seed: turns(
-        "Whim/Megaminx-v0", "megaminx", variant, seed
-    ),
     "retro": retro,
     "longword": longword,
 }

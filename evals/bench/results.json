@@ -1,133 +1,13 @@
 [
  {
-  "model": "antigravity:gemini-helium-medium",
-  "name": "Gemini Helium (Medium) via antigravity",
-  "score": 0.8580246913580247,
-  "wins": 68.0,
-  "attempts": 75,
-  "cost": null,
-  "total_cost": null,
-  "output_tokens": 11345.573333333334,
-  "failed_calls": 0,
-  "environments": {
-   "spacewalk": 1.0,
-   "hotel": 1.0,
-   "dockyard": 0.6666666666666666,
-   "grocery": 0.8333333333333334,
-   "cameraman": 1.0,
-   "shop": 1.0,
-   "marble": 0.3333333333333333,
-   "pyraminx": 0.8888888888888888,
-   "backwards": 1.0
-  },
-  "variants": {
-   "spacewalk": {
-    "default": [
-     3.0,
-     3
-    ]
-   },
-   "hotel": {
-    "standard": [
-     3.0,
-     3
-    ],
-    "pantry-included": [
-     3.0,
-     3
-    ]
-   },
-   "dockyard": {
-    "straight": [
-     3.0,
-     3
-    ],
-    "angle": [
-     2.0,
-     3
-    ],
-    "pullup": [
-     1.0,
-     3
-    ]
-   },
-   "grocery": {
-    "cash-cart": [
-     3.0,
-     3
-    ],
-    "card-basket": [
-     2.0,
-     3
-    ]
-   },
-   "cameraman": {
-    "studio": [
-     3.0,
-     3
-    ],
-    "reverse-marks": [
-     3.0,
-     3
-    ]
-   },
-   "shop": {
-    "0": [
-     3.0,
-     3
-    ],
-    "1": [
-     3.0,
-     3
-    ],
-    "2": [
-     3.0,
-     3
-    ]
-   },
-   "marble": {
-    "default": [
-     1.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     3.0,
-     3
-    ],
-    "5": [
-     3.0,
-     3
-    ],
-    "7": [
-     2.0,
-     3
-    ]
-   },
-   "backwards": {
-    "reversed": [
-     12.0,
-     12
-    ],
-    "forward": [
-     12.0,
-     12
-    ]
-   }
-  },
-  "frontier": false,
-  "dominated_by": null
- },
- {
   "model": "openai:gpt-6.3-astra",
   "name": "GPT-6.3 Astra",
-  "score": 0.8425925925925926,
-  "wins": 61.0,
-  "attempts": 75,
-  "cost": 0.5284549019607843,
-  "total_cost": 26.9512,
-  "output_tokens": 660.3866666666667,
+  "score": 0.90625,
+  "wins": 58.0,
+  "attempts": 66,
+  "cost": 0.520407238095238,
+  "total_cost": 21.857104,
+  "output_tokens": 456.1515151515151,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 1.0,
@@ -137,7 +17,6 @@
    "cameraman": 0.8333333333333334,
    "shop": 1.0,
    "marble": 0.6666666666666666,
-   "pyraminx": 0.3333333333333333,
    "backwards": 0.75
   },
   "variants": {
@@ -211,20 +90,6 @@
      3
     ]
    },
-   "pyraminx": {
-    "3": [
-     3.0,
-     3
-    ],
-    "5": [
-     0.0,
-     3
-    ],
-    "7": [
-     0.0,
-     3
-    ]
-   },
    "backwards": {
     "reversed": [
      6.0,
@@ -240,14 +105,119 @@
   "dominated_by": null
  },
  {
+  "model": "antigravity:gemini-helium-medium",
+  "name": "Gemini Helium (Medium) via antigravity",
+  "score": 0.8541666666666666,
+  "wins": 60.0,
+  "attempts": 66,
+  "cost": null,
+  "total_cost": null,
+  "output_tokens": 9938.166666666666,
+  "failed_calls": 0,
+  "environments": {
+   "spacewalk": 1.0,
+   "hotel": 1.0,
+   "dockyard": 0.6666666666666666,
+   "grocery": 0.8333333333333334,
+   "cameraman": 1.0,
+   "shop": 1.0,
+   "marble": 0.3333333333333333,
+   "backwards": 1.0
+  },
+  "variants": {
+   "spacewalk": {
+    "default": [
+     3.0,
+     3
+    ]
+   },
+   "hotel": {
+    "standard": [
+     3.0,
+     3
+    ],
+    "pantry-included": [
+     3.0,
+     3
+    ]
+   },
+   "dockyard": {
+    "straight": [
+     3.0,
+     3
+    ],
+    "angle": [
+     2.0,
+     3
+    ],
+    "pullup": [
+     1.0,
+     3
+    ]
+   },
+   "grocery": {
+    "cash-cart": [
+     3.0,
+     3
+    ],
+    "card-basket": [
+     2.0,
+     3
+    ]
+   },
+   "cameraman": {
+    "studio": [
+     3.0,
+     3
+    ],
+    "reverse-marks": [
+     3.0,
+     3
+    ]
+   },
+   "shop": {
+    "0": [
+     3.0,
+     3
+    ],
+    "1": [
+     3.0,
+     3
+    ],
+    "2": [
+     3.0,
+     3
+    ]
+   },
+   "marble": {
+    "default": [
+     1.0,
+     3
+    ]
+   },
+   "backwards": {
+    "reversed": [
+     12.0,
+     12
+    ],
+    "forward": [
+     12.0,
+     12
+    ]
+   }
+  },
+  "frontier": false,
+  "dominated_by": null
+ },
+ {
   "model": "anthropic:claude-fable-5-2",
   "name": "Claude Fable 5.2",
-  "score": 0.7746913580246914,
-  "wins": 64.0,
-  "attempts": 75,
-  "cost": 0.35317752380952383,
-  "total_cost": 14.833456,
-  "output_tokens": 2641.7066666666665,
+  "score": 0.7604166666666666,
+  "wins": 56.0,
+  "attempts": 66,
+  "cost": 0.327265696969697,
+  "total_cost": 10.799768,
+  "output_tokens": 1507.5454545454545,
   "failed_calls": 0,
   "environments": {
    "spacewalk": 0.6666666666666666,
@@ -255,7 +225,6 @@
    "shop": 1.0,
    "grocery": 1.0,
    "marble": 0.3333333333333333,
-   "pyraminx": 0.8888888888888888,
    "dockyard": 1.0,
    "cameraman": 0.16666666666666666,
    "backwards": 0.9166666666666666
@@ -304,20 +273,6 @@
    "marble": {
     "default": [
      1.0,
-     3
-    ]
-   },
-   "pyraminx": {
-    "3": [
-     3.0,
-     3
-    ],
-    "5": [
-     3.0,
-     3
-    ],
-    "7": [
-     2.0,
      3
     ]
    },

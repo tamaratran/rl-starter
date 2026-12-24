@@ -38,11 +38,6 @@ WORLDS = {
         "worlds/cameraman",
         "Film six dancers to match the original shots.",
     ),
-    "pyraminx": (
-        "Pyraminx",
-        "worlds/pyraminx",
-        "Solve four triangular faces with layer and tip twists.",
-    ),
     "shop": ("Shop", "worlds/shop", "Compare, buy or cancel the right kettle."),
     "marble": ("Marble", "worlds/marble", "Settle a marble on the target."),
     "spacewalk": (
@@ -209,11 +204,6 @@ EXTRA_WORLDS = {
         "Mirror Cube",
         "worlds/mirror",
         "Solve a shape-shifting 3×3 mirror cube where piece sizes replace colors.",
-    ),
-    "megaminx": (
-        "Megaminx",
-        "worlds/megaminx",
-        "Solve a 12-faced dodecahedral twisty puzzle.",
     ),
     "pocket_cube": (
         "Pocket Cube",
@@ -940,7 +930,7 @@ pre{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px
 <div class="tooltip" id="pareto-tooltip" role="status" aria-live="polite"></div>
 
 <h2>Results by environment</h2>
-<p class="note">Each model plays the same {models[0]["attempts"]} attempts: three seeds for each of 17 task variants, plus 12 Backwards exercises written forward and reversed. ★ marks the frontier. Hover a cell for its variants.</p>
+<p class="note">Each model plays the same {models[0]["attempts"]} attempts: three seeds for each of {(models[0]["attempts"] - 24) // 3} task variants, plus 12 Backwards exercises written forward and reversed. ★ marks the frontier. Hover a cell for its variants.</p>
 <div class="scroll"><table><thead><tr><th>Model</th><th>Score</th><th>Cost</th>{heads}</tr></thead><tbody>{body}</tbody></table></div>
 
 <h2>Demos</h2>

@@ -130,33 +130,6 @@
       "episodes": 25,
       "before": 4,
       "after": 25
-    },
-    {
-      "environment": "pyraminx",
-      "options": {
-        "depth": 1
-      },
-      "episodes": 25,
-      "before": 3,
-      "after": 25
-    },
-    {
-      "environment": "pyraminx",
-      "options": {
-        "depth": 2
-      },
-      "episodes": 25,
-      "before": 1,
-      "after": 25
-    },
-    {
-      "environment": "pyraminx",
-      "options": {
-        "depth": 3
-      },
-      "episodes": 25,
-      "before": 0,
-      "after": 20
     }
   ]
 }

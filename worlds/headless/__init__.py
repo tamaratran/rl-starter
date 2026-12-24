@@ -10,7 +10,6 @@ from truckpark import train as driving
 from worlds import train_policies
 from worlds.hotel import train as packing
 from worlds.pocket_cube import train as cubing
-from worlds.pyraminx import train as twisting
 from worlds.runner import collect_actions, native
 from worlds.shop import Task
 from worlds.spacewalk import train as eva
@@ -47,10 +46,9 @@ SCENARIOS = {
     ),
     "shop": Scenario("Whim/Shop-v0", "Q-learning", 700000, {"task": int(Task.BUY)}),
     "marble": Scenario("Whim/Marble-v0", "Cross-entropy policy search", 700000, {}),
-    "pyraminx": Scenario("Whim/Pyraminx-v0", "Q-learning", 200000, {"depth": 3}),
 }
 
-# The active suite uses Pyraminx. Historical cube trace IDs retain their physics.
+# Historical cube trace IDs retain their physics.
 REPLAY_SCENARIOS = {
     **SCENARIOS,
     "pocket-cube": Scenario("Whim/PocketCube-v0", "Q-learning", 200000, {"depth": 3}),
@@ -74,12 +72,9 @@ def collect(name, seed=None, *, untrained=False, options=None, parameters=None):
         actions = [
             [a["steer_deg"], a["speed_mps"], a["seconds"]] for a in trace["actions"]
         ]
-    elif name in ("pyraminx", "pocket-cube"):
-        puzzle = twisting if name == "pyraminx" else cubing
-        weights = puzzle.checkpoint()
-        if untrained:
-            weights = {} if name == "pocket-cube" else np.zeros_like(weights)
-        actions, _ = puzzle.episode(weights, seed, options["depth"], rng)
+    elif name == "pocket-cube":
+        weights = {} if untrained else cubing.checkpoint()
+        actions, _ = cubing.episode(weights, seed, options["depth"], rng)
     elif name in train_policies.TRAINERS:
         model = train_policies.TRAINERS[name]
         if parameters is not None:
