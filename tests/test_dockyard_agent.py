@@ -132,3 +132,9 @@ def test_a_restarted_tool_server_carries_on_the_same_drive(tmp_path, monkeypatch
     for row in rows[3:]:
         made["drive"](**row)
     assert agent.grade(files.saved[f"{HOME}/drive.json"])["score"] == 1
+
+
+@pytest.mark.parametrize("round", ["0", "10", "-1"])
+def test_a_round_that_does_not_exist_is_refused(tmp_path, monkeypatch, round):
+    with pytest.raises(ValueError, match="AGENT_ROUND"):
+        room(tmp_path, monkeypatch, round)

@@ -67,7 +67,10 @@ file scores 0. {LIMITS} Finish by replying with one line."""
 
 def chosen():
     """The round this attempt drives: `AGENT_ROUND`, counted from 1."""
-    return int(os.environ.get("AGENT_ROUND") or 1) - 1
+    round = int(os.environ.get("AGENT_ROUND") or 1)
+    if not 1 <= round <= len(ROUNDS):
+        raise ValueError(f"AGENT_ROUND is 1 to {len(ROUNDS)}")
+    return round - 1
 
 
 def seal(round, commands):
@@ -137,7 +140,6 @@ def tools(server, kit):
     def shown(tool, given):
         image = Image.fromarray(env.render())
         where = f"{HOME}/views/{len(sent):02d}.png"
-        kit.put(where, image)
         if env.done or len(sent) >= LIMIT:
             state = "The drive is over."
         else:
@@ -146,7 +148,8 @@ def tools(server, kit):
             f"{env.info()['elapsed']} s driven. {state} Your commands so far, in order: "
             f"{json.dumps(sent)}. Picture saved in the VM at {where}"
         )
-        kit.note(tool, given, text, image)
+        kit.note(tool, given, text, image)  # logged first: a restart replays the log
+        kit.put(where, image)
         return [kit.shown(image), TextContent(type="text", text=text)]
 
     @server.tool(structured_output=False)
@@ -177,6 +180,7 @@ def tools(server, kit):
             }
         )
         step(row)
+        result = shown("drive", row)
         answer = {"commands": sent, "seal": seal(round, sent)}
         kit.vm.files.write(f"{HOME}/{ANSWER}", json.dumps(answer))
-        return shown("drive", row)
+        return result
