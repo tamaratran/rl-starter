@@ -74,6 +74,7 @@ def key():
     """The key that seals a walk, made once and kept on this machine, outside the repository."""
     if not KEY.exists():
         KEY.parent.mkdir(parents=True, exist_ok=True)
+        KEY.touch(mode=0o600)
         KEY.write_bytes(secrets.token_bytes(32))
     return KEY.read_bytes()
 
