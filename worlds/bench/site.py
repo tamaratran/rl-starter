@@ -15,7 +15,7 @@ SITE_EXCLUDED = frozenset(
     {"concert", "cups", "lipread", "voicelie", "keysound", "retro"}
 )
 # Core worlds whose demo card is superseded by a same-named 3D world.
-CARDS_HIDDEN = frozenset({"dockyard", "grocery", "spacewalk"})
+CARDS_HIDDEN = frozenset({"bags", "dockyard", "grocery", "spacewalk"})
 
 WORLDS = {
     "dockyard": (
