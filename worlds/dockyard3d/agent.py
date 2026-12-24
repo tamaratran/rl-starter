@@ -1,6 +1,6 @@
 """Dockyard as an agent task: a shell in a VM, and the truck's controls in the yard.
 
-    AGENT_ROUND=4 python -m worlds.agent run worlds.dockyard3d.agent gpt-6.3-astra
+    python -m worlds.agent run worlds.dockyard3d.agent gpt-6.3-astra --round 4
 
 Besides `shell` and `look` (`worlds/agent`), the agent has `cab()`, which shows the view from
 the driver's seat, and `drive(gear, steer_deg, gas, brake, seconds)`, which holds the controls
@@ -8,7 +8,8 @@ and shows the view afterwards. Both save the picture in the VM. The yard runs ou
 so the truck's position never enters it.
 
 The drive is live, as in the benchmark: one go, at most `LIMIT` commands, nothing taken back.
-`AGENT_ROUND` (1 to 9, default 1) picks one of the benchmark's rounds in `ROUNDS`.
+`--round` (0 to 8, default 0) picks one of the benchmark's rounds in `ROUNDS`; it reaches the
+tools and `grade` as `AGENT_ROUND`.
 
 The answer is `drive.json`: `{"commands": [...], "seal": "..."}`. `drive` writes it after every
 command, so the agent cannot hand in a drive it did not make. `grade` checks the seal, drives the
@@ -66,11 +67,11 @@ file scores 0. {LIMITS} Finish by replying with one line."""
 
 
 def chosen():
-    """The round this attempt drives: `AGENT_ROUND`, counted from 1."""
-    round = int(os.environ.get("AGENT_ROUND") or 1)
-    if not 1 <= round <= len(ROUNDS):
-        raise ValueError(f"AGENT_ROUND is 1 to {len(ROUNDS)}")
-    return round - 1
+    """The round this attempt drives: `AGENT_ROUND`, set by the harness."""
+    round = int(os.environ.get("AGENT_ROUND") or 0)
+    if not 0 <= round < len(ROUNDS):
+        raise ValueError(f"AGENT_ROUND is 0 to {len(ROUNDS) - 1}")
+    return round
 
 
 def seal(round, commands):
@@ -91,12 +92,12 @@ def grade(text):
         commands = [validate_controls(row) for row in answer["commands"]]
         if len(commands) > LIMIT:
             raise ValueError(f"more than {LIMIT} commands")
-        rounds = [n for n in range(len(ROUNDS)) if seal(n, commands) == answer["seal"]]
-        if not rounds:
+        round = chosen()
+        if seal(round, commands) != answer["seal"]:
             raise ValueError(f"{ANSWER} is not the drive that was made")
     except (ValueError, KeyError, TypeError, AttributeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
-    env = start(rounds[0])
+    env = start(round)
     for row in commands:
         if env.done:
             break
@@ -105,7 +106,7 @@ def grade(text):
     reason = (
         "stopped before parking" if facts["reason"] == "driving" else facts["reason"]
     )
-    case, seed = ROUNDS[rounds[0]]
+    case, seed = ROUNDS[round]
     return {
         "score": float(facts["success"]),
         "reason": reason,
