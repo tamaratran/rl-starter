@@ -257,12 +257,20 @@ def pyraminx():
 
 
 def cameraman():
-    from worlds.cameraman.moving import glide, moments, real_camera, view
+    from worlds.cameraman.moving import (
+        WORST,
+        differences,
+        glide,
+        moments,
+        real_camera,
+        view,
+    )
     from worlds.cameraman.scene import CUTS, FPS
 
-    frames = []
+    frames, errors = [], []
     for shot in range(len(CUTS) - 1):
         keys = real_camera(shot)[moments(shot) - CUTS[shot]]
+        errors += differences(shot, keys, False)
         frames += [
             view(frame, camera, False)
             for frame, camera in zip(
@@ -270,7 +278,9 @@ def cameraman():
             )
         ]
     write("cameraman", raw(frames), frames[0].size, FPS, "null", 24)
-    return "The real camera's path"
+    score = float(np.clip(1 - np.asarray(errors) / WORST, 0, 1).mean())
+    made = {"label": "The real camera's path", "video": "/rl/correct/cameraman.mp4"}
+    return made | {"score": round(score, 4)}
 
 
 def backwards():

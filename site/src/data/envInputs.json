@@ -14,7 +14,8 @@
   "aspect": 0.5854,
   "correct": {
    "label": "The real camera's path",
-   "video": "/rl/correct/cameraman.mp4"
+   "video": "/rl/correct/cameraman.mp4",
+   "score": 0.8935
   }
  },
  "keysound": {

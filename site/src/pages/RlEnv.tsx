@@ -19,8 +19,9 @@ interface EnvInput {
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
   rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
-  // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer".
-  correct?: { label: string; text?: string; video?: string };
+  // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
+  // `score` is what the grader gives it when that is not full marks.
+  correct?: { label: string; text?: string; video?: string; score?: number };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -503,6 +504,9 @@ const RlEnv = () => {
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
+              <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
+                score {Math.round((correct.score ?? 1) * 100)}%
+              </p>
             </div>
           )}
           {models.map((model) => {
@@ -526,12 +530,11 @@ const RlEnv = () => {
 
             return (
               <div key={model.slug} className={`${panel} ${edge}`}>
-                <h2 className={`${panelTitle} ${bar}`}>
+                <h2 className={`${panelTitle} ${bar}`} title={won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
                   <span className="min-w-0">
                     {name}
                     {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
                   </span>
-                  {won !== undefined && <span className="shrink-0">{won ? 'PASS' : 'FAIL'}</span>}
                 </h2>
                 {answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
