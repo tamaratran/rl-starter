@@ -3,7 +3,7 @@
 When evaluating a vision model (``--policy anthropic``), all consecutive hands
 from the same match are played in **one continuous multi-turn conversation**:
 
-1. The model sees Hand ``t``'s masked 2x2 real-broadcast keyframe storyboard
+1. The model sees Hand ``t``'s masked eight-frame real-broadcast storyboard
    (players' faces, expressions, body language, board, and betting action) with
    hole cards and equity redacted.
 2. It predicts Player 0 or Player 1 via the forced ``predict_winner`` tool.
@@ -76,8 +76,9 @@ def _hand_prompt(info: dict) -> str:
     return (
         f"Hand {info['hand_index'] + 1} of {info['num_hands']}. "
         "Player 0 is the left name plate and player 1 the right one.\n\n"
-        "Inspect the 2x2 masked broadcast storyboard (faces, expressions, posture, "
-        "betting progression) and predict who wins the showdown (0 or 1)."
+        "Inspect the masked broadcast storyboard: eight frames of the hand in time order, "
+        "numbered, two per row (faces, expressions, posture, betting progression). "
+        "Predict who wins the showdown (0 or 1)."
     )
 
 
@@ -148,6 +149,11 @@ def evaluate_hands(
         elif policy == "always1":
             pred = 1
             reasoning = "always pick Player 1"
+        elif policy == "caller":
+            # Pick whoever called the river bet; a coin on hands that were checked down.
+            line = env._by_id[hand_id].river_line
+            pred = {"BC": 1, "CB": 0}.get(line, rng.randint(0, 1))
+            reasoning = f"river line {line}"
         elif policy == "anthropic":
             assert client is not None and model is not None
             messages.append(
@@ -231,7 +237,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--policy",
-        choices=("random", "always0", "always1", "anthropic"),
+        choices=("random", "always0", "always1", "caller", "anthropic"),
         default=None,
         help="Policy to run (defaults to 'anthropic' when --model is set, else 'random')",
     )

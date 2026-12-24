@@ -18,7 +18,6 @@
 | maze | 25x40 | 0% of 3 |
 | maze | 60x100 | 0% of 3 |
 | maze | 250x400 | 0% of 3 |
-| poker | match | 62% of 16 |
 | bags | 4-obvious | 67% of 6 |
 | bags | 8-obvious | 17% of 6 |
 | bags | 12-subtle | 0% of 6 |

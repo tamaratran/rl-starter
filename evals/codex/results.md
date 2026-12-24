@@ -36,7 +36,6 @@
 | cups | real-cat-r2 | 100% of 1 | 100% of 1 |
 | cups | real-cat-r3 | 0% of 1 | 100% of 1 |
 | keysound_real | real-macbook-wav | 15% of 6 | 29% of 6 |
-| poker | match | 69% of 16 | 75% of 16 |
 | megaminx | 2turns | 33% of 3 | 100% of 3 |
 | megaminx | 6turns | 0% of 3 | 100% of 3 |
 | megaminx | 40turns | 0% of 3 | 0% of 3 |
@@ -51,6 +50,12 @@
 | mirror | 6turns | 0% of 3 | 33% of 3 |
 | mirror | 25turns | 0% of 3 | 0% of 3 |
 | retro_real | real-otb-chess | 0% of 6 | 100% of 6 |
+| poker | hsd2-r1 | 50% of 2 | 0% of 2 |
+| poker | hsd2-r3 | 50% of 6 | 67% of 6 |
+| poker | hsd3-r2 | 100% of 6 | 67% of 6 |
+| poker | hsd3-r3 | 80% of 5 | 60% of 5 |
+| poker | hsd3-r5 | 73% of 11 | 73% of 11 |
+| poker | hsd4-r1 | 60% of 5 | 60% of 5 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

@@ -15,7 +15,8 @@ Write to a folder of its own: the result file is named after the wrapped model.
 | lipread_real, choice | 6 of 6 | 6 of 6 | Answerable from the list: the decoys are edits of the true sentence. Rounds removed. |
 | lipread_real, transcribe | 13% of words | 0 of 6 | Needs the clip. |
 | poker, old prompt | 13 of 16 | 13 of 16 | The board, betting and commentary in words gave it away. Prompt cut to the picture. |
-| poker, new prompt | 12 of 16 | 10 of 16 | Player 0 wins 9 of the 16 hands; 16 hands cannot tell 12 from 10. |
+| poker, new prompt (16 hands, 12 of them drawn; since replaced) | 12 of 16 | 10 of 16 | Player 0 wins 9 of the 16 hands; 16 hands cannot tell 12 from 10. Those rows are removed. |
+| poker, 35 real hands | 22 of 35 | 13 of 35 | Below the 19 of 35 that always picking player 0 gets. Without pictures it only has the earlier reveals of the match. |
 | hotelreal | 6 of 6 | 4 of 6 | Mostly common sense about what a guest takes. |
 | longword | 15 of 24 | 12 of 24 | The rule is in the prompt; the picture adds little. |
 | cups_real | 5 of 6 | 1 of 6 | Chance. |

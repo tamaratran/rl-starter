@@ -42,6 +42,7 @@ from worlds.onehand.tasks import TASKS as ONEHAND_TASKS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
+from worlds.poker.hands import SESSIONS as POKER_SESSIONS
 from worlds.poker.render import render_hand
 from worlds.proofgame import VARIANTS as PROOF_VARIANTS
 from worlds.retro import VARIANTS as RETRO_VARIANTS
@@ -1165,10 +1166,10 @@ def keysound_real(model, cache, seed):
     return accuracy, verdict["reason"], reply, {"heard": keys, "typed": env.answer}
 
 
-def poker(model, cache):
-    """Every hand of the match: (score, reason, reply, details) per hand."""
+def poker(model, cache, session):
+    """Every hand of one match: (score, reason, reply, details) per hand."""
     env = gym.make("Whim/PokerShowdown-v0").unwrapped
-    table, info = env.reset(seed=0)
+    table, info = env.reset(seed=0, options={"session_id": session})
     shown, told, over = [], SYSTEM_PROMPT.rpartition(" Always")[0], False
     while not over:
         shown.append(Image.fromarray(table))
@@ -1188,7 +1189,7 @@ def poker(model, cache):
             float(reward) if pick in (0, 1) else 0.0,
             f"{reason}, winner {reveal['winner']}",
             reply,
-            {"hand": hand},
+            {"hand": hand, "hand_id": reveal["hand_id"]},
         )
         if reveal.get("revealed_image"):
             reveal_img = Image.open(reveal["revealed_image"]).convert("RGB")
@@ -1840,7 +1841,8 @@ def jobs(take):
             seed,
             partial(keysound_real, seed=seed),
         )
-    yield "poker", "match", 0, poker
+    for session in POKER_SESSIONS:
+        yield "poker", session, 0, partial(poker, session=session)
 
 
 def attempt(model, cache, job):

@@ -75,16 +75,18 @@ def test_an_unreadable_take_does_not_stop_the_other_rounds_being_listed(tmp_path
     assert ("keysound", "random") in rounds and ("keysound", "note") in rounds
 
 
-def test_poker_plays_each_hand_with_the_earlier_reveals(model):
+def test_poker_plays_one_match_at_a_time_with_the_earlier_reveals(model, tmp_path):
     asked = model(lambda prompt, image: {"winner": 0})
-    hands = list(extra.poker("m", None))
-    assert [len(pictures) for _, pictures, _ in asked] == list(range(1, 32, 2))
+    hands = list(extra.poker("m", None, "hsd2-r3"))
+    assert [len(pictures) for _, pictures, _ in asked] == list(range(1, 12, 2))
     assert "Showdown Reveal for Hand 1" in asked[1][0]
     assert "Showdown Reveal" not in asked[0][0]
-    assert sum(score for score, *_ in hands) == 8  # the match is split eight hands each
+    assert sum(score for score, *_ in hands) == 2  # Hellmuth won 2 of that match's 6
+    matches = [part for game, part, *_ in extra.jobs(None) if game == "poker"]
+    assert len(matches) == 6
 
     model(lambda prompt, image: {})
-    assert [score for score, *_ in extra.poker("m", None)] == [0.0] * 16
+    assert [score for score, *_ in extra.poker("m", None, "hsd2-r3")] == [0.0] * 6
 
 
 def test_a_failed_call_is_a_recorded_loss(monkeypatch):

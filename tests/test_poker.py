@@ -12,14 +12,16 @@ import worlds  # noqa: F401
 from worlds.poker import HEIGHT, WIDTH, PokerShowdown
 from worlds.poker.eval_cards import evaluate_hand, parse_card, showdown_winner
 from worlds.poker.evaluate import evaluate_hands
-from worlds.poker.hands import (
-    HANDS,
-    REAL_BROADCAST_HANDS,
-    SYNTHETIC_HANDS,
-    load_dataset,
+from worlds.poker.hands import BUILTIN_DATASET_DIR, HANDS, SESSIONS, load_dataset
+from worlds.poker.ingest import (
+    STORYBOARD_FRAMES,
+    build_dataset,
+    build_storyboard,
+    mask_frame,
 )
-from worlds.poker.ingest import build_dataset, build_storyboard, mask_frame
 from worlds.poker.server import app
+
+CALLER_BASELINE = (6, 14)  # the river caller won 6 of the 14 bet-and-call hands
 
 
 class PokerEvaluatorTest(unittest.TestCase):
@@ -50,37 +52,59 @@ class PokerEvaluatorTest(unittest.TestCase):
                 [("As", "Ks"), ("As", "Qd")], ("2c", "3d", "4h", "5s", "9c")
             )
 
-    def test_real_broadcast_match_is_valid_balanced_and_same_table(self):
-        self.assertEqual(len(HANDS), 16)
-        self.assertEqual(len(REAL_BROADCAST_HANDS), 4)
+    def test_every_hand_is_real_footage_graded_by_the_cards_turned_over(self):
+        self.assertEqual(len(HANDS), 35)
         winners = [h.winner for h in HANDS]
-        self.assertEqual(winners.count(0), 8)
-        self.assertEqual(winners.count(1), 8)
-        session_ids = {h.session_id for h in HANDS}
-        self.assertEqual(len(session_ids), 1)
-        player_pairs = {(h.players[0].name, h.players[1].name) for h in HANDS}
-        self.assertEqual(player_pairs, {("Phil Hellmuth", "Daniel Negreanu")})
+        self.assertEqual((winners.count(0), winners.count(1)), (19, 16))
+        self.assertEqual(len(SESSIONS), 6)
         for hand in HANDS:
             w, ranks = showdown_winner(
                 [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
             )
             self.assertEqual(w, hand.winner)
             self.assertEqual(tuple(ranks), hand.hand_ranks)
-        for hand in REAL_BROADCAST_HANDS:
-            self.assertIsNotNone(hand.masked_video)
-            self.assertIsNotNone(hand.revealed_video)
-            self.assertTrue(hand.masked_video.exists())
-            self.assertTrue(hand.revealed_video.exists())
-            self.assertTrue(hand.masked_image.exists())
-            self.assertTrue(hand.revealed_image.exists())
+            self.assertIn(hand.river_line, ("KK", "BC", "CB"))
+            self.assertIn("youtube.com/watch", hand.source_url)
+            for media in (
+                hand.masked_video,
+                hand.revealed_video,
+                hand.masked_image,
+                hand.revealed_image,
+            ):
+                self.assertTrue(media.exists())
+            with Image.open(hand.masked_image) as board:
+                self.assertEqual(board.size, (WIDTH, HEIGHT - 40))
 
-    def test_synthetic_fallback_hands_remain_valid(self):
-        self.assertEqual(len(SYNTHETIC_HANDS), 12)
-        for hand in SYNTHETIC_HANDS:
-            w, _ = showdown_winner(
-                [hand.players[0].hole_cards, hand.players[1].hole_cards], hand.board
-            )
-            self.assertEqual(w, hand.winner)
+    def test_manifest_masks_cover_both_hole_card_and_odds_graphics(self):
+        manifest = json.loads((BUILTIN_DATASET_DIR / "manifest.json").read_text())
+        self.assertEqual([h["id"] for h in manifest["hands"]], [h.id for h in HANDS])
+        for item in manifest["hands"]:
+            self.assertLess(item["pre_end"], item["reveal_frame_time"])
+            left, right = item["card_masks"]
+            # PokerGO draws the two hands and their win odds at x 305-460 and 820-975,
+            # y 525-650 of the 1280x720 frame.
+            self.assertTrue(left[0] <= 300 and left[2] >= 465)
+            self.assertTrue(right[0] <= 815 and right[2] >= 980)
+            for box in (left, right):
+                self.assertTrue(box[1] <= 520 and box[3] >= 655)
+
+    def test_masked_storyboard_has_no_card_or_odds_pixels(self):
+        manifest = json.loads((BUILTIN_DATASET_DIR / "manifest.json").read_text())
+        for hand, item in zip(HANDS, manifest["hands"], strict=True):
+            board = np.asarray(Image.open(hand.masked_image).convert("RGB")).astype(int)
+            for tile in range(STORYBOARD_FRAMES):
+                ox, oy = (tile % 2) * 640, (tile // 2) * 360
+                for x1, y1, x2, y2 in item["card_masks"]:
+                    inside = board[
+                        oy + y1 // 2 + 4 : oy + y2 // 2 - 4,
+                        ox + x1 // 2 + 4 : ox + x2 // 2 - 4,
+                    ]
+                    # Slate with gold "HIDDEN" lettering: no white card face, no green or
+                    # red odds bar.
+                    r, g, b = inside[..., 0], inside[..., 1], inside[..., 2]
+                    self.assertFalse(((r > 200) & (g > 200) & (b > 200)).any(), hand.id)
+                    self.assertFalse(((g > r + 60) & (g > b + 60)).any(), hand.id)
+                    self.assertFalse(((r > g + 110) & (r > b + 110)).any(), hand.id)
 
 
 class PokerEnvTest(unittest.TestCase):
@@ -173,11 +197,10 @@ class PokerEnvTest(unittest.TestCase):
             crop0 = np.asarray(masked.crop((45, 245, 155, 325)))
             self.assertLess(int(crop0[:, :, 1].max()), 200)
 
-            sb = build_storyboard(
-                [masked, masked, masked, masked],
-                labels=["T-15s", "T-10s", "T-5s", "PRE-SHOWDOWN"],
-            )
-            self.assertEqual(sb.size, (WIDTH, HEIGHT))
+            sb = build_storyboard([masked] * STORYBOARD_FRAMES)
+            self.assertEqual(sb.size, (WIDTH, HEIGHT - 40))
+            with self.assertRaises(ValueError):
+                build_storyboard([masked] * 3)
 
             manifest = {
                 "session_id": "custom-match",
@@ -338,23 +361,39 @@ class PokerEnvTest(unittest.TestCase):
         runs = evaluate_hands(policy="always0", seed=0)
         self.assertEqual(len(runs), len(HANDS))
         self.assertEqual([r["hand_index"] for r in runs], list(range(len(HANDS))))
-        self.assertEqual(sum(1 for r in runs if r["correct"]), 8)
+        self.assertEqual(sum(1 for r in runs if r["correct"]), 19)
+
+    def test_one_match_session_and_caller_baseline(self):
+        env = PokerShowdown()
+        for session in SESSIONS:
+            _, info = env.reset(seed=0, options={"session_id": session})
+            mine = [h for h in HANDS if h.session_id == session]
+            self.assertEqual(info["num_hands"], len(mine))
+            self.assertEqual(len({h.players for h in mine}), len(mine))
+            self.assertEqual(
+                len({(h.players[0].name, h.players[1].name) for h in mine}), 1
+            )
+        with self.assertRaises(KeyError):
+            env.reset(options={"session_id": "nope"})
+        called = [h for h in HANDS if h.river_line != "KK"]
+        won = sum(h.winner == {"BC": 1, "CB": 0}[h.river_line] for h in called)
+        self.assertEqual((won, len(called)), CALLER_BASELINE)
 
     def test_stricter_pass_bar_rejects_fifty_percent_on_full_match(self):
         env = PokerShowdown()
         env.reset(seed=0)
         info = {}
         for idx, hand in enumerate(HANDS):
-            action = hand.winner if idx < 8 else 1 - hand.winner
+            action = hand.winner if idx < 17 else 1 - hand.winner
             _, _, _, _, info = env.step(action)
-        self.assertEqual(info["score"], 8)
+        self.assertEqual(info["score"], 17)
         self.assertFalse(info["success"])
 
         env.reset(seed=0)
         for idx, hand in enumerate(HANDS):
-            action = hand.winner if idx < 11 else 1 - hand.winner
+            action = hand.winner if idx < 23 else 1 - hand.winner
             _, _, _, _, info = env.step(action)
-        self.assertEqual(info["score"], 11)
+        self.assertEqual(info["score"], 23)
         self.assertTrue(info["success"])
 
     def test_web_player_api_serves_real_videos_and_hides_spoilers(self):
@@ -366,7 +405,7 @@ class PokerEnvTest(unittest.TestCase):
         payload = hands_res.json()
         self.assertIn("session_title", payload)
         hands = payload["hands"]
-        self.assertEqual(len(hands), 16)
+        self.assertEqual(len(hands), len(HANDS))
         self.assertTrue(hands[0]["has_video"])
         self.assertNotIn("winner", hands[0])
 

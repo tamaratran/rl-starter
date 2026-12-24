@@ -7,7 +7,7 @@ and RFID card bounding boxes, this module:
    redacted across every frame (and audio stripped so commentators cannot spoil
    hole cards), preserving players' faces, expressions, and body language.
 2. Cuts the unmasked showdown reveal clip.
-3. Builds a 2x2 masked keyframe storyboard (960x540) showing the temporal
+3. Builds an 8-frame masked keyframe storyboard (two per row, 1280x1440) showing the temporal
    progression of faces and betting action for Gymnasium observations and vision
    models, plus an unmasked showdown reveal frame.
 4. Writes a dataset directory consumable by ``gym.make("Whim/PokerShowdown-v0", dataset=...)``.
@@ -90,20 +90,27 @@ def mask_frame(
     return out
 
 
+STORYBOARD_FRAMES = 8
+STORYBOARD_FRACTIONS = (0.02, 0.16, 0.30, 0.44, 0.58, 0.72, 0.86, 0.98)
+
+
 def build_storyboard(
     frames: list[Image.Image],
     *,
     labels: list[str] | None = None,
-    size: tuple[int, int] = (960, 540),
+    tile: tuple[int, int] = (640, 360),
 ) -> Image.Image:
-    """Compose 4 chronological masked frames into a 2x2 storyboard image."""
-    if len(frames) != 4:
-        raise ValueError(f"Storyboard expects 4 frames, got {len(frames)}")
-    width, height = size
-    tile_w, tile_h = width // 2, height // 2
+    """Compose chronological masked frames, two per row, into one storyboard image."""
+    if not frames or len(frames) % 2:
+        raise ValueError(
+            f"Storyboard expects an even number of frames, got {len(frames)}"
+        )
+    tile_w, tile_h = tile
+    rows = len(frames) // 2
+    width, height = tile_w * 2, tile_h * rows
     canvas = Image.new("RGB", (width, height), (10, 14, 22))
     draw = ImageDraw.Draw(canvas)
-    badge_font = typeface("DejaVuSans-Bold.ttf", 12)
+    badge_font = typeface("DejaVuSans-Bold.ttf", 14)
 
     for idx, frame in enumerate(frames):
         col, row = idx % 2, idx // 2
@@ -129,7 +136,10 @@ def build_storyboard(
             )
 
     draw.line([(tile_w, 0), (tile_w, height)], fill=(239, 188, 92), width=2)
-    draw.line([(0, tile_h), (width, tile_h)], fill=(239, 188, 92), width=2)
+    for row in range(1, rows):
+        draw.line(
+            [(0, row * tile_h), (width, row * tile_h)], fill=(239, 188, 92), width=2
+        )
     return canvas
 
 
@@ -412,20 +422,18 @@ def build_dataset(
                     strip_audio=False,
                 )
 
-                # Build 2x2 chronological masked storyboard from 4 moments in the pre-showdown clip.
-                if "storyboard_times" in item and len(item["storyboard_times"]) == 4:
+                # Chronological masked storyboard of the pre-showdown clip.
+                if "storyboard_times" in item:
                     sample_ts = [float(t) for t in item["storyboard_times"]]
                 else:
                     span = pre_end - pre_start
-                    sample_ts = [
-                        pre_start + span * frac for frac in (0.12, 0.42, 0.72, 0.96)
-                    ]
+                    sample_ts = [pre_start + span * f for f in STORYBOARD_FRACTIONS]
                 sb_frames = [
                     mask_frame(extract_frame(video, ts), masks, mode=mode)
                     for ts in sample_ts
                 ]
                 sb_labels = [
-                    f"T-{max(1, round(pre_end - ts))}s" if i < 3 else "PRE-SHOWDOWN"
+                    f"{i + 1}/{len(sample_ts)}  T-{max(1, round(pre_end - ts))}s"
                     for i, ts in enumerate(sample_ts)
                 ]
                 storyboard = build_storyboard(sb_frames, labels=sb_labels)
