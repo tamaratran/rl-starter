@@ -20,6 +20,10 @@ Each cut has a stage mark and a scale calibrated from the lead's median torso si
 
 For each frame the verifier projects the lead's 13 joints through the submitted camera and compares them to the same joints in the original. It averages the Euclidean distances in pixels and divides by the frame diagonal. A completed take earns 1 when **every** frame is within 4.5%. The reported worst and mean errors show how far the framing drifted. The score measures composition and timing at fixed cuts. Clothing, background texture, sound and pixel equality are outside the metric.
 
+## Measured camera (`Whim/Cameraman-v2`)
+
+`Whim/Cameraman-v1` (`moving.py`) films each cut with seven camera settings the camera glides between, but takes every change in the lead's place and size in the picture for camera movement and stands her on one spot. `Whim/Cameraman-v2` (`tracked.py`) measures the real camera from the office behind the dancers: `track.py` follows background points from frame to frame and writes each frame's shift and scale to `background.json`. The camera's aim and zoom follow that; what is left of the lead's change in size is her walking towards or away from the lens, so the dancers move about the room and the office holds still unless the camera moves. The score is the mean over frames of how close the 13 projected joints are to the original, 0 at 10% of the frame diagonal. The real camera sampled at the seven moments scores about 95%.
+
 ## Agent interface
 
 `gym.make("Whim/Cameraman-v0")` returns paired RGB frames after importing `worlds`. The Box action is `[pan, tilt, zoom]`. The MCP adapter exposes `observe`, `reference(shot)`, `viewfinder(pan, tilt, zoom)`, and `record(pan, tilt, zoom)`. The separate practice runner freezes and replays the six recorded camera settings to grade an agent. The held-out setup reverses the cast's stage marks.

@@ -2,7 +2,7 @@
 
     python site/scripts/cameraman.py
 
-The saved camera settings of the first `studio` attempt are played back in `Whim/Cameraman-v1`
+The saved camera settings of the first `studio` attempt are played back in `Whim/Cameraman-v2`
 and written to `site/public/rl/outputs/cameraman/<model>.mp4`, the same shape as the real clip
 beside them.
 """
@@ -14,8 +14,9 @@ from pathlib import Path
 import imageio_ffmpeg
 import numpy as np
 
-from worlds.cameraman.moving import glide, view
+from worlds.cameraman.moving import glide
 from worlds.cameraman.scene import CUTS, FPS
+from worlds.cameraman.tracked import view
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = {
@@ -29,7 +30,7 @@ def main():
     for slug, run in RUNS.items():
         rows = map(
             json.loads,
-            (ROOT / f"evals/cameraman-v1/{run}.jsonl").read_text().splitlines(),
+            (ROOT / f"evals/cameraman-v2/{run}.jsonl").read_text().splitlines(),
         )
         shots = next(row["actions"] for row in rows if row["variant"] == "studio")
         frames = [

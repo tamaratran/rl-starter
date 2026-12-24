@@ -110,7 +110,7 @@ VIEWFINDER = (
 
 def cameraman(model, options, seed, cache):
     """A viewfinder: try a camera path and look, then record, cut by cut."""
-    env = gym.make("Whim/Cameraman-v1").unwrapped
+    env = gym.make("Whim/Cameraman-v2").unwrapped
     frame, _ = env.reset(seed=seed, options=options)
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, looks = {}, []
@@ -190,7 +190,7 @@ def play(model, job, cache):
             verdict, reply, actions, looks = cameraman(model, options, seed, cache)
             row |= {"score": float(verdict["score"]), "reason": verdict["reason"]}
             row |= {"actions": actions, "looks": looks}
-            row["world"] = "Whim/Cameraman-v1"  # an empty take does not show which
+            row["world"] = "Whim/Cameraman-v2"  # an empty take does not show which
         else:
             task = task_for(name, options)
             case = case_id(name, options)
