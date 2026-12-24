@@ -8,14 +8,18 @@ benchmark. The VM holds the photographs of each as it starts, `cube1.png` to `cu
 returns the new photographs and saves them in the VM. The cubes are kept outside the VM, so
 their scrambles never enter it. Turns are never taken back, and each cube stops after `LIMIT`.
 
-The answer is `turns.json`: `{"cubes": [[turn, ...], [turn, ...], [turn, ...]]}`, every turn
-made on each cube in order. `turn` writes it after each call, so the agent has nothing to write.
-`grade` replays each list on its scramble (`worlds.mirror.replay`) and scores the share of cubes
-that end as the smooth block.
+The answer is `turns.json`: `{"cubes": [[turn, ...], [turn, ...], [turn, ...]], "seal": "..."}`,
+every turn made on each cube in order. `turn` writes it after each call, so the agent has nothing
+to write. The seal is made with a key kept on this machine (`KEY`), so a file the agent wrote or
+changed scores 0. `grade` checks the seal, replays each list on its scramble
+(`worlds.mirror.replay`) and scores the share of cubes that end as the smooth block.
 """
 
+import hashlib
+import hmac
 import io
 import json
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -28,6 +32,7 @@ NAME = "mirror-agent"
 ANSWER = "turns.json"
 DEPTHS = (2, 6, 25)
 SEED = 0
+KEY = Path.home() / ".whimsical-bench" / "seal.key"
 
 PROMPT = f"""You are solving Mirror cubes, working in a Linux VM.
 
@@ -61,20 +66,42 @@ half turn. Turns never move the puzzle as a whole.
 Every turn is real: there is no undo and no practice cube. Each cube takes at most {LIMIT} \
 turns, and stops as soon as it is solved.
 
-Answer: {HOME}/{ANSWER} holds {{"cubes": [[turn, ...], ...]}}, every turn made on each cube in \
-order. The turn tool writes it after each call; leave it as it is. Only that file is graded: \
-its turns are made again on each mixed cube, and your score is the share of cubes that end \
-solved. A missing or malformed file scores 0. {LIMITS} Finish by replying with one line."""
+Answer: {HOME}/{ANSWER} holds {{"cubes": [[turn, ...], ...], "seal": "..."}}, every turn made \
+on each cube in order. The turn tool writes and seals it after each call; leave it as it is. \
+Only that file is graded: its turns are made again on each mixed cube, and your score is the \
+share of cubes that end solved. A missing, malformed or changed file scores 0. {LIMITS} Finish by replying with one line."""
+
+
+def key():
+    """The secret the seal is made with. It stays on this machine, outside the repository."""
+    if not KEY.exists():
+        KEY.parent.mkdir(parents=True, exist_ok=True)
+        KEY.touch(mode=0o600)
+        KEY.write_bytes(os.urandom(32))
+    return KEY.read_bytes()
+
+
+def seal(cubes):
+    told = json.dumps([SEED, DEPTHS, cubes]).encode()
+    return hmac.new(key(), told, hashlib.sha256).hexdigest()
+
+
+def record(cubes):
+    """The answer file for the turns made on the cubes."""
+    return json.dumps({"cubes": cubes, "seal": seal(cubes)})
 
 
 def grade(text):
     try:
-        cubes = json.loads(text)["cubes"]
+        answer = json.loads(text)
+        cubes, given = answer["cubes"], answer["seal"]
         if type(cubes) is not list or [type(turns) for turns in cubes] != [list] * len(
             DEPTHS
         ):
             raise ValueError(f"{ANSWER} needs {len(DEPTHS)} lists of turns")
         plans = [[NAMES.index(name) for name in turns] for turns in cubes]
+        if not hmac.compare_digest(str(given), seal(cubes)):
+            raise ValueError("not the turns made on the cubes")
     except (ValueError, KeyError, TypeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
     ends = [replay(SEED, depth, plan)[1] for depth, plan in zip(DEPTHS, plans)]
@@ -98,21 +125,12 @@ def mixed():
 
 
 def files():
-    held = {}
+    held = {ANSWER: record([[] for _ in DEPTHS]).encode()}
     for n, (_, image) in enumerate(mixed(), 1):
         data = io.BytesIO()
         image.save(data, "PNG")
         held[f"cube{n}.png"] = data.getvalue()
     return held
-
-
-def made(log):
-    """The turns `calls.jsonl` says were really made, in the answer's format."""
-    cubes = [[] for _ in DEPTHS]
-    for row in map(json.loads, Path(log).read_text().splitlines()):
-        if row["tool"] == "turn":
-            cubes[row["given"]["cube"] - 1] += row["given"]["made"]
-    return {"cubes": cubes}
 
 
 def tools(server, kit):
@@ -137,7 +155,7 @@ def tools(server, kit):
         frame, *_, info = world.play([NAMES.index(name) for name in names])
         used = names[: world.turns - before]  # it stops when solved or out of turns
         done[cube - 1] += used
-        kit.vm.files.write(f"{HOME}/{ANSWER}", json.dumps({"cubes": done}))
+        kit.vm.files.write(f"{HOME}/{ANSWER}", record(done))
         image = Image.fromarray(frame)
         where = f"{HOME}/photos/cube{cube}_{world.turns:03d}.png"
         kit.put(where, image)
