@@ -134,7 +134,11 @@ def evaluate_hands(
 
     results: list[dict] = []
     terminated = False
+    session = None
     while not terminated:
+        if info["session_id"] != session:
+            # A new match is a new conversation: reveals of other opponents are not carried over.
+            session, messages = info["session_id"], []
         hand_id = info["hand_id"]
         hand_index = info["hand_index"]
         reasoning = ""
