@@ -22,6 +22,7 @@ class Files:
 @pytest.fixture(autouse=True)
 def key(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "KEY", tmp_path / "key")
+    monkeypatch.delenv("AGENT_ROUND", raising=False)
 
 
 def onset(round):
@@ -33,9 +34,7 @@ def onset(round):
 
 def stay(round, names):
     moves = [[name, 0, 0] for name in names]
-    return json.dumps(
-        {"round": round, "moves": moves, "seal": agent.seal(round, moves)}
-    )
+    return json.dumps({"moves": moves, "seal": agent.seal(round, moves)})
 
 
 def start(tmp_path, attempt="gpt-6.3-astra-20270101-000000"):
@@ -48,41 +47,40 @@ def start(tmp_path, attempt="gpt-6.3-astra-20270101-000000"):
     return vm.files.held, tools["see"].fn, tools["move"].fn
 
 
-def test_taking_cover_as_the_shaking_starts_wins():
+@pytest.fixture
+def graded(monkeypatch):
+    """Grade a stay sealed for one round as the attempt of a round, the same unless given."""
+
+    def graded(round, names, played=None):
+        monkeypatch.setenv("AGENT_ROUND", str(round if played is None else played))
+        return agent.grade(stay(round, names))
+
+    return graded
+
+
+def test_taking_cover_as_the_shaking_starts_wins(graded):
     wait = onset(0)
-    won = agent.grade(stay(0, ["look left"] * wait + ["get under the desk"] * LENGTH))
-    assert (won["score"], won["round"]) == (1.0, "shaking 0")
+    won = graded(0, ["look left"] * wait + ["get under the desk"] * LENGTH)
+    assert (won["score"], won["room"]) == (1.0, "shaking 0")
 
 
-def test_late_cover_scores_half_and_packing_on_or_hiding_for_nothing_loses():
+def test_late_cover_scores_half_and_packing_on_or_hiding_for_nothing_loses(graded):
     wait = onset(0)
     late = ["look left"] * (wait + 2) + ["get under the desk"] * (LENGTH - 2)
-    assert agent.grade(stay(0, late))["score"] == 0.5
-    assert agent.grade(stay(0, ["look left"] * (wait + LENGTH)))["score"] == 0
-    assert agent.grade(stay(2, ["check out"]))["score"] == 1.0
-    assert (
-        agent.grade(stay(2, ["get under the desk", "stand up", "check out"]))["score"]
-        == 0
-    )
+    assert graded(0, late)["score"] == 0.5
+    assert graded(0, ["look left"] * (wait + LENGTH))["score"] == 0
+    assert graded(2, ["check out"])["score"] == 1.0
+    assert graded(2, ["get under the desk", "stand up", "check out"])["score"] == 0
 
 
-def test_an_unfinished_changed_or_malformed_stay_scores_nothing():
-    assert (
-        agent.grade(stay(0, ["look left"]))["reason"]
-        == "stopped before the stay was over"
-    )
+def test_an_unfinished_changed_or_malformed_stay_scores_nothing(graded):
+    assert graded(0, ["look left"])["reason"] == "stopped before the stay was over"
+    assert graded(0, ["check out"], played=2)["score"] == 0  # sealed in another room
+    assert graded(99, ["check out"])["score"] == 0
     wait = onset(0)
     forged = json.loads(stay(0, ["look left"] * (wait + LENGTH)))
     forged["moves"][wait:] = [["get under the desk", 0, 0]] * LENGTH
-    quiet = json.loads(stay(0, ["check out"])) | {"round": 2}
-    for text in (
-        json.dumps(forged),
-        json.dumps(quiet),
-        "{}",
-        "[]",
-        "not json",
-        stay(99, []),
-    ):
+    for text in (json.dumps(forged), "{}", "[]", "not json"):
         assert agent.grade(text)["score"] == 0
 
 
@@ -112,16 +110,15 @@ def test_the_tools_play_the_room_and_the_file_they_write_is_what_is_graded(tmp_p
     assert "earthquake" not in PROMPT.lower()
 
 
-def test_each_attempt_is_the_next_room_and_a_restart_carries_on(tmp_path):
+def test_the_round_picks_the_room_and_a_restart_carries_on(tmp_path, monkeypatch):
     held, _, move = start(tmp_path)
     move("look left")
     held, _, move = start(tmp_path)  # the server starts again: no fresh room
     assert len(json.loads(held[f"{HOME}/{agent.ANSWER}"])["moves"]) == 1
     move("look left")
-    assert len(json.loads(held[f"{HOME}/{agent.ANSWER}"])["moves"]) == 2
+    assert set(json.loads(held[f"{HOME}/{agent.ANSWER}"])) == {"moves", "seal"}
+    monkeypatch.setenv("AGENT_ROUND", "2")
     held, _, move = start(tmp_path, "gpt-6.3-astra-20270101-000100")
-    move("look left")
-    assert json.loads(held[f"{HOME}/{agent.ANSWER}"])["round"] == 1
-    held, _, move = start(tmp_path, "gpt-6.1-terra-20270101-000200")
-    move("look left")
-    assert json.loads(held[f"{HOME}/{agent.ANSWER}"])["round"] == 0
+    move("check out")
+    done = agent.grade(held[f"{HOME}/{agent.ANSWER}"])
+    assert (done["score"], done["room"], done["moves"]) == (1.0, "quiet 0", 1)

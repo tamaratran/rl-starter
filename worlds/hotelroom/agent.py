@@ -1,23 +1,24 @@
 """Hotel Room Earthquake as an agent task: a shell in a VM, and a guest in the hotel room.
 
-    python -m worlds.agent run worlds.hotelroom.agent gpt-6.3-astra
+    python -m worlds.agent run worlds.hotelroom.agent gpt-6.3-astra --round 0
 
 Besides `shell` and `look` (`worlds/agent`), the agent has `see()`, the room as it is now, and
 `move(move, x, y)`, one move in the room. Both return the picture and save it in the VM. The
 room runs outside the VM, so what is whose, whether the room will shake and when never enter it.
 
-One attempt is one room. A model's attempts walk `ROUNDS` in order: the six shaking and three
-quiet rooms of the one-shot benchmark. Moves are final, as there: the room has no undo.
+One attempt is one room: `--round N` plays `ROUNDS[N]`, the six shaking and three quiet rooms
+of the one-shot benchmark. Moves are final, as there: the room has no undo.
 
-The answer is `stay.json`, which `move` writes after every move: `{"round": n, "moves":
-[[move, x, y], ...], "seal": ...}`. The seal is made with a key kept on this machine (`KEY`),
-so a file the agent wrote or changed scores 0. `grade` plays the moves again in
-`Whim/HotelRoomQuake-v0` and gives its score; a stay that was not finished scores 0.
+The answer is `stay.json`, which `move` writes after every move: `{"moves": [[move, x, y],
+...], "seal": ...}`. The seal is made from the round and the moves with a key kept on this
+machine (`KEY`), so a file the agent wrote or changed scores 0. `grade` plays the moves again
+in `Whim/HotelRoomQuake-v0` and gives its score; a stay that was not finished scores 0.
 """
 
 import hashlib
 import hmac
 import json
+import os
 import secrets
 from pathlib import Path
 from typing import Annotated, Literal
@@ -87,26 +88,25 @@ def seal(round, moves):
 def grade(text):
     try:
         stay = json.loads(text)
-        round, moves = stay["round"], [list(move) for move in stay["moves"]]
+        round, moves = turn(), [list(move) for move in stay["moves"]]
         if not hmac.compare_digest(str(stay["seal"]), seal(round, moves)):
             raise ValueError("stay.json is not the one the room wrote")
         seed, quake = ROUNDS[round]
         _, info = replay(seed, moves, quake)
     except (ValueError, KeyError, TypeError, IndexError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
-    room = {"round": f"{'shaking' if quake else 'quiet'} {seed}", "moves": len(moves)}
+    room = {"room": f"{'shaking' if quake else 'quiet'} {seed}", "moves": len(moves)}
     if info["reason"] == "packing":
         return {"score": 0.0, "reason": "stopped before the stay was over"} | room
     return {"score": info["score"], "reason": info["reason"]} | room
 
 
-def turn(folder):
-    """Which room this attempt plays: the model's nth attempt in its folder plays room n."""
-    model = folder.name.rsplit("-", 2)[0]
-    made = sorted(
-        p.name for p in folder.parent.iterdir() if p.name.rsplit("-", 2)[0] == model
-    )
-    return made.index(folder.name) % len(ROUNDS)
+def turn():
+    """Which room this attempt plays: `--round N` of `worlds.agent`."""
+    round = int(os.environ.get("AGENT_ROUND", "0"))
+    if not 0 <= round < len(ROUNDS):
+        raise ValueError(f"There are rounds 0 to {len(ROUNDS) - 1}")
+    return round
 
 
 def files():
@@ -119,15 +119,13 @@ def tools(server, kit):
     saved = (
         kit.log.parent / ANSWER
     )  # this machine's copy: a restarted server carries on from it
+    round, moves = turn(), []
     if saved.exists():
         text = saved.read_text()
-        stay = json.loads(text)
-        round, moves = stay["round"], stay["moves"]
+        moves = json.loads(text)["moves"]
         kit.vm.files.write(
             f"{HOME}/{ANSWER}", text
         )  # in case the last write there failed
-    else:
-        round, moves = turn(kit.log.parent), []
     seed, quake = ROUNDS[round]
     env = HotelRoomQuake(quake=quake)
     env.reset(seed=seed)
@@ -165,7 +163,7 @@ def tools(server, kit):
             raise ValueError("The stay is over")
         env.step((MOVES.index(move), x, y))
         moves.append([move, x, y])
-        text = json.dumps({"round": round, "moves": moves, "seal": seal(round, moves)})
+        text = json.dumps({"moves": moves, "seal": seal(round, moves)})
         fresh = saved.with_suffix(".new")  # swapped in whole, never half written
         fresh.write_text(text)
         fresh.replace(saved)
