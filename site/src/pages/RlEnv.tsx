@@ -36,21 +36,6 @@ interface EnvSpec {
 
 const envSpecs = envSpecsData as Record<string, EnvSpec>;
 
-const kinds: Record<EnvSpec['kind'], { label: string; note: string }> = {
-  world: {
-    label: 'Interactive 3D world',
-    note: 'The AI is placed in a 3D world. It sees a picture of it, picks an action, and sees what changed.',
-  },
-  virtual: {
-    label: 'Virtual environment',
-    note: 'The AI works a screen. It sees a picture of it, picks an action, and sees what changed.',
-  },
-  oneshot: {
-    label: 'One look, one answer',
-    note: 'The AI is shown the input once and gives a single answer.',
-  },
-};
-
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
 const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -449,10 +434,7 @@ const RlEnv = () => {
       </header>
 
       <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
-        <p className="text-[14px] text-[#ff5a36]">
-          {spec ? kinds[spec.kind].label : input ? 'What the AI sees' : 'Replay'} · {index + 1} / {worlds.length}
-        </p>
-        <h1 className={`${display} mt-1 text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
+        <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
         <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
         <div className="mt-4 flex justify-center gap-2.5">
           <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
