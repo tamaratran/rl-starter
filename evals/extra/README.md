@@ -34,7 +34,7 @@ Every other call gets one reply of up to 16,384 tokens and no retries.
 
 ## Limits
 
-- **Maze was resized.** The 10x15, 25x40 and 60x100 rounds were replaced by 100x150 and their rows removed; the 100x150 runs are in [evals/codex](../codex/). Fable 5.2's three 250x400 rows here are the only Maze rows left.
+- **Maze was resized.** The 10x15, 25x40 and 60x100 rounds were replaced by 100x150 and their rows removed; the 100x150 runs are in [evals/codex](../codex/). Only the 250x400 rows remain here.
 - **Keysound is a picture of the sound.** None of these models was sent audio. Chance is about 4% per key.
 - **Poker is hands of a televised match**, so a model may know the match. GPT-6.3 Astra and Fable 5.2 played the current 16 hands (13 and 14 right); the other models played an earlier four.
 - **Dockyard3D is not the top-down Dockyard test.** There the model got measured positions and sent a whole plan; here it steers from pictures alone. GPT-6.3 Astra and Fable 5.2 parked 0 of 9. Their drives are filmed in [replays/dockyard3d](replays/dockyard3d/), rebuilt with `python -m worlds.dockyard3d.film`.
