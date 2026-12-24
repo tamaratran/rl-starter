@@ -1,6 +1,8 @@
+import io
 import json
 
 import pytest
+from PIL import Image
 
 from worlds.cottagebowl3d import LIMIT, MOVES, agent, solve
 from worlds.cottagebowl3d.agent import ANSWER, SEED, grade, kitchen, receipt
@@ -13,15 +15,17 @@ class Files:
     def write(self, path, data):
         self.saved[path] = data
 
-    def read(self, path):
+    def read(self, path, format="text"):
         return self.saved[path]
 
 
 class Kit:
     """A stand-in for the harness's kit: a VM that only records what is written to it."""
 
-    def __init__(self):
+    def __init__(self, uploaded=None):
         self.vm = type("VM", (), {"files": Files()})()
+        for name, data in (uploaded or agent.files()).items():
+            self.vm.files.write(f"/home/user/{name}", data)
         self.notes = []
 
     def spend(self):
@@ -34,7 +38,9 @@ class Kit:
         return image
 
     def put(self, path, image):
-        self.vm.files.write(path, image)
+        data = io.BytesIO()
+        image.save(data, "PNG")
+        self.vm.files.write(path, data.getvalue())
 
 
 class Server:
@@ -146,3 +152,16 @@ def test_the_prompt_and_the_first_picture_are_what_the_benchmark_gives():
     for hidden in ("watery", "seed", str(env.slots)):
         assert hidden not in agent.PROMPT
     assert list(agent.files()) == ["views/000.png"]
+
+
+def test_the_tools_play_the_kitchen_the_vm_was_set_up_for():
+    data = io.BytesIO()
+    Image.fromarray(kitchen(3)[1]).save(data, "PNG")
+    kit, made = started(Kit({"views/000.png": data.getvalue()}))
+    assert made["see"]()[0].tobytes() == kitchen(3)[1].tobytes()
+    made["move"]("wait")
+    assert grade(kit.vm.files.saved[f"/home/user/{ANSWER}"])["kitchen"] == 3
+    blank = io.BytesIO()
+    Image.new("RGB", (960, 640)).save(blank, "PNG")
+    with pytest.raises(ValueError):
+        started(Kit({"views/000.png": blank.getvalue()}))

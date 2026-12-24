@@ -20,6 +20,7 @@ import json
 import os
 from typing import Annotated, Literal
 
+import numpy as np
 from PIL import Image
 from pydantic import Field
 
@@ -115,16 +116,32 @@ def files():
     return {"views/000.png": data.getvalue()}
 
 
+def started(vm):
+    """Which kitchen the VM was set up for, and the moves already made in it.
+
+    This server is started by Codex and is not passed `KITCHEN`, so it tells the kitchen from
+    the VM: the receipt in `shift.json` if a shift is under way, else the first picture.
+    """
+    import io
+
+    try:
+        return played(vm.files.read(f"{HOME}/{ANSWER}"))
+    except Exception:  # no moves yet
+        first = bytes(vm.files.read(f"{HOME}/views/000.png", format="bytes"))
+        first = np.asarray(Image.open(io.BytesIO(first)).convert("RGB"))
+    for seed in SEEDS:
+        if np.array_equal(first, kitchen(seed)[1]):
+            return seed, []
+    raise ValueError("views/000.png is not the first picture of any kitchen")
+
+
 def tools(server, kit):
     from mcp.types import TextContent
 
-    env, frame, _ = kitchen()
+    seed, old = started(kit.vm)
+    env, frame, _ = kitchen(seed)
     moves = []
-    try:  # if this server is started again mid-shift, carry on where the shift stood
-        seed, old = played(kit.vm.files.read(f"{HOME}/{ANSWER}"))
-    except Exception:  # no file yet, or not a real one
-        seed, old = SEED, []
-    for name, x, y in old if seed == SEED else []:
+    for name, x, y in old:
         frame = env.step((MOVES.index(name), x, y))[0]
         moves.append([name, x, y])
     now = {"frame": frame}
@@ -160,6 +177,6 @@ def tools(server, kit):
             raise ValueError("The shift is over")
         now["frame"] = env.step((MOVES.index(move), x, y))[0]
         moves.append([move, x, y])
-        answer = {"moves": moves, "receipt": receipt(SEED, moves)}
+        answer = {"moves": moves, "receipt": receipt(seed, moves)}
         kit.vm.files.write(f"{HOME}/{ANSWER}", json.dumps(answer))
         return shown("move", {"move": move, "x": x, "y": y})
