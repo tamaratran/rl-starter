@@ -64,7 +64,6 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
   <section className="mx-auto mb-10 max-w-[640px] text-[15px] leading-[1.5]">
     <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
     <dl className="border-t border-[#e6e6e6]">
-      <DetailRow label="Objective">{spec.objective}</DetailRow>
       <DetailRow label="What the AI is given">
         {spec.given.map((item) => (
           <span key={item} className="block">
