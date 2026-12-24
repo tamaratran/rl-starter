@@ -132,3 +132,10 @@ def test_a_record_sealed_with_another_key_scores_nothing(tmp_path, monkeypatch):
     assert agent.KEY.stat().st_mode & 0o777 == 0o600
     monkeypatch.setattr(agent, "KEY", tmp_path / "other.key")
     assert grade(record)["score"] == 0
+
+
+def test_a_key_another_run_made_first_is_kept(monkeypatch):
+    first = agent.key()
+    monkeypatch.setattr(type(agent.KEY), "exists", lambda self: False)  # both saw no key
+    assert agent.key() == first
+    assert [file.name for file in agent.KEY.parent.iterdir()] == ["agent.key"]

@@ -78,8 +78,14 @@ def key():
     """The seal's key: made on first use, kept on this machine and out of the repository."""
     if not KEY.exists():
         KEY.parent.mkdir(parents=True, exist_ok=True)
-        KEY.touch(mode=0o600)
-        KEY.write_bytes(secrets.token_bytes(32))
+        new = KEY.with_name(f"{KEY.name}.{os.getpid()}")
+        new.touch(mode=0o600)
+        new.write_bytes(secrets.token_bytes(32))
+        try:
+            os.link(new, KEY)  # fails if another run made the key first; theirs is kept
+        except FileExistsError:
+            pass
+        new.unlink()
     return KEY.read_bytes()
 
 
