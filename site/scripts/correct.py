@@ -8,7 +8,6 @@ writes it as `correct` in `site/src/data/envInputs.json`, next to what each mode
 (`answers`). Every answer written here was stepped through the environment and won.
 """
 
-import itertools
 import json
 from pathlib import Path
 
@@ -40,15 +39,6 @@ def only(make, start, answers):
 
 def seeded(seed, **options):
     return lambda env: env.reset(seed=seed, options=options or None)
-
-
-def bags(variant, seed):
-    row = extra.BAG_ROWS[variant]
-    make = lambda: gym.make("Whim/Bags-v0", **row)  # noqa: E731
-    calls = itertools.product((0, 1), repeat=row["count"])
-    called = only(make, seeded(seed), [list(each) for each in calls])
-    fakes = [str(n + 1) for n, fake in enumerate(called) if fake]
-    return ONE, "Fake: bags " + ", ".join(fakes)
 
 
 def place(make, start):
@@ -167,7 +157,6 @@ def longword(variant, seed):
 
 
 FOUND = {
-    "bags": bags,
     "cups": cups,
     "lipread": lipread,
     "eyeread": eyeread,
@@ -229,7 +218,6 @@ def main():
             if inputs[name]["correct"]["label"] == ONE and name not in (
                 "lipread",
                 "poker",
-                "bags",
             ):
                 assert answer["won"] == (
                     answer["text"]

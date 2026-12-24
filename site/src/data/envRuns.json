@@ -65,19 +65,14 @@
     },
     "bags": {
       "gpt-6.3-astra": {
-        "score": 0.7778,
-        "wins": 14,
-        "attempts": 18
+        "score": 0.9167,
+        "wins": 11,
+        "attempts": 12
       },
       "claude-fable-5-2": {
-        "score": 0.5556,
-        "wins": 10,
-        "attempts": 18
-      },
-      "gpt-6.1-terra": {
-        "score": 0.3333,
-        "wins": 6,
-        "attempts": 18
+        "score": 1.0,
+        "wins": 12,
+        "attempts": 12
       }
     },
     "cameraman": {

@@ -34,3 +34,15 @@ Wins of six seeds a tier. The Claude models ran through Claude Code on a Max pla
 | 4 bags, obvious tells | 4 | 5 | 5 | 6 | 3 | 6 |
 | 8 bags, obvious tells | 0 | 2 | 2 | 3 | 1 | 6 |
 | 12 bags, subtle tells | 0 | 0 | 1 | 1 | 1 | 2 |
+
+## Real pairs
+
+The site's Bags page uses real handbags instead: six pairs cut from @foreignobjects' "can you spot the fake" TikTok clips, the two bags side by side in matching close-ups, with captions, labels and the presenter cropped away. The model gets 2 frames per second and says which side the counterfeit is on. Each pair is asked twice, as filmed and with the two bags swapped, so always naming one side gets half. The answers are the seller's own follow-up videos. The footage is not in this repository and is not licensed for reuse.
+
+`python -m worlds.bench.bagsreal FRAMES MODEL` runs it; the attempts and what each request sent are in [evals/bagsreal](../../evals/bagsreal/).
+
+| | GPT-6.3 Astra | Fable 5.2 |
+|---|---:|---:|
+| Right, of 12 | 11 | 12 |
+
+Both ran on subscriptions with every tool off. GPT-6.3's miss was the first Speedy pair as filmed.

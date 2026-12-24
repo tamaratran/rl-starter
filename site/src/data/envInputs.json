@@ -240,44 +240,306 @@
   }
  },
  "bags": {
-  "prompt": "The first picture is the catalogue photo of a genuine Verelle handbag. The other 4 pictures are bags offered for resale, captioned Bag 1 to Bag 4. Some are genuine and some are fake; there is at least one of each. Sellers photographed them on different surfaces, in different light, a little crooked, with the handle lying differently, and none of that makes a bag fake. A fake differs from the genuine bag in how it was made: its stamp, its print, its stitching or its fittings. Call submit_plan with `fakes`: the numbers of the fake bags. You win only if every bag is called correctly.",
-  "images": [
-   "/rl/inputs/bags/00.jpg",
-   "/rl/inputs/bags/01.jpg",
-   "/rl/inputs/bags/02.jpg",
-   "/rl/inputs/bags/03.jpg",
-   "/rl/inputs/bags/04.jpg"
-  ],
-  "total": 5,
-  "aspect": 1.0,
+  "images": [],
+  "name": "LV Speedy 1",
+  "prompt": "These 22 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+  "total": 22,
+  "video": "/rl/inputs/bags/round1.mp4",
+  "aspect": 2.4377,
   "correct": {
-   "label": "The correct answer",
-   "text": "Fake: bags 1, 2, 3"
+   "label": "The seller's answer",
+   "text": "Fake: left"
   },
   "answers": {
-   "claude-fable-5-2": {
-    "text": "1 2 3",
-    "won": true,
-    "reason": "every bag right"
-   },
    "gpt-6.3-astra": {
-    "text": "1 2 3",
-    "won": true,
-    "reason": "every bag right"
-   },
-   "gpt-6.1-terra": {
-    "text": "1 3",
+    "text": "Fake: right",
     "won": false,
-    "reason": "1 wrong"
+    "reason": "the fake is on the left"
+   },
+   "claude-fable-5-2": {
+    "text": "Fake: left",
+    "won": true,
+    "reason": "the fake is on the left"
    }
   },
-  "real": {
-   "video": "/rl/runs/bags.mp4",
-   "aspect": 1.6043,
-   "by": "@foreignobjects",
-   "href": "https://www.tiktok.com/@foreignobjects",
-   "text": "Six real handbag pairs, one genuine and one counterfeit in each, cut from @foreignobjects' \"can you spot the fake\" clips. The scores here are not from these bags: the model is sent the drawn Verelle photos above, where code makes the fakes so the answer is certain. The model is not sent this clip."
-  }
+  "rounds": [
+   {
+    "name": "LV Speedy 1",
+    "prompt": "These 22 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 22,
+    "video": "/rl/inputs/bags/round1.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": false,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   },
+   {
+    "name": "LV Speedy 1, swapped",
+    "prompt": "These 22 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 22,
+    "video": "/rl/inputs/bags/round2.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "Gucci Marmont",
+    "prompt": "These 14 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 14,
+    "video": "/rl/inputs/bags/round3.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "Gucci Marmont, swapped",
+    "prompt": "These 14 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 14,
+    "video": "/rl/inputs/bags/round4.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   },
+   {
+    "name": "Lady Dior",
+    "prompt": "These 15 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 15,
+    "video": "/rl/inputs/bags/round5.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "Lady Dior, swapped",
+    "prompt": "These 15 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 15,
+    "video": "/rl/inputs/bags/round6.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   },
+   {
+    "name": "Chanel Medallion",
+    "prompt": "These 20 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 20,
+    "video": "/rl/inputs/bags/round7.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "Chanel Medallion, swapped",
+    "prompt": "These 20 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 20,
+    "video": "/rl/inputs/bags/round8.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   },
+   {
+    "name": "Hermès Kelly",
+    "prompt": "These 18 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 18,
+    "video": "/rl/inputs/bags/round9.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   },
+   {
+    "name": "Hermès Kelly, swapped",
+    "prompt": "These 18 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 18,
+    "video": "/rl/inputs/bags/round10.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "LV Speedy 2",
+    "prompt": "These 21 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 21,
+    "video": "/rl/inputs/bags/round11.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: right"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: right",
+      "won": true,
+      "reason": "the fake is on the right"
+     }
+    }
+   },
+   {
+    "name": "LV Speedy 2, swapped",
+    "prompt": "These 21 pictures are frames, in order, 2 per second, from a muted video by a handbag reseller. Every frame shows two handbags of the same model side by side: the left half is always one bag and the right half is always the other, in matching close-ups. One bag is genuine and the other is a counterfeit. Call submit_plan with `fake`: `left` or `right`, the side the counterfeit is on.",
+    "total": 21,
+    "video": "/rl/inputs/bags/round12.mp4",
+    "aspect": 2.4377,
+    "correct": {
+     "label": "The seller's answer",
+     "text": "Fake: left"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     },
+     "claude-fable-5-2": {
+      "text": "Fake: left",
+      "won": true,
+      "reason": "the fake is on the left"
+     }
+    }
+   }
+  ]
  },
  "grocery3d": {
   "prompt": "You are in a supermarket with 14 items, paying with a card, standing behind the row of eight checkout lanes. The picture is what you see right now. Each lane has a hanging sign with its number and who it serves, and a queue of shoppers. A cashier takes about 45 seconds for a shopper carrying a basket, 100 for a part-filled trolley and 200 for a piled-up trolley. The self-checkout lane has one queue for four machines, so it moves four times as fast. Join the lane that will serve you soonest among those that will serve you. Each command is one of: left (step one lane left), right (step one lane right), join (join the lane straight ahead of you, which ends the task).\nCommand 1; after 24 more you join whichever lane you are at. Your commands so far, in order: []. Call submit_plan with the next command.",

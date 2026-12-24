@@ -236,15 +236,15 @@
   },
   "bags": {
     "kind": "oneshot",
-    "objective": "Say which resale handbags are fake by comparing them with the genuine one.",
+    "objective": "Say which of two real handbags of the same model is the counterfeit.",
     "given": [
-      "The catalogue photo of the genuine bag",
-      "Photos of 4, 8 or 12 bags offered for resale, on different surfaces and in different light"
+      "Frames of a reseller's muted video, 2 per second: matching close-ups of the two bags side by side",
+      "Each pair is asked twice, once with the two bags swapped left and right"
     ],
     "actions": [
       {
         "name": "answer",
-        "detail": "the numbers of the fake bags; every bag must be called correctly"
+        "detail": "left or right, the side the counterfeit is on"
       }
     ],
     "turns": "One answer."
