@@ -258,6 +258,7 @@ def main():
     if args.what == "serve":
         serve(importlib.import_module(args.task))
     elif args.what == "grade":
+        os.environ["AGENT_ROUND"] = str(args.round)
         print(json.dumps(importlib.import_module(args.task).grade(Path(args.model).read_text())))
     else:
         run(args.task, args.model, args.out, args.round)
