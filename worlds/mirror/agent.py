@@ -70,7 +70,9 @@ solved. A missing or malformed file scores 0. {LIMITS} Finish by replying with o
 def grade(text):
     try:
         cubes = json.loads(text)["cubes"]
-        if not isinstance(cubes, list) or len(cubes) != len(DEPTHS):
+        if type(cubes) is not list or [type(turns) for turns in cubes] != [list] * len(
+            DEPTHS
+        ):
             raise ValueError(f"{ANSWER} needs {len(DEPTHS)} lists of turns")
         plans = [[NAMES.index(name) for name in turns] for turns in cubes]
     except (ValueError, KeyError, TypeError) as problem:

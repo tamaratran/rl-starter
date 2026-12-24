@@ -80,6 +80,8 @@ def test_a_malformed_answer_scores_nothing():
         '{"cubes": [["R"], ["X"], []]}',
         '{"cubes": [3, [], []]}',
         '{"cubes": "RUF"}',
+        '{"cubes": ["R", "U", "F"]}',
+        '{"cubes": [{"R\'": 1, "B\'": 2}, [], []]}',
     ):
         verdict = grade(text)
         assert verdict["score"] == 0 and verdict["reason"].startswith("invalid answer")
