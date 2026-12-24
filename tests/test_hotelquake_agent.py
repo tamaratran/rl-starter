@@ -116,6 +116,7 @@ def test_each_attempt_is_the_next_room_and_a_restart_carries_on(tmp_path):
     held, _, move = start(tmp_path)
     move("look left")
     held, _, move = start(tmp_path)  # the server starts again: no fresh room
+    assert len(json.loads(held[f"{HOME}/{agent.ANSWER}"])["moves"]) == 1
     move("look left")
     assert len(json.loads(held[f"{HOME}/{agent.ANSWER}"])["moves"]) == 2
     held, _, move = start(tmp_path, "gpt-6.3-astra-20270101-000100")

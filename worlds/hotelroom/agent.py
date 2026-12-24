@@ -120,8 +120,12 @@ def tools(server, kit):
         kit.log.parent / ANSWER
     )  # this machine's copy: a restarted server carries on from it
     if saved.exists():
-        stay = json.loads(saved.read_text())
+        text = saved.read_text()
+        stay = json.loads(text)
         round, moves = stay["round"], stay["moves"]
+        kit.vm.files.write(
+            f"{HOME}/{ANSWER}", text
+        )  # in case the last write there failed
     else:
         round, moves = turn(kit.log.parent), []
     seed, quake = ROUNDS[round]
@@ -162,6 +166,8 @@ def tools(server, kit):
         env.step((MOVES.index(move), x, y))
         moves.append([move, x, y])
         text = json.dumps({"round": round, "moves": moves, "seal": seal(round, moves)})
-        saved.write_text(text)
+        fresh = saved.with_suffix(".new")  # swapped in whole, never half written
+        fresh.write_text(text)
+        fresh.replace(saved)
         kit.vm.files.write(f"{HOME}/{ANSWER}", text)
         return shown("move", {"move": move, "x": x, "y": y})
