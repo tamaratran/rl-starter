@@ -178,6 +178,7 @@ def line(name, model, out):
     words += ["-c", f'mcp_servers.vm.command="{sys.executable}"']
     words += ["-c", f'mcp_servers.vm.args=["-m","worlds.agent","serve","{name}"]']
     words += ["-c", f'mcp_servers.vm.cwd="{here}"']
+    words += ["-c", "mcp_servers.vm.startup_timeout_sec=120"]
     words += ["-c", "mcp_servers.vm.tool_timeout_sec=330"]
     words += ["-c", 'mcp_servers.vm.default_tools_approval_mode="approve"']
     names = ("E2B_API_KEY", "AGENT_VM", "AGENT_LOG", "AGENT_ROUND")
