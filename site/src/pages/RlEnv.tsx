@@ -18,8 +18,9 @@ interface EnvInput {
   answers?: Record<string, { text: string; won: boolean; reason: string }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
   rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
-  // The answer the grader accepts for the round shown, written by `scripts/correct.py`.
-  correct?: { label: string; text: string };
+  // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
+  // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer".
+  correct?: { label: string; text?: string; video?: string };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -494,8 +495,14 @@ const RlEnv = () => {
           </div>
           {correct && (
             <div className={`${panel} border-[#363636]`}>
-              <h2 className={`${panelTitle} bg-[#363636]`}>{correct.label}</h2>
-              <p className={`px-2.5 py-2 ${answerText(correct.text)}`}>{correct.text}</p>
+              <h2 className={`${panelTitle} bg-[#363636]`} title={correct.label}>Answer</h2>
+              {correct.video ? (
+                <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
+                  <ModelVideo src={correct.video} label={`${correct.label} on ${world.name}`} aspect={aspect} />
+                </div>
+              ) : (
+                <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
+              )}
             </div>
           )}
           {models.map((model) => {
