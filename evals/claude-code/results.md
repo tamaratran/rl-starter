@@ -64,4 +64,10 @@
 | cottagebowl3d | 2 bowls | 17% of 6 |
 | cups_real | real-cup-shuffle | 17% of 6 |
 | keysound_real | real-macbook-wav | 17% of 6 |
+| poker | hsd2-r1 | 0% of 2 |
+| poker | hsd2-r3 | 50% of 6 |
+| poker | hsd3-r2 | 67% of 6 |
+| poker | hsd3-r3 | 40% of 5 |
+| poker | hsd3-r5 | 91% of 11 |
+| poker | hsd4-r1 | 60% of 5 |
 | cost | all | $0.00 |

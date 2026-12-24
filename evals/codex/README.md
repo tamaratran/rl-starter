@@ -72,6 +72,6 @@ Its Cameraman, Pyraminx and Backwards rows are in `evals/cameraman-v1/codex/` an
 ## Audit fixes
 
 - Terra's 24 replies that said the `submit_plan` tool was unavailable were asked again with the current adapter note (Megaminx, Mirror, Vinyl, Maze, Retro, Backwards). Megaminx and Mirror each went from 0 to 1 of 9; the rest did not change.
-- Poker is now 35 real televised hands in six matches, one conversation per match (variant = match id): GPT-6.3 Astra 22 of 35, GPT-6.1 Terra 25 of 35, tools off. Baselines: no pictures 13 of 35 (`evals/blind/`), always player 0 19 of 35, always the river caller 6 of 14. The 16-hand rows below are removed with the drawn hands. Fable is not run: Claude Code is not signed in here.
+- Poker is now 35 real televised hands in six matches, one conversation per match (variant = match id): GPT-6.3 Astra 22 of 35, GPT-6.1 Terra 25 of 35, tools off. Baselines: no pictures 13 of 35 (`evals/blind/`), always player 0 19 of 35, always the river caller 6 of 14. The 16-hand rows below are removed with the drawn hands. Claude Fable 5.2 was run afterwards through Claude Code, tools off: 22 of 35, 0 failed calls (`evals/claude-code/`).
 - Earlier: Poker was rerun for GPT-6.3 Astra (12 of 16) and GPT-6.1 Terra (11 of 16) with the board, betting and commentary taken out of the prompt. The earlier Poker rows in `evals/extra/` used the old prompt and are removed. Fable is not rerun.
 - The Lip Read `choice` rows are removed: see `evals/blind/README.md`.

@@ -536,6 +536,11 @@
     "text": "1",
     "won": false,
     "reason": "picked 1, winner 0"
+   },
+   "claude-fable-5-2": {
+    "text": "1",
+    "won": false,
+    "reason": "picked 1, winner 0"
    }
   },
   "note": "35 real televised hands from six matches. Sent the same requests with no pictures, GPT-6.3 got 13 of 35. Always picking the left player gets 19 of 35; picking whoever called the river bet gets 6 of the 14 hands that had one."
