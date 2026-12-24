@@ -32,10 +32,11 @@ class Server:
 @pytest.fixture(autouse=True)
 def key(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "KEY", tmp_path / "key")
+    monkeypatch.setenv("AGENT_ROUND", "5")
 
 
-def start(tmp_path, board=5):
-    folder = tmp_path / f"board-{board}" / "attempt"
+def start(tmp_path):
+    folder = tmp_path / "attempt"
     folder.mkdir(parents=True, exist_ok=True)
     vm, server = VM(), Server()
     agent.tools(server, Kit(vm, folder / "calls.jsonl"))
@@ -71,7 +72,6 @@ def test_losing_runs_score_nothing():
     assert still["score"] == 0 and still["reason"] == "ran out of commands"
     slow = agent.grade(agent.record(5, [[0, 0, 2.0]] * 30))
     assert slow["score"] == 0 and slow["reason"] == "ran out of time"
-    assert agent.grade(agent.record(4, winning()))["score"] == 0  # the wrong board
 
 
 def test_malformed_or_rewritten_answers_score_nothing():
@@ -82,7 +82,8 @@ def test_malformed_or_rewritten_answers_score_nothing():
     long = agent.record(5, [[0, 0, 0.1]] * (agent.TILTS + 1))
     wide = agent.record(5, [[2, 0, 0.5]])
     texts = ("", "[]", '{"commands": []}', json.dumps({"board": 5, "commands": tilts}))
-    for text in (*texts, forged, moved, long, wide, agent.record(9, tilts)):
+    other = agent.record(4, tilts)  # a sealed record of another round's board
+    for text in (*texts, forged, moved, long, wide, other):
         verdict = agent.grade(text)
         assert verdict["score"] == 0 and verdict["reason"].startswith(
             "invalid answer"
@@ -106,15 +107,14 @@ def test_tilting_the_board_writes_a_record_that_wins(tmp_path):
     assert agent.grade(vm.files.saved[f"{HOME}/board.json"])["score"] == 1
     with pytest.raises(ValueError, match="over"):
         made["tilt"](0, 0, 0.1)
-    rows = [
-        json.loads(row) for row in (tmp_path / "board-5/attempt/calls.jsonl").open()
-    ]
+    rows = [json.loads(row) for row in (tmp_path / "attempt/calls.jsonl").open()]
     assert [row["tool"] for row in rows] == ["board"] + ["tilt"] * len(winning())
-    assert (tmp_path / "board-5/attempt/pictures/001.jpg").exists()
+    assert (tmp_path / "attempt/pictures/001.jpg").exists()
 
 
-def test_nothing_but_pictures_and_the_record_enters_the_vm(tmp_path):
-    vm, made = start(tmp_path, board=2)
+def test_nothing_but_pictures_and_the_record_enters_the_vm(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", "2")
+    vm, made = start(tmp_path)
     made["tilt"](1, 0, 0.5)
     made["board"]()
     assert sorted(vm.files.saved) == [f"{HOME}/board.json", f"{HOME}/views/01.png"]
@@ -140,7 +140,7 @@ def test_the_limits_are_the_benchmarks(tmp_path):
         made["tilt"](0, 0, 0.1)
     with pytest.raises(ValueError, match="ran out of commands"):
         made["tilt"](0, 0, 0.1)
-    kit_calls = len((tmp_path / "board-5/attempt/calls.jsonl").read_text().splitlines())
+    kit_calls = len((tmp_path / "attempt/calls.jsonl").read_text().splitlines())
     assert kit_calls == agent.TILTS < CALLS
 
 
@@ -155,10 +155,24 @@ def test_a_failed_vm_write_loses_no_tilt(tmp_path):
     vm, made = start(tmp_path)  # the server starts again, with the VM back
     assert "reached the goal" in made["board"]()[1].text
     assert agent.grade(vm.files.saved[f"{HOME}/board.json"])["score"] == 1
-    rows = (tmp_path / "board-5/attempt/calls.jsonl").read_text().splitlines()
+    rows = (tmp_path / "attempt/calls.jsonl").read_text().splitlines()
     assert json.loads(rows[-1])["call"] == len(rows) == len(tilts) + 1
 
 
 def test_the_key_is_for_this_user_alone():
     agent.stamp(0, [])
     assert agent.KEY.stat().st_mode & 0o077 == 0
+
+
+def test_the_round_comes_only_from_the_harness(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", "3")
+    (tmp_path / "board-5").mkdir()
+    vm, made = start(tmp_path / "board-5")  # the folder's name picks nothing
+    made["tilt"](0, 0, 0.1)
+    assert json.loads(vm.files.saved[f"{HOME}/board.json"])["board"] == 3
+    assert agent.grade(agent.record(5, winning()))["score"] == 0
+    monkeypatch.delenv("AGENT_ROUND")
+    assert agent.chosen() == 0
+    monkeypatch.setenv("AGENT_ROUND", "6")
+    with pytest.raises(ValueError, match="Rounds"):
+        start(tmp_path)

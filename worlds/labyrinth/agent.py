@@ -1,18 +1,17 @@
 """Labyrinth as an agent task: a shell in a VM, and one wooden board to tilt.
 
-    python -m worlds.agent run worlds.labyrinth.agent gpt-6.3-astra \
-        --out evals/labyrinth-agent/codex/board-3
+    python -m worlds.agent run worlds.labyrinth.agent gpt-6.3-astra --round 3
 
-The board is the 8x6 maze of `Whim/Labyrinth-v0`; `--out .../board-N` picks which of the six
-benchmark boards is played (board 0 without it). Besides `shell` and `look` (`worlds/agent`),
-the agent has `board()`, which shows the board as it stands, and `tilt(tilt_right, tilt_toward,
+The board is the 8x6 maze of `Whim/Labyrinth-v0`; `--round N` picks which of the six benchmark
+boards is played (`AGENT_ROUND`, see `worlds/agent`). Besides `shell` and `look`, the agent has
+`board()`, which shows the board as it stands, and `tilt(tilt_right, tilt_toward,
 seconds)`, which holds one tilt on the real board and shows it afterwards. There is one board
 and no way back: at most `TILTS` commands and 60 seconds of rolling, as in the benchmark. Every
 picture is also saved in the VM. The board rolls outside the VM.
 
 The answer is `board.json`, which the tools write after every command:
 `{"board": n, "commands": [[tilt_right, tilt_toward, seconds], ...], "stamp": "..."}`. `grade`
-rolls those commands again on that board and scores 1 if the marble reached the goal. The stamp
+rolls those commands again on the round's board and scores 1 if the marble reached the goal. The stamp
 is made with a key kept on this machine, so a file the agent wrote itself scores 0.
 """
 
@@ -20,7 +19,6 @@ import hashlib
 import hmac
 import json
 import os
-import re
 import secrets
 from pathlib import Path
 from typing import Annotated
@@ -88,12 +86,20 @@ def record(board, commands):
     )
 
 
+def chosen():
+    """The board this attempt plays: the round the harness was started with."""
+    board = int(os.environ.get("AGENT_ROUND", "0"))
+    if board not in range(BOARDS):
+        raise ValueError(f"Rounds are 0 to {BOARDS - 1}")
+    return board
+
+
 def grade(text):
     try:
         answer = json.loads(text)
         board, commands, mark = answer["board"], answer["commands"], answer["stamp"]
-        if board not in range(BOARDS) or isinstance(board, bool):
-            raise ValueError("no such board")
+        if board != chosen() or not isinstance(board, int) or isinstance(board, bool):
+            raise ValueError("not this round's board")
         if not isinstance(commands, list) or len(commands) > TILTS:
             raise ValueError(f"at most {TILTS} commands")
         if not isinstance(mark, str) or not hmac.compare_digest(
@@ -116,11 +122,7 @@ def files():
 def tools(server, kit):
     from mcp.types import TextContent
 
-    # `--out .../board-N` names the board; the folder is on this machine, not in the VM.
-    named = re.fullmatch(r"board-(\d+)", kit.log.parent.parent.name)
-    seed = int(named[1]) if named else 0
-    if seed >= BOARDS:
-        raise ValueError(f"Boards are 0 to {BOARDS - 1}")
+    seed = chosen()
     env = Labyrinth()
     env.reset(seed=seed)
     sent = []
