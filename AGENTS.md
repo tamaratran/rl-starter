@@ -37,8 +37,8 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 Goal: all 19 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
 
-- **Complete (0/19 — all 3 models):** none yet
-- **Missing GPT-6.1 Terra (19/19 — GPT-6.3 Astra + Claude Fable 5.2 ready):** `alarm`, `cameraman`, `concert3d`, `cups`, `dockyard3d`, `eyeread`, `geoguesser`, `grocery3d`, `hotelquake`, `jigsaw`, `labyrinth`, `lipread`, `longword`, `pyraminx`, `retro`, `spacewalk3d`, `sudoku1000`, `timedreply`, `vinyl`
+- **Complete (11/19 — all 3 models):** `alarm`, `cameraman`, `concert3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `jigsaw`, `labyrinth`, `pyraminx`, `spacewalk3d`, `timedreply`. `cottagebowl3d` also has all three. Each GPT-6.1 Terra clip is its first saved attempt, except `cottagebowl3d`, which uses seed 5 to match the ticket in the page input.
+- **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `sudoku1000`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (8 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `megaminx`, `mirror`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
