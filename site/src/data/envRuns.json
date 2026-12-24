@@ -448,6 +448,11 @@
         "wins": 22,
         "attempts": 35
       },
+      "claude-fable-5-2": {
+        "score": 0.6286,
+        "wins": 22,
+        "attempts": 35
+      },
       "gpt-6.1-terra": {
         "score": 0.7143,
         "wins": 25,

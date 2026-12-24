@@ -246,7 +246,7 @@ export const worlds: WorldItem[] = [
     name: 'Poker Showdown',
     folder: 'worlds/poker',
     text: 'Call the winner of a real televised poker hand before the cards are turned over.',
-    result: 'Over 16 hands GPT-6.3 got 12 and GPT-6.1 Terra 11. Only 4 hands are real broadcast stills (GPT-6.3 got 4, Terra 3); the other 12 are drawn, made-up hands with the betting written in the picture. GPT-6.3 got 10 with no stills at all, so this is close to guessing. Fable has not been rerun since the betting was taken out of the words.',
+    result: 'Over 35 real televised hands GPT-6.1 Terra got 25, GPT-6.3 22 and Fable 22. Always picking the first player gets 19, and GPT-6.3 with no pictures got 13.',
   },
   {
     id: 'backwards',
