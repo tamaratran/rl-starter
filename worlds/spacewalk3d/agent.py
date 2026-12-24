@@ -1,6 +1,6 @@
 """Spacewalk as an agent task: a shell in a VM, and one real walk outside the station.
 
-    python -m worlds.agent run worlds.spacewalk3d.agent gpt-6.3-astra
+    python -m worlds.agent run worlds.spacewalk3d.agent gpt-6.3-astra --round 0
 
 Besides `shell` and `look` (`worlds/agent`), the agent has `view()`, the helmet picture as it is
 now, and `fly(moves)`, which makes 1 to 8 moves and returns the next picture. Every picture is
@@ -12,13 +12,14 @@ the answer, `walk.json`: `{"moves": [...], "seal": "..."}`. The seal is made wit
 this machine, so a file the agent wrote or changed scores 0. `grade` plays the moves again with
 `replay` and scores 1 only for "back inside", like the benchmark (`worlds.bench.extra.spacewalk3d`).
 
-The six walks are the benchmark's seeds 0 to 5: a model's first saved attempt flies seed 0, its
-second seed 1, and so on round again.
+The six walks are the benchmark's seeds 0 to 5: `--round N` flies seed N. The harness passes it
+as `AGENT_ROUND`, to the tools and to `grade`, and it never enters the VM.
 """
 
 import hashlib
 import hmac
 import json
+import os
 import secrets
 from pathlib import Path
 from typing import Annotated, Literal
@@ -90,19 +91,25 @@ def sealed(seed, moves):
     return json.dumps({"moves": moves, "seal": seal(seed, moves)})
 
 
+def chosen():
+    """The walk this attempt flies: the harness's round."""
+    seed = int(os.environ.get("AGENT_ROUND", "0"))
+    if seed not in range(SEEDS):
+        raise ValueError(f"Spacewalk has rounds 0 to {SEEDS - 1}")
+    return seed
+
+
 def grade(text):
+    seed = chosen()
     try:
         answer = json.loads(text)
         moves, mark = answer["moves"], answer["seal"]
         if not isinstance(moves, list) or any(move not in MOVES for move in moves):
             raise ValueError("moves must be a list of move names")
-        if not isinstance(mark, str):
-            raise TypeError("no seal")
-        seed = next(
-            s for s in range(SEEDS) if hmac.compare_digest(mark, seal(s, moves))
-        )
-    except StopIteration:
-        return {"score": 0.0, "reason": "invalid answer: not the walk that was flown"}
+        if not isinstance(mark, str) or not hmac.compare_digest(
+            mark, seal(seed, moves)
+        ):
+            raise ValueError("not the walk that was flown")
     except (ValueError, KeyError, TypeError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
     _, info = replay(seed, moves)
@@ -112,15 +119,6 @@ def grade(text):
     }
 
 
-def turn(folder):
-    """Which walk an attempt flies: its place among the model's saved attempts."""
-    model = folder.name.rsplit("-", 2)[0]
-    mine = sorted(
-        p.name for p in folder.parent.iterdir() if p.name.rsplit("-", 2)[0] == model
-    )
-    return mine.index(folder.name) % SEEDS
-
-
 def files():
     return {}
 
@@ -128,7 +126,7 @@ def files():
 def tools(server, kit):
     from mcp.types import TextContent
 
-    seed = turn(kit.log.parent)
+    seed = chosen()
     env = Spacewalk3D()
     walk = {"frame": env.reset(seed=seed)[0], "moves": [], "looks": 0}
 

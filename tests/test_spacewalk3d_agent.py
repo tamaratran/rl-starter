@@ -11,6 +11,7 @@ from worlds.spacewalk3d.scene import SITES
 @pytest.fixture(autouse=True)
 def key(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "KEY", tmp_path / "key" / "agent.key")
+    monkeypatch.delenv("AGENT_ROUND", raising=False)
 
 
 def won(seed):
@@ -39,7 +40,8 @@ def start(tmp_path, name="gpt-6.3-astra-20270101-000000"):
 
 
 @pytest.mark.parametrize("seed", range(agent.SEEDS))
-def test_the_reference_walk_wins(seed):
+def test_the_reference_walk_wins(seed, monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", str(seed))
     verdict = agent.grade(agent.sealed(seed, won(seed)))
     assert (
         verdict["score"] == 1
@@ -124,11 +126,21 @@ def test_view_is_free_and_fly_keeps_the_benchmarks_limits(tmp_path):
     assert len(json.loads(written[f"{HOME}/walk.json"])["moves"]) == agent.LOOKS
 
 
-def test_each_saved_attempt_of_a_model_flies_the_next_walk(tmp_path):
-    for n in range(agent.SEEDS + 1):
-        folder = tmp_path / f"gpt-6.3-astra-20270101-00000{n}"
-        folder.mkdir()
-        assert agent.turn(folder) == n % agent.SEEDS
-    other = tmp_path / "gpt-6.1-terra-20270101-000009"
-    other.mkdir()
-    assert agent.turn(other) == 0
+def test_the_round_alone_picks_the_walk(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", "3")
+    made, written, folder = start(tmp_path)
+    moves = won(3)
+    for at in range(0, len(moves), agent.BURST):
+        made["fly"](moves[at : at + agent.BURST])
+    assert json.loads((folder / "flown.json").read_text())["seed"] == 3
+    assert agent.grade(written[f"{HOME}/walk.json"])["score"] == 1
+    monkeypatch.setenv("AGENT_ROUND", "2")
+    assert agent.grade(written[f"{HOME}/walk.json"])["score"] == 0
+
+
+def test_a_round_the_benchmark_does_not_have_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_ROUND", str(agent.SEEDS))
+    with pytest.raises(ValueError, match="rounds 0 to 5"):
+        start(tmp_path)
+    with pytest.raises(ValueError, match="rounds 0 to 5"):
+        agent.grade(agent.sealed(0, ["coast"]))
