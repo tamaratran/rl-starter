@@ -8,7 +8,7 @@ where anyone stands never enters it. Every picture is also saved in the VM. `AGE
 5) picks which of the benchmark's six halls the attempt plays.
 
 There is one walk and no way back, as in the benchmark: `LIMIT` commands and the hall's own
-clock. The answer is `walk.json`, written by `walk` after every command: `{"commands": [[turn_deg,
+clock. The answer is `walk.json`, written by the tools after every command: `{"commands": [[turn_deg,
 walk_m], ...], "seal": "..."}`. The seal is made with a key kept on this machine (`KEY`), so the
 agent cannot swap in a walk it did not make. `grade` checks the seal and replays the commands
 through `worlds.concert3d.replay`.
@@ -142,9 +142,11 @@ def tools(server, kit):
     def show(tool, given):
         image = Image.fromarray(now["frame"])
         where = f"{HOME}/views/{len(sent):03d}.png"
-        kit.put(where, image)
         text = f"{status()} Saved in the VM at {where}"
+        # Logged first, then sent: if the VM write fails, `view` sends the same walk again.
         kit.note(tool, given, text, image)
+        kit.vm.files.write(f"{HOME}/{ANSWER}", record(sent).encode())
+        kit.put(where, image)
         return [kit.shown(image), TextContent(type="text", text=text)]
 
     @server.tool(structured_output=False)
@@ -164,5 +166,4 @@ def tools(server, kit):
             raise ValueError(status())
         sent.append([turn_deg, walk_m])
         now["frame"], *_, now["info"] = env.step(sent[-1])
-        kit.vm.files.write(f"{HOME}/{ANSWER}", record(sent).encode())
         return show("walk", sent[-1])

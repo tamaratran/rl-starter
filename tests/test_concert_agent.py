@@ -77,7 +77,7 @@ def test_looking_costs_nothing_and_the_limit_is_the_benchmarks(tmp_path):
     made, kit = start(tmp_path)
     first = made["view"]()[1].text
     assert made["view"]()[1].text == first and first.startswith("0 of 40")
-    assert f"{HOME}/walk.json" not in kit.vm.files.held
+    assert json.loads(kit.vm.files.held[f"{HOME}/walk.json"])["commands"] == []
     assert agent.LIMIT == CROWD_LIMIT
 
 
@@ -120,3 +120,16 @@ def test_a_walk_the_agent_wrote_itself_scores_nothing():
     ]
     for text in forged:
         assert agent.grade(text)["score"] == 0
+
+
+def test_a_failed_write_to_the_vm_does_not_lose_the_walk(tmp_path):
+    made, kit = start(tmp_path)
+    won = winning()
+    for command in won[:-1]:
+        made["walk"](*command)
+    write, kit.vm.files.write = kit.vm.files.write, None
+    with pytest.raises(TypeError):
+        made["walk"](*won[-1])
+    kit.vm.files.write = write
+    made["view"]()
+    assert agent.grade(kit.vm.files.held[f"{HOME}/walk.json"].decode())["score"] == 1
