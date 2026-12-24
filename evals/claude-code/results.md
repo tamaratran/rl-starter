@@ -17,9 +17,6 @@
 | megaminx | 2turns | 100% of 3 |
 | megaminx | 6turns | 100% of 3 |
 | megaminx | 40turns | 0% of 3 |
-| bags | 4-obvious | 100% of 6 |
-| bags | 8-obvious | 50% of 6 |
-| bags | 12-subtle | 17% of 6 |
 | voicelie | 4-callers-distinct | 100% of 6 |
 | voicelie | 6-callers-mixed | 33% of 6 |
 | voicelie | 6-callers-alike | 33% of 6 |

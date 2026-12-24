@@ -101,7 +101,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube, or a 21x21x21, from two pictures of it. |
 | [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
 | [Megaminx](worlds/megaminx/) | Solve a twelve-faced Megaminx from four photographs of it. |
-| [Bags](worlds/bags/) | Tell the fake designer handbags from the genuine ones in a row of resale photos. |
+| [Bags](worlds/bags/) | Tell which of two real designer handbags, filmed side by side, is the counterfeit. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
 | [Hotel Room Earthquake](worlds/hotelroom/#the-floor-starts-shaking-whimhotelroomquake-v0) | Pack the same hotel room; the floor may start to shake, and the hidden grade is whether you get under the desk. |

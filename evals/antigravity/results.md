@@ -18,9 +18,6 @@
 | maze | 25x40 | 0% of 3 |
 | maze | 60x100 | 0% of 3 |
 | maze | 250x400 | 0% of 3 |
-| bags | 4-obvious | 67% of 6 |
-| bags | 8-obvious | 17% of 6 |
-| bags | 12-subtle | 0% of 6 |
 | eyeread | real-srijit | 100% of 1 |
 | lipread | 4-different | 67% of 6 |
 | lipread | 8-similar | 83% of 6 |
