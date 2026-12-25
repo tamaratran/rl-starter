@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 
 export type AroundData = {
   title: string;
@@ -44,6 +44,17 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
     });
   };
 
+  const key = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    setTouched(true);
+    setSpot((was) => ({
+      x: data.wrap ? (Math.round(was.x) + step[0] + data.columns) % data.columns : clamp(Math.round(was.x) + step[0], data.columns - 1),
+      y: clamp(Math.round(was.y) + step[1], data.rows - 1),
+    }));
+  };
+
   const shown = data.views[view];
   const cell = Math.round(spot.y) * data.columns + (Math.round(spot.x) % data.columns);
   const lines = Math.ceil((data.columns * data.rows) / shown.wide);
@@ -67,8 +78,10 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
         ))}
       </div>
       <div
-        role="img"
-        aria-label={`${name}: ${shown.name}. ${data.hint}`}
+        role="application"
+        tabIndex={0}
+        aria-label={`${name}: ${shown.name}. ${data.hint}, or use the arrow keys`}
+        onKeyDown={key}
         className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
         style={{
           aspectRatio: data.width / data.height,
