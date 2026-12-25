@@ -1,4 +1,4 @@
-"""Film a saved round: fly from the grid, filling the frame, into each asked cell and its answer.
+"""Film a saved round: fly from the grid, filling the frame, into the asked cells and their answers.
 
 python -m worlds.sudoku1000.film evals/codex/command-codex-gpt-6.3-astra.jsonl out/ --name "GPT-6.3 Astra"
 """
@@ -83,46 +83,65 @@ def pictures(row, name):
     cells, blanks = (int(part.split()[0]) for part in row["variant"].split(", "))
     env = Sudoku1000(cells=cells, blanks=blanks)
     env.reset(seed=row["seed"])
-    *_, verdict = env.step(row["numbers"])
-    if float(verdict["right"] / cells) != row["score"]:
-        raise ValueError(f"The round regraded as {verdict['right']} of {cells} right")
+    sent = row["numbers"] if len(row["numbers"]) == cells else None
+    if sent is None:  # the bench scores an answer of the wrong length as nothing
+        if row["score"]:
+            raise ValueError(f"The round sent {len(row['numbers'])} of {cells} numbers")
+    else:
+        *_, verdict = env.step(sent)
+        if float(verdict["right"] / cells) != row["score"]:
+            raise ValueError(f"The round regraded as {verdict['right']} of {cells} right")
     shade = (30 + env.shown.astype(np.float32) * 0.06).astype(np.uint8)
     shade[env.shown == 0] = 14
     rgb = np.stack([shade, shade, (shade * 1.12).clip(0, 255).astype(np.uint8)], -1)
-    for r, c in env.asked:  # the row and column the model is given
-        for line in (rgb[r, :], rgb[:, c]):
-            line[:, 0] = np.minimum(line[:, 0].astype(int) + 60, 255)
-            line[:, 1] = np.minimum(line[:, 1].astype(int) + 30, 255)
+    rows, cols = ({cell[i] for cell in env.asked} for i in (0, 1))
+    for line in (*(rgb[r, :] for r in rows), *(rgb[:, c] for c in cols)):
+        # each row and column the model is given, tinted once
+        line[:, 0] = np.minimum(line[:, 0].astype(int) + 60, 255)
+        line[:, 1] = np.minimum(line[:, 1].astype(int) + 30, 255)
     tint = Image.fromarray(rgb)
     whole = ((SIZE - 1) / 2, (SIZE - 1) / 2)
     filled, right = {}, 0
     title = f"{name}  ·  1000 x 1000 sudoku, {cells} cells to fill"
     yield from [frame(env, tint, whole, FULL, (title, "A million cells"))] * FPS
+    if sent is None:
+        note = (title, f"Sent {len(row['numbers'])} numbers, not {cells}")
+        yield from [frame(env, tint, whole, FULL, note, RED)] * (3 * FPS)
+        return
+    last = env.asked[-1]
     for k, cell in enumerate(env.asked):
         label = f"Cell {env.names[cell]}: row {cell[0] + 1}, column {cell[1] + 1}"
-        for step in range(1, 2 * FPS + 1):
-            t = ease(step / (2 * FPS))
-            scale = FULL * (CLOSE / FULL) ** t
-            near = 1 - (1 - t) ** 3
-            centre = tuple(w + (c - w) * near for w, c in zip(whole, cell, strict=True))
-            yield frame(env, tint, centre, scale, (title, label), filled=filled)
-        yield from [frame(env, tint, cell, CLOSE, (title, label), filled=filled)] * FPS
-        good = row["numbers"][k] == env.answers[k]
-        filled[cell], right = (row["numbers"][k], good), right + good
-        note = f"{label}: {row['numbers'][k]} " + (
+        if k == 0:  # fly in from the whole grid once
+            for step in range(1, 2 * FPS + 1):
+                t = ease(step / (2 * FPS))
+                scale = FULL * (CLOSE / FULL) ** t
+                near = 1 - (1 - t) ** 3
+                centre = tuple(w + (c - w) * near for w, c in zip(whole, cell, strict=True))
+                yield frame(env, tint, centre, scale, (title, label), filled=filled)
+        else:  # then slide from cell to cell
+            before = env.asked[k - 1]
+            for step in range(1, FPS // 2 + 1):
+                t = ease(step / (FPS // 2))
+                centre = tuple(b + (c - b) * t for b, c in zip(before, cell, strict=True))
+                yield frame(env, tint, centre, CLOSE, (title, label), filled=filled)
+        hold = FPS if cells <= 4 else FPS // 4
+        yield from [frame(env, tint, cell, CLOSE, (title, label), filled=filled)] * hold
+        good = sent[k] == env.answers[k]
+        filled[cell], right = (sent[k], good), right + good
+        note = f"{label}: {sent[k]} " + (
             "is right" if good else f"is wrong ({env.answers[k]})"
         )
         shot = frame(
             env, tint, cell, CLOSE, (title, note), GREEN if good else RED, filled
         )
-        yield from [shot] * (FPS * 3 // 2)
-        for step in range(1, FPS + 1):
-            t = ease(step / FPS)
-            scale = CLOSE * (FULL / CLOSE) ** t
-            centre = tuple(c + (w - c) * t**3 for w, c in zip(whole, cell, strict=True))
-            yield frame(
-                env, tint, centre, scale, (title, note), GREEN if good else RED, filled
-            )
+        yield from [shot] * (FPS * 3 // 2 if cells <= 4 else FPS * 3 // 4)
+    for step in range(1, FPS + 1):
+        t = ease(step / FPS)
+        scale = CLOSE * (FULL / CLOSE) ** t
+        centre = tuple(c + (w - c) * t**3 for w, c in zip(whole, last, strict=True))
+        yield frame(
+            env, tint, centre, scale, (title, note), GREEN if good else RED, filled
+        )
     end = (title, f"{right} of {cells} cells right")
     yield from [
         frame(env, tint, whole, FULL, end, GREEN if right == cells else RED)
