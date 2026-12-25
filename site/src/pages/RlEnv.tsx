@@ -582,7 +582,7 @@ const RlEnv = () => {
           <div>
             {spec && <SpecPanel spec={spec} />}
 
-            {envAround[world.id] && <Around key={world.id} data={envAround[world.id]} name={world.name} />}
+            {envAround[world.id] && <Around key={`around-${world.id}`} data={envAround[world.id]} name={world.name} />}
 
             {input?.real && (
               <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
@@ -622,7 +622,7 @@ const RlEnv = () => {
               </div>
             )}
 
-            <SavedCalls key={world.id} envId={world.id} />
+            <SavedCalls key={`calls-${world.id}`} envId={world.id} />
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               {world.id === 'cottagebowl3d' && (
                 <Link to={`/env/${world.id}/replay`} className={step}>
