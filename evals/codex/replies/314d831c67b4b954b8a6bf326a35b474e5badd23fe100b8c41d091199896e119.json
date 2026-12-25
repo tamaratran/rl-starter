@@ -1,0 +1,1 @@
+{"request_hash": "314d831c67b4b954b8a6bf326a35b474e5badd23fe100b8c41d091199896e119", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"walk": "Unable to determine a valid walk reliably from the supplied maze."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.5}

@@ -367,19 +367,19 @@
     },
     "maze": {
       "gpt-6.3-astra": {
-        "score": 0.1667,
-        "wins": 2,
-        "attempts": 12
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.25,
-        "wins": 3,
-        "attempts": 12
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 3
       },
       "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 12
+        "attempts": 6
       }
     },
     "mirror": {
