@@ -90,12 +90,12 @@ def poker(variant, seed):
 
 
 def sudoku1000(variant, seed):
-    cells, blanks = (int(n) for n in variant.replace(" cell,", "").split()[:2])
+    cells, blanks = (int(n) for n in variant.split() if n.isdigit())
     make = lambda: gym.make("Whim/Sudoku1000-v0", cells=cells, blanks=blanks)  # noqa: E731
     env = make().unwrapped
     env.reset(seed=seed)
     assert wins(make, seeded(seed), list(env.answers))
-    return ONE, ", ".join(str(n) for n in env.answers)
+    return ONE, " ".join(str(n) for n in env.answers)
 
 
 def vinyl(variant, seed):
@@ -178,7 +178,7 @@ def said(answer):
         " ".join(str(each) for each in value) if isinstance(value, list) else str(value)
         for value in answer.values()
     ]
-    text = ", ".join(parts)
+    text = ", ".join(parts) or "(empty reply)"
     return text if len(text) <= 140 else text[:137] + "..."
 
 

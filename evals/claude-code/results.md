@@ -41,9 +41,9 @@
 | cottagebowl_real | 8-finer | 83% of 6 |
 | hotelquake | shaking | 0% of 6 |
 | hotelquake | quiet | 100% of 3 |
-| sudoku1000 | 1 cell, 4 blanks | 100% of 6 |
-| sudoku1000 | 3 cells, 10 blanks | 100% of 6 |
-| sudoku1000 | 6 cells, 25 blanks | 100% of 6 |
+| sudoku1000 | 18 cells, 10 blanks | 100% of 6 |
+| sudoku1000 | 32 cells, 10 blanks | 100% of 6 |
+| sudoku1000 | 50 cells, 10 blanks | 100% of 6 |
 | vinyl | 4 notes, white keys | 83% of 6 |
 | vinyl | 8 notes, white keys | 17% of 6 |
 | vinyl | 12 notes, all keys | 0% of 6 |
