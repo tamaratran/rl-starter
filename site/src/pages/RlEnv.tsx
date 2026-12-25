@@ -435,27 +435,8 @@ const RlEnv = () => {
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
 
-  return (
-    <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <header className="px-5 pb-2 pt-6 text-center">
-        <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
-          Whimsical Bench
-        </Link>
-      </header>
-
-      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
-        <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
-        <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
-        <div className="mt-4 flex justify-center gap-2.5">
-          <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
-            ← Previous
-          </Link>
-          <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
-            Next →
-          </Link>
-        </div>
-      </div>
-
+  const results = (
+    <>
       <div className="bg-[#fafafa] px-5 py-5">
         <div className="mx-auto max-w-[1160px]">
         {rounds && (
@@ -577,9 +558,10 @@ const RlEnv = () => {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-5">
-        <div>
-          <div>
+    </>
+  );
+  const about = (
+    <div className="mx-auto max-w-[1160px] px-5 pt-6">
             {envAround[world.id] ? (
               <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
                 <div className="min-w-0 flex-1">
@@ -591,6 +573,10 @@ const RlEnv = () => {
               spec && <SpecPanel spec={spec} />
             )}
 
+    </div>
+  );
+  const rest = (
+    <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-2">
             {input?.real && (
               <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
                 <div
@@ -640,9 +626,33 @@ const RlEnv = () => {
                 {world.href ? 'Source' : 'View code'}
               </a>
             </div>
-          </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
+      <header className="px-5 pb-2 pt-6 text-center">
+        <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
+          Whimsical Bench
+        </Link>
+      </header>
+
+      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
+        <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
+        <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
+        <div className="mt-4 flex justify-center gap-2.5">
+          <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
+            ← Previous
+          </Link>
+          <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
+            Next →
+          </Link>
         </div>
       </div>
+
+      {about}
+      {results}
+      {rest}
     </div>
   );
 };
