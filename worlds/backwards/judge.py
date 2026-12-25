@@ -10,11 +10,15 @@ HARNESS = """
 import json, os, resource, sys, threading, time
 report, sys.stdout = sys.stdout, open(os.devnull, "w")
 def _used():
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     if sys.platform == "darwin":
-        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    # Not the peak: on Linux it starts at the size of the process that launched this one.
-    with open("/proc/self/statm") as f:
-        return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+        return peak
+    # On Linux that peak starts at the size of the process that launched this one; VmHWM does not.
+    try:
+        with open("/proc/self/status") as f:
+            return next(int(l.split()[1]) for l in f if l.startswith("VmHWM:")) * 1024
+    except (OSError, StopIteration):
+        return peak * 1024
 def _watch_rss():
     while True:
         if _used() > (512 << 20):
