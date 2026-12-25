@@ -20,6 +20,8 @@ Training samples actions and updates a Q-table from distance progress, repair, r
 
 ## Train flight rules from a failed vision-agent run
 
+> **Recorded under earlier rules.** The results and saved files in this section were recorded before Spacewalk gained truss obstacles, speed-2 momentum and an N2 propellant limit (commit `8fc0c86d`). The current simulator no longer reproduces them, so they are kept as history and are not regraded by the tests. To replay them, check out the commit before that change (`git checkout 8fc0c86d~1`).
+
 The starting policy copies Claude's most frequent action for each combination of target direction and drift in its first failed flight. It coasts in states it has never seen. Claude then proposes ordered flight rules. Each proposal flies 12 practice layouts and receives the number of safe returns, average reward and an example failed trajectory. A final search tries changing a single action in a state visited during a failed practice flight. It keeps changes that improve the number of wins, breaking ties by average reward.
 
 On the final 100 distinct layouts, the copied policy won **0**, the best Claude proposal won **44**, and three reward-selected action changes raised that to **96**. The two 100-layout test sets and the 12 practice layouts have no airlock/panel pairs in common. Each action in these tests was chosen by Python applying the frozen rules to four features decoded from the RGB image. Claude's weights stayed fixed.
