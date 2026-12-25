@@ -1,0 +1,27 @@
+{
+  "hotelquake": {
+    "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+    "views": [
+      {
+        "name": "desk",
+        "image": "/rl/around/hotelquake/desk.webp"
+      },
+      {
+        "name": "bed",
+        "image": "/rl/around/hotelquake/bed.webp"
+      },
+      {
+        "name": "bathroom",
+        "image": "/rl/around/hotelquake/bathroom.webp"
+      },
+      {
+        "name": "wardrobe",
+        "image": "/rl/around/hotelquake/wardrobe.webp"
+      }
+    ],
+    "columns": 15,
+    "rows": 3,
+    "width": 640,
+    "height": 360
+  }
+}
