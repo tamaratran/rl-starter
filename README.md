@@ -129,7 +129,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Cottage Bowl Real](worlds/cottagebowl/#real-footage-whimcottagebowlreal-v0) | Put shuffled stills from a real cottage cheese bowl video back in the order they were cooked. |
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |
 | [Variant Sudoku](worlds/sudoku/) | Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots from the board image. |
-| [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells of a 1000x1000 sudoku, given as text the row, column and box that cross at each. |
+| [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells in two boxes of a 1000x1000 sudoku, given as text the boxes, rows and columns; the cells only come out together. |
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
 | [One Hand](worlds/onehand/) | Write a Python program whose letters and digits all come from the left half of the keyboard, so no `print`, `for`, `if`, `in` or `return`. |

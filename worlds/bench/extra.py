@@ -1332,14 +1332,14 @@ def sudoku(model, cache, seed):
 
 
 SUDOKU1000 = {
-    "1 cell, 4 blanks": (1, 4),
-    "3 cells, 10 blanks": (3, 10),
-    "6 cells, 25 blanks": (6, 25),
+    "18 cells, 10 blanks": (18, 10),
+    "32 cells, 10 blanks": (32, 10),
+    "50 cells, 10 blanks": (50, 10),
 }
 
 
 def sudoku1000(model, cache, size, seed):
-    """Fill the asked cells of a 1000x1000 sudoku from their rows, columns and boxes, as text."""
+    """Fill cells in two boxes of a 1000x1000 sudoku from the boxes, rows and columns, as text."""
     cells, blanks = size
     env = gym.make("Whim/Sudoku1000-v0", cells=cells, blanks=blanks).unwrapped
     puzzle, info = env.reset(seed=seed)

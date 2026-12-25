@@ -166,7 +166,7 @@ export const worlds: WorldItem[] = [
     name: 'Sudoku 1000',
     folder: 'worlds/sudoku1000',
     text: 'Solve 1000x1000 sudoku.',
-    result: 'Not counted in the scores. GPT-6.3 and Fable filled every cell.',
+    result: 'Not counted in the scores. Fable filled every cell in all 18 rounds, GPT-6.3 in 16, and Terra sent an empty answer every time.',
     video: true,
   },
   {

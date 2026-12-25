@@ -1,8 +1,8 @@
 | Environment | Variant | GPT-6.1 Terra via codex | GPT-6.3 Astra via codex |
 |---|---|---:|---:|
-| sudoku1000 | 1 cell, 4 blanks | 50% of 6 | 100% of 6 |
-| sudoku1000 | 3 cells, 10 blanks | 72% of 6 | 100% of 6 |
-| sudoku1000 | 6 cells, 25 blanks | 69% of 6 | 100% of 6 |
+| sudoku1000 | 18 cells, 10 blanks | 0% of 6 | 100% of 6 |
+| sudoku1000 | 32 cells, 10 blanks | 0% of 6 | 98% of 6 |
+| sudoku1000 | 50 cells, 10 blanks | 0% of 6 | 99% of 6 |
 | longword | left hand | 0% of 6 | 67% of 6 |
 | longword | right hand | 33% of 6 | 83% of 6 |
 | longword | top row | 33% of 6 | 67% of 6 |

@@ -332,9 +332,9 @@
   },
   "sudoku1000": {
     "kind": "oneshot",
-    "objective": "Fill the named blank cells of a sudoku that is 1000 cells across.",
+    "objective": "Fill the named blank cells of a sudoku that is 1000 cells across. The cells sit in two boxes and only come out together.",
     "given": [
-      "Text only: for each cell to fill, its whole row, column and box"
+      "Text only: the two boxes, and each row and column through the cells to fill"
     ],
     "actions": [
       {

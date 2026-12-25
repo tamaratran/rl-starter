@@ -461,24 +461,18 @@
     },
     "sudoku1000": {
       "gpt-6.3-astra": {
-        "score": 1.0,
-        "wins": 18,
-        "attempts": 18,
-        "video": "/rl/models/sudoku1000/gpt-6.3-astra.mp4",
-        "won": true,
-        "variant": "1 cell, 4 blanks"
+        "score": 0.9926,
+        "wins": 16,
+        "attempts": 18
       },
       "claude-fable-5-2": {
         "score": 1.0,
         "wins": 18,
-        "attempts": 18,
-        "video": "/rl/models/sudoku1000/claude-fable-5-2.mp4",
-        "won": true,
-        "variant": "1 cell, 4 blanks"
+        "attempts": 18
       },
       "gpt-6.1-terra": {
-        "score": 0.6389,
-        "wins": 8,
+        "score": 0.0,
+        "wins": 0,
         "attempts": 18
       }
     },

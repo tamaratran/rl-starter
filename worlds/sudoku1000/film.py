@@ -99,7 +99,7 @@ def pictures(row, name):
     title = f"{name}  ·  1000 x 1000 sudoku, {cells} cells to fill"
     yield from [frame(env, tint, whole, FULL, (title, "A million cells"))] * FPS
     for k, cell in enumerate(env.asked):
-        label = f"Cell {'ABCDEFGHIJKL'[k]}: row {cell[0] + 1}, column {cell[1] + 1}"
+        label = f"Cell {env.names[cell]}: row {cell[0] + 1}, column {cell[1] + 1}"
         for step in range(1, 2 * FPS + 1):
             t = ease(step / (2 * FPS))
             scale = FULL * (CLOSE / FULL) ** t
