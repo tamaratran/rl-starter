@@ -4,7 +4,7 @@ export type AroundData = {
   title: string;
   hint: string;
   note: string;
-  views: { name: string; image: string; wide: number }[];
+  views: { name: string; folder: string }[];
   columns: number;
   rows: number;
   width: number;
@@ -21,11 +21,45 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
   const [touched, setTouched] = useState(false);
   const grab = useRef<{ x: number; y: number; spot: { x: number; y: number } } | null>(null);
 
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const loaded = useRef<(HTMLImageElement | undefined)[]>([]);
+  const wanted = useRef(0);
+
+  // Draws the wanted cell, or the nearest one that has arrived.
+  const paint = () => {
+    const pictures = loaded.current;
+    let best: HTMLImageElement | undefined;
+    for (let away = 0; away < pictures.length && !best; away++) {
+      best = pictures[wanted.current - away] ?? pictures[wanted.current + away];
+    }
+    if (best) canvas.current?.getContext('2d')?.drawImage(best, 0, 0, data.width, data.height);
+  };
+
+  const shown = data.views[view];
+  const cell = Math.round(spot.y) * data.columns + (Math.round(spot.x) % data.columns);
+
   useEffect(() => {
-    data.views.forEach((v) => {
-      new Image().src = v.image;
+    const pictures: (HTMLImageElement | undefined)[] = new Array(data.columns * data.rows).fill(undefined);
+    loaded.current = pictures;
+    // nearest cells first, so the first drag has pictures to show
+    const order = [...pictures.keys()].sort((a, b) => Math.abs(a - wanted.current) - Math.abs(b - wanted.current));
+    const images = order.map((k) => {
+      const image = new Image();
+      image.onload = () => {
+        pictures[k] = image;
+        if (loaded.current === pictures) paint();
+      };
+      image.src = `${shown.folder}/${k}.webp`;
+      return image;
     });
-  }, [data]);
+    return () => images.forEach((image) => (image.onload = null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown.folder]);
+
+  useEffect(() => {
+    wanted.current = cell;
+    paint();
+  });
 
   const down = (event: PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -55,11 +89,6 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
     }));
   };
 
-  const shown = data.views[view];
-  const cell = Math.round(spot.y) * data.columns + (Math.round(spot.x) % data.columns);
-  const lines = Math.ceil((data.columns * data.rows) / shown.wide);
-  const share = (k: number, of: number) => (of > 1 ? (k / (of - 1)) * 100 : 0);
-
   return (
     <div className="mb-8 max-w-[820px]">
       <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -86,15 +115,13 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
         style={{
           aspectRatio: data.width / data.height,
           maxWidth: data.width < data.height ? 300 : data.width < data.height * 1.2 ? 460 : undefined,
-          backgroundImage: `url(${shown.image})`,
-          backgroundSize: `${shown.wide * 100}% ${lines * 100}%`,
-          backgroundPosition: `${share(cell % shown.wide, shown.wide)}% ${share(Math.floor(cell / shown.wide), lines)}%`,
         }}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={() => (grab.current = null)}
         onPointerCancel={() => (grab.current = null)}
       >
+        <canvas ref={canvas} width={data.width} height={data.height} className="pointer-events-none block h-full w-full" />
         {!touched && (
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
             {data.hint}

@@ -6,29 +6,25 @@
     "views": [
       {
         "name": "desk",
-        "image": "/rl/around/hotelquake/desk.webp",
-        "wide": 15
+        "folder": "/rl/around/hotelquake/desk"
       },
       {
         "name": "bed",
-        "image": "/rl/around/hotelquake/bed.webp",
-        "wide": 15
+        "folder": "/rl/around/hotelquake/bed"
       },
       {
         "name": "bathroom",
-        "image": "/rl/around/hotelquake/bathroom.webp",
-        "wide": 15
+        "folder": "/rl/around/hotelquake/bathroom"
       },
       {
         "name": "wardrobe",
-        "image": "/rl/around/hotelquake/wardrobe.webp",
-        "wide": 15
+        "folder": "/rl/around/hotelquake/wardrobe"
       }
     ],
     "columns": 15,
     "rows": 3,
-    "width": 640,
-    "height": 360,
+    "width": 960,
+    "height": 540,
     "wrap": false
   },
   "grocery3d": {
@@ -38,14 +34,13 @@
     "views": [
       {
         "name": "shop",
-        "image": "/rl/around/grocery3d/shop.webp",
-        "wide": 5
+        "folder": "/rl/around/grocery3d/shop"
       }
     ],
     "columns": 29,
     "rows": 1,
-    "width": 640,
-    "height": 360,
+    "width": 960,
+    "height": 540,
     "wrap": false
   },
   "cameraman": {
@@ -55,14 +50,13 @@
     "views": [
       {
         "name": "office",
-        "image": "/rl/around/cameraman/office.webp",
-        "wide": 27
+        "folder": "/rl/around/cameraman/office"
       }
     ],
     "columns": 27,
     "rows": 5,
-    "width": 192,
-    "height": 328,
+    "width": 384,
+    "height": 656,
     "wrap": false
   },
   "dockyard3d": {
@@ -72,14 +66,13 @@
     "views": [
       {
         "name": "cab",
-        "image": "/rl/around/dockyard3d/cab.webp",
-        "wide": 5
+        "folder": "/rl/around/dockyard3d/cab"
       }
     ],
     "columns": 31,
     "rows": 1,
-    "width": 640,
-    "height": 360,
+    "width": 960,
+    "height": 540,
     "wrap": false
   },
   "concert3d": {
@@ -89,14 +82,13 @@
     "views": [
       {
         "name": "hall",
-        "image": "/rl/around/concert3d/hall.webp",
-        "wide": 6
+        "folder": "/rl/around/concert3d/hall"
       }
     ],
     "columns": 48,
     "rows": 1,
-    "width": 480,
-    "height": 270,
+    "width": 960,
+    "height": 540,
     "wrap": true
   },
   "spacewalk3d": {
@@ -106,14 +98,13 @@
     "views": [
       {
         "name": "helmet",
-        "image": "/rl/around/spacewalk3d/helmet.webp",
-        "wide": 9
+        "folder": "/rl/around/spacewalk3d/helmet"
       }
     ],
     "columns": 36,
     "rows": 3,
-    "width": 420,
-    "height": 280,
+    "width": 960,
+    "height": 640,
     "wrap": true
   },
   "labyrinth": {
@@ -123,14 +114,13 @@
     "views": [
       {
         "name": "board",
-        "image": "/rl/around/labyrinth/board.webp",
-        "wide": 9
+        "folder": "/rl/around/labyrinth/board"
       }
     ],
     "columns": 9,
     "rows": 5,
-    "width": 480,
-    "height": 320,
+    "width": 960,
+    "height": 640,
     "wrap": false
   },
   "cottagebowl3d": {
@@ -140,29 +130,25 @@
     "views": [
       {
         "name": "stove",
-        "image": "/rl/around/cottagebowl3d/stove.webp",
-        "wide": 13
+        "folder": "/rl/around/cottagebowl3d/stove"
       },
       {
         "name": "counter",
-        "image": "/rl/around/cottagebowl3d/counter.webp",
-        "wide": 13
+        "folder": "/rl/around/cottagebowl3d/counter"
       },
       {
         "name": "shelves",
-        "image": "/rl/around/cottagebowl3d/shelves.webp",
-        "wide": 13
+        "folder": "/rl/around/cottagebowl3d/shelves"
       },
       {
         "name": "pass",
-        "image": "/rl/around/cottagebowl3d/pass.webp",
-        "wide": 13
+        "folder": "/rl/around/cottagebowl3d/pass"
       }
     ],
     "columns": 13,
     "rows": 3,
-    "width": 640,
-    "height": 360,
+    "width": 960,
+    "height": 540,
     "wrap": false
   },
   "mirror": {
@@ -172,14 +158,13 @@
     "views": [
       {
         "name": "cube",
-        "image": "/rl/around/mirror/cube.webp",
-        "wide": 6
+        "folder": "/rl/around/mirror/cube"
       }
     ],
     "columns": 36,
     "rows": 1,
-    "width": 400,
-    "height": 400,
+    "width": 640,
+    "height": 640,
     "wrap": true
   }
 }
