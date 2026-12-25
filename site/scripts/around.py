@@ -8,6 +8,7 @@ slide across it. One picture grid per wall goes to `site/public/rl/around/hotelq
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -18,6 +19,35 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "site/public/rl/around"
 DATA = ROOT / "site/src/data/envAround.json"
+
+
+def sheet(world, name, frame, columns, rows, size):
+    """Draw every cell of the grid, eight or more to a line, and save them as one picture."""
+    wide = columns if columns * size[0] <= 9600 else math.ceil(math.sqrt(columns * rows * size[1] / size[0]))
+    count = columns * rows
+    grid = Image.new("RGB", (size[0] * wide, size[1] * math.ceil(count / wide)))
+    for k in range(count):
+        image = frame(k % columns, k // columns).convert("RGB")
+        grid.paste(image.resize(size, Image.Resampling.LANCZOS), (k % wide * size[0], k // wide * size[1]))
+    folder = OUT / world
+    folder.mkdir(parents=True, exist_ok=True)
+    grid.save(folder / f"{name}.webp", quality=72, method=6)
+    print(world, name, grid.size, flush=True)
+    return {"name": name, "image": f"/rl/around/{world}/{name}.webp", "wide": wide}
+
+
+def told(title, hint, note, views, columns, rows, size, wrap=False):
+    return {
+        "title": title,
+        "hint": hint,
+        "note": note,
+        "views": views,
+        "columns": columns,
+        "rows": rows,
+        "width": size[0],
+        "height": size[1],
+        "wrap": wrap,
+    }
 
 
 def hotelquake():
@@ -56,35 +86,205 @@ def hotelquake():
     env = HotelRoomQuake(quake=True)
     env.reset(seed=0)
     state = env.state()
-    folder = OUT / "hotelquake"
-    folder.mkdir(parents=True, exist_ok=True)
+    def frame(wall):
+        def at(column, row):
+            x, y = across[column], down[row]
+            eye[:] = x, y, 0
+            # the lens shifts with the eye, so the far wall does not move in the frame
+            solid.MIDDLE = (middle[0] + x * solid.FOCAL / scene.WALL, middle[1] + y * solid.FOCAL / scene.WALL)
+            solid.WAY = solid.rays()
+            scene.EMPTY.clear()
+            return scene.draw(state | {"view": wall}).crop((0, 0, scene.WIDTH, scene.ROOM))
+
+        return at
+
     try:
-        for wall in scene.VIEWS:
-            sheet = Image.new("RGB", (size[0] * len(across), size[1] * len(down)))
-            for row, y in enumerate(down):
-                for column, x in enumerate(across):
-                    eye[:] = x, y, 0
-                    # the lens shifts with the eye, so the far wall does not move in the frame
-                    solid.MIDDLE = (middle[0] + x * solid.FOCAL / scene.WALL, middle[1] + y * solid.FOCAL / scene.WALL)
-                    solid.WAY = solid.rays()
-                    scene.EMPTY.clear()
-                    image = scene.draw(state | {"view": wall}).crop((0, 0, scene.WIDTH, scene.ROOM))
-                    sheet.paste(image.resize(size, Image.Resampling.LANCZOS), (column * size[0], row * size[1]))
-                print(wall, row, flush=True)
-            sheet.save(folder / f"{wall}.webp", quality=72, method=6)
+        views = [sheet("hotelquake", wall, frame(wall), len(across), len(down), size) for wall in scene.VIEWS]
     finally:
         solid.MIDDLE, solid.WAY = middle, way
-    return {
-        "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
-        "views": [{"name": wall, "image": f"/rl/around/hotelquake/{wall}.webp"} for wall in scene.VIEWS],
-        "columns": len(across),
-        "rows": len(down),
-        "width": size[0],
-        "height": size[1],
-    }
+    return told(
+        "Look around the room",
+        "Drag to move your eye",
+        "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+        views, len(across), len(down), size,
+    )
 
 
-WORLDS = (hotelquake,)
+def concert3d():
+    from worlds.concert3d import HALL, Concert3D
+    from worlds.concert3d.scene import draw
+
+    env = Concert3D()
+    env.reset(seed=0)
+    state = env.state() | {"spot": np.array([HALL[0] / 2, 7.0])}
+    turns = np.linspace(-math.pi, math.pi, 48, endpoint=False)
+    size = (480, 270)
+    view = sheet("concert3d", "hall", lambda c, r: draw(state | {"heading": float(turns[c])}), len(turns), 1, size)
+    return told(
+        "Look around the hall",
+        "Drag to turn around",
+        "Seed 0, standing in the middle of the crowd. Drawn by the environment's own renderer every 7.5 degrees of a full turn.",
+        [view], len(turns), 1, size, wrap=True,
+    )
+
+
+def grocery3d():
+    from worlds.grocery3d import Grocery3D
+    from worlds.grocery3d.scene import draw
+
+    env = Grocery3D()
+    env.reset(seed=0)
+    state = env.state()
+    spots = np.linspace(0, len(state["lanes"]) - 1, 4 * (len(state["lanes"]) - 1) + 1)
+    size = (640, 360)
+    view = sheet("grocery3d", "shop", lambda c, r: draw(state | {"x": float(spots[c])}), len(spots), 1, size)
+    return told(
+        "Walk along the checkouts",
+        "Drag to walk sideways",
+        f"Seed 0. Drawn by the environment's own renderer from {len(spots)} places along the lanes.",
+        [view], len(spots), 1, size,
+    )
+
+
+def spacewalk3d():
+    from worlds.spacewalk3d import Spacewalk3D
+    from worlds.spacewalk3d.scene import draw
+
+    env = Spacewalk3D()
+    env.reset(seed=0)
+    state = env.state()
+    yaws = state["yaw"] - np.linspace(-math.pi, math.pi, 36, endpoint=False)
+    pitches = state["pitch"] + np.radians((30, 0, -30))
+    size = (420, 280)
+    view = sheet(
+        "spacewalk3d", "helmet",
+        lambda c, r: draw(state | {"yaw": float(yaws[c]), "pitch": float(pitches[r])}),
+        len(yaws), len(pitches), size,
+    )
+    return told(
+        "Look around from the airlock",
+        "Drag to turn your helmet",
+        "Seed 0, at the start of the walk. Drawn by the environment's own renderer every 10 degrees of a full turn, at three heights.",
+        [view], len(yaws), len(pitches), size, wrap=True,
+    )
+
+
+def labyrinth():
+    from worlds.labyrinth.line import LabyrinthLine
+    from worlds.labyrinth.look import draw
+
+    env = LabyrinthLine()
+    env.reset(seed=0)
+    state = env.state()
+    across, toward = np.linspace(1, -1, 9), np.linspace(1, -1, 5)
+    size = (480, 320)
+    view = sheet(
+        "labyrinth", "board",
+        lambda c, r: draw(state | {"tilt": np.array([across[c], toward[r]])}),
+        len(across), len(toward), size,
+    )
+    return told(
+        "Tilt the board",
+        "Drag to tilt the board",
+        "Seed 0, marble at the start. Drawn by the environment's own renderer at 45 tilts; the marble does not roll here.",
+        [view], len(across), len(toward), size,
+    )
+
+
+def cottagebowl3d():
+    from worlds.cottagebowl3d import CottageBowl3D
+    from worlds.cottagebowl3d import scene
+
+    env = CottageBowl3D()
+    env.reset(seed=5)
+    state = env.state()
+    right, back = np.linspace(-1, 1, 13) * scene.PACE, np.array((1, 0, -1)) * scene.PACE
+    size = (640, 360)
+
+    def frame(wall):
+        def at(column, row):
+            eye = (float(right[column]), float(back[row]))
+            return scene.draw(state | {"view": wall, "eye": eye}).crop((0, 0, scene.WIDTH, scene.ROOM))
+
+        return at
+
+    views = [sheet("cottagebowl3d", wall, frame(wall), len(right), len(back), size) for wall in scene.VIEWS]
+    return told(
+        "Walk around the kitchen",
+        "Drag to step sideways, or up and down to step closer",
+        "Seed 5, at the start of the shift. Traced by the environment's own renderer from 39 places per wall.",
+        views, len(right), len(back), size,
+    )
+
+
+def mirror():
+    from worlds.mirror import Mirror
+    from worlds.mirror.scene import shot
+
+    env = Mirror()
+    env.reset(seed=0, options={"depth": 6})
+    boxes = env.boxes()
+    turns = np.linspace(0, 2 * math.pi, 36, endpoint=False)
+    size = (400, 400)
+
+    def frame(column, row):
+        c, s = math.cos(turns[column]), math.sin(turns[column])
+        return shot(boxes, np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]))
+
+    view = sheet("mirror", "cube", frame, len(turns), 1, size)
+    return told(
+        "Spin the cube",
+        "Drag to spin the cube",
+        "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full spin.",
+        [view], len(turns), 1, size, wrap=True,
+    )
+
+
+def dockyard3d():
+    from dataclasses import replace
+
+    from worlds.dockyard3d import Dockyard3DEnv
+    from worlds.dockyard3d.render import draw_cab_frame
+
+    env = Dockyard3DEnv()
+    env.reset(seed=0)
+    pose = env.pose
+    swing = np.radians(np.linspace(-60, 60, 31))
+    size = (640, 360)
+
+    def frame(column, row):
+        there = replace(pose, cab=pose.cab + swing[column])
+        return draw_cab_frame(there, 0.0, 0.0, 0.0, gear="R", gas=0.0, brake=0.0, cmd_steer=0.0)
+
+    view = sheet("dockyard3d", "cab", frame, len(swing), 1, size)
+    return told(
+        "Swing the cab",
+        "Drag to swing the cab",
+        "Seed 0, before the first move, with the trailer left where it is. Drawn by the environment's own renderer every 4 degrees.",
+        [view], len(swing), 1, size,
+    )
+
+
+def cameraman():
+    from worlds.cameraman.moving import HIGH, LOW, view
+
+    pans, tilts = np.linspace(LOW[0], HIGH[0], 27), np.linspace(-0.2, 0.2, 5)
+    size = (192, 328)
+    made = sheet(
+        "cameraman", "office",
+        lambda c, r: view(40, [pans[c], tilts[r], 1.0]),
+        len(pans), len(tilts), size,
+    )
+    return told(
+        "Work the camera",
+        "Drag to pan and tilt the camera",
+        "Five seconds into the dance, zoom 1. Drawn by the environment's own renderer at 135 camera settings.",
+        [made], len(pans), len(tilts), size,
+    )
+
+
+WORLDS = (hotelquake, concert3d, grocery3d, spacewalk3d, labyrinth, cottagebowl3d, mirror, dockyard3d, cameraman)
+
 
 
 def main():
