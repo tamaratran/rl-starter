@@ -55,3 +55,5 @@ HotelRoomQuake and Sudoku1000 were run the same way with `--env hotelquake --env
 Vinyl was run the same way with `--env vinyl`, six seeds on each of its three sizes. One Opus 5.5 call (`4 notes, white keys`, seed 2) first failed with "Not logged in" and was run again; no other call failed, timed out or was refused.
 
 Longword, Geoguesser and TimedReply were run the same way with `--env longword --env geoguesser` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed or timed out. Nothing was refused. Geoguesser was run again after its photos that showed people were replaced. TimedReply's time is the whole call, including the command line program starting up.
+
+Maze was run the same way with `--env maze`: three seeds on each of 100x150 and 250x400 cells, 0 of 6. The 100x150 seed 0 call gave no reply within 900 seconds on two tries and is scored 0; no call was rate limited or refused.

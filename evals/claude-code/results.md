@@ -64,4 +64,6 @@
 | poker | hsd3-r3 | 40% of 5 |
 | poker | hsd3-r5 | 91% of 11 |
 | poker | hsd4-r1 | 60% of 5 |
+| maze | 100x150 | 0% of 3 |
+| maze | 250x400 | 0% of 3 |
 | cost | all | $0.00 |

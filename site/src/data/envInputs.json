@@ -81,6 +81,11 @@
     "text": "No walk submitted",
     "won": false,
     "reason": "stopped before the goal"
+   },
+   "claude-fable-5-2": {
+    "text": "No answer within 15 minutes",
+    "won": false,
+    "reason": "no reply within the 900-second limit, on two tries"
    }
   }
  },
