@@ -275,8 +275,10 @@ class Sudoku1000(gym.Env):
             high, wide = box(*group[0])
             parts += [
                 "",
-                f"The box of rows {high.start + 1}-{high.stop}, columns {wide.start + 1}-"
-                f"{wide.stop}, one line per row:",
+                (
+                    f"The box of rows {high.start + 1}-{high.stop}, columns {wide.start + 1}-"
+                    f"{wide.stop}, one line per row:"
+                ),
                 *(
                     write(
                         self.shown[r, wide],

@@ -53,6 +53,6 @@ Three models, through Codex and Claude Code on subscriptions with every tool off
 | 32 cells, 10 blanks | 5 of 6 (29 of 32 cells in the other) | 6 of 6 | 0 of 6 |
 | 50 cells, 10 blanks | 5 of 6 (48 of 50 cells in the other) | 6 of 6 | 0 of 6 |
 
-The top two still solve it, but by working it out: Fable took 3.5 to 11 minutes on a 50-cell round and GPT-6.3 Astra 1 to 3.5. GPT-6.1 Terra answered within 30 seconds every time with an empty list, which scores nothing. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md).
+The top two still solve it, but by working it out: Fable took 3.5 to 11 minutes on a 50-cell round and GPT-6.3 Astra 1 to 3.5. GPT-6.1 Terra answered within 30 seconds every time with an empty list, which scores nothing; in the one call watched it first asked to run code, which is switched off, and then gave up. The rows are in [evals/codex](../../evals/codex/results.md) and [evals/claude-code](../../evals/claude-code/results.md).
 
 An earlier version asked for cells that each had one number missing from its row, column and box, so no cell depended on another; both top models filled every cell of it and Terra 8 of 18 rounds. `python -m worlds.sudoku1000.film` films a saved round: it flies from the whole grid into each asked cell and shows the number sent.
