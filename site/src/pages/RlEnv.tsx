@@ -45,14 +45,14 @@ const envSpecs = envSpecsData as Record<string, EnvSpec>;
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
 const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-1 gap-1 border-b border-[#e6e6e6] py-3 sm:grid-cols-[190px_1fr] sm:gap-6">
+  <div className="grid grid-cols-1 gap-1 border-b border-[#e6e6e6] py-3 sm:grid-cols-[minmax(110px,190px)_1fr] sm:gap-6">
     <dt className="text-[#666]">{label}</dt>
     <dd className="font-medium text-[#282828] sm:text-right">{children}</dd>
   </div>
 );
 
-const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
-  <section className="mx-auto mb-10 max-w-[640px] text-[15px] leading-[1.5]">
+const SpecPanel = ({ spec, beside }: { spec: EnvSpec; beside?: boolean }) => (
+  <section className={`mb-10 text-[15px] leading-[1.5] ${beside ? 'w-full lg:w-[380px] lg:shrink-0' : 'mx-auto max-w-[640px]'}`}>
     <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
     <dl className="border-t border-[#e6e6e6]">
       <DetailRow label="What the AI is given">
@@ -580,9 +580,16 @@ const RlEnv = () => {
       <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-5">
         <div>
           <div>
-            {spec && <SpecPanel spec={spec} />}
-
-            {envAround[world.id] && <Around key={`around-${world.id}`} data={envAround[world.id]} name={world.name} />}
+            {envAround[world.id] ? (
+              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
+                <div className="min-w-0 flex-1">
+                  <Around key={`around-${world.id}`} data={envAround[world.id]} name={world.name} />
+                </div>
+                {spec && <SpecPanel spec={spec} beside />}
+              </div>
+            ) : (
+              spec && <SpecPanel spec={spec} />
+            )}
 
             {input?.real && (
               <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
