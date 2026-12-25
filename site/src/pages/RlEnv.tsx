@@ -4,6 +4,10 @@ import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
+import envAroundData from '../data/envAround.json';
+import Around, { type AroundData } from '../components/Around';
+
+const envAround = envAroundData as Record<string, AroundData>;
 
 interface EnvInput {
   note?: string;
@@ -577,6 +581,8 @@ const RlEnv = () => {
         <div>
           <div>
             {spec && <SpecPanel spec={spec} />}
+
+            {envAround[world.id] && <Around key={world.id} data={envAround[world.id]} name={world.name} />}
 
             {input?.real && (
               <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
