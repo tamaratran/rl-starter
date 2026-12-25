@@ -46,7 +46,7 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
 
   const key = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-    if (!step) return;
+    if (!step || (step[1] && data.rows < 2)) return;
     event.preventDefault();
     setTouched(true);
     setSpot((was) => ({
