@@ -71,7 +71,7 @@ export const worlds: WorldItem[] = [
     name: 'Maze',
     folder: 'worlds/maze',
     text: 'Find the way out of a text maze of 60,000 or 400,000 characters in one shot.',
-    result: 'No model solved one: GPT-6.3 and Terra got 0 of 6, and Fable got 0 of 3 on the larger size only.',
+    result: 'No model solved one: GPT-6.3, Fable and Terra each got 0 of 6.',
   },
   {
     id: 'concert3d',

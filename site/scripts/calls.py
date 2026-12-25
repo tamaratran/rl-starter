@@ -64,8 +64,9 @@ def attempts():
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
-                    if name == "maze" and row["variant"] != "100x150":
-                        continue  # the page shows the 100x150 maze
+                    shown = (row["variant"], row["seed"]) == ("100x150", 0)
+                    if name == "maze" and not shown:
+                        continue  # the page shows one maze; no reply on it, no calls
                     if name == "cups" and str(row.get("variant")).startswith("real-"):
                         name = "cups_real"
                     old = found.get((name, slug))
