@@ -17,6 +17,7 @@ def test_saved_backwards_replies_regrade_to_the_committed_results(
     tmp_path, monkeypatch, capsys
 ):
     shutil.copytree(SAVED / "replies", tmp_path / "replies")
+    shutil.copy(SAVED / "runs.jsonl", tmp_path)
     arguments = ["evaluate", "--recorded", "--workers", "fable", "--out", str(tmp_path)]
     monkeypatch.setattr(sys, "argv", arguments)
     evaluate.main()
@@ -27,11 +28,13 @@ def test_saved_backwards_replies_regrade_to_the_committed_results(
 def test_a_missing_or_overlong_program_is_graded_as_an_empty_submission():
     job = ("fable", "stack-machine", "reversed")
     saved = {p.stem: json.loads(p.read_text()) for p in SAVED.glob("replies/*.json")}
-    good = evaluate.attempt(job, recorded=saved)
+    runs = evaluate.listed(SAVED / "runs.jsonl")
+    good = evaluate.attempt(job, recorded=saved, saved=runs)
     assert good["success"]
     for proposal in ({}, {"program": 7}, {"program": "x" * (evaluate.LIMIT + 1)}):
         reply = saved[good["request_hash"]] | {"proposal": proposal}
-        run = evaluate.attempt(job, recorded=saved | {good["request_hash"]: reply})
+        replies = saved | {good["request_hash"]: reply}
+        run = evaluate.attempt(job, recorded=replies, saved=runs)
         assert (run["program"], run["success"]) == ("", False)
 
 

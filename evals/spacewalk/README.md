@@ -1,5 +1,7 @@
 # Spacewalk practice results
 
+> **Recorded under earlier rules.** These results were recorded before Spacewalk gained truss obstacles, speed-2 momentum and an N2 propellant limit (commit `8fc0c86d`). The current simulator no longer reproduces them, so they are kept as history and are not regraded by the tests. To replay them, check out the commit before that change (`git checkout 8fc0c86d~1`).
+
 The flight rules read four features from the RGB observation. In the final set of 100 distinct station layouts, the policy copied from one failed Claude run won 0 flights. The best of nine Claude proposals won 44. Searching for action changes on the 12 practice layouts raised the final test score to **96/100**. Every grade comes from replaying the actions in a fresh simulator.
 
 ## Live Sonnet 4.6 flights

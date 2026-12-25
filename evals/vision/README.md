@@ -1,5 +1,7 @@
 # Live vision-agent results
 
+> **Five attempts were recorded under earlier rules.** Spacewalk, Hotel, Grocery, Shop and Marble have each been changed since (commits `8fc0c86d`, `73852198`, `03a87be2`, `4788814d` and `90261ef8`), and Concert has been removed. Those traces are kept as history: the current simulators no longer reproduce their verdicts and the tests do not regrade them. To replay one, check out the commit before its change, for example `git checkout 8fc0c86d~1` for Spacewalk. Dockyard and Cameraman still regrade on the current code.
+
 Claude Sonnet 4.6 made one headless attempt per environment at seed 320731. It won four of eight. Each task started with a fresh context and allowed up to 64 model calls, subject to its simulator's own limits. One start per task is a smoke test. It gives no estimate of success across seeds.
 
 | Environment and executed actions | Result | What happened |
@@ -23,7 +25,7 @@ From the repository root, set `ANTHROPIC_API_KEY` and run the first command for 
 
 ```sh
 uv run --frozen --extra vision --extra players python -m worlds.vision_eval --output live-runs
-uv run --frozen --extra players python -m worlds.headless --replay evals/vision/spacewalk.json --output flight
+uv run --frozen --extra players python -m worlds.headless --replay evals/vision/dockyard.json --output drive
 ```
 
 The agent gets the task text, its own previous controls and short notes, and the current image. For Shop and Marble the image is drawn solely from the Gymnasium observation. Cameraman also permits viewfinder previews. The harness records the model's tool calls, then replays the executed actions in a fresh simulator to assign a score. The live run saves initial and final PNGs. Model decisions may vary on another run of the same seed.
