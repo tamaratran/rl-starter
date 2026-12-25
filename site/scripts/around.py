@@ -219,7 +219,7 @@ def cottagebowl3d():
 
 def mirror():
     from worlds.mirror import Mirror
-    from worlds.mirror.scene import shot
+    from worlds.mirror import scene
 
     env = Mirror()
     env.reset(seed=0, options={"depth": 6})
@@ -227,15 +227,22 @@ def mirror():
     turns = np.linspace(0, 2 * math.pi, 36, endpoint=False)
     size = (400, 400)
 
+    camera = np.array(scene.CAMERA)
+
     def frame(column, row):
+        # the camera walks round the cube; turning the cube itself would misshape its pieces
         c, s = math.cos(turns[column]), math.sin(turns[column])
-        return shot(boxes, np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]))
+        scene.CAMERA = tuple(np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ camera)
+        try:
+            return scene.shot(boxes, np.eye(3))
+        finally:
+            scene.CAMERA = tuple(camera)
 
     view = sheet("mirror", "cube", frame, len(turns), 1, size)
     return told(
-        "Spin the cube",
-        "Drag to spin the cube",
-        "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full spin.",
+        "Walk round the cube",
+        "Drag to walk round the cube",
+        "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full circle.",
         [view], len(turns), 1, size, wrap=True,
     )
 
@@ -266,7 +273,8 @@ def dockyard3d():
 
 
 def cameraman():
-    from worlds.cameraman.moving import HIGH, LOW, view
+    from worlds.cameraman.moving import HIGH, LOW
+    from worlds.cameraman.tracked import view
 
     pans, tilts = np.linspace(LOW[0], HIGH[0], 27), np.linspace(-0.2, 0.2, 5)
     size = (192, 328)

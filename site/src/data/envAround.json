@@ -166,9 +166,9 @@
     "wrap": false
   },
   "mirror": {
-    "title": "Spin the cube",
-    "hint": "Drag to spin the cube",
-    "note": "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full spin.",
+    "title": "Walk round the cube",
+    "hint": "Drag to walk round the cube",
+    "note": "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full circle.",
     "views": [
       {
         "name": "cube",
