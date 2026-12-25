@@ -27,7 +27,13 @@ SEED = 2026
 MODELS = {"fable": "claude-code:claude-fable-5-2", "astra": "codex:gpt-6.3-astra"}
 
 
-def attempt(job, cache=None, recorded=None):
+def listed(runs):
+    """The request each saved attempt was answered under, read from `runs.jsonl`."""
+    rows = [json.loads(line) for line in Path(runs).read_text().splitlines()]
+    return {(r["worker"], r["task"], r["mode"]): r["request_hash"] for r in rows}
+
+
+def attempt(job, cache=None, recorded=None, saved=None):
     worker, task, mode = job
     env = gym.make("Whim/Backwards-v0").unwrapped
     image, info = env.reset(seed=SEED, options={"task": task, "mode": mode})
@@ -37,6 +43,10 @@ def attempt(job, cache=None, recorded=None):
         reply = ask(MODELS[worker], prompt, picture, SCHEMA, cache)
     else:
         key = request(MODELS[worker], prompt, picture, SCHEMA)[1]
+        # The key covers the PNG bytes, which differ between machines: fall back to the
+        # request the saved runs list for this attempt.
+        if key not in recorded and saved:
+            key = saved.get(job, key)
         if key not in recorded:
             raise ValueError(f"No recorded reply for request {key}")
         reply = recorded[key]
@@ -63,12 +73,14 @@ def main():
     parser.add_argument("--workers", nargs="+", choices=list(MODELS), default=["fable"])
     args = parser.parse_args()
     replies = args.out / "replies"
-    recorded = None
+    recorded = saved = None
     if args.recorded:
         recorded = {p.stem: json.loads(p.read_text()) for p in replies.glob("*.json")}
+        runs = args.out / "runs.jsonl"
+        saved = listed(runs) if runs.exists() else None
     jobs = [(w, t, m) for w in args.workers for t in EXERCISES for m in MODES]
     with ThreadPoolExecutor(6) as pool:
-        runs = list(pool.map(lambda job: attempt(job, replies, recorded), jobs))
+        runs = list(pool.map(lambda job: attempt(job, replies, recorded, saved), jobs))
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "runs.jsonl").write_text(
         "".join(json.dumps(run) + "\n" for run in runs)

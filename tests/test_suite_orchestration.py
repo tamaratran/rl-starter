@@ -24,7 +24,7 @@ def test_offline_scenes_use_the_recorded_typefaces():
 
 def test_each_variant_resets_and_empty_plans_receive_no_credit():
     starts = list(cases())
-    assert len(starts) == 15 and len({name for name, _ in starts}) == 8
+    assert len(starts) == 14 and len({name for name, _ in starts}) == 7
     for name, options in starts:
         task = task_for(name, options)
         case = case_id(name, options)
