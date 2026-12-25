@@ -1,0 +1,16 @@
+{
+ "environment": "hotelquake-agent",
+ "agent": "codex",
+ "model": "gpt-6.3-astra",
+ "round": 0,
+ "prompt": "You are a guest packing to check out of a hotel room, working from a Linux VM.\n\nThe room is real to you only through your tools. You see it as a picture, 960 pixels wide and 640 tall, with x counted from the left edge and y from the top: the room as you face one wall, and your open suitcase along the bottom. The room has four walls.\n\nTools:\n- see(): the room as it is now, and the list of things you brought. It uses no move.\n- move(move, x, y): make one move and get the new picture. Moves: \"look left\" and \"look right\" turn you to the next wall; \"take\" with x and y picks up the thing at that point and puts it in the suitcase, or puts a thing back in the room if the point is on it in the suitcase; \"check out\" ends the stay; \"sit on the bed\" and \"get under the desk\" put you there, facing the wall across the room, and \"stand up\" brings you back. You can only look round or take while standing. x and y matter only for \"take\".\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet. Every picture from see and move is also saved in /home/user/views, so your code can study it.\n- look(path): see a picture file from the VM.\n\nYou win by checking out with every thing you brought in the suitcase and nothing else.\n\nEvery move happens in the room at once and cannot be taken back. You have at most 60 moves; move tells you when the stay is over.\n\nAnswer: /home/user/stay.json is your stay. move writes it after every move and it is what is graded, so there is nothing for you to write. Do not change it: a changed file scores 0. You have 400 tool calls and 50 minutes. When the stay is over, reply with one line.",
+ "calls": 12,
+ "seconds": null,
+ "codex_exit": 0,
+ "other_tools": [],
+ "score": 0.0,
+ "reason": "carried on packing",
+ "room": "shaking 0",
+ "moves": 9,
+ "note": "The harness crashed after the agent finished, before writing this file (fixed in #228); this row was written from the saved stay.json with `python -m worlds.agent grade`."
+}

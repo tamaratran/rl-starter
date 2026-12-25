@@ -138,7 +138,7 @@ def files():
 def tools(server, kit):
     from mcp.types import TextContent
 
-    cubes = [cube for cube, _ in mixed()]
+    cubes = []  # mixed on the first turn: ray tracing them takes longer than a tool server may take to start
     done = [[] for _ in DEPTHS]
 
     @server.tool(structured_output=False)
@@ -150,6 +150,8 @@ def tools(server, kit):
         names = turns.split()
         if not names or len(names) > LIMIT or set(names) - set(NAMES):
             raise ValueError(f"Send 1 to {LIMIT} of these turns: {' '.join(NAMES)}")
+        if not cubes:
+            cubes.extend(cube for cube, _ in mixed())
         world = cubes[cube - 1]
         if world.done:
             raise ValueError(f"Cube {cube} is finished: {world.info()['reason']}")

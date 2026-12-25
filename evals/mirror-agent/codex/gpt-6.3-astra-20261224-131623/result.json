@@ -1,0 +1,23 @@
+{
+ "environment": "mirror-agent",
+ "agent": "codex",
+ "model": "gpt-6.3-astra",
+ "round": 0,
+ "prompt": "You are solving Mirror cubes, working in a Linux VM.\n\nA Mirror cube is a 3x3x3 twisty puzzle whose 26 pieces all carry the same silver foil and are all different sizes. Solved, it is a smooth rectangular block with every face flat. Mixed, pieces stick out. The layers turn about the same centre as on an ordinary cube, which is not the middle of the block.\n\nThere are 3 cubes on a table, numbered from 1 and mixed by 2, 6 and 25 random turns. Solve as many as you can: make each the smooth block again.\n\nPhotographs of each cube as it is now are in the VM at /home/user/cube1.png to /home/user/cube3.png. Each file holds two photographs side by side. The left one shows the cube's top (U), front (F, on the left) and right (R). For the right one the cube was picked up and turned over, so it shows the bottom (D) on top, the left side (L) on the left and the back (B) on the right.\n\nTools:\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet. Use it to study the photographs however you like.\n- look(path): see a picture file from the VM.\n- turn(cube, turns): turn the real cube. `turns` is 1 to 300 turns separated by spaces, made in order. It returns new photographs of that cube and saves them in the VM so your code can read them.\n\nTurns are named as seen in the left photograph: U U' U2 D D' D2 L L' L2 R R' R2 F F' F2 B B' B2. A letter alone turns that outer layer a quarter clockwise as seen looking straight at it, ' is counter-clockwise, 2 is a half turn. Turns never move the puzzle as a whole.\n\nEvery turn is real: there is no undo and no practice cube. Each cube takes at most 300 turns, and stops as soon as it is solved.\n\nAnswer: /home/user/turns.json holds {\"cubes\": [[turn, ...], ...], \"seal\": \"...\"}, every turn made on each cube in order. The turn tool writes and seals it after each call; leave it as it is. Only that file is graded: its turns are made again on each mixed cube, and your score is the share of cubes that end solved. A missing, malformed or changed file scores 0. You have 400 tool calls and 50 minutes. Finish by replying with one line.",
+ "calls": 28,
+ "seconds": 278,
+ "codex_exit": 0,
+ "other_tools": [],
+ "score": 1.0,
+ "reason": "solved 3 of 3",
+ "cubes": [
+  "solved",
+  "solved",
+  "solved"
+ ],
+ "turns": [
+  4,
+  6,
+  59
+ ]
+}

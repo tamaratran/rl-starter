@@ -1,0 +1,16 @@
+{
+ "environment": "spacewalk-agent",
+ "agent": "codex",
+ "model": "gpt-6.3-astra",
+ "round": 0,
+ "prompt": "You are an astronaut on a spacewalk, working from a Linux VM.\n\nYou are floating just outside the airlock of a space station. One panel somewhere on the station has failed: it is the amber square with a black cross, and the other panels are grey. The airlock is the dark hatch with a green ring, and your tether is clipped beside it. Find the amber panel, repair it, then return and latch to the airlock before the oxygen runs out.\n\nTools:\n- view(): the picture through your helmet as it is now. It costs no oxygen and changes nothing.\n- fly(moves): make 1 to 8 moves, in order, then get the new picture. You may call it 40 times. This is the real walk: a move cannot be taken back and there is no second try.\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet. Every picture you are shown is also saved in /home/user/views, so your code can read it.\n- look(path): see a picture file from the VM.\n\nThe line at the bottom of each picture shows your oxygen, how much tether is paid out, your speed and whether the fault is repaired.\n\nMoves: \"coast\", \"turn left\", \"turn right\", \"look up\", \"look down\", \"thrust forward\", \"thrust back\", \"thrust left\", \"thrust right\", \"thrust up\", \"thrust down\", \"repair\", \"latch\".\nEvery move takes two seconds and one unit of oxygen out of 200. \"turn left\" and \"turn right\" turn you 30 degrees; \"look up\" and \"look down\" tip your view 15 degrees. Each \"thrust\" adds 0.2 m/s in that direction as you are facing now, and nothing slows you down except thrusting the other way. \"coast\" waits. \"repair\" works within about 2 m of the amber panel and \"latch\" within about 2 m of the airlock, both only below 0.3 m/s. Touching the station faster than 0.6 m/s ends the walk; slower, you just bump. The tether stops you at its full length.\n\nAnswer: fly writes /home/user/walk.json itself after every call. It is the record of your walk and the only thing graded: you win if you repaired the panel and latched to the airlock. Do not write or change that file; one that fly did not write scores 0. You have 400 tool calls and 50 minutes. When the walk is over, reply with one line.",
+ "calls": 30,
+ "seconds": 85,
+ "codex_exit": 0,
+ "other_tools": [],
+ "score": 1.0,
+ "reason": "back inside",
+ "seed": 0,
+ "moves": 161,
+ "repaired": true
+}

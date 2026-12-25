@@ -1,0 +1,16 @@
+{
+ "environment": "dockyard-agent",
+ "agent": "codex",
+ "model": "gpt-6.3-astra",
+ "round": 0,
+ "prompt": "You are in the driver's seat of an orange tractor pulling a white trailer, and you have a Linux VM to work in.\n\nReverse the trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners reach the white stripe across the guides, centred, then brake and hold still for one second. Touch nothing. You may pull forward to correct.\n\nTools:\n- cab(): see the current view from the driver's seat without driving.\n- drive(gear, steer_deg, gas, brake, seconds): hold the controls for that long, then see the new view. gear is \"R\" (reverse) or \"D\" (drive), steer_deg is -32 (right) to 32 (left), gas is 0 to 1, brake is 0 to 1, seconds is 0.2 to 2.0. Speed and steering change gradually.\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet.\n- look(path): see a picture file from the VM.\n\nThe picture is the windshield with the left and right side mirrors above the wide-angle mirrors, plus the current steering, gear, brake and gas controls overlaid at the bottom. Every picture is also saved in the VM, at the path the tool gives, so your code can measure it.\n\nThe drive is real: you get one, with at most 36 drive commands, and no command can be taken back.\n\nAnswer: your drive is written to /home/user/drive.json after every command. That file is what is graded, by whether the truck ends parked as described. Do not change it: a missing or changed file scores 0. You have 400 tool calls and 50 minutes. Finish by replying with one line.",
+ "calls": 22,
+ "seconds": 50,
+ "codex_exit": 0,
+ "other_tools": [],
+ "score": 0.0,
+ "reason": "contact: back wall",
+ "case": "straight",
+ "seed": 0,
+ "commands": 9
+}
