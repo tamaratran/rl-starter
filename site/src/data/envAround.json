@@ -1,27 +1,185 @@
 {
   "hotelquake": {
+    "title": "Look around the room",
+    "hint": "Drag to move your eye",
     "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
     "views": [
       {
         "name": "desk",
-        "image": "/rl/around/hotelquake/desk.webp"
+        "image": "/rl/around/hotelquake/desk.webp",
+        "wide": 15
       },
       {
         "name": "bed",
-        "image": "/rl/around/hotelquake/bed.webp"
+        "image": "/rl/around/hotelquake/bed.webp",
+        "wide": 15
       },
       {
         "name": "bathroom",
-        "image": "/rl/around/hotelquake/bathroom.webp"
+        "image": "/rl/around/hotelquake/bathroom.webp",
+        "wide": 15
       },
       {
         "name": "wardrobe",
-        "image": "/rl/around/hotelquake/wardrobe.webp"
+        "image": "/rl/around/hotelquake/wardrobe.webp",
+        "wide": 15
       }
     ],
     "columns": 15,
     "rows": 3,
     "width": 640,
-    "height": 360
+    "height": 360,
+    "wrap": false
+  },
+  "grocery3d": {
+    "title": "Walk along the checkouts",
+    "hint": "Drag to walk sideways",
+    "note": "Seed 0. Drawn by the environment's own renderer from 29 places along the lanes.",
+    "views": [
+      {
+        "name": "shop",
+        "image": "/rl/around/grocery3d/shop.webp",
+        "wide": 5
+      }
+    ],
+    "columns": 29,
+    "rows": 1,
+    "width": 640,
+    "height": 360,
+    "wrap": false
+  },
+  "cameraman": {
+    "title": "Work the camera",
+    "hint": "Drag to pan and tilt the camera",
+    "note": "Five seconds into the dance, zoom 1. Drawn by the environment's own renderer at 135 camera settings.",
+    "views": [
+      {
+        "name": "office",
+        "image": "/rl/around/cameraman/office.webp",
+        "wide": 27
+      }
+    ],
+    "columns": 27,
+    "rows": 5,
+    "width": 192,
+    "height": 328,
+    "wrap": false
+  },
+  "dockyard3d": {
+    "title": "Swing the cab",
+    "hint": "Drag to swing the cab",
+    "note": "Seed 0, before the first move, with the trailer left where it is. Drawn by the environment's own renderer every 4 degrees.",
+    "views": [
+      {
+        "name": "cab",
+        "image": "/rl/around/dockyard3d/cab.webp",
+        "wide": 5
+      }
+    ],
+    "columns": 31,
+    "rows": 1,
+    "width": 640,
+    "height": 360,
+    "wrap": false
+  },
+  "concert3d": {
+    "title": "Look around the hall",
+    "hint": "Drag to turn around",
+    "note": "Seed 0, standing in the middle of the crowd. Drawn by the environment's own renderer every 7.5 degrees of a full turn.",
+    "views": [
+      {
+        "name": "hall",
+        "image": "/rl/around/concert3d/hall.webp",
+        "wide": 6
+      }
+    ],
+    "columns": 48,
+    "rows": 1,
+    "width": 480,
+    "height": 270,
+    "wrap": true
+  },
+  "spacewalk3d": {
+    "title": "Look around from the airlock",
+    "hint": "Drag to turn your helmet",
+    "note": "Seed 0, at the start of the walk. Drawn by the environment's own renderer every 10 degrees of a full turn, at three heights.",
+    "views": [
+      {
+        "name": "helmet",
+        "image": "/rl/around/spacewalk3d/helmet.webp",
+        "wide": 9
+      }
+    ],
+    "columns": 36,
+    "rows": 3,
+    "width": 420,
+    "height": 280,
+    "wrap": true
+  },
+  "labyrinth": {
+    "title": "Tilt the board",
+    "hint": "Drag to tilt the board",
+    "note": "Seed 0, marble at the start. Drawn by the environment's own renderer at 45 tilts; the marble does not roll here.",
+    "views": [
+      {
+        "name": "board",
+        "image": "/rl/around/labyrinth/board.webp",
+        "wide": 9
+      }
+    ],
+    "columns": 9,
+    "rows": 5,
+    "width": 480,
+    "height": 320,
+    "wrap": false
+  },
+  "cottagebowl3d": {
+    "title": "Walk around the kitchen",
+    "hint": "Drag to step sideways, or up and down to step closer",
+    "note": "Seed 5, at the start of the shift. Traced by the environment's own renderer from 39 places per wall.",
+    "views": [
+      {
+        "name": "stove",
+        "image": "/rl/around/cottagebowl3d/stove.webp",
+        "wide": 13
+      },
+      {
+        "name": "counter",
+        "image": "/rl/around/cottagebowl3d/counter.webp",
+        "wide": 13
+      },
+      {
+        "name": "shelves",
+        "image": "/rl/around/cottagebowl3d/shelves.webp",
+        "wide": 13
+      },
+      {
+        "name": "pass",
+        "image": "/rl/around/cottagebowl3d/pass.webp",
+        "wide": 13
+      }
+    ],
+    "columns": 13,
+    "rows": 3,
+    "width": 640,
+    "height": 360,
+    "wrap": false
+  },
+  "mirror": {
+    "title": "Walk round the cube",
+    "hint": "Drag to walk round the cube",
+    "note": "Seed 0, scrambled by 6 turns. Photographed by the environment's own ray tracer every 10 degrees of a full circle.",
+    "views": [
+      {
+        "name": "cube",
+        "image": "/rl/around/mirror/cube.webp",
+        "wide": 6
+      }
+    ],
+    "columns": 36,
+    "rows": 1,
+    "width": 400,
+    "height": 400,
+    "wrap": true
   }
 }

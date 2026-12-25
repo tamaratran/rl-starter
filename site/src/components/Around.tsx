@@ -1,12 +1,15 @@
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 
 export type AroundData = {
+  title: string;
+  hint: string;
   note: string;
-  views: { name: string; image: string }[];
+  views: { name: string; image: string; wide: number }[];
   columns: number;
   rows: number;
   width: number;
   height: number;
+  wrap: boolean;
 };
 
 const clamp = (value: number, top: number) => Math.max(0, Math.min(top, value));
@@ -34,20 +37,34 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
     const from = grab.current;
     if (!from) return;
     const box = event.currentTarget.getBoundingClientRect();
+    const x = from.spot.x - ((event.clientX - from.x) / box.width) * data.columns * (data.wrap ? 0.5 : 1.2);
     setSpot({
-      x: clamp(from.spot.x - ((event.clientX - from.x) / box.width) * data.columns * 1.2, data.columns - 1),
+      x: data.wrap ? ((x % data.columns) + data.columns) % data.columns : clamp(x, data.columns - 1),
       y: clamp(from.spot.y - ((event.clientY - from.y) / box.height) * data.rows * 1.2, data.rows - 1),
     });
   };
 
-  const column = Math.round(spot.x);
-  const row = Math.round(spot.y);
+  const key = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!step || (step[1] && data.rows < 2)) return;
+    event.preventDefault();
+    setTouched(true);
+    setSpot((was) => ({
+      x: data.wrap ? (Math.round(was.x) + step[0] + data.columns) % data.columns : clamp(Math.round(was.x) + step[0], data.columns - 1),
+      y: clamp(Math.round(was.y) + step[1], data.rows - 1),
+    }));
+  };
+
+  const shown = data.views[view];
+  const cell = Math.round(spot.y) * data.columns + (Math.round(spot.x) % data.columns);
+  const lines = Math.ceil((data.columns * data.rows) / shown.wide);
+  const share = (k: number, of: number) => (of > 1 ? (k / (of - 1)) * 100 : 0);
 
   return (
     <div className="mb-8 max-w-[820px]">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="mr-2 text-[13px] font-semibold text-[#111]">Look around the room</h2>
-        {data.views.map((v, k) => (
+        <h2 className="mr-2 text-[13px] font-semibold text-[#111]">{data.title}</h2>
+        {data.views.length > 1 && data.views.map((v, k) => (
           <button
             key={v.name}
             type="button"
@@ -61,14 +78,17 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
         ))}
       </div>
       <div
-        role="img"
-        aria-label={`${name}: the ${data.views[view].name} wall, drag to move your eye`}
+        role="application"
+        tabIndex={0}
+        aria-label={`${name}: ${shown.name}. ${data.hint}, or use the arrow keys`}
+        onKeyDown={key}
         className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
         style={{
           aspectRatio: data.width / data.height,
-          backgroundImage: `url(${data.views[view].image})`,
-          backgroundSize: `${data.columns * 100}% ${data.rows * 100}%`,
-          backgroundPosition: `${(column / (data.columns - 1)) * 100}% ${(row / (data.rows - 1)) * 100}%`,
+          maxWidth: data.width < data.height ? 300 : data.width < data.height * 1.2 ? 460 : undefined,
+          backgroundImage: `url(${shown.image})`,
+          backgroundSize: `${shown.wide * 100}% ${lines * 100}%`,
+          backgroundPosition: `${share(cell % shown.wide, shown.wide)}% ${share(Math.floor(cell / shown.wide), lines)}%`,
         }}
         onPointerDown={down}
         onPointerMove={move}
@@ -77,7 +97,7 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
       >
         {!touched && (
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-            Drag to move your eye
+            {data.hint}
           </span>
         )}
       </div>
