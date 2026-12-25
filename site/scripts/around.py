@@ -9,6 +9,7 @@ slide across it. One picture grid per wall goes to `site/public/rl/around/hotelq
 
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -22,18 +23,15 @@ DATA = ROOT / "site/src/data/envAround.json"
 
 
 def sheet(world, name, frame, columns, rows, size):
-    """Draw every cell of the grid, eight or more to a line, and save them as one picture."""
-    wide = columns if columns * size[0] <= 9600 else math.ceil(math.sqrt(columns * rows * size[1] / size[0]))
-    count = columns * rows
-    grid = Image.new("RGB", (size[0] * wide, size[1] * math.ceil(count / wide)))
-    for k in range(count):
+    """Draw every cell of the grid and save each as its own picture, numbered row by row."""
+    folder = OUT / world / name
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    for k in range(columns * rows):
         image = frame(k % columns, k // columns).convert("RGB")
-        grid.paste(image.resize(size, Image.Resampling.LANCZOS), (k % wide * size[0], k // wide * size[1]))
-    folder = OUT / world
-    folder.mkdir(parents=True, exist_ok=True)
-    grid.save(folder / f"{name}.webp", quality=72, method=6)
-    print(world, name, grid.size, flush=True)
-    return {"name": name, "image": f"/rl/around/{world}/{name}.webp", "wide": wide}
+        image.resize(size, Image.Resampling.LANCZOS).save(folder / f"{k}.webp", quality=80, method=6)
+    print(world, name, columns * rows, flush=True)
+    return {"name": name, "folder": f"/rl/around/{world}/{name}"}
 
 
 def told(title, hint, note, views, columns, rows, size, wrap=False):
@@ -55,7 +53,7 @@ def hotelquake():
     from worlds.hotelroom.quake import HotelRoomQuake
 
     across, down = np.linspace(-300, 300, 15), (-110, -20, 70)  # the eye, from where the guest stands
-    size = (640, 360)
+    size = (960, 540)
     traced = {name: getattr(solid, name) for name in ("box", "rod", "egg", "can", "shadow")}
     middle, way = solid.MIDDLE, solid.WAY
     eye = np.zeros(3)
@@ -112,13 +110,17 @@ def hotelquake():
 
 def concert3d():
     from worlds.concert3d import HALL, Concert3D
-    from worlds.concert3d.scene import draw
+    from worlds.concert3d import scene
 
     env = Concert3D()
     env.reset(seed=0)
     state = env.state() | {"spot": np.array([HALL[0] / 2, 7.0])}
     turns = np.linspace(-math.pi, math.pi, 48, endpoint=False)
-    size = (480, 270)
+    size = (960, 540)
+    # drawn at twice the environment's size, with the lens scaled to match
+    scene.WIDTH, scene.HEIGHT = 1280, 720
+    scene.FOCAL = scene.WIDTH * scene.SS / 2 / math.tan(math.radians(scene.FOV / 2))
+    draw = scene.draw
     view = sheet("concert3d", "hall", lambda c, r: draw(state | {"heading": float(turns[c])}), len(turns), 1, size)
     return told(
         "Look around the hall",
@@ -136,7 +138,7 @@ def grocery3d():
     env.reset(seed=0)
     state = env.state()
     spots = np.linspace(0, len(state["lanes"]) - 1, 4 * (len(state["lanes"]) - 1) + 1)
-    size = (640, 360)
+    size = (960, 540)
     view = sheet("grocery3d", "shop", lambda c, r: draw(state | {"x": float(spots[c])}), len(spots), 1, size)
     return told(
         "Walk along the checkouts",
@@ -155,7 +157,7 @@ def spacewalk3d():
     state = env.state()
     yaws = state["yaw"] - np.linspace(-math.pi, math.pi, 36, endpoint=False)
     pitches = state["pitch"] + np.radians((30, 0, -30))
-    size = (420, 280)
+    size = (960, 640)
     view = sheet(
         "spacewalk3d", "helmet",
         lambda c, r: draw(state | {"yaw": float(yaws[c]), "pitch": float(pitches[r])}),
@@ -177,7 +179,7 @@ def labyrinth():
     env.reset(seed=0)
     state = env.state()
     across, toward = np.linspace(1, -1, 9), np.linspace(1, -1, 5)
-    size = (480, 320)
+    size = (960, 640)
     view = sheet(
         "labyrinth", "board",
         lambda c, r: draw(state | {"tilt": np.array([across[c], toward[r]])}),
@@ -199,7 +201,7 @@ def cottagebowl3d():
     env.reset(seed=5)
     state = env.state()
     right, back = np.linspace(-1, 1, 13) * scene.PACE, np.array((1, 0, -1)) * scene.PACE
-    size = (640, 360)
+    size = (960, 540)
 
     def frame(wall):
         def at(column, row):
@@ -225,7 +227,8 @@ def mirror():
     env.reset(seed=0, options={"depth": 6})
     boxes = env.boxes()
     turns = np.linspace(0, 2 * math.pi, 36, endpoint=False)
-    size = (400, 400)
+    size = (640, 640)
+    scene.ACROSS = size[0]  # photographed at the size shown
 
     camera = np.array(scene.CAMERA)
 
@@ -251,17 +254,20 @@ def dockyard3d():
     from dataclasses import replace
 
     from worlds.dockyard3d import Dockyard3DEnv
-    from worlds.dockyard3d.render import draw_cab_frame
+    from worlds.dockyard3d import render
 
     env = Dockyard3DEnv()
     env.reset(seed=0)
     pose = env.pose
     swing = np.radians(np.linspace(-60, 60, 31))
-    size = (640, 360)
+    size = (960, 540)
+    # drawn at twice the environment's size
+    render.WIDTH, render.HEIGHT = 1280, 720
+    render.SCALE = render.WIDTH / render.DESIGN_WIDTH
 
     def frame(column, row):
         there = replace(pose, cab=pose.cab + swing[column])
-        return draw_cab_frame(there, 0.0, 0.0, 0.0, gear="R", gas=0.0, brake=0.0, cmd_steer=0.0)
+        return render.draw_cab_frame(there, 0.0, 0.0, 0.0, gear="R", gas=0.0, brake=0.0, cmd_steer=0.0)
 
     view = sheet("dockyard3d", "cab", frame, len(swing), 1, size)
     return told(
@@ -274,13 +280,14 @@ def dockyard3d():
 
 def cameraman():
     from worlds.cameraman.moving import HIGH, LOW
-    from worlds.cameraman.tracked import view
+    from worlds.cameraman import tracked
 
     pans, tilts = np.linspace(LOW[0], HIGH[0], 27), np.linspace(-0.2, 0.2, 5)
-    size = (192, 328)
+    size = (384, 656)
+    tracked.WIDTH, tracked.HEIGHT = size  # keep more of the larger picture the renderer draws
     made = sheet(
         "cameraman", "office",
-        lambda c, r: view(40, [pans[c], tilts[r], 1.0]),
+        lambda c, r: tracked.view(40, [pans[c], tilts[r], 1.0]),
         len(pans), len(tilts), size,
     )
     return told(
