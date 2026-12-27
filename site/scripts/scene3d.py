@@ -725,21 +725,44 @@ def concert():
 
         legs, shoes, dark = paint(who["legs"]), paint(who["shoes"]), paint(hall.shade(who["top"], 0.72))
         hip, shoulder, crown, pose = 0.47 * tall, 0.8 * tall, tall, who["pose"]
+        # the environment deals no face or cut of clothes, so the page deals each person their own, the same every time
+        deal = np.random.default_rng([int(x * 1000), int(y * 1000), 7])
+        wear = "hoodie" if who["hood"] else str(deal.choice(["tee", "tee", "jacket", "stripes", "long", "vest"]))
+        below = str(deal.choice(["trousers", "trousers", "trousers", "shorts", "skirt"]))
+        other = paint(deal.choice(["#f2efe8", "#1c1c22", "#d9d2c0", "#8a8f9a", "#f4c542", "#c9463d"]))
+        bare = wear in ("tee", "vest")
         for s in (-1, 1):  # thigh, shin, and a shoe with a sole
             foot = s * sw * 0.45
-            limb(legs, (foot, 0, hip), (foot, 0.01, 0.27 * tall), 0.08)
-            limb(legs, (foot, 0.01, 0.27 * tall), (foot, 0, 0.09), 0.062)
+            limb(legs if below != "skirt" else skin, (foot, 0, hip), (foot, 0.01, 0.27 * tall), 0.08 if below != "skirt" else 0.06)
+            limb(legs if below == "trousers" else skin, (foot, 0.01, 0.27 * tall), (foot, 0, 0.09), 0.062 if below == "trousers" else 0.05)
+            if below != "trousers":  # socks
+                limb(other, (foot, 0.005, 0.17), (foot, 0, 0.09), 0.053)
             ball(shoes, (foot, 0.05, 0.05), 0.058, 0.05, 0.135)
             ball("#101012", (foot, 0.05, 0.018), 0.06, 0.018, 0.14)
         ball(legs, (0, 0, hip + 0.02), sw * 0.86, 0.1, 0.125)
-        # a jacket: chest, shoulders, a darker hem, an open collar, and a hood for those dealt one
+        if below == "skirt":
+            ball(legs, (0, 0, hip - 0.1), sw * 1.05, 0.2, 0.17)
+        # chest and shoulders in the colour the environment deals, cut as this person's own top
         ball(top, (0, 0, 0.655 * tall), sw * 0.95, 0.2 * tall, 0.135)
         limb(top, (-sw * 0.82, 0, shoulder - 0.02), (sw * 0.82, 0, shoulder - 0.02), 0.075)
-        ball(dark, (0, 0, hip + 0.085), sw * 0.9, 0.035, 0.13)
         ball(skin, (0, 0.045, 0.835 * tall), 0.045, 0.03, 0.03)
-        limb(dark, (0, 0.128, 0.76 * tall), (0, 0.125, 0.56 * tall), 0.007)
-        if who["hood"]:
+        if wear in ("hoodie", "long"):  # a darker hem
+            ball(dark, (0, 0, hip + 0.085), sw * 0.9, 0.035, 0.13)
+        if wear == "hoodie":  # a hood on the back, a pocket and two cords on the front
             ball(paint(hall.shade(who["top"], 0.84)), (0, -0.09, 0.815 * tall), 0.115, 0.075, 0.065)
+            ball(dark, (0, 0.105, 0.56 * tall), sw * 0.5, 0.05, 0.03)
+            for s in (-1, 1):
+                limb(other, (s * 0.025, 0.12, 0.79 * tall), (s * 0.03, 0.135, 0.7 * tall), 0.005)
+        if wear == "jacket":  # worn open over a shirt, with a collar
+            ball(other, (0, 0.03, 0.66 * tall), sw * 0.42, 0.19 * tall, 0.118)
+            for s in (-1, 1):
+                limb(dark, (s * 0.03, 0.06, 0.845 * tall), (s * 0.085, 0.03, 0.815 * tall), 0.016)
+        if wear == "stripes":
+            for up_ in (0.56, 0.62, 0.68, 0.74):
+                wide_ = (1 - ((up_ - 0.655) / 0.2) ** 2) ** 0.5
+                ball(other, (0, 0, up_ * tall), sw * 0.96 * wide_, 0.014, 0.137 * wide_)
+        if wear == "tee":  # something printed on the chest
+            ball(other, (0, 0.118, 0.7 * tall), 0.06, 0.05, 0.014)
         up = {"phone": (1,), "fist": (1,), "hands": (-1, 1), "clap": (-1, 1)}.get(pose, ())
         for s in (-1, 1):  # upper arm, elbow, forearm, cuff, and a hand with a thumb
             if s in up:
@@ -748,9 +771,20 @@ def concert():
             else:
                 wrist = (s * (sw + 0.045), 0.05, 0.47 * tall)
                 elbow, tip = (s * (sw + 0.055), -0.02, 0.63 * tall), (0, 0.01, -0.075)
-            limb(top, (s * sw * 0.92, 0, shoulder - 0.02), elbow, 0.052)
-            limb(top, elbow, wrist, 0.043)
-            ball(dark, wrist, 0.046, 0.02, 0.046)
+            root = (s * sw * 0.92, 0, shoulder - 0.02)
+            if wear == "vest":
+                limb(skin, root, elbow, 0.042)
+            elif wear == "tee":  # a sleeve to halfway down the upper arm
+                half = tuple((a + b) / 2 for a, b in zip(root, elbow))
+                limb(top, root, half, 0.054)
+                limb(skin, half, elbow, 0.04)
+            else:
+                limb(top, root, elbow, 0.052)
+            limb(skin if bare else top, elbow, wrist, 0.036 if bare else 0.043)
+            if not bare:
+                ball(dark, wrist, 0.046, 0.02, 0.046)
+            elif deal.random() < 0.3:  # a wristband or a watch
+                ball(other, wrist, 0.04, 0.014, 0.04)
             palm = tuple(a + b * 0.55 for a, b in zip(wrist, tip))
             if s in up and pose == "fist":
                 ball(skin, palm, 0.045, 0.045, 0.045)
@@ -763,17 +797,41 @@ def concert():
                 found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": "#101014", "skin": "paint", "added": True})
                 a, b = np.array(spot(wrist[0] - 0.034, wrist[1] - 0.033, wrist[2] + 0.04)), np.array(spot(wrist[0] + 0.034, wrist[1] - 0.03, wrist[2] + 0.18))
                 found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": "#dfeaff", "skin": "lamp", "added": True})
-        # a head with a face: ears, eyes under brows, a nose and a mouth
+        # a head with this person's own face: its width, ears, eyes, brows, nose, mouth, and for some glasses or a beard
+        broad, jaw = deal.uniform(0.084, 0.096), deal.uniform(0.0, 0.02)
+        apart, eye = deal.uniform(0.029, 0.039), deal.uniform(0.75, 1.25)
+        iris = paint(deal.choice(["#17120f", "#3a2a1c", "#2f4a63", "#3f5a3a"]))
+        brow, slant = deal.uniform(0.004, 0.0075), deal.uniform(-0.006, 0.002)
+        nose, mouth = deal.uniform(0.7, 1.4), str(deal.choice(["shut", "shut", "smile", "open", "open"]))
         limb(skin, (0, 0, 0.82 * tall), (0, 0, 0.88 * tall), 0.045)
-        ball(skin, (0, 0, crown - 0.115), 0.09, 0.115, 0.1)
+        ball(skin, (0, 0, crown - 0.115), broad, 0.115, 0.1)
+        ball(skin, (0, 0.012, crown - 0.165), broad * 0.78 + jaw, 0.06, 0.082)
         shadow, lips = paint(hall.shade(who["skin"], 0.82)), paint(hall.shade(who["skin"], 0.6))
         for s in (-1, 1):
-            ball(skin, (s * 0.09, -0.005, crown - 0.125), 0.014, 0.028, 0.018)
-            ball("#f4f1ea", (s * 0.034, 0.087, crown - 0.108), 0.014, 0.009, 0.008)
-            ball("#17120f", (s * 0.034, 0.092, crown - 0.108), 0.007, 0.007, 0.005)
-            limb(hair, (s * 0.018, 0.094, crown - 0.088), (s * 0.052, 0.086, crown - 0.086), 0.005)
-        ball(shadow, (0, 0.1, crown - 0.132), 0.013, 0.022, 0.014)
-        ball(lips, (0, 0.089, crown - 0.168), 0.026, 0.006, 0.008)
+            ball(skin, (s * broad, -0.005, crown - 0.125), 0.014, 0.028, 0.018)
+            ball("#f4f1ea", (s * apart, 0.087, crown - 0.108), 0.014 * eye, 0.009 * eye, 0.008)
+            ball(iris, (s * apart, 0.092, crown - 0.108), 0.007 * eye, 0.007 * eye, 0.005)
+            limb(hair, (s * (apart - 0.016), 0.094, crown - 0.088 - slant), (s * (apart + 0.018), 0.086, crown - 0.086 + slant), brow)
+        ball(shadow, (0, 0.1, crown - 0.132), 0.013 * nose, 0.022, 0.014 * nose)
+        if mouth == "open":  # singing along
+            ball("#3a1418", (0, 0.089, crown - 0.172), 0.02, 0.014, 0.008)
+        elif mouth == "smile":
+            limb(lips, (-0.024, 0.085, crown - 0.162), (0, 0.093, crown - 0.172), 0.005)
+            limb(lips, (0.024, 0.085, crown - 0.162), (0, 0.093, crown - 0.172), 0.005)
+        else:
+            ball(lips, (0, 0.089, crown - 0.168), deal.uniform(0.018, 0.03), 0.006, 0.008)
+        extra = deal.random()
+        if extra < 0.16:  # glasses: two rims and a bridge
+            for s in (-1, 1):
+                ball("#15151a", (s * apart, 0.083, crown - 0.108), 0.023, 0.018, 0.006)
+                ball("#cfe0ea", (s * apart, 0.087, crown - 0.108), 0.018, 0.013, 0.005)
+                ball(iris, (s * apart, 0.092, crown - 0.108), 0.007, 0.007, 0.003)
+                limb("#15151a", (s * (apart + 0.02), 0.08, crown - 0.106), (s * broad, 0.0, crown - 0.11), 0.004)
+            limb("#15151a", (-0.012, 0.094, crown - 0.106), (0.012, 0.094, crown - 0.106), 0.004)
+        elif extra < 0.32 and who["style"] != "long":  # a beard, or only a moustache
+            if deal.random() < 0.7:
+                ball(hair, (0, 0.03, crown - 0.195), broad * 0.74 + jaw, 0.045, 0.07)
+            limb(hair, (-0.02, 0.092, crown - 0.155), (0.02, 0.092, crown - 0.155), 0.006)
         hat, style = who["hat"], who["style"]
         cover = paint(who["hat_color"]) if hat != "none" else None if style == "bald" else hair
         if cover:  # hair or a hat over the top and back of the head; the face is left clear
