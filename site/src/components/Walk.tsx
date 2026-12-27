@@ -9,10 +9,19 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
   | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean }
-  | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint }
-  | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint }
+  | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint; skin?: string }
+  | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
-type Scene = { floor: number; wall: number; half: number; pace: number; ceiling?: number; solids: Solid[] };
+type Scene = {
+  floor: number;
+  wall: number; // how far ahead of the eye the far wall is
+  half: number; // half the room's depth
+  across?: number; // half its width, where it is not square
+  pace: number; // how far from the middle a visitor may walk, front to back
+  ceiling?: number;
+  start?: number[]; // x and z, from the middle, where the visitor first stands
+  solids: Solid[];
+};
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
 const MATERIALS = '/rl/scenes/materials';
@@ -61,6 +70,10 @@ const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
     const material =
       skin === 'glow'
         ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
+        : skin === 'lamp'
+        ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6 })
+        : skin === 'pane'
+        ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.15 })
         : new THREE.MeshStandardMaterial({
             color,
             metalness: steel ? 0.9 : 0,
@@ -117,7 +130,7 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       const gloss = worktop ? 0.4 : kind === 'tile' ? 0.6 : 1;
       mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : look.flat(each.color as string, each.skin));
       mesh.position.copy(at(low.map((v, k) => v + size[k] / 2)));
-      if (each.skin === 'glow') {
+      if (each.skin === 'glow' || each.skin === 'lamp' || each.skin === 'pane') {
         mesh.castShadow = false;
         room.add(mesh);
         continue;
@@ -125,11 +138,11 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     } else if (each.kind === 'rod') {
       const a = at(each.a);
       const b = at(each.b);
-      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string));
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string, each.skin));
       mesh.position.copy(a).add(b).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     } else if (each.kind === 'egg') {
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string));
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string, each.skin));
       mesh.scale.set(each.radii[0], each.radii[1], each.radii[2]);
       mesh.position.copy(at(each.middle));
     } else {
@@ -141,14 +154,16 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     room.add(mesh);
   }
   const middle = -(data.wall - data.half);
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(data.half * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
+  const across = data.across ?? data.half;
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(across * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
   (ceiling.material as THREE.MeshStandardMaterial).emissive.set('#8a857c'); // light bounced up off the room
-  ceiling.geometry.attributes.uv.array.forEach((v, k, all) => (all[k] = (v * data.half * 2) / (PHOTOS.plaster * SCALE)));
+  ceiling.geometry.attributes.uv.array.forEach((v, k, all) => (all[k] = (v * (k % 2 ? data.half : across) * 2) / (PHOTOS.plaster * SCALE)));
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
   const spread2 = data.half * 0.38;
-  for (const [x, z] of [[-spread2, -spread2], [spread2, -spread2], [-spread2, spread2], [spread2, spread2]]) {
+  const spread3 = across * 0.38;
+  for (const [x, z] of [[-spread3, -spread2], [spread3, -spread2], [-spread3, spread2], [spread3, spread2]]) {
     const panel = new THREE.Mesh(
       new THREE.BoxGeometry(data.half * 0.23, 6, data.half * 0.08),
       new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff4e0', emissiveIntensity: 2.2 }),
@@ -189,17 +204,30 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
 };
 
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
-const Walk = ({ src, name, note }: { src: string; name: string; note: string }) => {
+// `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
+const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: string; onFail?: () => void }) => {
   const holder = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
   const steps = useRef({ ahead: 0, right: 0 });
+  const failed = useRef(onFail);
+  failed.current = onFail;
 
   useEffect(() => {
     const box = holder.current;
     if (!box) return;
     let stopped = false;
     let frame = 0;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = (() => {
+      try {
+        return new THREE.WebGLRenderer({ antialias: true });
+      } catch {
+        return null;
+      }
+    })();
+    if (!renderer) {
+      failed.current?.();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -220,6 +248,7 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
     camera.rotation.order = 'YXZ';
     const keys = new Set<string>();
     let reach = 0;
+    let wide = 0;
     let middle = 0;
     let look = { yaw: 0, pitch: -0.12 };
     let grab: { x: number; y: number; yaw: number; pitch: number } | null = null;
@@ -250,7 +279,8 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
         scene.add(built.room);
         middle = built.middle;
         reach = data.pace * 1.1;
-        camera.position.set(0, 0, middle);
+        wide = (data.across ?? data.half) - (data.half - reach);
+        camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
         // ?walk=x,z,yaw,pitch opens the view somewhere else, for checking a spot
         const spot = new URLSearchParams(window.location.search).get('walk')?.split(',').map(Number);
         if (spot?.length === 4 && spot.every(Number.isFinite)) {
@@ -268,7 +298,7 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
           const speed = 520 * passed;
           camera.position.x += (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed;
           camera.position.z += (-Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * right) * speed;
-          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -reach, reach);
+          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -wide, wide);
           camera.position.z = THREE.MathUtils.clamp(camera.position.z, middle - reach, middle + reach);
           camera.rotation.set(look.pitch, look.yaw, 0);
           film.render();
