@@ -454,7 +454,7 @@ def hotelquake(model, cache, seed, quake):
     return float(info.get("score", 0.0)), reason or info["reason"], reply, extra
 
 
-TILTS = 40
+TILTS, TILTS_LARGE = 40, 120
 BOARD_GOAL = (
     "You are playing a wooden marble labyrinth. The picture shows the board from your seat: "
     "the steel marble, the walls, the black holes, and the goal, which is the hole with the "
@@ -515,12 +515,17 @@ def tilt(model, cache, env, goal, most):
     return info, reason or info["reason"], reply, {"actions": sent}
 
 
-def labyrinth(model, cache, seed):
-    """The 8x6 maze board, won only by reaching the goal."""
-    env = gym.make("Whim/Labyrinth-v0").unwrapped
+def labyrinth(model, cache, seed, large=False):
+    """The 8x6 maze board, or the 16x12 one, won only by reaching the goal."""
+    from worlds.labyrinth import LARGE
+
+    size = LARGE if large else {}
+    env = gym.make("Whim/Labyrinth-v0", **size).unwrapped
     env.reset(seed=seed)
-    info, *rest = tilt(model, cache, env, BOARD_GOAL, TILTS)
-    return float(info["success"]), *rest
+    most = TILTS_LARGE if large else TILTS
+    info, reason, reply, extra = tilt(model, cache, env, BOARD_GOAL, most)
+    extra |= {"size": size} if large else {}
+    return float(info["success"]), reason, reply, extra
 
 
 LINE_TILTS = {"short": 50, "long": 80}
@@ -1678,6 +1683,13 @@ def jobs(take):
             yield "hotelquake", kind, seed, partial(hotelquake, seed=seed, quake=quake)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
+    for seed in range(6):
+        yield (
+            "labyrinth",
+            "16x12 board",
+            seed,
+            partial(labyrinth, seed=seed, large=True),
+        )
     for length, count in (("short", 12), ("long", 6)):
         for seed in range(count):
             yield (

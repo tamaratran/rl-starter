@@ -23,6 +23,8 @@ picture, reward, done, _, info = env.step(
 - **Verdict:** `reached the goal`, `fell in a hole` or `ran out of time`.
 - **Every board** has a route from start to goal that crosses no hole; three extra gaps in the walls give it more than one way round.
 
+**Larger board:** `gym.make("Whim/Labyrinth-v0", **worlds.labyrinth.LARGE)` is a 16x12 maze with 30 holes and a 180 second clock, seen from further back so it fills the same picture; the reference route is 35 to 61 cells long. The benchmark plays it as the `16x12 board` variant with up to 120 commands; saved runs carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same board. No model has been run on it yet.
+
 `worlds.labyrinth.replay(seed, actions)` regrades any saved run. `solve(env)` is the reference player, who knows the maze.
 
 ## Film a model's attempt

@@ -14,10 +14,12 @@ PUSH, DRAG, BOUNCE, DT = 6.0, 2.5, 0.2, 0.005
 CLOCK = 60.0
 SHORT, LONG = 0.1, 2.0
 HOLES, GAPS = 9, 3
+# Four times the board, with the holes, extra doors and clock grown to match.
+LARGE = {"cols": 16, "rows": 12, "holes": 30, "gaps": 12, "clock": 180.0}
 STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-def carve(rng):
+def carve(rng, cols=COLS, rows=ROWS, gaps=GAPS):
     """A maze on the grid: the set of open doors between neighbouring cells."""
     doors, seen = set(), {(0, 0)}
     trail = [(0, 0)]
@@ -26,8 +28,8 @@ def carve(rng):
         free = [
             (x + dx, y + dy)
             for dx, dy in STEPS
-            if 0 <= x + dx < COLS
-            and 0 <= y + dy < ROWS
+            if 0 <= x + dx < cols
+            and 0 <= y + dy < rows
             and (x + dx, y + dy) not in seen
         ]
         if not free:
@@ -42,10 +44,10 @@ def carve(rng):
         for x in range(COLS)
         for y in range(ROWS)
         for dx, dy in ((1, 0), (0, 1))
-        if x + dx < COLS and y + dy < ROWS
+        if x + dx < cols and y + dy < rows
     ]
     shut = [door for door in shut if door not in doors]
-    for k in rng.choice(len(shut), GAPS, replace=False):
+    for k in rng.choice(len(shut), gaps, replace=False):
         doors.add(shut[k])
     return doors
 
@@ -71,20 +73,20 @@ def route(doors, start, goal, holes=()):
     return None
 
 
-def walls(doors):
+def walls(doors, cols=COLS, rows=ROWS):
     """Every wall as a rectangle (left, top, right, base), the rim included."""
     t = THICK / 2
     bars = [
-        (-t, -t, COLS + t, t),
-        (-t, ROWS - t, COLS + t, ROWS + t),
-        (-t, -t, t, ROWS + t),
-        (COLS - t, -t, COLS + t, ROWS + t),
+        (-t, -t, cols + t, t),
+        (-t, rows - t, cols + t, rows + t),
+        (-t, -t, t, rows + t),
+        (cols - t, -t, cols + t, rows + t),
     ]
     for x in range(COLS):
         for y in range(ROWS):
-            if x + 1 < COLS and frozenset(((x, y), (x + 1, y))) not in doors:
+            if x + 1 < cols and frozenset(((x, y), (x + 1, y))) not in doors:
                 bars.append((x + 1 - t, y - t, x + 1 + t, y + 1 + t))
-            if y + 1 < ROWS and frozenset(((x, y), (x, y + 1))) not in doors:
+            if y + 1 < rows and frozenset(((x, y), (x, y + 1))) not in doors:
                 bars.append((x - t, y + 1 - t, x + 1 + t, y + 1 + t))
     return bars
 
@@ -97,9 +99,19 @@ def ticks(seconds):
 class Labyrinth(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 20}
 
-    def __init__(self, render_mode=None):
+    def __init__(
+        self,
+        render_mode=None,
+        cols=COLS,
+        rows=ROWS,
+        holes=HOLES,
+        gaps=GAPS,
+        clock=CLOCK,
+    ):
         super().__init__()
         self.render_mode = render_mode
+        self.cols, self.rows, self.pits, self.gaps = cols, rows, holes, gaps
+        self.limit = clock
         self.action_space = spaces.Box(
             np.array([-1, -1, SHORT], dtype=np.float32),
             np.array([1, 1, LONG], dtype=np.float32),
@@ -110,22 +122,23 @@ class Labyrinth(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
-        corners = [(0, 0), (COLS - 1, 0), (0, ROWS - 1), (COLS - 1, ROWS - 1)]
+        cols, rows = self.cols, self.rows
+        corners = [(0, 0), (cols - 1, 0), (0, rows - 1), (cols - 1, rows - 1)]
         spare = []
-        while len(spare) < HOLES:
-            self.doors = carve(rng)
+        while len(spare) < self.pits:
+            self.doors = carve(rng, cols, rows, self.gaps)
             self.start = corners[rng.integers(4)]
             far = {
                 (x, y): len(route(self.doors, self.start, (x, y)))
-                for x in range(COLS)
-                for y in range(ROWS)
+                for x in range(cols)
+                for y in range(rows)
             }
             self.goal = max(far, key=far.get)
             path = set(route(self.doors, self.start, self.goal))
             spare = [cell for cell in far if cell not in path]
-        picks = rng.choice(len(spare), HOLES, replace=False)
+        picks = rng.choice(len(spare), self.pits, replace=False)
         self.holes = [spare[k] for k in sorted(picks)]
-        self.bars = walls(self.doors)
+        self.bars = walls(self.doors, cols, rows)
         self.ball = np.array(self.start, dtype=float) + 0.5
         self.speed = np.zeros(2)
         self.tilt = np.zeros(2)
@@ -136,7 +149,7 @@ class Labyrinth(gym.Env):
     def info(self):
         return {
             "reason": self.reason,
-            "seconds_left": round(CLOCK - self.clock, 3),
+            "seconds_left": round(self.limit - self.clock, 3),
             "success": self.reason == "reached the goal",
         }
 
@@ -149,6 +162,7 @@ class Labyrinth(gym.Env):
             "ball": self.ball,
             "tilt": self.tilt,
             "sunk": self.reason in ("reached the goal", "fell in a hole"),
+            "size": (self.cols, self.rows),
         }
 
     def render(self):
@@ -157,7 +171,19 @@ class Labyrinth(gym.Env):
     def tick(self):
         self.speed += (PUSH * self.tilt - DRAG * self.speed) * DT
         self.ball += self.speed * DT
-        for left, top, right, base in self.bars:
+        # Only walls within a cell of the marble can touch it; the rest are skipped unread.
+        if getattr(self, "_boxed", None) is not self.bars:
+            self._boxed, self._boxes = self.bars, np.array(self.bars, dtype=float)
+        x, y = self.ball
+        b = self._boxes
+        close = (
+            (b[:, 0] - 1 < x)
+            & (x < b[:, 2] + 1)
+            & (b[:, 1] - 1 < y)
+            & (y < b[:, 3] + 1)
+        )
+        for k in np.flatnonzero(close):
+            left, top, right, base = self.bars[k]
             near = np.clip(self.ball, (left, top), (right, base))
             gap = self.ball - near
             reach = float(np.hypot(*gap))
@@ -196,7 +222,7 @@ class Labyrinth(gym.Env):
             self.reason = self.tick()
             if self.reason != "rolling":
                 break
-            if self.clock >= CLOCK - 1e-9:
+            if self.clock >= self.limit - 1e-9:
                 self.reason = "ran out of time"
                 break
         done = self.reason != "rolling"
@@ -207,7 +233,7 @@ class Labyrinth(gym.Env):
 def solve(env, hold=0.1):
     """The reference player, who knows the maze: steer cell by cell along the safe route."""
     path = route(env.doors, env.start, env.goal, set(env.holes))
-    sim = Labyrinth()
+    sim = Labyrinth(cols=env.cols, rows=env.rows, clock=env.limit)
     sim.reset()
     for key in ("doors", "start", "goal", "holes", "bars"):
         setattr(sim, key, getattr(env, key))
@@ -226,9 +252,9 @@ def solve(env, hold=0.1):
     return actions
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Regrade a saved run from its seed and tilts alone."""
-    env = Labyrinth()
+    env = Labyrinth(**size)
     frame, info = env.reset(seed=seed)
     for action in actions:
         if env.reason != "rolling":
