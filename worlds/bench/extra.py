@@ -400,25 +400,79 @@ KITCHEN_SCHEMA = {
 }
 
 
-def kitchen_prompt(info, sent):
+def swap(text, *pairs):
+    """Reword a goal for a larger variant; every old wording must be there to replace."""
+    for old, new in pairs:
+        if old not in text:
+            raise ValueError(f"the goal no longer says {old!r}")
+        text = text.replace(old, new)
+    return text
+
+
+KITCHEN_GOAL_LARGE = swap(
+    KITCHEN_GOAL,
+    (
+        "a small kitchen with one ticket of two",
+        "a large kitchen with one ticket of four",
+    ),
+    (
+        "three steps across each way, and you stand at one of its nine places",
+        "five steps across each way, and you stand at one of its twenty-five places",
+    ),
+    (
+        "facing one wall. Its four walls are:",
+        (
+            "facing one wall. A wall is wider than one look shows, so step left or right "
+            "along it to see the rest. Its four walls are:"
+        ),
+    ),
+    (
+        "a stove with a pan, a heat knob on the wall,",
+        "a stove with two pans, each with its own heat knob on the wall beside it,",
+    ),
+    (
+        "a counter with two mats (one dot for bowl 1, two dots for bowl 2)",
+        (
+            "a counter with four mats (one dot for bowl 1, and so on up to four dots for "
+            "bowl 4)"
+        ),
+    ),
+    ("Using the pan, the board", "Using a pan, the board"),
+    ("Using the knob to the right", "Using a knob to the right"),
+    ("turns the flame up one step", "turns its pan's flame up one step"),
+    (
+        "the pan keeps heating or cooling and the food in it keeps",
+        "each pan keeps heating or cooling and the food in it keeps",
+    ),
+    ("Food in the pan turns", "Food in a pan turns"),
+    ("serves both bowls", "serves all four bowls"),
+    ("only if both bowls", "only if all four bowls"),
+)
+
+
+def kitchen_prompt(info, sent, goal=KITCHEN_GOAL):
     """The whole text sent with the picture, given the moves made so far."""
     return (
-        f"{KITCHEN_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+        f"{goal.format(**info)}\nMove {len(sent) + 1} of at most "
         f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
         f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
         'for "use".'
     )
 
 
-def cottagebowl3d(model, cache, seed):
+def cottagebowl3d(model, cache, seed, large=False):
     """Cook from pictures alone: one move per call, each answered by the next picture."""
-    env = gym.make("Whim/CottageBowl3D-v0").unwrapped
+    from worlds.cottagebowl3d import LARGE
+
+    size = LARGE if large else {}
+    goal = KITCHEN_GOAL_LARGE if large else KITCHEN_GOAL
+    env = gym.make("Whim/CottageBowl3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
     sent, replies = [], []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
-        prompt = kitchen_prompt(info, sent)
+        prompt = kitchen_prompt(info, sent, goal)
         reply = ask(model, prompt, Image.fromarray(frame), KITCHEN_SCHEMA, cache)
         used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
         plan = reply["proposal"]
@@ -433,6 +487,7 @@ def cottagebowl3d(model, cache, seed):
         frame, _, done, _, info = env.step((KITCHEN_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
     extra = {"actions": sent, "replies": replies}  # the reply to each request, as sent
+    extra |= {"size": size} if large else {}
     return float(info["success"]), reason or info["reason"], reply, extra
 
 
@@ -1850,6 +1905,13 @@ def jobs(take):
         yield "cottagebowl", "2bowls-20steps", seed, partial(cottagebowl, seed=seed)
     for seed in range(6):
         yield "cottagebowl3d", "2 bowls", seed, partial(cottagebowl3d, seed=seed)
+    for seed in range(6):
+        yield (
+            "cottagebowl3d",
+            "4 bowls",
+            seed,
+            partial(cottagebowl3d, seed=seed, large=True),
+        )
     for seed in range(6):
         yield (
             "pandemic",

@@ -1,3 +1,4 @@
+import textwrap
 from itertools import pairwise
 
 import gymnasium as gym
@@ -6,7 +7,15 @@ import pytest
 
 import worlds  # noqa: F401
 from worlds.bench import extra
-from worlds.cottagebowl3d import LIMIT, MOVES, CottageBowl3D, replay, scene, solve
+from worlds.cottagebowl3d import (
+    LARGE,
+    LIMIT,
+    MOVES,
+    CottageBowl3D,
+    replay,
+    scene,
+    solve,
+)
 from worlds.cottagebowl3d.scene import (
     HEIGHT,
     PACE,
@@ -183,7 +192,7 @@ def test_the_bench_plays_one_move_per_call(monkeypatch):
         {"move": "use", "x": 5000, "y": -3},
         {"move": "fly", "x": 0, "y": 0},
     ]
-    assert sum(job[0] == "cottagebowl3d" for job in extra.jobs(None)) == 6
+    assert sum(job[0] == "cottagebowl3d" for job in extra.jobs(None)) == 12
 
 
 def test_the_cook_walks_the_floor_and_reaches_only_the_wall_stood_at():
@@ -223,3 +232,99 @@ def test_walls_to_either_side_are_drawn(monkeypatch):
     monkeypatch.setattr(scene, "EMPTY", {})
     monkeypatch.setitem(scene.ROOMS, "shelves", lambda c, z: None)
     assert not np.array_equal(whole, env.render())
+
+
+def test_the_larger_kitchen_has_two_pans_and_four_bowls():
+    from worlds.cottagebowl3d import LARGE
+
+    env = CottageBowl3D(**LARGE)
+    frame, info = env.reset(seed=0)
+    assert frame.shape == (HEIGHT, WIDTH, 3) and info["moves_left"] == 400
+    assert len(env.recipes) == 4 == len(env.mats) and len(set(env.recipes)) == 4
+    assert {"pan 2", "knob 2", "mat 3", "mat 4"} <= set(env.spots)
+    # Twenty-five places: four steps cross the floor, and a fifth is stopped by the wall.
+    env.view, env.place = 0, [-2, -2]
+    for _ in range(5):
+        _, _, _, _, info = env.step((MOVES.index("step forward"), 0, 0))
+    assert env.place == [-2, 2] and info["within_reach"]
+    for _ in range(5):
+        env.step((MOVES.index("step right"), 0, 0))
+    assert env.place == [2, 2]
+    # The second pan and knob, in view from the far end of the stove wall, work on their own.
+    x0, y0, x1, y1 = area("knob 2", right=2 * PACE)
+    env.step((MOVES.index("use"), int(x1 - 4), int((y0 + y1) / 2)))
+    assert env.heats == [0, 1]
+    for _ in range(3):
+        env.step((MOVES.index("wait"), 0, 0))
+    assert env.temps == [22, 70] and env.pan_temp == 22
+    x0, y0, x1, y1 = area("pan 2", right=2 * PACE)
+    env.hand = {"kind": "egg", "done": 0, "chopped": False, "temp": 22}
+    env.step((MOVES.index("use"), int((x0 + x1) / 2), int((y0 + y1) / 2)))
+    assert env.hand is None and env.foods[0] is None and env.foods[1]["done"] == 1
+    assert env.state()["floor"] == 5 and len(env.state()["pans"]) == 2
+    small = CottageBowl3D()
+    small.reset(seed=0)
+    assert "floor" not in small.state()
+
+
+def test_the_reference_cook_serves_four_bowls_in_the_larger_kitchen():
+    from worlds.cottagebowl3d import LARGE
+
+    env = CottageBowl3D(**LARGE)
+    env.reset(seed=0)
+    actions = solve(env)
+    assert len(actions) <= 400
+    env.render = lambda: None
+    for action in actions:
+        _, score, done, _, info = env.step(action)
+    assert done and score == 1.0 and info["reason"] == "all bowls right"
+
+
+def test_the_larger_bench_shift_saves_its_size(monkeypatch):
+    from worlds.cottagebowl3d import LARGE
+
+    def ask(model, prompt, image, schema, cache, **_):
+        assert "ticket of four" in prompt and "two pans" in prompt
+        assert "of at most 400" in prompt and "Bowl 4:" in prompt
+        return {
+            "proposal": {"move": "dance", "x": 0, "y": 0},
+            "request_hash": "h",
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, more = extra.cottagebowl3d("m", None, 0, large=True)
+    assert (score, reason) == (0.0, "sent no move")
+    assert more["actions"] == [] and more["size"] == LARGE
+
+
+def test_kitchens_of_both_sizes_draw_the_same_side_by_side():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def first(size):
+        env = CottageBowl3D(**size)
+        frame, _ = env.reset(seed=0)
+        env.under(480, 300)
+        return frame
+
+    alone = [first({}), first(LARGE)]
+    with ThreadPoolExecutor(4) as pool:
+        together = list(pool.map(first, [{}, LARGE] * 6))
+    for k, frame in enumerate(together):
+        assert np.array_equal(frame, alone[k % 2])
+
+
+def test_film_shows_the_whole_four_bowl_ticket():
+    from worlds.cottagebowl3d.film import pictures
+
+    for seed in range(6):
+        env = CottageBowl3D(**LARGE)
+        _, info = env.reset(seed=seed)
+        assert len(textwrap.wrap(info["brief"], 135)) <= 4
+    small = pictures({"seed": 0, "actions": []}, "Reference")[0]
+    large = pictures({"seed": 0, "actions": [], "size": LARGE}, "Reference")[0]
+    strip = lambda shot: np.asarray(shot)[scene.HEIGHT + 4 : scene.HEIGHT + 64]
+    assert (strip(large) > 150).sum() > 1.5 * (strip(small) > 150).sum()

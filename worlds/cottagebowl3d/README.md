@@ -27,6 +27,8 @@ picture, reward, done, _, info = env.step((6, 480, 300))  # (move, x, y)
 - **A bowl is right** when it holds, bottom up, the ticket's cottage cheese (drained), its cooked thing at the asked colour and put in warm, its fresh thing chopped, and its finish, and stands on its own mat.
 - **Verdict:** `both bowls right`, what is wrong with each bowl, or `never rang the bell`.
 
+**Larger kitchen:** `gym.make("Whim/CottageBowl3D-v0", **worlds.cottagebowl3d.LARGE)` is five steps across each way (25 places), with a second pan and its own knob further along the stove wall, a ticket of four bowls on four mats, and 400 moves. Each wall is wider than one look shows, so the far pan and mats 3 and 4 only come into view after stepping along the wall. The walk from stove to mats is longer, and food taken off a low flame goes cold before it arrives; the reference cook cooks on medium and lets it cool to warm on the way, using one pan and about 340 moves. The benchmark runs it as the `4 bowls` variant; saved shifts carry `size`, so `replay(seed, actions, **size)`, the film and the run viewer rebuild the same kitchen. The agent task still uses the small kitchen. No model has been run on it yet.
+
 `worlds.cottagebowl3d.replay(seed, actions)` regrades any saved shift. `solve(env)` is the reference cook, who knows the ticket and which tub is watery; it takes 110 to 120 moves, one bowl after the other, walking to the middle of each wall it needs.
 
 ## Film a model's attempt

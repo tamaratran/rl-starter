@@ -26,7 +26,7 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """Each picture the cook saw, with the ticket and their last move under it."""
-    env = CottageBowl3D()
+    env = CottageBowl3D(**row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK, spot=None):
@@ -36,11 +36,15 @@ def pictures(row, name):
         if spot:
             x, y = spot
             d.ellipse((x - 14, y - 14, x + 14, y + 14), outline="#ff3b6b", width=4)
-        for k, line in enumerate(textwrap.wrap(info["brief"], 125)[:2]):
+        ticket = textwrap.wrap(info["brief"], 125)
+        if len(ticket) > 2:  # a four-bowl ticket, in smaller lines
+            ticket = textwrap.wrap(info["brief"], 135)[:4]
+        tall, size = (22, 14) if len(ticket) <= 2 else (14, 12)
+        for k, line in enumerate(ticket):
             d.text(
-                (16, HEIGHT + 18 + k * 22),
+                (16, HEIGHT + (18 if tall == 22 else 10) + k * tall),
                 line,
-                font=sans(14),
+                font=sans(size),
                 fill="#c9cbd1",
                 anchor="lm",
             )
@@ -80,7 +84,8 @@ def film(rows, out, name):
     paths = []
     for row in rows:
         frames = [np.asarray(image).tobytes() for image in pictures(row, name)]
-        paths.append(out / f"cottagebowl3d-seed{row['seed']}.mp4")
+        large = "-large" if row.get("size") else ""
+        paths.append(out / f"cottagebowl3d-seed{row['seed']}{large}.mp4")
         encode(frames, paths[-1], SIZE, FPS)
     return paths
 
