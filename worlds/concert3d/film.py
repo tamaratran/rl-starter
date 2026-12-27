@@ -197,7 +197,9 @@ def main():
         return print(preview(args.preview))
     for row in map(json.loads, args.runs.read_text().splitlines()):
         if row["environment"] == "concert3d":
-            path = args.output / f"{row['seed']}.mp4"
+            # The larger hall's walks share seeds with the small one's.
+            stem = f"{row['seed']}-large" if row.get("size") else f"{row['seed']}"
+            path = args.output / f"{stem}.mp4"
             print(film(row, args.name or row["model"], path))
 
 

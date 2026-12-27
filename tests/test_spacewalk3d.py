@@ -354,3 +354,13 @@ def test_the_large_benchmark_walk_tells_the_model_how_many_faults(monkeypatch):
     assert "every amber panel" in prompts[0] and "of at most 2" in prompts[0]
     row = {"seed": 0, "score": 0.0, "reason": reason} | saved
     assert len(list(pictures(row, "m"))) > 2
+
+
+def test_a_new_walk_can_start_after_a_repaired_one():
+    env = Spacewalk3D()
+    env.reset(seed=0)
+    for action in solve(env):
+        env.step(action)
+    assert env.repaired
+    _, info = env.reset(seed=1)
+    assert not info["repaired"] and env.broken == [env.site]
