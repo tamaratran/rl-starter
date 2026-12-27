@@ -1,5 +1,6 @@
 """Trace the kitchen in 3D from where the cook stands, with the food as it is right now."""
 
+import threading
 from contextlib import contextmanager
 
 import numpy as np
@@ -48,15 +49,19 @@ def rays():
 WAY = rays()
 
 
+DRAWING = threading.RLock()
+
+
 @contextmanager
 def lens():
     """Trace through the kitchen's wider lens, then give the hotel room its own back."""
-    kept = solid.WAY, solid.FOCAL
-    solid.WAY, solid.FOCAL = WAY, FOCAL
-    try:
-        yield
-    finally:
-        solid.WAY, solid.FOCAL = kept
+    with DRAWING:  # the lens, room and pose are shared, so one picture at a time
+        kept = solid.WAY, solid.FOCAL
+        solid.WAY, solid.FOCAL = WAY, FOCAL
+        try:
+            yield
+        finally:
+            solid.WAY, solid.FOCAL = kept
 
 
 def turned(x, z, turns):
@@ -218,9 +223,10 @@ def tint(kind, done=0):
 
 def at(point, pose=None):
     """Where a point given against its own wall falls in the picture, and how far off."""
-    stood, POSE[:] = list(POSE), pose or POSE
-    x, y, z = seen(point)
-    POSE[:] = stood
+    with DRAWING:
+        stood, POSE[:] = list(POSE), pose or POSE
+        x, y, z = seen(point)
+        POSE[:] = stood
     deep = max(z, 1.0)
     return x / deep * FOCAL + MIDDLE[0], y / deep * FOCAL + MIDDLE[1], z
 
