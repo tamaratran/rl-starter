@@ -19,6 +19,9 @@ inside a rim of black plastic, as the tracer shades them. The page turns it; nob
 
 Spacewalk's station is its own boxes and panel plates, with its stars, and its painted Earth
 saved as one picture looking straight down. The page circles the station from the sunlit side.
+
+Labyrinth's board is the picture the environment paints of it from straight above, laid on a
+slab, with its walls standing on it as blocks and the marble as a ball. The board lies level.
 """
 
 import json
@@ -497,6 +500,35 @@ def station():
     write("spacewalk3d", told)
 
 
+def labyrinth():
+    """Seed 0 of the line labyrinth, marble at the start, board level."""
+    from worlds.labyrinth import look
+    from worlds.labyrinth.line import LabyrinthLine
+
+    env = LabyrinthLine()
+    env.reset(seed=0)
+    state = env.state()
+    unit, cols, rows, edge = 60.0, look.COLS, look.ROWS, look.EDGE
+    top = look.board(state).convert("RGB")
+    top.resize((top.width * 2 // 3, top.height * 2 // 3)).save(OUT / "labyrinth-board.jpg", quality=86)
+
+    def block(left, up, right, base, low, high, color, skin, **more):
+        """A box over part of the board, between two heights above it. x is to the right and z away from the player."""
+        a = ((left - cols / 2) * unit, -high * unit, (rows / 2 - base) * unit)
+        b = ((right - cols / 2) * unit, -low * unit, (rows / 2 - up) * unit)
+        return {"kind": "box", "low": [round(v, 1) for v in a], "high": [round(v, 1) for v in b], "color": color, "skin": skin} | more
+
+    found = [
+        block(-15, -15, cols + 15, rows + 15, -0.6, -0.5, "#6b4a2e", "wood", added=True),  # a table to stand on
+        block(-edge, -edge, cols + edge, rows + edge, -0.5, 0, "#5a3a22", "paint", picture="/rl/scenes/labyrinth-board.jpg"),
+    ]
+    found += [block(*bar, 0, look.TALL, "#a8743f", "wood") for bar in state["bars"]]
+    x, y = state["ball"]
+    found.append({"kind": "egg", "middle": [round((x - cols / 2) * unit, 1), -look.BALL * unit, round((rows / 2 - y) * unit, 1)], "radii": [look.BALL * unit] * 3, "color": "#dfe4ea", "skin": "steel"})
+    told = {"floor": 0.5 * unit, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": [0.0, 0.0, 0.0], "far": 900.0, "look": [0.0, -0.95]}, "solids": found}
+    write("labyrinth", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -509,6 +541,7 @@ def main():
     office()
     cube()
     station()
+    labyrinth()
 
 
 if __name__ == "__main__":

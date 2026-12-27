@@ -8,7 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
-  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean }
+  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string } // `picture` is painted on its top
   | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint; skin?: string }
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
@@ -135,6 +135,13 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       const gloss = worktop ? 0.4 : kind === 'tile' ? 0.6 : 1;
       mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : look.flat(each.color as string, each.skin));
       mesh.position.copy(at(low.map((v, k) => v + size[k] / 2)));
+      if (each.picture) {
+        const painted = new THREE.TextureLoader().load(each.picture);
+        painted.colorSpace = THREE.SRGBColorSpace;
+        painted.anisotropy = 8;
+        const side = look.flat(each.color as string, each.skin);
+        mesh.material = [side, side, new THREE.MeshStandardMaterial({ map: painted, roughness: 0.6 }), side, side, side];
+      }
       if (each.skin === 'glow' || each.skin === 'lamp' || each.skin === 'pane') {
         mesh.castShadow = false;
         room.add(mesh);
@@ -433,9 +440,10 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       scene.traverse((thing) => {
         if (thing instanceof THREE.Mesh || thing instanceof THREE.Points) {
           thing.geometry.dispose();
-          const material = thing.material as THREE.MeshStandardMaterial;
-          for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
-          material.dispose();
+          for (const material of [thing.material].flat() as THREE.MeshStandardMaterial[]) {
+            for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
+            material.dispose();
+          }
         }
       });
       scene.environment?.dispose();
