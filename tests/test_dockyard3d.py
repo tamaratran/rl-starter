@@ -218,3 +218,22 @@ def test_busy_bench_drive_saves_its_size(monkeypatch):
     assert saved == {"case": "angle", "actions": [], "size": LARGE}
     names = [job[1] for job in extra.jobs(None) if job[0] == "dockyard3d"]
     assert len(names) == 18 and names.count("angle, busy yard") == 3
+
+
+def test_parked_trailers_are_drawn_over_the_warehouse_from_the_yard():
+    from worlds.dockyard3d.render import _from_yard
+    from worlds.dockyard3d.scene import BUSY, SURFACES
+
+    for surfaces in (SURFACES, BUSY):
+        drawn = [surfaces[i] for i in _from_yard(surfaces)]
+        assert sorted(map(id, drawn)) == sorted(map(id, surfaces))
+        parked = [
+            n
+            for n, s in enumerate(drawn)
+            if s.frame == "yard" and s.texture in ("side", "doors", "front")
+        ]
+        building = [
+            n for n, s in enumerate(drawn) if s.texture in ("warehouse", "post", "bay")
+        ]
+        truck = [n for n, s in enumerate(drawn) if s.frame in ("trailer", "cab")]
+        assert max(building) < min(parked) and max(parked) < min(truck)

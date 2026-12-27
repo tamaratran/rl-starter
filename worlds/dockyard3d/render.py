@@ -99,6 +99,21 @@ def _project(image, surface, matrix, corners, shade):
     image.paste(patch, (left, top), patch)
 
 
+@cache
+def _from_yard(surfaces):
+    """The drawing order with the parked trailers after the rest of the yard."""
+    parked = [
+        i
+        for i, s in enumerate(surfaces)
+        if s.frame == "yard" and s.texture in ("side", "doors", "front")
+    ]
+    rest = [i for i in range(len(surfaces)) if i not in parked]
+    moving = next(
+        n for n, i in enumerate(rest) if surfaces[i].frame in ("trailer", "cab")
+    )
+    return rest[:moving] + parked + rest[moving:]
+
+
 def _view(pose, camera, planes, surfaces):
     frames = _laid(surfaces)[1]
     left, top, width, height = (round(n * SCALE) for n in camera.rect)
@@ -120,8 +135,12 @@ def _view(pose, camera, planes, surfaces):
         & (y <= height * z).any(axis=1)
     )
     shade = min(1, max(0, (pose.x + REAR * cos(pose.trailer) - ENTRANCE) / -REAR))
-    for i in np.flatnonzero(visible):
-        _project(view, surfaces[i], matrices[i], corners[i], shade)
+    # Later surfaces cover earlier ones. Seen from the yard the parked trailers stand in
+    # front of the warehouse and its bay; seen from inside the bay they are behind them.
+    order = _from_yard(surfaces) if eye[0] < ENTRANCE else range(len(surfaces))
+    for i in order:
+        if visible[i]:
+            _project(view, surfaces[i], matrices[i], corners[i], shade)
     if camera.mirror:
         view = view.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return view, (left, top)
