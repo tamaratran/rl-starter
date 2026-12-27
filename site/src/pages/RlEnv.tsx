@@ -286,8 +286,8 @@ const Stills = ({ images, label }: { images: string[]; label: string }) => {
       aria-pressed={stopped}
       aria-label={`${label}: ${stopped ? 'play' : 'pause'}`}
       onClick={() => setStopped((was) => !was)}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
       className="absolute inset-0 h-full w-full"
     >
       <img src={images[frame]} alt={label} className="h-full w-full object-contain" />
