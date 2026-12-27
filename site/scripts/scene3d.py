@@ -1,4 +1,4 @@
-"""Write Cottage Bowl's kitchen as a list of solids for the page's walk-through view.
+"""Write Cottage Bowl's kitchen and the hotel room as lists of solids for the page's walk-through views.
 
     python site/scripts/scene3d.py
 
@@ -6,6 +6,9 @@ The environment's tracer draws one wall at a time from boxes, rods, eggs and can
 plays the drawing of seed 5 with the tracer swapped for a recorder, and puts every solid
 in one frame: x to the right of the cook facing the stove, y down from the eye, z ahead.
 It then adds cupboards, a window and a door the environment does not have, marked "added".
+
+The hotel room's tracer draws each wall as its own room, 1040 wide. Here the four walls close
+a square room 1280 across, each wall's furniture and things kept as far from its wall as drawn.
 """
 
 import json
@@ -16,14 +19,16 @@ import numpy as np
 from worlds.cottagebowl3d import CottageBowl3D, scene
 from worlds.hotelroom import solid
 
-OUT = Path(__file__).resolve().parents[1] / "public/rl/scenes/cottagebowl3d.json"
+OUT = Path(__file__).resolve().parents[1] / "public/rl/scenes"
 
 
 def paint(color):
     """A flat colour as hex, or the name and base colour of a pattern."""
     if callable(color):
         kind = color.__qualname__.split(".")[0]
-        cells = dict(zip(color.__code__.co_freevars, (c.cell_contents for c in color.__closure__)))
+        cells = dict(zip(color.__code__.co_freevars, (c.cell_contents for c in color.__closure__ or ())))
+        if kind not in ("planks", "tiles"):  # stripes or a sheen: the colour most of it has
+            return paint(cells["base"] if "base" in cells else color(np.zeros((1, 3)))[0])
         return {"pattern": kind, "color": paint(cells["base"]), "size": cells.get("wide") or cells.get("size")}
     return "#" + "".join(f"{int(np.clip(v, 0, 255)):02x}" for v in np.asarray(color)[:3])
 
@@ -131,7 +136,7 @@ def dressing():
     return [{**each, "low": [min(a, b) for a, b in zip(each["low"], each["high"])], "high": [max(a, b) for a, b in zip(each["low"], each["high"])]} for each in added]
 
 
-def main():
+def kitchen():
     env = CottageBowl3D()
     env.reset(seed=5)
     state = env.state()
@@ -155,8 +160,99 @@ def main():
         if each not in solids:
             solids.append(each)
     told = {"floor": scene.FLOOR, "wall": scene.WALL, "half": scene.WALL + scene.PACE, "pace": scene.PACE, "solids": solids + dressing()}
-    OUT.write_text(json.dumps(told, separators=(",", ":")) + "\n")
-    print(len(found), "drawn,", len(solids), "solids,", OUT.stat().st_size, "bytes")
+    write("cottagebowl3d", told)
+
+
+def hotel():
+    """Seed 0 of the earthquake room before the shaking, its four walls closed into one room."""
+    from worlds.hotelroom import scene as room
+    from worlds.hotelroom.quake import HotelRoomQuake
+
+    env = HotelRoomQuake(quake=True)
+    env.reset(seed=0)
+    state = env.state()
+    half, found = 640.0, []
+    names = ("box", "rod", "egg", "can", "shadow")
+    kept = {name: getattr(room, name) for name in names}
+
+    def tools(facing):
+        def world(point):
+            x, z = scene.turned(float(point[0]), float(point[2]) - room.WALL + half, facing)
+            return [round(x, 1), round(float(point[1]), 1), round(z, 1)]
+
+        def sizes(radii):
+            radii = [float(r) for r in radii]
+            return radii[::-1] if facing % 2 else radii
+
+        def box(c, z, low, high, color):
+            low, high = np.minimum(low, high).astype(float), np.maximum(low, high).astype(float)
+            if low[2] <= 1:
+                return  # the side walls, floor and ceiling of this wall's own room
+            if high[0] - low[0] >= 2 * room.SIDE:
+                low[0], high[0] = -half, half  # the wall and its skirting run on to the corners
+            a, b = world(low), world(high)
+            found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": paint(color)})
+
+        def rod(c, z, a, b, radius, color):
+            found.append({"kind": "rod", "a": world(a), "b": world(b), "radius": float(radius), "color": paint(color)})
+
+        def egg(c, z, middle, radii, color):
+            found.append({"kind": "egg", "middle": world(middle), "radii": sizes(radii), "color": paint(color)})
+
+        def can(c, z, x, deep, foot, top, wide, narrow, color):
+            x, _, deep = world((x, 0.0, deep))
+            found.append({"kind": "can", "x": x, "z": deep, "foot": float(foot), "top": float(top), "wide": float(wide), "narrow": float(narrow), "color": paint(color)})
+
+        return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}
+
+    try:
+        for facing, view in enumerate(room.VIEWS):
+            for name, tool in tools(facing).items():
+                setattr(room, name, tool)
+            room.ROOMS[view](None, None)
+            for item in state["items"]:
+                if item["view"] == view and not item["packed"]:
+                    at = room.stand(view, item["x"], item["y"], room.KINDS[item["kind"]][2])
+                    for trace, *rest in room.parts(item["kind"], room.COLORS[item["color"]], item["striped"], at):
+                        trace(None, None, *rest)
+    finally:
+        for name, tool in kept.items():
+            setattr(room, name, tool)
+    added = []
+
+    def box(low, high, skin, color):
+        low, high = [min(a, b) for a, b in zip(low, high)], [max(a, b) for a, b in zip(low, high)]
+        added.append({"kind": "box", "low": list(map(float, low)), "high": list(map(float, high)), "color": color, "skin": skin, "added": True})
+
+    floor, top = room.FLOOR, room.CEILING
+    found.insert(0, {"kind": "box", "low": [-half, floor, -half], "high": [half, floor + 10, half], "color": {"pattern": "planks", "color": "#b98f63", "size": 70}})
+    # a rug in the middle, and the door to the corridor in the corner past the wardrobe
+    box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
+    box((-half, -200, 395), (-half + 8, floor, 605), "wood", "#8f6c48")
+    box((-half + 8, -20, 410), (-half + 16, -12, 438), "steel", "#c9ced3")
+    for z in (381, 605):
+        box((-half, -214, z), (-half + 12, floor, z + 14), "paint", "#f4f2ec")
+    box((-half, -214, 381), (-half + 12, -200, 619), "paint", "#f4f2ec")
+    for low, high in (
+        ((-half, top, half - 12), (half, top + 12, half)),
+        ((-half, top, -half), (half, top + 12, -half + 12)),
+        ((half - 12, top, -half), (half, top + 12, half)),
+        ((-half, top, -half), (-half + 12, top + 12, half)),
+    ):
+        box(low, high, "paint", "#f4f2ec")
+    told = {"floor": floor, "wall": half, "half": half, "pace": 280.0, "ceiling": top, "solids": found + added}
+    write("hotelquake", told)
+
+
+def write(name, told):
+    out = OUT / f"{name}.json"
+    out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
+    print(name, len(told["solids"]), "solids,", out.stat().st_size, "bytes")
+
+
+def main():
+    kitchen()
+    hotel()
 
 
 if __name__ == "__main__":

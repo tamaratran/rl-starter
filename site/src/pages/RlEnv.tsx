@@ -13,6 +13,11 @@ const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
 const WALKS: Record<string, { src: string; title: string; note: string }> = {
+  hotelquake: {
+    src: '/rl/scenes/hotelquake.json',
+    title: 'Walk around the room',
+    note: "Seed 0, before the shaking. Rebuilt for this page from the environment's own shapes. The environment draws each wall as a room of its own; here the four close one square room, with one wooden floor. The rug, door, lamps and cornice are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
