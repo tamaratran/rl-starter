@@ -202,7 +202,9 @@ class HotelRoomQuake(HotelRoom):
     def render(self):
         state = self.state()
         if self.pose != "standing":
-            state = state | {"view": FACING[self.pose]}
+            room = self.view // 4  # the bed and the desk of the room you are in
+            across = FACING[self.pose] + (f" {room + 1}" if room else "")
+            state = state | {"view": across}
         image = draw(state)
         if self.shaking:
             grown = min(self.moves - self.onset, 4)
