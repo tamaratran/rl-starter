@@ -87,6 +87,7 @@ FAILED_CALL = (
 
 
 CROWD_LIMIT = 40
+CROWD_LIMIT_LARGE = 80
 CROWD_GOAL = (
     "You are standing at the back of a concert hall, looking at the stage over the crowd. "
     "Your friend is somewhere in the crowd, wearing a {friend} and holding a phone up. "
@@ -212,21 +213,25 @@ def dockyard3d(model, cache, case, seed):
     return float(info["success"]), reason, reply, {"case": case, "actions": sent}
 
 
-def concert3d(model, cache, seed):
+def concert3d(model, cache, seed, large=False):
     """Find the friend from eye level: no map, and nothing marks them but their clothes."""
-    env = gym.make("Whim/Concert3D-v0").unwrapped
+    from worlds.concert3d import LARGE
+
+    size = LARGE if large else {}
+    limit = CROWD_LIMIT_LARGE if large else CROWD_LIMIT
+    env = gym.make("Whim/Concert3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
 
     def brief(info):
         return (
-            f"{CROWD_GOAL.format(**info)}\nCommand # of at most {CROWD_LIMIT}; "
+            f"{CROWD_GOAL.format(**info)}\nCommand # of at most {limit}; "
             f"{info['remaining']} s left; you have walked into {info['bumps']} people."
         )
 
     score, reason, reply, sent = steer(
-        model, cache, env, info, frame, CROWD_SCHEMA, CROWD_LIMIT, brief, budget=16384
+        model, cache, env, info, frame, CROWD_SCHEMA, limit, brief, budget=16384
     )
-    return score, reason, reply, {"actions": sent}
+    return score, reason, reply, {"actions": sent} | ({"size": size} if large else {})
 
 
 def grocery3d(model, cache, seed, clip=None):
@@ -1630,6 +1635,13 @@ def jobs(take):
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+    for seed in range(6):
+        yield (
+            "concert3d",
+            "1,320 people",
+            seed,
+            partial(concert3d, seed=seed, large=True),
+        )
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
     for clip in ("peak",):

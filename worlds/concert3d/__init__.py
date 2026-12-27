@@ -16,6 +16,8 @@ PACE, SPIN = 1.2, 120.0  # metres and degrees per second
 PARDON = 1.5  # seconds lost each time you walk into someone
 STRIDE = 0.05
 HEADCOUNT = 330
+# Four times the floor at the same crowding, and twice the commands to cross it.
+LARGE = {"hall": (48.0, 40.0), "headcount": 1320}
 COLORS = {
     "red": "#d8443c",
     "orange": "#f08a24",
@@ -34,25 +36,25 @@ SKIN = ("#f1c9a5", "#e0ac83", "#c68b5e", "#a56a43", "#7a4a2c", "#f6d7bd")
 HAIR = ("#1d1a18", "#3a2a1c", "#6b4a2a", "#b98b4a", "#d9c07a", "#8d2f23", "#9a9a9a")
 
 
-def crowd(rng):
+def crowd(rng, hall=HALL, headcount=HEADCOUNT):
     """Scatter people, packed tighter toward the stage, never overlapping."""
     spots = np.empty((0, 2))
-    while len(spots) < HEADCOUNT:
-        x = rng.uniform(BODY, HALL[0] - BODY)
-        y = 3 + (HALL[1] - 4.5) * rng.random() ** 0.75
+    while len(spots) < headcount:
+        x = rng.uniform(BODY, hall[0] - BODY)
+        y = 3 + (hall[1] - 4.5) * rng.random() ** 0.75
         if not len(spots) or np.hypot(*(spots - (x, y)).T).min() > 0.62:
             spots = np.vstack([spots, (x, y)])
     names = list(COLORS)
     people = {
         "spot": spots,
-        "height": rng.normal(1.71, 0.085, HEADCOUNT).clip(1.5, 1.98),
-        "skin": rng.integers(len(SKIN), size=HEADCOUNT),
-        "hair": rng.integers(len(HAIR), size=HEADCOUNT),
-        "top": rng.integers(len(names), size=HEADCOUNT),
-        "hat": rng.integers(len(HATS), size=HEADCOUNT),
-        "hat_color": rng.integers(len(names), size=HEADCOUNT),
-        "phone": rng.random(HEADCOUNT) < 0.1,
-        "sway": rng.random(HEADCOUNT),
+        "height": rng.normal(1.71, 0.085, headcount).clip(1.5, 1.98),
+        "skin": rng.integers(len(SKIN), size=headcount),
+        "hair": rng.integers(len(HAIR), size=headcount),
+        "top": rng.integers(len(names), size=headcount),
+        "hat": rng.integers(len(HATS), size=headcount),
+        "hat_color": rng.integers(len(names), size=headcount),
+        "phone": rng.random(headcount) < 0.1,
+        "sway": rng.random(headcount),
     }
     return people
 
@@ -63,13 +65,15 @@ class Concert3D(gym.Env):
     The observation is what you see: no map, no marker on the friend. ``info["friend"]``
     says what they are wearing. Each action is ``[turn_deg, walk_m]``: turn first
     (positive is left), then walk forward. Walking into someone stops you and costs time.
+    ``hall`` (metres across, metres deep) and ``headcount`` make a larger venue.
     """
 
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 10}
 
-    def __init__(self, render_mode=None):
+    def __init__(self, render_mode=None, hall=HALL, headcount=HEADCOUNT):
         super().__init__()
         self.render_mode = render_mode
+        self.hall, self.headcount = tuple(hall), headcount
         self.action_space = spaces.Box(
             np.array([-180, 0], dtype=np.float32), np.array([180, 3], dtype=np.float32)
         )
@@ -82,13 +86,13 @@ class Concert3D(gym.Env):
         from .solver import route  # the solver replays this class
 
         while True:
-            self.people = crowd(rng)
+            self.people = crowd(rng, self.hall, self.headcount)
             spots = self.people["spot"]
-            self.spot = np.array([rng.uniform(6, HALL[0] - 6), 1.0])
+            self.spot = np.array([rng.uniform(6, self.hall[0] - 6), 1.0])
             self.heading = 0.0
-            deep = np.flatnonzero((spots[:, 1] > 9) & (spots[:, 1] < HALL[1] - 3))
+            deep = np.flatnonzero((spots[:, 1] > 9) & (spots[:, 1] < self.hall[1] - 3))
             self.friend = int(rng.choice(deep))
-            if route(self.spot, spots, self.friend) is not None:
+            if route(self.spot, spots, self.friend, self.hall) is not None:
                 break
         names = list(COLORS)
         hat, top = rng.choice(len(names), 2, replace=False)
@@ -125,6 +129,7 @@ class Concert3D(gym.Env):
             "people": self.people | {"spot": self.people["spot"].copy()},
             "left": max(self.remaining - clock, 0),
             "clock": clock,  # the crowd, the band, and the lights move with it
+            "hall": self.hall,
         }
 
     def step(self, action, trace=None):
@@ -149,8 +154,8 @@ class Concert3D(gym.Env):
                 break
             target = self.spot + ahead * STRIDE
             if not (
-                BODY <= target[0] <= HALL[0] - BODY
-                and BODY <= target[1] <= HALL[1] - 1.5
+                BODY <= target[0] <= self.hall[0] - BODY
+                and BODY <= target[1] <= self.hall[1] - 1.5
             ):
                 break
             apart = np.hypot(*(spots - target).T)
@@ -168,8 +173,8 @@ class Concert3D(gym.Env):
                     )
                     if (
                         np.hypot(*(others - moved).T).min() > 0.5
-                        and BODY <= moved[0] <= HALL[0] - BODY
-                        and 2 <= moved[1] <= HALL[1] - 1.5
+                        and BODY <= moved[0] <= self.hall[0] - BODY
+                        and 2 <= moved[1] <= self.hall[1] - 1.5
                     ):
                         spots[hit] = moved
                         break
@@ -201,9 +206,9 @@ class Concert3D(gym.Env):
         return np.asarray(draw(self.state()))
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Replay a seed and its actions for the authoritative verdict."""
-    env = Concert3D()
+    env = Concert3D(**size)
     frame, info = env.reset(seed=seed)
     for action in actions:
         frame, _, _, _, info = env.step(action)
