@@ -12,7 +12,7 @@ const Walk = lazy(() => import('../components/Walk'));
 const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
-const WALKS: Record<string, { src: string; title: string; note: string }> = {
+const WALKS: Record<string, { src: string; title: string; note: string; tab?: string }> = {
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
@@ -22,6 +22,12 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
     note: "Five seconds into the dance. Rebuilt for this page from the environment's own shapes: the office it paints behind the dancers, and the six dancers as the round limbs it draws from the real video's tracked joints. The environment has no end walls and nothing behind the camera; those walls, the door, the camera on its rail and the ceiling are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+  },
+  mirror: {
+    src: '/rl/scenes/mirror.json',
+    tab: 'Live 3D',
+    title: 'Turn the cube',
+    note: "Seed 0, scrambled by 6 turns. Rebuilt for this page from the environment's own blocks, with a mirrored plate on each face inside a rim of black plastic, as its ray tracer shades them. The table's wood, the lighting and the room reflected in the mirrors are photographs added for the page (Poly Haven, CC0). The underside stays hidden here; the model is not sent this view: it gets the two photographs under \"As the model sees it\", the second with the cube turned over.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
@@ -42,7 +48,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
     <>
       <div className="mb-3 flex gap-2">
         <button type="button" aria-pressed={live} onClick={() => setLive(true)} className={pill(live)}>
-          Walk-through
+          {walk.tab ?? 'Walk-through'}
         </button>
         <button type="button" aria-pressed={!live} onClick={() => setLive(false)} className={pill(!live)}>
           As the model sees it
