@@ -157,6 +157,10 @@ def test_the_shift_ends_at_the_limit():
 
 
 def test_the_bench_plays_one_move_per_call(monkeypatch):
+    from worlds.cottagebowl3d import walk
+
+    # Exercise the full shift without requiring a browser for the unit tests.
+    monkeypatch.setattr(walk, "draw", scene.draw)
     env = CottageBowl3D()
     env.reset(seed=1)
     script = iter([(MOVES[move], x, y) for move, x, y in solve(env)])
@@ -180,6 +184,10 @@ def test_the_bench_plays_one_move_per_call(monkeypatch):
     score, reason, _, more = extra.cottagebowl3d("m", None, 1)
     assert (score, reason) == (1.0, "both bowls right")
     assert more["actions"][-1][0] == "use" and env.brief() in prompts[0]
+    assert (
+        more["walkthrough"]
+        and "cupboards, fridge, window and door are scenery" in prompts[0]
+    )
     assert not any(
         str(env.watery) in prompt or "watery" in prompt for prompt in prompts
     )
@@ -193,6 +201,45 @@ def test_the_bench_plays_one_move_per_call(monkeypatch):
         {"move": "fly", "x": 0, "y": 0},
     ]
     assert sum(job[0] == "cottagebowl3d" for job in extra.jobs(None)) == 12
+
+
+def test_walkthrough_camera_tracks_clicks_and_keeps_cooking(monkeypatch):
+    import json
+    from io import BytesIO
+
+    from PIL import Image
+
+    from worlds.cottagebowl3d import some, walk
+
+    frames = []
+    buffer = BytesIO()
+    Image.new("RGB", (WIDTH, scene.ROOM)).save(buffer, "PNG")
+
+    def picture(request):
+        frames.append(json.loads(request))
+        return buffer.getvalue()
+
+    monkeypatch.setattr(walk.renderer, "picture", picture)
+    env = CottageBowl3D(walkthrough=True)
+    env.reset(seed=5)
+    for facing, wall in enumerate(VIEWS):
+        stand(env, wall)
+        env.render()
+        frame = frames[-1]
+        assert frame["turns"] == facing
+        x, z = turned(0, PACE, facing)
+        assert frame["position"] == [x, 0, PACE - z]
+        assert frame["middle"] == list(scene.MIDDLE) and frame["focal"] == scene.FOCAL
+        assert any(shape.get("added") for shape in frame["room"]["solids"])
+    stand(env, "stove")
+    env.pan = some("bacon") | {"done": 7}
+    env.pan_temp = 90
+    env.hand = some("cucumber")
+    hot = env.render()
+    assert any(shape.get("seared") for shape in frames[-1]["room"]["solids"])
+    assert hot[: scene.ROOM].any()  # steam over the pan
+    env.hand = None
+    assert not np.array_equal(hot[scene.ROOM :], env.render()[scene.ROOM :])
 
 
 def test_the_cook_walks_the_floor_and_reaches_only_the_wall_stood_at():

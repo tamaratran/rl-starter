@@ -92,26 +92,43 @@ def moved(color):
 
 
 def box(c, z, low, high, color):
+    if z is None:
+        a, b = seen(low), seen(high)
+        c.add(
+            "box", color, low=np.minimum(a, b).tolist(), high=np.maximum(a, b).tolist()
+        )
+        return
     solid.box(c, z, np.array(seen(low)), np.array(seen(high)), moved(color))
 
 
 def rod(c, z, a, b, radius, color):
+    if z is None:
+        c.add("rod", color, a=seen(a), b=seen(b), radius=radius)
+        return
     solid.rod(c, z, seen(a), seen(b), radius, moved(color))
 
 
 def egg(c, z, middle, radii, color):
     if POSE[0] % 2:
         radii = radii[::-1]
+    if z is None:
+        c.add("egg", color, middle=seen(middle), radii=radii)
+        return
     solid.egg(c, z, seen(middle), radii, moved(color))
 
 
 def can(c, z, x, deep, foot, top, wide, narrow, color):
     x, _, deep = seen((x, 0.0, deep))
+    if z is None:
+        c.add("can", color, x=x, z=deep, foot=foot, top=top, wide=wide, narrow=narrow)
+        return
     solid.can(c, z, x, deep, foot, top, wide, narrow, moved(color))
 
 
 def shadow(c, z, axis, level, middle, reach, strength=0.38):
     """The shadow of something standing on a flat top."""
+    if z is None:  # WebGL draws shadows from the lamps.
+        return
     x, _, deep = seen((middle[0], 0.0, middle[1]))
     if POSE[0] % 2:
         reach = reach[::-1]
@@ -468,6 +485,16 @@ def floor():
     return round(ROOMY[0] / PACE) * 2 + 1
 
 
+def ground(canvas, depth):
+    box(
+        canvas,
+        depth,
+        (-half(), FLOOR, WALL - 2 * half()),
+        (half(), FLOOR + 10, WALL),
+        planks("#b98f63", 70),
+    )
+
+
 def empty(view, eye):
     key = (view, *eye, ROOMY[0])
     if key not in EMPTY:
@@ -480,13 +507,7 @@ def empty(view, eye):
             -VIEWS.index(view) % 4,
             *eye,
         ]  # the floor lies as the stove wall does
-        box(
-            canvas,
-            depth,
-            (-half(), FLOOR, WALL - 2 * half()),
-            (half(), FLOOR + 10, WALL),
-            planks("#b98f63", 70),
-        )
+        ground(canvas, depth)
         for wall, turns in walls(view):
             POSE[0] = turns
             ROOMS[wall](canvas, depth)
@@ -627,21 +648,13 @@ def draw(state):
         ROOMY[0] = PACE
 
 
-def view(state):
-    room, far = empty(state["view"], state["eye"])
+def contents(c, z, state, views, eye, rising):
+    """Draw the movable things in the kitchen, with heat cues at their positions."""
     pans = state.get("pans") or [
         {"food": state["pan"], "heat": state["heat"], "temp": state["pan_temp"]}
     ]
-    c, z = room.astype(np.float32), far.copy()
-    steam = []
-
-    def rising(spot, temp, done, size):
-        x, y, deep = at(spot)
-        if deep > 50:
-            steam.append((x, y, deep, temp, done, size * spot[2] / deep * FOCAL / 1000))
-
-    for wall, turns in walls(state["view"]):
-        POSE[:] = [turns, *state["eye"]]
+    for wall, turns in views:
+        POSE[:] = [turns, *eye]
         if wall == "stove":
             for k, pan in enumerate(pans):
                 draw_pan(c, z, rising, pan, "" if k == 0 else f" {k + 1}")
@@ -660,6 +673,19 @@ def view(state):
                 spot = (SHELF_X[column], SHELF_Y[row], DEEP + 100)
                 shadow(c, z, 1, spot[1], (spot[0] + 4, spot[2]), (34, 26), 0.3)
                 thing(c, z, kind, spot)
+
+
+def view(state):
+    room, far = empty(state["view"], state["eye"])
+    c, z = room.astype(np.float32), far.copy()
+    steam = []
+
+    def rising(spot, temp, done, size):
+        x, y, deep = at(spot)
+        if deep > 50:
+            steam.append((x, y, deep, temp, done, size * spot[2] / deep * FOCAL / 1000))
+
+    contents(c, z, state, walls(state["view"]), state["eye"], rising)
     image = Image.fromarray(c.astype(np.uint8)).resize(
         (WIDTH, HEIGHT), Image.Resampling.LANCZOS
     )
@@ -673,6 +699,11 @@ def view(state):
             > deep - 120
         ):
             cue(d, x, y, temp, done, size * 1.6)
+    return with_hand(image, state["hand"])
+
+
+def with_hand(image, held):
+    d = ImageDraw.Draw(image, "RGBA")
     d.rectangle((0, ROOM, WIDTH, HEIGHT), fill="#2b2622")
     d.rounded_rectangle(
         (8, ROOM + 8, WIDTH - 8, HEIGHT - 8),
@@ -688,7 +719,6 @@ def view(state):
         fill="#3b332c",
         anchor="lm",
     )
-    held = state["hand"]
     if held:
         image.paste(thumb(held), (WIDTH // 2 - 60, ROOM + 12))
         if "layers" not in held:

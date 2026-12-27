@@ -404,6 +404,11 @@ KITCHEN_GOAL = (
     "last. Using the bell serves both bowls and ends the shift. You win only if both bowls "
     "are right and on their own mats."
 )
+KITCHEN_WALK_GOAL = KITCHEN_GOAL.replace(
+    "No thing in the kitchen is labelled.",
+    "The cupboards, fridge, window and door are scenery and cannot be used. "
+    "No thing in the kitchen is labelled.",
+)
 KITCHEN_SCHEMA = {
     **ROOM_SCHEMA,
     "properties": {
@@ -478,8 +483,8 @@ def cottagebowl3d(model, cache, seed, large=False):
     from worlds.cottagebowl3d import LARGE
 
     size = LARGE if large else {}
-    goal = KITCHEN_GOAL_LARGE if large else KITCHEN_GOAL
-    env = gym.make("Whim/CottageBowl3D-v0", **size).unwrapped
+    goal = KITCHEN_GOAL_LARGE if large else KITCHEN_WALK_GOAL
+    env = gym.make("Whim/CottageBowl3D-v0", walkthrough=not large, **size).unwrapped
     frame, info = env.reset(seed=seed)
     sent, replies = [], []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
@@ -500,7 +505,7 @@ def cottagebowl3d(model, cache, seed, large=False):
         frame, _, done, _, info = env.step((KITCHEN_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
     extra = {"actions": sent, "replies": replies}  # the reply to each request, as sent
-    extra |= {"size": size} if large else {}
+    extra |= {"size": size} if large else {"walkthrough": True}
     return float(info["success"]), reason or info["reason"], reply, extra
 
 

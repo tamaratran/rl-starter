@@ -55,7 +55,7 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5, at the start of the shift. Rebuilt for this page from the environment's own shapes. The ceiling, lamps, window, door, cupboards and fridge are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+    note: "Seed 5 at the start of the shift. The models see this kitchen from nine positions, turning in quarter turns. The cupboards, fridge, window and door are scenery. Materials and lighting by Poly Haven (CC0).",
   },
 };
 

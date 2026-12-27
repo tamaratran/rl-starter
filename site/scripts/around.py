@@ -195,18 +195,19 @@ def labyrinth():
 
 def cottagebowl3d():
     from worlds.cottagebowl3d import CottageBowl3D
-    from worlds.cottagebowl3d import scene
+    from worlds.cottagebowl3d import scene, walk
 
     env = CottageBowl3D()
     env.reset(seed=5)
     state = env.state()
-    right, back = np.linspace(-1, 1, 13) * scene.PACE, np.array((1, 0, -1)) * scene.PACE
-    size = (960, 540)
+    right = np.arange(-1, 2) * scene.PACE
+    back = np.arange(3) * scene.PACE
+    size = (scene.WIDTH, scene.HEIGHT)
 
     def frame(wall):
         def at(column, row):
             eye = (float(right[column]), float(back[row]))
-            return scene.draw(state | {"view": wall, "eye": eye}).crop((0, 0, scene.WIDTH, scene.ROOM))
+            return walk.draw(state | {"view": wall, "eye": eye})
 
         return at
 
@@ -214,7 +215,7 @@ def cottagebowl3d():
     return told(
         "Walk around the kitchen",
         "Drag to step sideways, or up and down to step closer",
-        "Seed 5, at the start of the shift. Traced by the environment's own renderer from 39 places per wall.",
+        "Seed 5, at the start of the shift. The nine positions the model can stand in, facing each of the four walls.",
         views, len(right), len(back), size,
     )
 
