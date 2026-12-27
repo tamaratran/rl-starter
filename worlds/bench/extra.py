@@ -566,6 +566,22 @@ WALK_GOAL = (
     "about 2 m of the airlock, both only below 0.3 m/s. Touching the station faster than "
     "0.6 m/s ends the walk; slower, you just bump. The tether stops you at its full length."
 )
+# The same briefing for the station with several failed panels.
+WALK_GOAL_LARGE = (
+    WALK_GOAL.replace("whether the fault is repaired", "how many faults are left")
+    .replace(
+        "One panel somewhere on the station has failed: it is the amber square with a "
+        "black cross",
+        "{faults} panels somewhere on the station have failed: each is an amber square "
+        "with a black cross",
+    )
+    .replace(
+        "Find the amber panel, repair it, then",
+        "Find and repair every amber panel (a repaired one turns grey), then",
+    )
+    .replace("of the amber panel", "of an amber panel")
+)
+WALK_CALLS_LARGE = 80
 WALK_SCHEMA = {
     "type": "object",
     "properties": {
@@ -580,17 +596,23 @@ WALK_SCHEMA = {
 }
 
 
-def spacewalk3d(model, cache, seed):
+def spacewalk3d(model, cache, seed, large=False):
     """Fly from helmet pictures alone: a few moves per call, answered by the next picture."""
-    env = gym.make("Whim/Spacewalk3D-v0").unwrapped
+    from worlds.spacewalk3d import LARGE
+
+    size = LARGE if large else {}
+    calls = WALK_CALLS_LARGE if large else WALK_CALLS
+    env = gym.make("Whim/Spacewalk3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
-    goal = WALK_GOAL.format(limit=info["oxygen"])
+    goal = (WALK_GOAL_LARGE if large else WALK_GOAL).format(
+        limit=info["oxygen"], faults=size.get("faults")
+    )
     sent, notes = [], ""
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
-    for call in range(WALK_CALLS):
+    for call in range(calls):
         prompt = (
-            f"{goal}\nCall {call + 1} of at most {WALK_CALLS}. Your moves so far, in order: "
+            f"{goal}\nCall {call + 1} of at most {calls}. Your moves so far, in order: "
             f"{json.dumps(sent)}. Your notes from the last call: {json.dumps(notes)}. Call "
             f"submit_plan with the next 1 to {WALK_BURST} moves, and notes to yourself for "
             "the next call; you get a new picture after the moves."
@@ -616,7 +638,8 @@ def spacewalk3d(model, cache, seed):
     else:
         reason = "ran out of calls"
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    extra = {"actions": sent} | ({"size": size} if large else {})
+    return float(info["success"]), reason or info["reason"], reply, extra
 
 
 STORE_GOAL = (
@@ -1665,6 +1688,13 @@ def jobs(take):
             )
     for seed in range(6):
         yield "spacewalk3d", "8 panels", seed, partial(spacewalk3d, seed=seed)
+    for seed in range(6):
+        yield (
+            "spacewalk3d",
+            "16 panels, 3 faults",
+            seed,
+            partial(spacewalk3d, seed=seed, large=True),
+        )
     for size, depth in CUBES:
         for seed in range(3):
             yield (

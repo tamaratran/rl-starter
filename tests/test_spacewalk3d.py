@@ -293,3 +293,64 @@ def test_a_panel_seen_at_a_slant_is_not_painted_over_and_a_hidden_one_is_not_dra
     env.nod = 5
     assert hidden(env.at, point + 0.1 * np.array(SITES[3][1]))
     assert amber(env.render()) == 0
+
+
+def test_the_large_station_has_sixteen_reachable_panels_on_its_skin():
+    from worlds.spacewalk3d import LARGE
+    from worlds.spacewalk3d.scene import LARGE_BOXES, LARGE_SITES
+
+    assert len(LARGE_SITES) == 16 == len({site[0] for site in LARGE_SITES})
+    assert LARGE_SITES[:8] == SITES
+    anchor = np.array(AIRLOCK[0])
+    for point, out in LARGE_SITES:
+        point, out = np.array(point), np.array(out)
+        assert np.hypot.reduce(point + 2 * out - anchor) < LARGE["tether"]
+        assert not hidden(point + 2 * out, point + 0.1 * out, LARGE_BOXES)
+        assert hidden(point + 2 * out, point - 0.1 * out, LARGE_BOXES)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_the_large_walk_needs_every_fault_repaired_before_the_latch(seed):
+    from worlds.spacewalk3d import LARGE
+
+    env = Spacewalk3D(**LARGE)
+    frame, info = env.reset(seed=seed)
+    assert frame.shape == (HEIGHT, WIDTH, 3) and info["oxygen"] == 500
+    assert len(env.broken) == 3 == len(set(env.broken))
+    assert not env.near(AIRLOCK) or not env.repaired
+    actions = solve(env)
+    assert len(actions) < 500
+    repairs = [k for k, a in enumerate(actions) if MOVES[a] == "repair"]
+    assert len(repairs) == 3
+    # Stopping one repair short leaves a fault, and the walk is not a success.
+    _, short = replay(seed, actions[: repairs[-1]], **LARGE)
+    assert not short["repaired"] and not short["success"]
+    _, done = replay(seed, actions, **LARGE)
+    assert done["success"] and done["reason"] == "back inside"
+
+
+def test_the_large_benchmark_walk_tells_the_model_how_many_faults(monkeypatch):
+    from worlds.spacewalk3d import LARGE
+
+    prompts = []
+
+    def ask(model, prompt, image, schema, cache):
+        prompts.append(prompt)
+        return {
+            "proposal": {"notes": "", "moves": ["coast"]},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+            "request_hash": "x",
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    monkeypatch.setattr(extra, "WALK_CALLS_LARGE", 2)
+    score, reason, _, saved = extra.spacewalk3d("m", None, 0, large=True)
+    assert score == 0 and reason == "ran out of calls"
+    assert saved == {"actions": ["coast", "coast"], "size": LARGE}
+    assert "3 panels somewhere" in prompts[0] and "out of 500" in prompts[0]
+    assert "every amber panel" in prompts[0] and "of at most 2" in prompts[0]
+    row = {"seed": 0, "score": 0.0, "reason": reason} | saved
+    assert len(list(pictures(row, "m"))) > 2

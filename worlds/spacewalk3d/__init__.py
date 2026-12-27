@@ -7,7 +7,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes, draw, hidden
+from .scene import AIRLOCK, HEIGHT, STATIONS, WIDTH, axes, draw, hidden
 
 MOVES = (
     "coast",
@@ -38,15 +38,26 @@ PULSE = 0.2
 YAW, PITCH, NOD = math.radians(30), math.radians(15), 5
 BODY, REACH, GENTLE, CRASH = 0.5, 2.2, 0.3, 0.6
 TETHER = 30.0
+# Sixteen panels on twice the truss, three of them failed, and the air and tether to reach them.
+LARGE = {"station": "large", "faults": 3, "oxygen": 500, "tether": 45.0}
 
 
 class Spacewalk3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 5}
 
-    def __init__(self, render_mode=None):
+    def __init__(
+        self, render_mode=None, station="small", faults=1, oxygen=OXYGEN, tether=TETHER
+    ):
         super().__init__()
         self.render_mode = render_mode
+        self.station, self.faults, self.air, self.tether = (
+            station,
+            faults,
+            oxygen,
+            tether,
+        )
+        self.boxes, self.sites = STATIONS[station]
         self.action_space = spaces.Discrete(len(MOVES))
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.reason = "unstarted"
@@ -54,14 +65,20 @@ class Spacewalk3D(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
-        self.site = int(rng.integers(len(SITES)))
+        if self.faults == 1:
+            self.broken = [int(rng.integers(len(self.sites)))]
+        else:
+            self.broken = sorted(
+                int(k) for k in rng.choice(len(self.sites), self.faults, replace=False)
+            )
+        self.site = self.broken[0]
         point, out = AIRLOCK
         self.at = np.array(point, dtype=float) + 1.5 * np.array(out)
         self.turn = int(rng.integers(-2, 3))
         self.nod = 0
         side = rng.uniform(0.04, 0.1) * rng.choice((-1, 1))
         self.speed = np.array((side, 0.0, rng.uniform(-0.05, 0.05)))
-        self.oxygen = OXYGEN
+        self.oxygen = self.air
         self.repaired = False
         self.reason = "on the walk"
         return self.render(), self.info()
@@ -73,6 +90,20 @@ class Spacewalk3D(gym.Env):
     @property
     def pitch(self):
         return self.nod * PITCH
+
+    @property
+    def broken(self):
+        """The failed panels still to repair; with one fault, it is `site` until repaired."""
+        if self.faults == 1:
+            return [] if getattr(self, "repaired", False) else [self.site]
+        return self._broken
+
+    @broken.setter
+    def broken(self, sites):
+        if self.faults > 1:
+            self._broken = list(sites)
+        elif sites:
+            self.site = sites[0]
 
     def info(self):
         return {
@@ -89,10 +120,23 @@ class Spacewalk3D(gym.Env):
             "pitch": self.pitch,
             "site": self.site,
             "repaired": self.repaired,
-            "oxygen": self.oxygen / OXYGEN,
+            "oxygen": self.oxygen / self.air,
             "speed": float(np.hypot.reduce(self.speed)),
-            "tether": (float(np.hypot.reduce(self.at - np.array(AIRLOCK[0]))), TETHER),
-        }
+            "tether": (
+                float(np.hypot.reduce(self.at - np.array(AIRLOCK[0]))),
+                self.tether,
+            ),
+        } | (
+            {
+                "station": self.station,
+                "faults": tuple(self.broken),
+                "notice": f"{len(self.broken)} FAULTS LEFT"
+                if self.broken
+                else "ALL REPAIRED",
+            }
+            if (self.station, self.faults) != ("small", 1)
+            else {}
+        )
 
     def render(self):
         return np.asarray(draw(self.state()))
@@ -101,7 +145,9 @@ class Spacewalk3D(gym.Env):
         """Close to a panel or the hatch with nothing between, and slow."""
         point, out = (np.array(v, dtype=float) for v in place)
         gap = self.at - point
-        close = np.hypot.reduce(gap) < REACH and not hidden(self.at, point + 0.1 * out)
+        close = np.hypot.reduce(gap) < REACH and not hidden(
+            self.at, point + 0.1 * out, self.boxes
+        )
         return bool(close and np.hypot.reduce(self.speed) < GENTLE)
 
     def drift(self):
@@ -109,7 +155,7 @@ class Spacewalk3D(gym.Env):
         anchor = np.array(AIRLOCK[0], dtype=float)
         for _ in range(SLICES):
             self.at = self.at + self.speed * BEAT / SLICES
-            for low, high, _ in BOXES:
+            for low, high, _ in self.boxes:
                 gap = self.at - np.clip(self.at, low, high)
                 reach = float(np.hypot.reduce(gap))
                 if reach >= BODY:
@@ -125,9 +171,9 @@ class Spacewalk3D(gym.Env):
                     self.speed = self.speed - into * out
             line = self.at - anchor
             taut = float(np.hypot.reduce(line))
-            if taut > TETHER:
+            if taut > self.tether:
                 out = line / taut
-                self.at = anchor + out * TETHER
+                self.at = anchor + out * self.tether
                 self.speed = self.speed - max(0.0, float(self.speed @ out)) * out
         return "on the walk"
 
@@ -149,8 +195,9 @@ class Spacewalk3D(gym.Env):
             ahead, right, up = axes(self.yaw, self.pitch)
             a, b, c = PUSHES[int(action)]
             self.speed = self.speed + PULSE * (a * ahead + b * right + c * up)
-        elif move == "repair" and self.near(SITES[self.site]):
-            self.repaired = True
+        elif move == "repair":
+            left = [k for k in self.broken if not self.near(self.sites[k])]
+            self.broken, self.repaired = left, not left
         if move == "latch" and self.repaired and self.near(AIRLOCK):
             self.reason = "back inside"
         else:
@@ -170,10 +217,13 @@ class Spacewalk3D(gym.Env):
 
 def solve(env):
     """The reference astronaut, who knows where the panel is: up, across, down, and back."""
-    sim = Spacewalk3D()
+    sim = Spacewalk3D(
+        station=env.station, faults=env.faults, oxygen=env.air, tether=env.tether
+    )
     sim.reset()
     for key in ("site", "turn", "nod", "oxygen", "repaired"):
         setattr(sim, key, getattr(env, key))
+    sim.broken = list(env.broken)
     sim.at, sim.speed = env.at.copy(), env.speed.copy()
     sim.render = lambda: None
     actions = []
@@ -227,14 +277,20 @@ def solve(env):
         if sim.reason == "on the walk":
             act(job)
 
-    trip(AIRLOCK, SITES[sim.site], "repair")
-    trip(SITES[sim.site], AIRLOCK, "latch")
+    here = AIRLOCK
+    while sim.broken and sim.reason == "on the walk":  # the nearest failed panel next
+        nearest = min(
+            sim.broken, key=lambda k: math.dist(sim.sites[k][0], np.asarray(sim.at))
+        )
+        trip(here, sim.sites[nearest], "repair")
+        here = sim.sites[nearest]
+    trip(here, AIRLOCK, "latch")
     return actions
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Regrade a saved walk from its seed and moves (numbers or names) alone."""
-    env = Spacewalk3D()
+    env = Spacewalk3D(**size)
     frame, info = env.reset(seed=seed)
     for move in actions:
         if env.reason != "on the walk":

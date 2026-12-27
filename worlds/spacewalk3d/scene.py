@@ -37,6 +37,31 @@ SITES = (
     ((12.5, -3.5, 0.05), (0.0, 0.0, 1.0)),
     ((-12.5, 3.5, 0.05), (0.0, 0.0, 1.0)),
 )
+# Twice the truss, two more modules, four more arrays and radiators: sixteen panels.
+LARGE_BOXES = (
+    ((-32, -0.6, -0.6), (32, 0.6, 0.6), TRUSS),
+    *BOXES[1:],
+    ((18, 0.6, -1.5), (22, 7, 1.5), WHITE),
+    ((-22, -7, -1.5), (-18, -0.6, 1.5), WHITE),
+    ((26, 1, -0.05), (31, 6.5, 0.05), ARRAY),
+    ((26, -6.5, -0.05), (31, -1, 0.05), ARRAY),
+    ((-31, 1, -0.05), (-26, 6.5, 0.05), ARRAY),
+    ((-31, -6.5, -0.05), (-26, -1, 0.05), ARRAY),
+    ((23, -0.1, 0.6), (25, 0.1, 5), FIN),
+    ((-25, -0.1, 0.6), (-23, 0.1, 5), FIN),
+)
+LARGE_SITES = (
+    *SITES,
+    ((-29.0, 0.0, 0.6), (0.0, 0.0, 1.0)),
+    ((29.0, 0.0, 0.6), (0.0, 0.0, 1.0)),
+    ((20.0, 4.0, 1.5), (0.0, 0.0, 1.0)),
+    ((-20.0, -4.0, 1.5), (0.0, 0.0, 1.0)),
+    ((20.0, 7.0, 0.0), (0.0, 1.0, 0.0)),
+    ((-20.0, -7.0, 0.0), (0.0, -1.0, 0.0)),
+    ((28.5, 3.5, 0.05), (0.0, 0.0, 1.0)),
+    ((-28.5, -3.5, 0.05), (0.0, 0.0, 1.0)),
+)
+STATIONS = {"small": (BOXES, SITES), "large": (LARGE_BOXES, LARGE_SITES)}
 
 
 def shade(color, k, tint=(0, 0, 0)):
@@ -58,10 +83,10 @@ def axes(yaw, pitch):
 
 
 @cache
-def tiles():
+def tiles(station="small"):
     """Every face of the station cut into small squares: (corners, normal, colour)."""
     out = []
-    for low, high, color in BOXES:
+    for low, high, color in STATIONS[station][0]:
         low, high = np.array(low, dtype=float), np.array(high, dtype=float)
         for axis in range(3):
             a, b = [k for k in range(3) if k != axis]
@@ -99,10 +124,10 @@ def plate(point, out, size):
     )
 
 
-def hidden(eye, point):
+def hidden(eye, point, boxes=BOXES):
     """Whether any part of the station lies on the straight line from the eye to a point."""
     way = point - eye
-    for low, high, _ in BOXES:
+    for low, high, _ in boxes:
         start, end = 0.0, 1.0
         for k in range(3):
             if abs(way[k]) < 1e-12:
@@ -192,7 +217,10 @@ def draw(state):
             if -ray < EARTH and 0 <= px < WIDTH and 0 <= py < HEIGHT:
                 d.point((px, py), fill=(int(glint),) * 3)
     faces, plates = [], []
-    for corners, normal, color in tiles():
+    boxes, sites = STATIONS[state.get("station", "small")]
+    # A walk with one fault names it in `site`; a walk with several lists those still broken.
+    broken = state.get("faults", () if state["repaired"] else (state["site"],))
+    for corners, normal, color in tiles(state.get("station", "small")):
         if normal @ (corners[0] - at) >= 0:
             continue
         lit = 0.3 + 0.7 * max(0.0, float(normal @ LIGHT))
@@ -201,13 +229,12 @@ def draw(state):
         faces.append((far, corners, shade(color, lit, tint), None))
     marks = [(AIRLOCK, "airlock")]
     marks += [
-        (site, "fault" if k == state["site"] else "panel")
-        for k, site in enumerate(SITES)
+        (site, "fault" if k in broken else "panel") for k, site in enumerate(sites)
     ]
     for (point, out), kind in marks:
         if np.array(out) @ (np.array(point) - at) >= 0:
             continue
-        if not hidden(at, np.array(point) + 0.1 * np.array(out)):
+        if not hidden(at, np.array(point) + 0.1 * np.array(out), boxes):
             size = 0.9 if kind == "airlock" else 0.55
             plates.append((plate(point, out, size), None, kind))
     ordered = [face[1:] for face in sorted(faces, key=lambda face: -face[0])]
@@ -224,7 +251,7 @@ def draw(state):
             cy = sum(p[1] for p in spot) / len(spot)
             r = max(2.0, 0.3 * math.dist(spot[0], spot[2]) / 1.42)
             d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(70, 230, 120), width=3)
-        elif kind == "fault" and not state["repaired"]:
+        elif kind == "fault":
             d.polygon(spot, fill=(255, 176, 0), outline=(30, 24, 8), width=3)
             d.line([spot[0], spot[2 % len(spot)]], fill=(30, 24, 8), width=3)
             d.line([spot[1], spot[3 % len(spot)]], fill=(30, 24, 8), width=3)
@@ -245,7 +272,8 @@ def draw(state):
         f"O2 {round(state['oxygen'] * 100)}%",
         f"TETHER {used:.0f} of {length:.0f} m",
         f"SPEED {state['speed']:.2f} m/s",
-        "PANEL REPAIRED" if state["repaired"] else "PANEL FAULT",
+        state.get("notice")
+        or ("PANEL REPAIRED" if state["repaired"] else "PANEL FAULT"),
     )
     for k, word in enumerate(words):
         low = state["oxygen"] < 0.2 and k == 0
