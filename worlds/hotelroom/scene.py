@@ -113,8 +113,14 @@ def striped(color, axis, gap, start=0.0):
     return tint
 
 
+def base(view):
+    """The wall a view shows: "bed 2" is the bed wall of the suite's second room."""
+    return view.split()[0]
+
+
 def stand(view, x, y, place):
     """Where a slot is in the room: the point a thing stands on, or hangs from."""
+    view = base(view)
     if place != "h" and y > 440:  # on the floor, nearer the further down the picture
         deep = WALL - (y - 440) * 5
         return np.array([(x - 480) * deep / WALL, FLOOR, deep])
@@ -577,6 +583,7 @@ EMPTY, THUMBS = {}, {}
 
 def empty(view):
     """A wall with its furniture and nothing lying on it, traced once."""
+    view = base(view)
     if view not in EMPTY:
         canvas = np.zeros((HEIGHT * FINE, WIDTH * FINE, 3), np.float32)
         depth = np.full(canvas.shape[:2], np.inf, np.float32)
@@ -687,10 +694,11 @@ def draw(state):
     d.text(
         (22, ROOM + 20), "Suitcase", font=sans(13, True), fill="#3b332c", anchor="lm"
     )
-    number = VIEWS.index(state["view"]) + 1
+    views, space = state.get("views", VIEWS), state.get("space", 14)
+    number = views.index(state["view"]) + 1
     d.text(
         (WIDTH - 22, ROOM + 20),
-        f"Wall {number} of 4",
+        f"Wall {number} of {len(views)}",
         font=sans(13),
         fill="#3b332c",
         anchor="rm",
@@ -698,16 +706,27 @@ def draw(state):
     for item in state["items"]:
         if item["packed"]:
             cut = thumb(item["kind"], item["color"], item["striped"])
+            if space > 14:  # a fuller suitcase shows its things smaller
+                k = pitch(space) / 60
+                cut = cut.resize(
+                    (max(1, round(cut.width * k)), max(1, round(cut.height * k))),
+                    Image.Resampling.LANCZOS,
+                )
             image.paste(
                 cut,
                 (
-                    round(cell(item["packed"]) - cut.width / 2),
+                    round(cell(item["packed"], space) - cut.width / 2),
                     ROOM + 64 - cut.height // 2,
                 ),
             )
     return image
 
 
-def cell(place):
+def pitch(space=14):
+    """How far apart things sit in a suitcase that holds this many."""
+    return 60 if space <= 14 else 840 / (space - 1)
+
+
+def cell(place, space=14):
     """Where the n-th thing in the suitcase sits along the strip."""
-    return 60 + (place - 1) * 60
+    return 60 + (place - 1) * pitch(space)

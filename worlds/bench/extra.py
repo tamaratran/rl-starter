@@ -317,16 +317,26 @@ ROOM_SCHEMA = {
 }
 
 
-def hotelroom(model, cache, seed):
+def hotelroom(model, cache, seed, large=False):
     """Pack from pictures alone: one move per call, each answered by the next picture."""
-    env = gym.make("Whim/HotelRoom-v0").unwrapped
+    from worlds.hotelroom import LARGE
+
+    size = LARGE if large else {}
+    env = gym.make("Whim/HotelRoom-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
+    goal = ROOM_GOAL
+    if large:
+        goal = goal.replace(
+            "The room has four walls.",
+            "You have a suite of two rooms, eight walls in all, and your things are "
+            "spread over both.",
+        )
     sent = []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
         prompt = (
-            f"{ROOM_GOAL.format(**info)}\nMove {len(sent) + 1} of at most "
+            f"{goal.format(**info)}\nMove {len(sent) + 1} of at most "
             f"{len(sent) + info['moves_left']}. Your moves so far, in order: "
             f"{json.dumps(sent)}. Call submit_plan with the next move; x and y matter only "
             'for "take".'
@@ -343,7 +353,8 @@ def hotelroom(model, cache, seed):
         sent.append([move, x, y])
         frame, _, done, _, info = env.step((ROOM_MOVES.index(move), x, y))
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    extra = {"actions": sent} | ({"size": size} if large else {})
+    return float(info["success"]), reason or info["reason"], reply, extra
 
 
 KITCHEN_GOAL = (
@@ -1713,6 +1724,13 @@ def jobs(take):
         yield "store", "24 listings", seed, partial(store, seed=seed)
     for seed in range(6):
         yield "hotelroom", "4 walls", seed, partial(hotelroom, seed=seed)
+    for seed in range(6):
+        yield (
+            "hotelroom",
+            "8 walls",
+            seed,
+            partial(hotelroom, seed=seed, large=True),
+        )
     for kind, quake, count in (("shaking", True, 6), ("quiet", False, 3)):
         for seed in range(count):
             yield "hotelquake", kind, seed, partial(hotelquake, seed=seed, quake=quake)

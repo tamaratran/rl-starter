@@ -28,7 +28,7 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """Each wall the guest saw, with what they brought and their last move under it."""
-    env = HotelRoom()
+    env = HotelRoom(**row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK, at=None):
@@ -162,9 +162,8 @@ def main():
         return print(preview(args.preview))
     for row in map(json.loads, args.runs.read_text().splitlines()):
         if row["environment"] == "hotelroom" and "actions" in row:
-            print(
-                film(row, args.name or row["model"], args.output / f"{row['seed']}.mp4")
-            )
+            stem = f"{row['seed']}-large" if row.get("size") else f"{row['seed']}"
+            print(film(row, args.name or row["model"], args.output / f"{stem}.mp4"))
         if row["environment"] == "hotelquake" and "actions" in row:
             clip = args.output / f"{row['variant']}-{row['seed']}.mp4"
             print(film(row, args.name or row["model"], clip))

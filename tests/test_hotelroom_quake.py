@@ -154,3 +154,17 @@ def test_film_replays_a_saved_round_and_refuses_a_wrong_score(tmp_path):
     assert len(list(shaking(row, "m"))) > len(actions)
     with pytest.raises(ValueError):
         film(row | {"score": 0.0}, "m", tmp_path / "a.mp4")
+
+
+def test_sitting_down_in_the_second_room_of_a_suite_shows_that_room():
+    from worlds.hotelroom import LARGE
+    from worlds.hotelroom.scene import draw
+
+    env = HotelRoomQuake(quake=False, **LARGE)
+    env.reset(seed=0)
+    env.view = env.views.index("desk 2")
+    frame, *_ = env.step((MOVES.index("sit on the bed"), 0, 0))
+    there = np.asarray(draw(env.state() | {"view": "wardrobe 2"}))[:500]
+    here = np.asarray(draw(env.state() | {"view": "wardrobe"}))[:500]
+    assert (frame[:500] != here).any()
+    assert (frame[:500] != there).mean() < (frame[:500] != here).mean()
