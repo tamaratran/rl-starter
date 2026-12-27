@@ -26,6 +26,11 @@ slab, with its walls standing on it as blocks and the marble as a ball. The boar
 Dockyard's yard is the environment's own list of painted flat surfaces (`scene.SURFACES`), each
 written as a sheet with its picture. The environment only ever looks out of the cab, so it has no
 cab body, wheels or roofs; the page adds plain ones.
+
+Concert's hall is painted flat, back to front. Its walls, stage and fittings are taken from the
+calls `scene.hall` makes to its camera, each given a little thickness. Its people are painted as
+flat figures; the page stands a simple solid figure where each one is, in the colours, height,
+build, hair, hat and pose the environment deals them.
 """
 
 import json
@@ -625,6 +630,143 @@ def dockyard():
     write("dockyard3d", told)
 
 
+def concert():
+    """Seed 0 of Concert at the first moment: the hall, the band and all 330 people."""
+    from worlds.concert3d import Concert3D
+    from worlds.concert3d import scene as hall
+
+    env = Concert3D()
+    env.reset(seed=0)
+    state = env.state()
+    wide, deep = state["hall"]
+    unit = 119.0  # the page's units in one metre
+    LIT = {*hall.SCREEN, "#7d6cf0", "#ff5fb0", "#ffd0e6", "#2fae62", "#ffca7a", "#fff4d6", "#ffd38a", "#7dffb0", "#ffd36a", "#ff6b6b", "#ff5a4a", "#dfeaff"}
+    found = []
+
+    def world(x, y, up):
+        """The hall has x across, y from the back wall to the stage, and up; here y is down from the eye and z ahead."""
+        return [round((x - wide / 2) * unit, 1), round((hall.EYE - up) * unit, 1), round((y - deep / 2) * unit, 1)]
+
+    def paint(fill):
+        return fill if isinstance(fill, str) else "#%02x%02x%02x" % tuple(int(v) for v in fill[:3])
+
+    def block(x0, x1, y0, y1, low, high, fill, **more):
+        a, b = np.array(world(x0, y0, low)), np.array(world(x1, y1, high))
+        fill = paint(fill)
+        skin = "lamp" if fill in LIT else "paint"
+        found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": fill, "skin": skin} | more)
+
+    class Record:
+        """Stands in for the environment's camera and keeps what it is asked to draw."""
+
+        spot = np.array([wide / 2, -100.0])
+        right = np.array([1.0, 0.0])
+        laid = {}
+
+        def view(self, points):  # nothing is ever in front of this camera, so line drawings are skipped
+            return np.full((len(points), 3), -1.0)
+
+        def wall(self, draw, a, b, low, high, fill):
+            # a flat upright panel: its painted face stays where it is, and it gets 2 cm behind it
+            (ax, ay), (bx, by) = a, b
+            key = (round(ax, 1), round(ay, 1), round(bx, 1), round(by, 1))
+            proud = 0.002 * self.laid.get(key, 0)  # panels painted over one another, in order
+            self.laid[key] = self.laid.get(key, 0) + 1
+            back = 0.3 if high - low >= hall.TOP else 0.02
+            if abs(ax - bx) < 1e-9:  # faces along x, toward the middle of the hall
+                way = 1 if ax < wide / 2 else -1
+                block(ax - way * back, ax + way * proud, ay, by, low, high, fill)
+            else:
+                way = 1 if ay < deep / 2 else -1
+                block(ax, bx, ay - way * back, ay + way * proud, low, high, fill)
+
+        def slab(self, draw, x0, x1, y0, y1, up, fill):
+            block(x0, x1, y0, y1, *((up, up + 0.05) if up > hall.EYE else (up - 0.05, up)), fill)
+
+        def box(self, draw, x0, x1, y0, y1, low, high, fill, lid=None):
+            block(x0, x1, y0, y1, low, high, fill)
+
+        def dot(self, draw, point, radius, fill):
+            fill = paint(fill)
+            found.append({"kind": "egg", "middle": world(*point), "radii": [round(radius * unit, 1)] * 3, "color": fill, "skin": "lamp" if point[2] > 5 else "paint"})
+
+        def polygon(self, draw, corners, fill):
+            # the round shapes painted flat on a wall: a disc as wide and as tall, a hair proud of it
+            low, high = np.min(corners, axis=0), np.max(corners, axis=0)
+            radii = np.maximum((high - low) / 2, 0.012) * unit
+            found.append({"kind": "egg", "middle": world(*((low + high) / 2)), "radii": [round(float(radii[0]), 1), round(float(radii[2]), 1), round(float(radii[1]), 1)], "color": paint(fill), "skin": "paint"})
+            return 0.0
+
+    class Blank:
+        def __getattr__(self, name):
+            return lambda *a, **k: None
+
+    def figure(draw, cam, at, who, base=0.0, facing=None):
+        """A simple solid person where the environment paints a flat one. `facing` -1 looks back at the hall."""
+        x, y = float(at[0]), float(at[1])
+        tall, sw = float(who["height"]), float(who["build"])
+        way = -1 if facing is not None and facing < 0 else 1  # the crowd faces the stage
+        top, skin, hair = paint(who["top"]), paint(who["skin"]), paint(who["hair"])
+
+        def part(kind, color, **more):
+            found.append({"kind": kind, "color": color, "skin": "paint", "added": True} | more)
+
+        def spot(a, ahead, up):
+            return world(x + a * way, y + ahead * way, base + up)
+
+        for s in (-1, 1):
+            part("rod", paint(who["legs"]), a=spot(s * sw * 0.45, 0, 0.07), b=spot(s * sw * 0.45, 0, 0.47 * tall), radius=round(0.075 * unit, 1))
+            part("egg", paint(who["shoes"]), middle=spot(s * sw * 0.45, 0.05, 0.045), radii=[round(v * unit, 1) for v in (0.06, 0.045, 0.13)])
+        part("egg", top, middle=spot(0, 0, 0.655 * tall), radii=[round(v * unit, 1) for v in (sw * 0.98, 0.215 * tall, 0.135)])
+        shoulder, pose = 0.8 * tall, who["pose"]
+        up = {"phone": (1,), "fist": (1,), "hands": (-1, 1), "clap": (-1, 1)}.get(pose, ())
+        for s in (-1, 1):
+            hand = (s * sw * (0.3 if pose == "clap" else 0.9), 0.12, tall + 0.2) if s in up else (s * (sw + 0.05), 0.02, 0.45 * tall)
+            part("rod", top, a=spot(s * sw, 0, shoulder), b=spot(*hand), radius=round(0.045 * unit, 1))
+            part("egg", skin, middle=spot(*hand), radii=[round(0.05 * unit, 1)] * 3)
+            if s in up and pose == "phone":  # the lit screen faces whoever stands behind
+                a, b = np.array(spot(hand[0] - 0.04, hand[1] - 0.02, hand[2] + 0.02)), np.array(spot(hand[0] + 0.04, hand[1] - 0.008, hand[2] + 0.18))
+                found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": "#dfeaff", "skin": "lamp", "added": True})
+        part("rod", skin, a=spot(0, 0, 0.82 * tall), b=spot(0, 0, 0.88 * tall), radius=round(0.045 * unit, 1))
+        part("egg", skin, middle=spot(0, 0, tall - 0.115), radii=[round(v * unit, 1) for v in (0.09, 0.115, 0.1)])
+        hat, style = who["hat"], who["style"]
+        cover = paint(who["hat_color"]) if hat != "none" else None if style == "bald" else hair
+        if cover:  # hair or a hat over the top and back of the head; the face is left clear
+            part("egg", cover, middle=spot(0, -0.04, tall - 0.085), radii=[round(v * unit, 1) for v in (0.094, 0.105, 0.092)])
+        if hat == "cap":
+            part("egg", cover, middle=spot(0, 0.1, tall - 0.075), radii=[round(v * unit, 1) for v in (0.07, 0.012, 0.07)])
+        if hat == "none" and style in ("long", "tail"):
+            part("rod", hair, a=spot(0, -0.09, 0.76 * tall), b=spot(0, -0.09, tall - 0.12), radius=round((0.09 if style == "long" else 0.03) * unit, 1))
+        if hat == "none" and style == "bun":
+            part("egg", hair, middle=spot(0, -0.02, tall + 0.02), radii=[round(0.045 * unit, 1)] * 3)
+
+    # where the environment's picture has dark above the horizon and floor below it
+    block(0, wide, 0, deep, -0.2, 0, "#3a3340")
+    block(0, wide, 0, deep, hall.TOP, hall.TOP + 0.2, "#0b0912")
+    hall.hall(Blank(), Record(), (wide, deep), 0.0)
+    painted = hall.person
+    hall.person = figure
+    try:
+        hall.band(Blank(), Record(), (wide, deep), 0.0)
+        # from outside the back wall everyone is ahead, so the environment paints every person once
+        hall.draw(state | {"spot": np.array([wide / 2, -100.0]), "heading": 0.0})
+    finally:
+        hall.person = painted
+    lamps = [[world(*lamp), world(*fall, 0), paint(color)] for lamp, fall, color in hall.lamps(0.0, (wide, deep))]
+    told = {
+        "floor": round(hall.EYE * unit, 1),
+        "wall": round(deep / 2 * unit, 1),
+        "half": round(deep / 2 * unit, 1),
+        "across": round(wide / 2 * unit, 1),
+        "pace": round((deep / 2 - hall.STAGE - 0.6) / 1.1 * unit, 1),
+        "ceiling": round((hall.EYE - hall.TOP - 0.2) * unit, 1),
+        "start": [0.0, round((deep / 2 - 2.5) * unit, 1)],
+        "night": {"lamps": lamps, "stage": world(wide / 2, deep - hall.STAGE, 6.3)},
+        "solids": found,
+    }
+    write("concert3d", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -639,6 +781,7 @@ def main():
     station()
     labyrinth()
     dockyard()
+    concert()
 
 
 if __name__ == "__main__":
