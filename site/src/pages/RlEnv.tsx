@@ -35,6 +35,12 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
     title: 'Fly round the station',
     note: "Seed 0, at the start of the walk. Rebuilt for this page from the environment's own shapes: the station's boxes, the airlock (green), the panels and the faulty one (amber), the tether, the stars and its painted Earth. The astronaut at the end of the tether and the cast shadows are added for the page; the environment only draws from inside the helmet. The model is not sent this view: it gets the helmet pictures under \"As the model sees it\".",
   },
+  labyrinth: {
+    src: '/rl/scenes/labyrinth.json',
+    tab: 'Live 3D',
+    title: 'Go round the board',
+    note: "Seed 0, marble at the start, board level. Rebuilt for this page from the environment's own shapes: the board is the picture the environment paints of it from above (wood, line and holes), with its walls and marble standing on it. The holes are painted, not cut, the board does not tilt here, and the table, lighting and shadows are added for the page (Poly Haven, CC0). The model is not sent this view: it gets the pictures under \"As the model sees it\", where the board tilts.",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
