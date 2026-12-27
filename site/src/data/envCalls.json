@@ -25,7 +25,9 @@
   "gpt-6.3-astra"
  ],
  "cottagebowl3d": [
-  "gpt-6.1-terra"
+  "claude-fable-5-2",
+  "gpt-6.1-terra",
+  "gpt-6.3-astra"
  ],
  "cups": [
   "claude-fable-5-2",

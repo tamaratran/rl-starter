@@ -222,7 +222,7 @@ export const worlds: WorldItem[] = [
     name: 'Cottage Bowl 3D',
     folder: 'worlds/cottagebowl3d',
     text: 'Walk a small 3D kitchen and cook a ticket of two cottage cheese bowls, seeing only the picture from where you stand.',
-    result: 'Not counted in the scores. GPT-6.3 and Fable each got 1 kitchen of 6 right.',
+    result: 'Not counted in the scores. Over six kitchens, GPT-6.3 Astra served both bowls correctly in 3, Fable 5.2 in 0 and GPT-6.1 Terra in 0.',
     video: true,
   },
   {
