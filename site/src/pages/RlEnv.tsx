@@ -29,6 +29,12 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
     title: 'Turn the cube',
     note: "Seed 0, scrambled by 6 turns. Rebuilt for this page from the environment's own blocks, with a mirrored plate on each face inside a rim of black plastic, as its ray tracer shades them. The table's wood, the lighting and the room reflected in the mirrors are photographs added for the page (Poly Haven, CC0). The underside stays hidden here; the model is not sent this view: it gets the two photographs under \"As the model sees it\", the second with the cube turned over.",
   },
+  spacewalk3d: {
+    src: '/rl/scenes/spacewalk3d.json',
+    tab: 'Live 3D',
+    title: 'Fly round the station',
+    note: "Seed 0, at the start of the walk. Rebuilt for this page from the environment's own shapes: the station's boxes, the airlock (green), the panels and the faulty one (amber), the tether, the stars and its painted Earth. The astronaut at the end of the tether and the cast shadows are added for the page; the environment only draws from inside the helmet. The model is not sent this view: it gets the helmet pictures under \"As the model sees it\".",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',

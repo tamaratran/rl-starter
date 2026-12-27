@@ -16,6 +16,9 @@ ends of the camera's slider; the six dancers stand as they do five seconds into 
 
 Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
 inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
+
+Spacewalk's station is its own boxes and panel plates, with its stars, and its painted Earth
+saved as one picture looking straight down. The page circles the station from the sunlit side.
 """
 
 import json
@@ -432,6 +435,68 @@ def cube():
     write("mirror", told)
 
 
+def station():
+    """Seed 0 of Spacewalk at the start of the walk: the station, its panels, the tether, the sky."""
+    from PIL import Image
+
+    from worlds.spacewalk3d import Spacewalk3D
+    from worlds.spacewalk3d import scene as space
+
+    env = Spacewalk3D()
+    env.reset(seed=0)
+    state = env.state()
+    unit = 20.0
+
+    def world(p):
+        """The station has z up and y ahead; here y is down and z ahead, the same handedness."""
+        x, y, z = (float(v) * unit for v in p)
+        return [round(x, 1), round(-z, 1), round(y, 1)]
+
+    def block(low, high, color, skin="paint", **more):
+        a, b = np.array(world(low)), np.array(world(high))
+        return {"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": color, "skin": skin} | more
+
+    boxes, sites = space.STATIONS[state.get("station", "small")]
+    found = [block(low, high, color) for low, high, color in boxes]
+    broken = state.get("faults", () if state["repaired"] else (state["site"],))
+    marks = [(space.AIRLOCK, 0.9, "#282e34", "#46e678")]
+    marks += [(site, 0.55, *(("#ffb000", "#1e1808") if k in broken else ("#768496", "#465060"))) for k, site in enumerate(sites)]
+    for (point, out), size, fill, edge in marks:
+        point, out = np.array(point, float), np.array(out, float)
+        across = (1 - np.abs(out)) * size
+        found.append(block(point - across, point + across + 0.04 * out, edge))
+        found.append(block(point - across * 0.82, point + across * 0.82 + 0.07 * out, fill))
+    at = np.asarray(state["at"], float)
+    ahead, right, up = space.axes(state["yaw"], state["pitch"])
+    hip = at - 0.45 * up + 0.25 * ahead + 0.2 * right
+    found.append({"kind": "rod", "a": world(hip), "b": world(space.AIRLOCK[0]), "radius": 0.8, "color": "#ece2be", "skin": "paint"})
+    # the environment draws from inside the helmet and has no astronaut to show; the page adds one
+    found.append({"kind": "egg", "middle": world(at - 0.35 * up), "radii": [7.0, 7.0, 11.0], "color": "#f1f0ec", "skin": "paint", "added": True})
+    found.append({"kind": "egg", "middle": world(at + 0.2 * up), "radii": [5.0, 5.0, 5.0], "color": "#c9a24a", "skin": "steel", "added": True})
+    spots, glints = space.stars()
+    stars = [round(float(v), 3) for spot in spots if -spot[2] < space.EARTH for v in (spot[0], spot[2], -spot[1])]
+    # the Earth as `sky` paints it, for every direction below the station, seen from straight above
+    size = 768
+    grid = (np.arange(size) + 0.5) / size * 2 - 1
+    x, y = np.meshgrid(grid, -grid)
+    down = np.sqrt(np.clip(1 - x * x - y * y, 0, 1))
+    cloud = np.sin(x * 9 + np.sin(y * 7) * 2) * np.sin(y * 11)
+    land = np.sin(x * 3.1 + 1) * np.sin(y * 2.3 + 2) > 0.45
+    ground = np.where(land[..., None], (58, 98, 62), (24, 70, 140)).astype(float)
+    ground += np.clip(cloud, 0, 1)[..., None] * 150
+    ground *= np.clip((down - space.EARTH) * 6 + 0.55, 0.3, 1)[..., None]
+    glow = np.clip(1 - np.abs(down - space.EARTH) * 28, 0, 1)[..., None] * np.array((90, 150, 255))
+    image = np.where((down > space.EARTH)[..., None], ground, 4.0) + glow
+    Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)).save(OUT / "spacewalk3d-earth.jpg", quality=86)
+    sun = space.LIGHT / np.linalg.norm(space.LIGHT)
+    told = {
+        "floor": 0.0, "wall": 0.0, "half": 0.0, "pace": 0.0,
+        "turn": {"about": [0.0, 0.0, 0.0], "far": 900.0, "look": [2.5, -0.55], "sky": {"earth": "/rl/scenes/spacewalk3d-earth.jpg", "stars": stars, "sun": [round(float(sun[0]), 3), round(float(sun[2]), 3), round(float(-sun[1]), 3)]}},
+        "solids": found,
+    }
+    write("spacewalk3d", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -443,6 +508,7 @@ def main():
     hotel()
     office()
     cube()
+    station()
 
 
 if __name__ == "__main__":
