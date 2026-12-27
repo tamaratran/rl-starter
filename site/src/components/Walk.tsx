@@ -12,9 +12,10 @@ type Solid =
   | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint }
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
-type Scene = { floor: number; wall: number; half: number; pace: number; solids: Solid[] };
+type Scene = { floor: number; wall: number; half: number; pace: number; ceiling?: number; solids: Solid[] };
 
-const CEILING = -440; // the environment's walls have no top; the page gives the room a ceiling here
+const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
+const MATERIALS = '/rl/scenes/materials';
 
 // The environment measures x right, y down and z ahead of the eye; three.js has y up and z behind.
 const at = (p: number[]) => new THREE.Vector3(p[0], -p[1], -p[2]);
@@ -82,6 +83,7 @@ const spread = (geometry: THREE.BoxGeometry, size: number[], metres: number) => 
 };
 
 const build = (data: Scene, look: ReturnType<typeof photographs>) => {
+  const CEILING = data.ceiling ?? HIGH;
   const room = new THREE.Group();
   for (const each of data.solids) {
     let mesh: THREE.Mesh;
@@ -145,9 +147,10 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
-  for (const [x, z] of [[-430, -330], [430, -330], [-430, 330], [430, 330]]) {
+  const spread2 = data.half * 0.38;
+  for (const [x, z] of [[-spread2, -spread2], [spread2, -spread2], [-spread2, spread2], [spread2, spread2]]) {
     const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(260, 6, 90),
+      new THREE.BoxGeometry(data.half * 0.23, 6, data.half * 0.08),
       new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff4e0', emissiveIntensity: 2.2 }),
     );
     panel.position.set(x, -CEILING - 4, middle + z);
@@ -207,13 +210,12 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#111');
     const lit = new THREE.PMREMGenerator(renderer);
-    const folder = src.replace(/\.json$/, '');
-    new RGBELoader().load(`${folder}/light.hdr`, (sky) => {
+    new RGBELoader().load(`${MATERIALS}/light.hdr`, (sky) => {
       if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
       sky.dispose();
     });
     scene.environmentIntensity = 0.55;
-    const look3 = photographs(folder, renderer);
+    const look3 = photographs(MATERIALS, renderer);
     const camera = new THREE.PerspectiveCamera(62, 16 / 9, 5, 6000);
     camera.rotation.order = 'YXZ';
     const keys = new Set<string>();
