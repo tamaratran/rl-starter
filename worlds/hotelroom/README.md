@@ -21,7 +21,7 @@ picture, reward, done, _, info = env.step((2, 480, 300))  # (move, x, y)
 - **Verdict:** `packed everything`, `left something behind`, `took something that is not yours` or `never checked out`.
 - **Every room** has at least six look-alikes, and nothing else looks exactly like a thing you brought. The suitcase holds 14 things.
 
-**Suite:** `gym.make("Whim/HotelRoom-v0", **worlds.hotelroom.LARGE)` is two rooms, eight walls in all (walls 5 to 8 are the second room's desk, bed, bathroom and wardrobe), holding 66 things: 20 yours, 24 look-alikes and 22 fittings. The suitcase holds 24 and the stay lasts 120 moves. With more things than kinds, two kinds are yours twice in different colours. The benchmark runs it as the `8 walls` variant; saved stays carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same suite. `Whim/HotelRoomQuake-v0` takes the same settings but has no larger benchmark variant. No model has been run on it yet.
+**Suite:** `gym.make("Whim/HotelRoom-v0", **worlds.hotelroom.LARGE)` is two rooms, eight walls in all (walls 5 to 8 are the second room's desk, bed, bathroom and wardrobe), holding 66 things: 20 yours, 24 look-alikes and 22 fittings. The suitcase holds 24 and the stay lasts 120 moves. With more things than kinds, two kinds are yours twice in different colours. The benchmark runs it as the `8 walls` variant; saved stays carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same suite. `Whim/HotelRoomQuake-v0` takes the same settings but has no larger benchmark variant. [Larger benchmark results](../../evals/larger/README.md)
 
 `worlds.hotelroom.replay(seed, actions)` regrades any saved stay. `solve(env)` is the reference guest, who knows what is theirs.
 
