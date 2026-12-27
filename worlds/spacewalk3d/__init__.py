@@ -65,6 +65,7 @@ class Spacewalk3D(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         rng = self.np_random
+        self.repaired = False
         if self.faults == 1:
             self.broken = [int(rng.integers(len(self.sites)))]
         else:
