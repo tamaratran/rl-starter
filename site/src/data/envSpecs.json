@@ -625,7 +625,7 @@
     "kind": "oneshot",
     "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
     "given": [
-      "Every frame of a real clip of the hand and pen, in order, 12 per second, without sound"
+      "Every frame of a real clip of the hand and pen, in order, 12 per second at 270x480, without sound. The clip shown here is the same footage at full sharpness and 30 frames per second"
     ],
     "actions": [
       {

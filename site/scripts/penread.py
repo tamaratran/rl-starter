@@ -1,9 +1,12 @@
 """Build the Penread page's rounds from the saved attempts.
 
-    python site/scripts/penread.py
+    python site/scripts/penread.py [folder of the dataset's muted files]
 
-Every clip becomes a film made of the exact frames sent to the model, at the rate the prompt
-states, in `site/public/rl/inputs/penread/`, and an entry under `penread.rounds` in
+Every clip becomes a film in `site/public/rl/inputs/penread/`: with the dataset's files at hand
+(laid out as in `worlds/penread/clips/clips.json`, or all in one folder), the source footage at 720x1280 and its own 30
+frames per second; without them, the exact frames sent to the model at the rate the prompt
+states. The call-by-call section always shows the frames as sent. Each also gets an entry under
+`penread.rounds` in
 `site/src/data/envInputs.json` with the prompt, the word written and what each model answered.
 Run this with the project's Python so `worlds` can be imported.
 """
@@ -54,7 +57,25 @@ def film(folder, sent, rate, target):
     return saved.width / saved.height
 
 
+def sharp(source, target):
+    """The source footage, scaled for the page, without sound."""
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-an"]
+    command += [
+        "-vf",
+        "scale=720:1280",
+        "-r",
+        "30",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "slow",
+    ]
+    command += ["-pix_fmt", "yuv420p", "-crf", "24", "-movflags", "+faststart"]
+    subprocess.run([*command, "-map_metadata", "-1", str(target)], check=True)
+
+
 def main():
+    sources = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     OUT.mkdir(parents=True, exist_ok=True)
     rounds, seen = [], {}
     for seed, saved in sorted(rows().items()):
@@ -65,6 +86,13 @@ def main():
         )
         rate = int(re.search(r"(\d+) per second", sent["prompt"]).group(1))
         aspect = film(folder, sent, rate, OUT / f"round{seed + 1}.mp4")
+        if sources:
+            source = (
+                sources / clip["source"]
+            )  # the dataset's own layout, or a flat folder
+            if not source.exists():
+                source = sources / source.name
+            sharp(source, OUT / f"round{seed + 1}.mp4")
         seen[clip["style"]] = seen.get(clip["style"], 0) + 1
         rounds.append(
             {
