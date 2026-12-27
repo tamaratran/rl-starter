@@ -1,0 +1,1 @@
+{"request_hash": "9cd802dd1034b5570eaa4117d5fbe9ef72fa3e245fc53899b9aac6692aa02436", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "ocean"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 58.72}

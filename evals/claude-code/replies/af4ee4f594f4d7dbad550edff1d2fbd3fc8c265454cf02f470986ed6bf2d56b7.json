@@ -1,0 +1,1 @@
+{"request_hash": "af4ee4f594f4d7dbad550edff1d2fbd3fc8c265454cf02f470986ed6bf2d56b7", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"word": "name"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 21.6}

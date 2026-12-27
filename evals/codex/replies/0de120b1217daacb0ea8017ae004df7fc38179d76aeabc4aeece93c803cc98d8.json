@@ -1,0 +1,1 @@
+{"request_hash": "0de120b1217daacb0ea8017ae004df7fc38179d76aeabc4aeece93c803cc98d8", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "earth"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 12.0}

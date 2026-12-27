@@ -1,0 +1,74 @@
+[
+ {
+  "clip": "00",
+  "word": "happy",
+  "style": "print",
+  "source": "Live_Words/Standard/Words-1/happy-1_muted.mp4"
+ },
+ {
+  "clip": "01",
+  "word": "ocean",
+  "style": "print",
+  "source": "Live_Words/Standard/Words-1/ocean-1_muted.mp4"
+ },
+ {
+  "clip": "02",
+  "word": "quiet",
+  "style": "print",
+  "source": "Live_Words/Standard/Words-1/quiet-1_muted.mp4"
+ },
+ {
+  "clip": "03",
+  "word": "dance",
+  "style": "print",
+  "source": "Live_Words/Standard/Words-1/dance-1_muted.mp4"
+ },
+ {
+  "clip": "04",
+  "word": "always",
+  "style": "cursive",
+  "source": "Live_Words/Cursive/Words-2/always-2_muted.mp4"
+ },
+ {
+  "clip": "05",
+  "word": "bread",
+  "style": "cursive",
+  "source": "Live_Words/Cursive/Words-2/bread-2_muted.mp4"
+ },
+ {
+  "clip": "06",
+  "word": "house",
+  "style": "cursive",
+  "source": "Live_Words/Cursive/Words-2/house-2_muted.mp4"
+ },
+ {
+  "clip": "07",
+  "word": "money",
+  "style": "cursive",
+  "source": "Live_Words/Cursive/Words-2/money-2_muted.mp4"
+ },
+ {
+  "clip": "08",
+  "word": "earth",
+  "style": "retrace",
+  "source": "Live_Words/Retrace/Words-3/earth-3_muted.mp4"
+ },
+ {
+  "clip": "09",
+  "word": "speak",
+  "style": "retrace",
+  "source": "Live_Words/Retrace/Words-3/speak-3_muted.mp4"
+ },
+ {
+  "clip": "10",
+  "word": "great",
+  "style": "retrace",
+  "source": "Live_Words/Retrace/Words-3/great-3_muted.mp4"
+ },
+ {
+  "clip": "11",
+  "word": "chair",
+  "style": "retrace",
+  "source": "Live_Words/Retrace/Words-3/chair-3_muted.mp4"
+ }
+]

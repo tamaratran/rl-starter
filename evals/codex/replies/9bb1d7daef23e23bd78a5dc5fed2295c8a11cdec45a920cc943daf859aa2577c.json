@@ -1,0 +1,1 @@
+{"request_hash": "9bb1d7daef23e23bd78a5dc5fed2295c8a11cdec45a920cc943daf859aa2577c", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "drop"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 58.43}

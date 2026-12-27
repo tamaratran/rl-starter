@@ -1,0 +1,1 @@
+{"request_hash": "02b269de459c1a4954132340d9ad6c15e4c5f4908cc0e3c92f31401e7d7b539d", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "bread"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 61.72}

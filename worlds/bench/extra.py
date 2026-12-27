@@ -41,6 +41,7 @@ from worlds.lipread import VARIANTS as LIP_VARIANTS
 from worlds.onehand.tasks import TASKS as ONEHAND_TASKS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
+from worlds.penread import listed as PEN_CLIPS
 from worlds.poker.evaluate import SYSTEM_PROMPT, _hand_prompt, _reveal_feedback
 from worlds.poker.hands import SESSIONS as POKER_SESSIONS
 from worlds.poker.render import render_hand
@@ -1012,6 +1013,22 @@ def eyeread(model, cache, variant, seed):
     return float(verdict["success"]), verdict["reason"], reply, {"picked": page}
 
 
+def penread(model, cache, seed):
+    env = gym.make("Whim/PenRead-v0").unwrapped
+    video, info = env.reset(seed=seed)
+    prompt = (
+        f"{info['statement']}\n\nThe {info['frames']} pictures are the clip's frames in "
+        f"order, {info['fps']} per second. Call submit_plan with the word in `word`."
+    )
+    pictures = [Image.fromarray(each) for each in video]
+    reply = ask(model, prompt, pictures, field("word", "string"), cache)
+    word = reply["proposal"].get("word")
+    if not isinstance(word, str) or not word.strip():
+        return 0.0, "named no word", reply, {}
+    *_, verdict = env.step(word)
+    return float(verdict["success"]), verdict["reason"], reply, {"named": word}
+
+
 def moves(world, variants, model, cache, variant, seed):
     """One call: the picture of the board, answered with the whole game."""
     env = gym.make(world, **variants[variant]).unwrapped
@@ -1731,6 +1748,8 @@ def jobs(take):
         yield "cups_real", "real-cup-shuffle", seed, partial(cups_real, seed=seed)
     for variant in EYE_VARIANTS:
         yield "eyeread", variant, 0, partial(eyeread, variant=variant, seed=0)
+    for seed, clip in enumerate(PEN_CLIPS()):
+        yield "penread", clip["style"], seed, partial(penread, seed=seed)
     for variant in LIP_VARIANTS:
         for seed in range(6):
             yield "lipread", variant, seed, partial(lipread, variant=variant, seed=seed)
