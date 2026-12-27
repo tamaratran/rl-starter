@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
@@ -7,7 +7,49 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
+const Walk = lazy(() => import('../components/Walk'));
+
 const envAround = envAroundData as Record<string, AroundData>;
+
+// Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
+const WALKS: Record<string, { src: string; title: string; note: string }> = {
+  cottagebowl3d: {
+    src: '/rl/scenes/cottagebowl3d.json',
+    title: 'Walk around the kitchen',
+    note: "Seed 5, at the start of the shift. Rebuilt for this page from the environment's own shapes, with a ceiling, lamps and materials added. The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+  },
+};
+
+const pill = (on: boolean) =>
+  `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
+
+const World = ({ id, name }: { id: string; name: string }) => {
+  const walk = WALKS[id];
+  const [live, setLive] = useState(true);
+  if (!walk) return <Around data={envAround[id]} name={name} />;
+  return (
+    <>
+      <div className="mb-3 flex gap-2">
+        <button type="button" aria-pressed={live} onClick={() => setLive(true)} className={pill(live)}>
+          Walk-through
+        </button>
+        <button type="button" aria-pressed={!live} onClick={() => setLive(false)} className={pill(!live)}>
+          As the model sees it
+        </button>
+      </div>
+      {live ? (
+        <div className="mb-10">
+          <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
+          <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
+            <Walk src={walk.src} name={name} note={walk.note} />
+          </Suspense>
+        </div>
+      ) : (
+        <Around data={envAround[id]} name={name} />
+      )}
+    </>
+  );
+};
 
 interface EnvInput {
   note?: string;
@@ -597,7 +639,7 @@ const RlEnv = () => {
             {envAround[world.id] ? (
               <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
                 <div className="min-w-0 flex-1">
-                  <Around key={`around-${world.id}`} data={envAround[world.id]} name={world.name} />
+                  <World key={`around-${world.id}`} id={world.id} name={world.name} />
                 </div>
                 {spec && <SpecPanel spec={spec} beside />}
               </div>
