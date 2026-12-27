@@ -21,8 +21,14 @@ WEB = Path(__file__).with_name("web")
 
 @cache
 def _texture(name, flip=False):
-    with Image.open(WEB / f"{name}.webp") as src:
-        image = src.convert("RGBA")
+    if (
+        name == "paving"
+    ):  # the bare stretch of the yard picture, under no line or shadow
+        with Image.open(WEB / "ground.webp") as src:
+            image = src.convert("RGBA").crop((40, 1130, 520, 1500))
+    else:
+        with Image.open(WEB / f"{name}.webp") as src:
+            image = src.convert("RGBA")
     if flip:
         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     if name in ("cab", "rim"):
@@ -39,10 +45,15 @@ def _rotation(yaw):
 
 
 # Each surface maps homogeneous (u, v, 1) to a 3D point.
-_PLANES = np.array(
-    [(s.across, s.down, s.origin) for s in SURFACES], dtype=float
-).transpose(0, 2, 1)
-_FRAMES = np.array([s.frame for s in SURFACES])
+@cache
+def _laid(surfaces):
+    """The planes of a scene and the frame each one moves with."""
+    planes = np.array(
+        [(s.across, s.down, s.origin) for s in surfaces], dtype=float
+    ).transpose(0, 2, 1)
+    return planes, np.array([s.frame for s in surfaces])
+
+
 _CORNERS = np.array([[0, 1, 1, 0], [0, 0, 1, 1], [1, 1, 1, 1]])
 
 
@@ -88,12 +99,28 @@ def _project(image, surface, matrix, corners, shade):
     image.paste(patch, (left, top), patch)
 
 
-def _view(pose, camera, planes):
+@cache
+def _from_yard(surfaces):
+    """The drawing order with the parked trailers after the rest of the yard."""
+    parked = [
+        i
+        for i, s in enumerate(surfaces)
+        if s.frame == "yard" and s.texture in ("side", "doors", "front")
+    ]
+    rest = [i for i in range(len(surfaces)) if i not in parked]
+    moving = next(
+        n for n, i in enumerate(rest) if surfaces[i].frame in ("trailer", "cab")
+    )
+    return rest[:moving] + parked + rest[moving:]
+
+
+def _view(pose, camera, planes, surfaces):
+    frames = _laid(surfaces)[1]
     left, top, width, height = (round(n * SCALE) for n in camera.rect)
     view = Image.new("RGB", (width, height), "#83796a")
     eye = _rotation(pose.cab) @ camera.eye + (pose.x, pose.y, 0)
     relative = planes.copy()
-    relative[_FRAMES != "sky", :, 2] -= eye
+    relative[frames != "sky", :, 2] -= eye
     f, h = camera.focal * SCALE, camera.horizon * SCALE
     projection = np.array([[width / 2, -f, 0], [h, 0, -f], [1, 0, 0]])
     matrices = projection @ _rotation(-pose.cab - camera.yaw) @ relative
@@ -108,8 +135,12 @@ def _view(pose, camera, planes):
         & (y <= height * z).any(axis=1)
     )
     shade = min(1, max(0, (pose.x + REAR * cos(pose.trailer) - ENTRANCE) / -REAR))
-    for i in np.flatnonzero(visible):
-        _project(view, SURFACES[i], matrices[i], corners[i], shade)
+    # Later surfaces cover earlier ones. Seen from the yard the parked trailers stand in
+    # front of the warehouse and its bay; seen from inside the bay they are behind them.
+    order = _from_yard(surfaces) if eye[0] < ENTRANCE else range(len(surfaces))
+    for i in order:
+        if visible[i]:
+            _project(view, surfaces[i], matrices[i], corners[i], shade)
     if camera.mirror:
         view = view.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return view, (left, top)
@@ -292,15 +323,18 @@ def draw_cab_frame(
     brake=None,
     cmd_steer=None,
     show_controls=True,
+    surfaces=None,
 ):
-    planes = _PLANES.copy()
+    surfaces = surfaces or SURFACES
+    planes, frames = _laid(surfaces)
+    planes = planes.copy()
     for frame, yaw in (("cab", pose.cab), ("trailer", pose.trailer)):
-        mask = _FRAMES == frame
+        mask = frames == frame
         planes[mask] = _rotation(yaw) @ planes[mask]
         planes[mask, :, 2] += (pose.x, pose.y, 0)
     image = Image.new("RGB", (WIDTH, HEIGHT))
     for camera in CAMERAS:
-        image.paste(*_view(pose, camera, planes))
+        image.paste(*_view(pose, camera, planes, surfaces))
     cab = _texture("cab")
     image.paste(cab, (0, 0), cab)
     _dashboard(image, steer, speed, elapsed)

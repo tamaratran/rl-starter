@@ -6,7 +6,17 @@ import numpy as np
 from gymnasium import spaces
 
 from truckpark.env import DockyardEnv
-from truckpark.physics import MAX_SECONDS, integrate, steps
+from truckpark.physics import (
+    BUSY_RUN,
+    BUSY_WALLS,
+    BUSY_YARD,
+    MAX_SECONDS,
+    integrate,
+    reference,
+    starting_pose,
+    steps,
+)
+from truckpark.verifier import Verifier
 
 from .controls import (
     CONTROLS_TOOL,
@@ -15,6 +25,9 @@ from .controls import (
     drive_to_controls,
 )
 from .render import HEIGHT, WIDTH, draw_cab_frame, draw_controls_overlay
+from .scene import BUSY
+
+LARGE = {"yard": "busy"}
 
 
 class Dockyard3DEnv(DockyardEnv):
@@ -25,8 +38,11 @@ class Dockyard3DEnv(DockyardEnv):
     with a first-person 3D driver's-seat windshield and functional side mirrors.
     """
 
-    def __init__(self, render_mode=None):
+    def __init__(self, render_mode=None, yard=None):
         super().__init__(render_mode=render_mode)
+        if yard not in (None, "busy"):
+            raise ValueError('Use yard="busy" or leave it out')
+        self.yard = yard
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.gear = "R"
         self.gas = 0.0
@@ -38,7 +54,15 @@ class Dockyard3DEnv(DockyardEnv):
         self.gas = 0.0
         self.brake = 0.0
         self.cmd_steer = 0.0
-        return super().reset(seed=seed, options=options)
+        frame, info = super().reset(seed=seed, options=options)
+        if self.yard is None:
+            return frame, info
+        # The same draws as the plain yard, then the longer run in to the bay.
+        super(DockyardEnv, self).reset(seed=seed)
+        self.reference = reference(self.case, self.np_random, BUSY_RUN)
+        self.pose = starting_pose(self.reference)
+        self.verifier = Verifier(BUSY_WALLS, BUSY_YARD)
+        return self.render(), self.info()
 
     def _normalize_action(self, action):
         if isinstance(action, Mapping):
@@ -119,6 +143,7 @@ class Dockyard3DEnv(DockyardEnv):
                 gas=self.gas,
                 brake=self.brake,
                 cmd_steer=self.cmd_steer,
+                surfaces=BUSY if self.yard else None,
             )
         )
 
@@ -126,6 +151,7 @@ class Dockyard3DEnv(DockyardEnv):
 __all__ = [
     "CONTROLS_TOOL",
     "HEIGHT",
+    "LARGE",
     "WIDTH",
     "Dockyard3DEnv",
     "controls_to_drive",

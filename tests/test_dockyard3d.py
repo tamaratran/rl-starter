@@ -151,3 +151,89 @@ def test_player_serves_shared_scene_and_textures():
         response = client.get(f"/{texture}.webp")
         assert response.status_code == 200
         assert response.headers["content-type"] == "image/webp"
+
+
+@pytest.mark.parametrize("case", CASES)
+@pytest.mark.parametrize("seed", range(3))
+def test_busy_yard_starts_further_out_and_the_reference_still_parks(case, seed):
+    from worlds.dockyard3d import LARGE
+
+    plain = Dockyard3DEnv()
+    plain.reset(seed=seed, options={"case": case})
+    busy = Dockyard3DEnv(**LARGE)
+    frame, info = busy.reset(seed=seed, options={"case": case})
+    assert frame.shape == (HEIGHT, WIDTH, 3) and info["reason"] == "driving"
+    assert len(busy.reference) == len(plain.reference) + 5
+    assert 19 < plain.pose.x - busy.pose.x < 21
+    for action in busy.reference:
+        *_, info = busy.step(action)
+    assert info["success"] and info["elapsed"] < 60
+
+
+def test_busy_yard_has_eight_trailers_and_names_the_one_you_touch():
+    from truckpark.physics import BUSY_WALLS, BUSY_YARD, WALLS, YARD
+    from worlds.dockyard3d import LARGE
+    from worlds.dockyard3d.scene import BUSY, SURFACES
+
+    parked = [name for name in BUSY_WALLS if name.startswith("parked trailer")]
+    assert len(parked) == 8 and BUSY_WALLS.items() >= WALLS.items()
+    assert BUSY_YARD.covers(YARD) and BUSY_YARD.bounds[0] == -30
+    doors = [s for s in BUSY if s.texture == "doors"]
+    assert len(doors) == 8 and sum(s.texture == "doors" for s in SURFACES) == 1
+    assert sum(s.texture == "paving" for s in BUSY) == 3
+    with pytest.raises(ValueError):
+        Dockyard3DEnv(yard="huge")
+    env = Dockyard3DEnv(**LARGE)
+    env.reset(seed=0, options={"case": "straight"})
+    plain = Dockyard3DEnv()
+    plain.reset(seed=0, options={"case": "straight"})
+    assert not np.array_equal(env.render(), plain.render())
+    reason = "driving"
+    for turn in range(20):  # drift off the lane, into the trailer beside it
+        *_, done, late, info = env.step([4 if turn < 2 else 0, -2, 2])
+        reason = info["reason"]
+        if done or late:
+            break
+    assert reason == "contact: parked trailer 3"
+
+
+def test_busy_bench_drive_saves_its_size(monkeypatch):
+    from worlds.bench import extra
+    from worlds.dockyard3d import LARGE
+
+    def ask(model, prompt, image, schema, cache, budget=None):
+        assert "eight parked trailers" in prompt and "of at most 48" in prompt
+        return {
+            "proposal": {},
+            "request_hash": "h",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, saved = extra.dockyard3d("m", None, "angle", 0, large=True)
+    assert (score, reason) == (0.0, "sent no command")
+    assert saved == {"case": "angle", "actions": [], "size": LARGE}
+    names = [job[1] for job in extra.jobs(None) if job[0] == "dockyard3d"]
+    assert len(names) == 18 and names.count("angle, busy yard") == 3
+
+
+def test_parked_trailers_are_drawn_over_the_warehouse_from_the_yard():
+    from worlds.dockyard3d.render import _from_yard
+    from worlds.dockyard3d.scene import BUSY, SURFACES
+
+    for surfaces in (SURFACES, BUSY):
+        drawn = [surfaces[i] for i in _from_yard(surfaces)]
+        assert sorted(map(id, drawn)) == sorted(map(id, surfaces))
+        parked = [
+            n
+            for n, s in enumerate(drawn)
+            if s.frame == "yard" and s.texture in ("side", "doors", "front")
+        ]
+        building = [
+            n for n, s in enumerate(drawn) if s.texture in ("warehouse", "post", "bay")
+        ]
+        truck = [n for n, s in enumerate(drawn) if s.frame in ("trailer", "cab")]
+        assert max(building) < min(parked) and max(parked) < min(truck)

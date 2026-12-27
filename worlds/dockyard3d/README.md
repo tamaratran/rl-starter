@@ -33,3 +33,9 @@ obs, reward, terminated, truncated, info = env.step([16, -1.7, 2.0])
 - **Side mirrors**: Use the upper mirrors to line up the trailer with the striped posts. The lower wide-angle mirrors show nearby obstacles as the cab swings. Stop when the trailer's rear corners reach the white stripe across the green guides.
 
 Both renderers project the same textured 3D surfaces through five cameras defined in `scene.py`. The four rear-facing views are flipped horizontally. The cab artwork frames the views; the trailer, markings, shadows and obstacles move with the simulated pose. Generated artwork and prepared WebP textures ship locally under `web/`. Gym uses Pillow and NumPy without a browser or GPU.
+
+## Busy yard
+
+`gym.make("Whim/Dockyard3D-v0", **worlds.dockyard3d.LARGE)` is the same bay at the end of a yard 30 m longer (88 by 32 m), with eight parked trailers instead of one. Two of them stand either side of the lane into the bay, 8.2 m apart. Each drive starts 20 m further from the bay than in the plain yard, after the same approach, so the reference drive is five two-second reverses longer and still parks in all nine drives. The truck, the bay, the 90 seconds and the verdicts are unchanged; touching a new trailer ends the drive as `contact: parked trailer N`.
+
+The benchmark runs it as the `<case>, busy yard` variants with up to 48 commands. Saved drives carry `size`, which the film uses to rebuild the yard and to write `<case>-<seed>-large.mp4`. The browser player still shows the plain yard only. No model has been run on the busy yard yet.

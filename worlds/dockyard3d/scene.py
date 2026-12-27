@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from math import pi, radians
 
-from truckpark.physics import CENTER, ENTRANCE, REAR, WALLS, YARD
+from truckpark.physics import BUSY_WALLS, BUSY_YARD, CENTER, ENTRANCE, REAR, WALLS, YARD
 
 WIDTH, HEIGHT = 640, 360
 DESIGN_WIDTH, DESIGN_HEIGHT = 1536, 864
@@ -52,7 +52,7 @@ def wall(texture, a, b, top, bottom=0, *, frame="yard", flip=False):
     )
 
 
-def scene():
+def scene(walls=WALLS, yard=YARD):
     # Draw in layers from the horizon inwards for the CPU projection.
     for a, b in [
         ((-150, 150), (-150, -150)),
@@ -61,24 +61,30 @@ def scene():
         ((150, 150), (-150, 150)),
     ]:
         yield wall("sky", a, b, 84, -24, frame="sky", flip=a[0] == b[0])
+    west, _, _, _ = yard.bounds
     _, _, length, width = YARD.bounds
+    for x in range(int(west), 0, 10):  # bare paving west of the painted yard
+        yield Surface("paving", (x, 0, 0), (10, 0, 0), (0, width, 0))
     yield Surface("ground", (0, 0, 0), (length, 0, 0), (0, width, 0))
-    yield wall("warehouse", (-10, 21), (-10, -4), 7.3)
+    yield wall("warehouse", (west - 10, 21), (west - 10, -4), 7.3)
     yield wall("warehouse", (22, 43), (-4, 43), 7)
     yield wall("warehouse", (7, -9), (36, -9), 7)
     for y in (2, 22, 31):
-        yield wall("lamp", (-1, y + 1.6), (-1, y - 1.6), 8)
+        yield wall("lamp", (west - 1, y + 1.6), (west - 1, y - 1.6), 8)
     for y in range(0, 32, 8):
-        yield wall("fence", (0, y + 8), (0, y), 2.15)
-    for x in range(0, ENTRANCE, 8):
+        yield wall("fence", (west, y + 8), (west, y), 2.15)
+    for x in range(int(west), ENTRANCE, 8):
         end = min(x + 8, ENTRANCE)
         yield wall("fence", (x, 0), (end, 0), 2.15)
         yield wall("fence", (end, width), (x, width), 2.15)
-    x0, y0, x1, y1 = WALLS["parked trailer"].bounds
-    yield wall("side", (x1, y0), (x0, y0), 3.9)
-    yield wall("side", (x0, y1), (x1, y1), 3.9, flip=True)
-    yield wall("doors", (x1, y1), (x1, y0), 3.9, flip=True)
-    yield wall("front", (x0, y0), (x0, y1), 3.9, 1.15)
+    for name, parked in walls.items():
+        if not name.startswith("parked trailer"):
+            continue
+        x0, y0, x1, y1 = parked.bounds
+        yield wall("side", (x1, y0), (x0, y0), 3.9)
+        yield wall("side", (x0, y1), (x1, y1), 3.9, flip=True)
+        yield wall("doors", (x1, y1), (x1, y0), 3.9, flip=True)
+        yield wall("front", (x0, y0), (x0, y1), 3.9, 1.15)
 
     back, south, _, north = WALLS["back wall"].bounds
     yield Surface(
@@ -113,3 +119,4 @@ def scene():
 
 
 SURFACES = tuple(scene())
+BUSY = tuple(scene(BUSY_WALLS, BUSY_YARD))
