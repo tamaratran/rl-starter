@@ -41,6 +41,12 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
     title: 'Go round the board',
     note: "Seed 0, marble at the start, board level. Rebuilt for this page from the environment's own shapes: the board is the picture the environment paints of it from above (wood, line and holes), with its walls and marble standing on it. The holes are painted, not cut, the board does not tilt here, and the table, lighting and shadows are added for the page (Poly Haven, CC0). The model is not sent this view: it gets the pictures under \"As the model sees it\", where the board tilts.",
   },
+  dockyard3d: {
+    src: '/rl/scenes/dockyard3d.json',
+    tab: 'Live 3D',
+    title: 'Go round the truck',
+    note: "Seed 0, before the first move. Rebuilt for this page from the environment's own painted surfaces: the yard, its lines, fences, lamps, warehouse fronts, the bay, the parked trailer, the truck's trailer and the sky. The environment only ever looks out of the cab, so it has no cab body, wheels, trailer roof or roofs behind the warehouse fronts; those plain shapes are added for the page. The model is not sent this view: it gets the cab pictures under \"As the model sees it\".",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
