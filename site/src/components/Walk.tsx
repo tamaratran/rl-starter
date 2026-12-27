@@ -20,7 +20,9 @@ type Scene = {
   pace: number; // how far from the middle a visitor may walk, front to back
   ceiling?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
-  turn?: { about: number[]; far: number }; // no room to walk: the visitor circles this point from this far
+  // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
+  // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
+  turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] } };
   solids: Solid[];
 };
 
@@ -157,6 +159,34 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     room.add(mesh);
   }
   const middle = -(data.wall - data.half);
+  if (data.turn?.sky) {
+    const { earth, stars, sun } = data.turn.sky;
+    const about = at(data.turn.about);
+    const away = 20000;
+    const lamp = new THREE.DirectionalLight('#fffaf0', 3.4);
+    lamp.position.copy(about).add(new THREE.Vector3(...sun).multiplyScalar(1300));
+    lamp.target.position.copy(about);
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.bias = -0.0006;
+    lamp.shadow.radius = 3;
+    Object.assign(lamp.shadow.camera, { left: -520, right: 520, top: 520, bottom: -520, near: 100, far: 2600 });
+    room.add(lamp, lamp.target, new THREE.HemisphereLight('#20242c', '#5f8fd0', 0.55)); // earthshine from below
+    // the Earth fills every direction within 66 degrees of straight down: a bowl far below, painted from above
+    const bowl = new THREE.SphereGeometry(away, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const spot = bowl.attributes.position;
+    for (let k = 0; k < spot.count; k++) bowl.attributes.uv.setXY(k, 0.5 + spot.getX(k) / (2 * away), 0.5 - spot.getZ(k) / (2 * away));
+    const picture = new THREE.TextureLoader().load(earth);
+    picture.colorSpace = THREE.SRGBColorSpace;
+    const ground = new THREE.Mesh(bowl, new THREE.MeshBasicMaterial({ map: picture, side: THREE.BackSide, toneMapped: false }));
+    ground.position.copy(about);
+    const dots = new THREE.BufferGeometry();
+    dots.setAttribute('position', new THREE.Float32BufferAttribute(stars.map((v) => v * away * 0.98), 3));
+    const night = new THREE.Points(dots, new THREE.PointsMaterial({ color: '#dfe6ff', size: 1.6, sizeAttenuation: false, toneMapped: false }));
+    night.position.copy(about);
+    room.add(ground, night);
+    return { room, middle };
+  }
   if (data.turn) {
     // a thing on a table, not a room: one lamp above and to the side, and the photographed room all round
     const lamp = new THREE.DirectionalLight('#fff4e4', 2.2);
@@ -258,7 +288,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     const lit = new THREE.PMREMGenerator(renderer);
     new RGBELoader().load(`${MATERIALS}/light.hdr`, (sky) => {
       if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
-      if (!stopped && turn) backdrop();
+      if (!stopped && turn && !turn.sky) backdrop();
       sky.dispose();
     });
     scene.environmentIntensity = 0.55;
@@ -312,9 +342,14 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         turn = data.turn;
         if (turn) {
           far = turn.far;
-          look = { yaw: 0.65, pitch: -0.5 };
+          look = { yaw: turn.look?.[0] ?? 0.65, pitch: turn.look?.[1] ?? -0.5 };
           camera.fov = 34;
-          backdrop();
+          if (turn.sky) {
+            scene.background = new THREE.Color('#040404');
+            scene.environmentIntensity = 0.04;
+            camera.near = 20;
+            camera.far = 50000;
+          } else backdrop();
           setTurning(true);
         }
         // ?walk=x,z,yaw,pitch opens the view somewhere else, for checking a spot
@@ -396,7 +431,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       box.removeEventListener('keyup', release);
       box.removeEventListener('blur', blur);
       scene.traverse((thing) => {
-        if (thing instanceof THREE.Mesh) {
+        if (thing instanceof THREE.Mesh || thing instanceof THREE.Points) {
           thing.geometry.dispose();
           const material = thing.material as THREE.MeshStandardMaterial;
           for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
