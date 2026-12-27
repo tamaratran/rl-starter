@@ -24,7 +24,7 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """The helmet view after every move, with the move written under it."""
-    env = Spacewalk3D()
+    env = Spacewalk3D(**row.get("size", {}))
     frame, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK):
