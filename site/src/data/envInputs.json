@@ -184,6 +184,28 @@
     "won": false,
     "reason": "named another page"
    }
+  },
+  "real": {
+   "images": [
+    "/rl/inputs/eyeread/02.jpg",
+    "/rl/inputs/eyeread/03.jpg",
+    "/rl/inputs/eyeread/04.jpg",
+    "/rl/inputs/eyeread/05.jpg",
+    "/rl/inputs/eyeread/06.jpg",
+    "/rl/inputs/eyeread/07.jpg",
+    "/rl/inputs/eyeread/08.jpg",
+    "/rl/inputs/eyeread/09.jpg",
+    "/rl/inputs/eyeread/10.jpg",
+    "/rl/inputs/eyeread/11.jpg",
+    "/rl/inputs/eyeread/12.jpg",
+    "/rl/inputs/eyeread/13.jpg",
+    "/rl/inputs/eyeread/14.jpg",
+    "/rl/inputs/eyeread/15.jpg"
+   ],
+   "aspect": 1.7777777777777777,
+   "text": "14 of the 72 webcam frames the model is sent: a reader's face and the edge of the book, never the page.",
+   "by": "Srijit Iyer",
+   "href": "https://x.com/srijitiyer/status/2133985648436715909"
   }
  },
  "spacewalk3d": {
@@ -563,7 +585,10 @@
      }
     }
    }
-  ]
+  ],
+  "real": {
+   "text": "Cut from @foreignobjects' \"can you spot the fake\" TikTok clips: the two bags in matching close-ups, with captions, labels, the presenter and the sound removed. The model is sent 2 frames per second of this clip."
+  }
  },
  "grocery3d": {
   "prompt": "You are in a supermarket with 14 items, paying with a card, standing behind the row of eight checkout lanes. The picture is what you see right now. Each lane has a hanging sign with its number and who it serves, and a queue of shoppers. A cashier takes about 45 seconds for a shopper carrying a basket, 100 for a part-filled trolley and 200 for a piled-up trolley. The self-checkout lane has one queue for four machines, so it moves four times as fast. Join the lane that will serve you soonest among those that will serve you. Each command is one of: left (step one lane left), right (step one lane right), join (join the lane straight ahead of you, which ends the task).\nCommand 1; after 24 more you join whichever lane you are at. Your commands so far, in order: []. Call submit_plan with the next command.",
@@ -603,6 +628,9 @@
   "correct": {
    "label": "One answer that wins",
    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4 (the game played; any legal game reaching the position wins)"
+  },
+  "real": {
+   "text": "A camera clip of a physical wooden chessboard. The model is sent frames from it."
   }
  },
  "lipread": {
@@ -631,6 +659,9 @@
     "won": false,
     "reason": "word accuracy 0.00"
    }
+  },
+  "real": {
+   "text": "One of the six interview clips, without its sound. The model is sent its frames in order."
   }
  },
  "labyrinth": {
@@ -697,7 +728,7 @@
    "aspect": 0.8,
    "by": "Matt Beton",
    "href": "https://x.com/MattBeton/status/2135092394458796202",
-   "text": "The real thing this task copies: an iPhone close-up of a record's grooves, a crop of a few grooves, and the sound traced from one of them. A real record holds music, not one note per turn, so it has no list of notes to grade. The model is not sent this clip."
+   "text": "An iPhone close-up of a real record's grooves, a crop of a few grooves, and the sound traced from one of them. The task copies this with a groove drawn by code, since a real record holds music, not one note per turn, and has no list of notes to grade. The model is not sent this clip."
   },
   "correct": {
    "label": "The correct answer",
@@ -1131,6 +1162,9 @@
   "correct": {
    "label": "The correct answer",
    "text": "Place 1"
+  },
+  "real": {
+   "text": "The clip the model is sent as frames, without sound."
   }
  },
  "cottagebowl3d": {
@@ -1172,7 +1206,10 @@
    "label": "The correct answer",
    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen\nEverything else on the lists stays."
   },
-  "note": "Sent the same question with no frames at all, GPT-6.3 still got 4 of 6 runs fully right: taking the toiletries and leaving the fixtures is mostly common sense."
+  "note": "Sent the same question with no frames at all, GPT-6.3 still got 4 of 6 runs fully right: taking the toiletries and leaving the fixtures is mostly common sense.",
+  "real": {
+   "text": "A hotel guest's own video of the room, with the on-screen captions blurred. The model is sent 2 frames per second, without sound."
+  }
  },
  "penread": {
   "images": [],
@@ -1474,6 +1511,11 @@
      "text": "chair"
     }
    }
-  ]
+  ],
+  "real": {
+   "text": "The hand and pen as filmed, 720x1280 at 30 frames a second. The model is sent every frame at 270x480, 12 per second, without sound.",
+   "by": "Unwritten Benchmark (MIT)",
+   "href": "https://huggingface.co/datasets/RiRi-y/unwritten-benchmark"
+  }
  }
 }

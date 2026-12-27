@@ -11,7 +11,8 @@ const envAround = envAroundData as Record<string, AroundData>;
 
 interface EnvInput {
   note?: string;
-  real?: { video: string; aspect: number; by: string; href: string; text: string };
+  // Real footage behind the task, shown at the top: its own clip or stills, else the round's input clip.
+  real?: { video?: string; images?: string[]; aspect?: number; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -268,6 +269,34 @@ const fitClass = (own: number | null, panel: number) =>
   `absolute inset-0 h-full w-full ${
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
+
+// Stills cycle like a clip; hovering holds the frame, and a tap or click stops and starts them.
+const Stills = ({ images, label }: { images: string[]; label: string }) => {
+  const [frame, setFrame] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (held || stopped) return;
+    const timer = setInterval(() => setFrame((was) => (was + 1) % images.length), 500);
+    return () => clearInterval(timer);
+  }, [images.length, held, stopped]);
+  return (
+    <button
+      type="button"
+      aria-pressed={stopped}
+      aria-label={`${label}: ${stopped ? 'play' : 'pause'}`}
+      onClick={() => setStopped((was) => !was)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      className="absolute inset-0 h-full w-full"
+    >
+      <img src={images[frame]} alt={label} className="h-full w-full object-contain" />
+      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+        {stopped ? 'Paused' : `${frame + 1} / ${images.length}`}
+      </span>
+    </button>
+  );
+};
 
 const ModelVideo = ({
   src,
@@ -560,12 +589,58 @@ const RlEnv = () => {
 
     </>
   );
+  const real = input?.real;
+  const footage = real && (real.video ?? (real.images ? undefined : input?.video));
+  const shape = real?.aspect ?? aspect;
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
             {envAround[world.id] ? (
               <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
                 <div className="min-w-0 flex-1">
                   <Around key={`around-${world.id}`} data={envAround[world.id]} name={world.name} />
+                </div>
+                {spec && <SpecPanel spec={spec} beside />}
+              </div>
+            ) : real ? (
+              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
+                <div className="mb-10 min-w-0 flex-1">
+                  <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                    <h2 className="mr-2 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Real footage</h2>
+                    {!real.video &&
+                      rounds?.map((each, number) => (
+                        <button
+                          key={each.name}
+                          type="button"
+                          onClick={() => setRound(number)}
+                          className={`rounded-full px-3 py-1 text-[12px] font-medium ${
+                            number === round ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'
+                          }`}
+                        >
+                          {each.name}
+                        </button>
+                      ))}
+                  </div>
+                  <div
+                    className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
+                    style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
+                  >
+                    {footage ? (
+                      <ModelVideo key={footage} src={footage} label={`Real footage in ${world.name}`} aspect={shape} />
+                    ) : (
+                      <Stills key={world.id} images={real.images ?? []} label={`Real footage in ${world.name}`} />
+                    )}
+                  </div>
+                  <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+                    {real.text}
+                    {real.by && real.href && (
+                      <>
+                        {' '}
+                        <a href={real.href} target="_blank" rel="noopener noreferrer" className="font-medium text-[#c2410c] hover:underline">
+                          Footage: {real.by}
+                        </a>
+                      </>
+                    )}
+                  </p>
                 </div>
                 {spec && <SpecPanel spec={spec} beside />}
               </div>
@@ -577,29 +652,6 @@ const RlEnv = () => {
   );
   const rest = (
     <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-2">
-            {input?.real && (
-              <div className="mb-8 flex max-w-[820px] flex-col gap-4 sm:flex-row sm:items-start">
-                <div
-                  className="relative w-full shrink-0 overflow-hidden rounded-[14px] bg-[#111] sm:w-[260px]"
-                  style={{ aspectRatio: input.real.aspect }}
-                >
-                  <ModelVideo src={input.real.video} label={`Real footage behind ${world.name}`} aspect={input.real.aspect} />
-                </div>
-                <div>
-                  <h2 className={specTitle}>Real footage</h2>
-                  <p className="text-[15px] leading-[1.55] text-[#333]">{input.real.text}</p>
-                  <a
-                    href={input.real.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-[14px] font-medium text-[#c2410c] hover:underline"
-                  >
-                    Video by {input.real.by}
-                  </a>
-                </div>
-              </div>
-            )}
-
             {input && !envCalls[world.id]?.length && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
