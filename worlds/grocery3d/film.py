@@ -78,7 +78,7 @@ def pictures(row, name):
     if clip is not None:
         yield from _real_pictures(row, name, clip)
         return
-    env = Grocery3D()
+    env = Grocery3D(**row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(x, note, color=INK):
@@ -151,6 +151,8 @@ def main():
             slug = (
                 f"{row['variant']}-{row['seed']}"
                 if _real_clip(row) is not None
+                else f"{row['seed']}-large"
+                if row.get("size")
                 else str(row["seed"])
             )
             path = args.output / f"{slug}.mp4"

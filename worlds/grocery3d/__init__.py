@@ -49,9 +49,11 @@ def load_real(name):
     reveal = np.stack([tile(n_obs + i) for i in range(n_rev)])
     return obs, reveal, info
 
+
 LANES = 8
 LIMIT = 24  # sidesteps before the lane you are in is the lane you get
 MOVES = ("left", "right", "join")
+LARGE = {"lanes": 16, "limit": 48}  # twice the row: two of every kind of lane
 # Seconds a cashier needs for what one shopper has brought.
 LOADS = {"basket": 45, "half trolley": 100, "full trolley": 200}
 TILLS = 4  # self-checkout machines fed by its one queue
@@ -132,9 +134,12 @@ class Grocery3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 8}
 
-    def __init__(self, render_mode=None, clip=None):
+    def __init__(self, render_mode=None, clip=None, lanes=LANES, limit=LIMIT):
         super().__init__()
+        if lanes % len(KINDS):
+            raise ValueError(f"Use a multiple of {len(KINDS)} lanes")
         self.render_mode = render_mode
+        self.count, self.limit = lanes, limit
         self.clip = clip
         if clip is not None:
             obs, _, meta = load_real(clip)
@@ -161,7 +166,7 @@ class Grocery3D(gym.Env):
         while True:
             self.items = int(rng.choice(ITEMS))
             self.payment = str(rng.choice(["cash", "card"]))
-            kinds = [KINDS[i] for i in rng.permutation(LANES)]
+            kinds = [KINDS[i % len(KINDS)] for i in rng.permutation(self.count)]
             self.lanes = [
                 {"kind": kind, "queue": shoppers(rng, kind)} for kind in kinds
             ]
@@ -175,7 +180,7 @@ class Grocery3D(gym.Env):
             # One clear answer, and a quicker lane that will not take you.
             if mine[0] <= 0.8 * mine[1] and others and min(others) < mine[0]:
                 break
-        self.at = int(rng.integers(LANES))
+        self.at = int(rng.integers(self.count))
         self.moves, self.joined, self.reason = 0, None, "choosing"
         return self.render(), self.info()
 
@@ -204,7 +209,7 @@ class Grocery3D(gym.Env):
         return {
             "reason": self.reason,
             "shopper": f"{self.items} items, paying with {coins}",
-            "moves_left": LIMIT - self.moves,
+            "moves_left": self.limit - self.moves,
             "joined": self.joined,
             "success": self.reason == "fastest lane",
         }
@@ -236,8 +241,8 @@ class Grocery3D(gym.Env):
         if move == "left":
             self.at = max(self.at - 1, 0)
         elif move == "right":
-            self.at = min(self.at + 1, LANES - 1)
-        if move == "join" or self.moves >= LIMIT:
+            self.at = min(self.at + 1, self.count - 1)
+        if move == "join" or self.moves >= self.limit:
             waits = self.waits()
             self.joined = self.at + 1
             if self.lanes[self.at]["kind"] == "closed":
@@ -267,9 +272,9 @@ def solve(env):
     return [side] * abs(best - env.at) + [2]
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Regrade a saved shop from its seed and moves (numbers or names) alone."""
-    env = Grocery3D()
+    env = Grocery3D(**size)
     frame, info = env.reset(seed=seed)
     for action in actions:
         if isinstance(action, str):
