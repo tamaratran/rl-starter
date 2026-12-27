@@ -1173,5 +1173,307 @@
    "text": "Motel: take K-Cup coffee pods, paper cups, napkins, cardboard box of tissues, roll of paper towels\nPink hotel: take slippers, rolls of toilet paper\nNew York hotel: take shampoo, conditioner, body wash, lotion, bar of soap, shower cap, coffee bags, tea bags, paper cups, coffee creamers, sugar packets, rolls of toilet paper, box of tissues, notepad and pen\nEverything else on the lists stays."
   },
   "note": "Sent the same question with no frames at all, GPT-6.3 still got 4 of 6 runs fully right: taking the toiletries and leaving the fixtures is mostly common sense."
+ },
+ "penread": {
+  "images": [],
+  "name": "Print 1",
+  "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 81 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+  "total": 81,
+  "video": "/rl/inputs/penread/round1.mp4",
+  "aspect": 0.5625,
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "happy",
+    "won": true,
+    "reason": "named the word"
+   },
+   "claude-fable-5-2": {
+    "text": "minute",
+    "won": false,
+    "reason": "named another word"
+   }
+  },
+  "correct": {
+   "label": "The correct answer",
+   "text": "happy"
+  },
+  "rounds": [
+   {
+    "name": "Print 1",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 81 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 81,
+    "video": "/rl/inputs/penread/round1.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "happy",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "minute",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "happy"
+    }
+   },
+   {
+    "name": "Print 2",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 56 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 56,
+    "video": "/rl/inputs/penread/round2.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "ocean",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "name",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "ocean"
+    }
+   },
+   {
+    "name": "Print 3",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 54 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 54,
+    "video": "/rl/inputs/penread/round3.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "drop",
+      "won": false,
+      "reason": "named another word"
+     },
+     "claude-fable-5-2": {
+      "text": "grand",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "quiet"
+    }
+   },
+   {
+    "name": "Print 4",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 62 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 62,
+    "video": "/rl/inputs/penread/round4.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "dance",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "joint",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "dance"
+    }
+   },
+   {
+    "name": "Cursive 1",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 48 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 48,
+    "video": "/rl/inputs/penread/round5.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "always",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "always",
+      "won": true,
+      "reason": "named the word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "always"
+    }
+   },
+   {
+    "name": "Cursive 2",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 40 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 40,
+    "video": "/rl/inputs/penread/round6.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "bread",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "there",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "bread"
+    }
+   },
+   {
+    "name": "Cursive 3",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 41 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 41,
+    "video": "/rl/inputs/penread/round7.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "house",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "home",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "house"
+    }
+   },
+   {
+    "name": "Cursive 4",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 39 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 39,
+    "video": "/rl/inputs/penread/round8.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "enemy",
+      "won": false,
+      "reason": "named another word"
+     },
+     "claude-fable-5-2": {
+      "text": "many",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "money"
+    }
+   },
+   {
+    "name": "Retrace 1",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 78 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 78,
+    "video": "/rl/inputs/penread/round9.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "earth",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "little",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "earth"
+    }
+   },
+   {
+    "name": "Retrace 2",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 94 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 94,
+    "video": "/rl/inputs/penread/round10.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "speak",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "agreeable",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "speak"
+    }
+   },
+   {
+    "name": "Retrace 3",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 96 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 96,
+    "video": "/rl/inputs/penread/round11.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "great",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "green",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "great"
+    }
+   },
+   {
+    "name": "Retrace 4",
+    "prompt": "A real camera filmed a hand writing one English word on paper, in lowercase, once, from its first letter to its last. The pen leaves no ink, so the paper stays blank, and the clip has no sound. Work out the word from how the pen and hand move.\n\nThe 85 pictures are the clip's frames in order, 12 per second. Call submit_plan with the word in `word`.",
+    "total": 85,
+    "video": "/rl/inputs/penread/round12.mp4",
+    "aspect": 0.5625,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "chair",
+      "won": true,
+      "reason": "named the word"
+     },
+     "claude-fable-5-2": {
+      "text": "stumble",
+      "won": false,
+      "reason": "named another word"
+     }
+    },
+    "correct": {
+     "label": "The correct answer",
+     "text": "chair"
+    }
+   }
+  ]
  }
 }

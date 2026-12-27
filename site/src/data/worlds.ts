@@ -106,6 +106,14 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
+    id: 'penread',
+    name: 'Penread',
+    folder: 'worlds/penread',
+    text: 'Work out the word a hand wrote from a silent clip of the pen moving. The pen leaves no ink.',
+    result: 'On 12 real clips, GPT-6.3 named 10 words and Fable named 1.',
+    video: true,
+  },
+  {
     id: 'spacewalk3d',
     name: 'Spacewalk',
     folder: 'worlds/spacewalk3d',

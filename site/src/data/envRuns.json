@@ -559,6 +559,18 @@
         "won": false,
         "variant": "2 bowls"
       }
+    },
+    "penread": {
+      "gpt-6.3-astra": {
+        "score": 0.8333,
+        "wins": 10,
+        "attempts": 12
+      },
+      "claude-fable-5-2": {
+        "score": 0.0833,
+        "wins": 1,
+        "attempts": 12
+      }
     }
   },
   "variants": []

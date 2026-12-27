@@ -72,4 +72,7 @@
 | cottagebowl_real | 8-stills |  | 100% of 6 |
 | cottagebowl_real | 6-finer |  | 100% of 6 |
 | cottagebowl_real | 8-finer |  | 83% of 6 |
+| penread | print |  | 75% of 4 |
+| penread | cursive |  | 75% of 4 |
+| penread | retrace |  | 100% of 4 |
 | cost | all | $0.00 | $0.00 |

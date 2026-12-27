@@ -620,5 +620,19 @@
       }
     ],
     "turns": "One answer."
+  },
+  "penread": {
+    "kind": "oneshot",
+    "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
+    "given": [
+      "Every frame of a real clip of the hand and pen, in order, 12 per second, without sound"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the word written, graded letter for letter"
+      }
+    ],
+    "turns": "One answer."
   }
 }

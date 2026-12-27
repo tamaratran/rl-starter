@@ -1,0 +1,1 @@
+{"request_hash": "90ce68b01bebb9316e9460d8bab61728196825d4000fe81b8a0ea82c171d7ad6", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "dance"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 23.32}

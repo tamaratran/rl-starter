@@ -66,4 +66,7 @@
 | poker | hsd4-r1 | 60% of 5 |
 | maze | 100x150 | 0% of 3 |
 | maze | 250x400 | 0% of 3 |
+| penread | print | 0% of 4 |
+| penread | cursive | 25% of 4 |
+| penread | retrace | 0% of 4 |
 | cost | all | $0.00 |

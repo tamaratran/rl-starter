@@ -1,0 +1,1 @@
+{"request_hash": "0bc299b4d35229a9349778dcffad106e334a39e600f63c9d0e52200cf4e92f7d", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "house"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 42.16}

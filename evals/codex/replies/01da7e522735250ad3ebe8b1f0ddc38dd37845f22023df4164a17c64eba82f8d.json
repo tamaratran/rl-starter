@@ -1,0 +1,1 @@
+{"request_hash": "01da7e522735250ad3ebe8b1f0ddc38dd37845f22023df4164a17c64eba82f8d", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"word": "chair"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 7.11}

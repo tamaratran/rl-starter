@@ -26,6 +26,7 @@ Write to a folder of its own: the result file is named after the wrapped model.
 | bagsreal | 11 of 12 | 6 of 12 | Chance: it said `right` all 12 times, and each pair is asked in both orders. |
 | mirror | 4 of 9 | 0 of 9 | |
 | vinyl | 17 of 18 | 0 of 18 | |
+| penread | 10 of 12 | 0 of 12 | |
 
 Rows are in `gpt-6.3-astra.jsonl`; Bags, which has its own runner (`worlds/bench/bagsreal.py`), in `bagsreal-gpt-6.3-astra.jsonl`. One model, one run each. Not checked this way: the core
 environments, the 3D ones, Sudoku 1000 (text only), Alarm, Keysound, Timed Reply.
