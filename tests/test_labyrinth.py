@@ -200,3 +200,58 @@ def test_a_route_that_fills_the_board_is_carved_again():
     env = board(304)
     assert len(env.holes) == HOLES
     assert route(env.doors, env.start, env.goal, set(env.holes))
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_the_large_board_is_four_times_the_maze_and_can_be_won(seed):
+    from worlds.labyrinth import LARGE
+
+    env = Labyrinth(**LARGE)
+    frame, info = env.reset(seed=seed)
+    assert frame.shape == (HEIGHT, WIDTH, 3) and info["seconds_left"] == 180
+    assert len(env.holes) == 30 == len(set(env.holes))
+    assert max(x for x, _ in env.holes) >= COLS and max(y for _, y in env.holes) >= ROWS
+    safe = route(env.doors, env.start, env.goal, set(env.holes))
+    assert len(safe) > COLS + ROWS and env.state()["size"] == (16, 12)
+    # Every shut edge of the whole board is a wall: a spanning maze plus the extra doors.
+    edges = 16 * 11 + 12 * 15
+    assert len(env.doors) == 16 * 12 - 1 + LARGE["gaps"]
+    assert len(env.bars) == 4 + edges - len(env.doors)
+    assert max(bar[2] for bar in env.bars[4:]) > 15  # walls reach the far columns
+    actions = solve(env)
+    assert sum(a[2] for a in actions) < 180
+    _, done = replay(seed, actions, **LARGE)
+    assert done["success"]
+
+
+def test_the_large_board_fits_the_same_picture():
+    from worlds.labyrinth import LARGE
+    from worlds.labyrinth.scene import lens
+
+    small, large = lens((0, 0)), lens((0, 0), (LARGE["cols"], LARGE["rows"]))
+    for (x, y), (bx, by) in zip(
+        ((0, 0), (COLS, ROWS), (COLS, 0)), ((0, 0), (16, 12), (16, 0)), strict=True
+    ):
+        assert np.allclose(small(x, y), large(bx, by))
+
+
+def test_the_large_benchmark_board_saves_its_size(monkeypatch):
+    from worlds.bench import extra
+    from worlds.labyrinth import LARGE
+
+    def ask(model, prompt, image, schema, cache):
+        assert "of at most 2," in prompt
+        return {
+            "proposal": {"tilt_right": 0, "tilt_toward": 0, "seconds": 0.1},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+            "request_hash": "x",
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    monkeypatch.setattr(extra, "TILTS_LARGE", 2)
+    score, reason, _, saved = extra.labyrinth("m", None, 0, large=True)
+    assert (score, reason) == (0.0, "ran out of commands")
+    assert saved["size"] == LARGE and len(saved["actions"]) == 2

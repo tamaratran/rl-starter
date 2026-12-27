@@ -28,7 +28,7 @@ def board(row):
     """The board a saved run was played on, and the rate to film it at."""
     if row.get("environment") == "labyrinth-line":
         return line.LabyrinthLine(length=row["variant"].split()[0]), SMOOTH
-    return Labyrinth(), FPS
+    return Labyrinth(**row.get("size", {})), FPS
 
 
 def pictures(row, name):
@@ -148,6 +148,8 @@ def main():
     for row in map(json.loads, args.runs.read_text().splitlines()):
         if row["environment"] in ("labyrinth", "labyrinth-line") and "actions" in row:
             name = f"{row['seed']}.mp4"
+            if row.get("size"):  # the larger board shares seeds with the small one
+                name = f"large-{name}"
             if row["environment"] == "labyrinth-line":
                 name = f"{row['variant'].split()[0]}-{name}"
             print(film(row, args.name or row["model"], args.output / name))

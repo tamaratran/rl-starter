@@ -17,11 +17,16 @@ def shade(color, k):
     return "#" + "".join(f"{max(0, min(255, round(c * k))):02x}" for c in (r, g, b))
 
 
-def lens(tilt):
-    """A function from a point on the board (x, y, height) to the picture."""
+def lens(tilt, size=(COLS, ROWS)):
+    """A function from a point on the board (x, y, height) to the picture.
+
+    A larger board is seen from further back, so it fills the same picture.
+    """
+    cols, rows = size
+    small = min(COLS / cols, ROWS / rows)
 
     def see(x, y, z=0.0):
-        px, py = x - COLS / 2, y - ROWS / 2
+        px, py, z = (x - cols / 2) * small, (y - rows / 2) * small, z * small
         pz = z - LEAN * (px * tilt[0] + py * tilt[1])
         deep = AWAY - py * math.cos(RISE) - pz * math.sin(RISE)
         down = py * math.sin(RISE) - pz * math.cos(RISE)
@@ -37,10 +42,10 @@ def ring(see, x, y, r, z=0.0, n=28):
     ]
 
 
-def block(d, see, box, color):
+def block(d, see, box, color, cols=COLS):
     """A wall: the faces the player can see, far side first."""
     left, top, right, base = box
-    if (left + right) / 2 < COLS / 2:
+    if (left + right) / 2 < cols / 2:
         side = [
             see(right, top),
             see(right, base),
@@ -107,23 +112,24 @@ def draw(state):
         d.rectangle(
             (0, y, WIDTH, y + 4), fill=shade("#3c4a52", 0.75 + 0.35 * y / HEIGHT)
         )
-    see = lens(state["tilt"])
+    cols, rows = size = state.get("size", (COLS, ROWS))
+    see = lens(state["tilt"], size)
     wood, rim = "#d9b27c", "#8a5a33"
     m = 0.32
-    under = [see(-m, ROWS + m, -0.5), see(COLS + m, ROWS + m, -0.5)]
+    under = [see(-m, rows + m, -0.5), see(cols + m, rows + m, -0.5)]
     d.polygon(
-        [see(-m, ROWS + m), see(COLS + m, ROWS + m), under[1], under[0]],
+        [see(-m, rows + m), see(cols + m, rows + m), under[1], under[0]],
         fill=shade(rim, 0.6),
     )
     d.polygon(
-        [see(-m, -m), see(COLS + m, -m), see(COLS + m, ROWS + m), see(-m, ROWS + m)],
+        [see(-m, -m), see(cols + m, -m), see(cols + m, rows + m), see(-m, rows + m)],
         fill=rim,
     )
-    d.polygon([see(0, 0), see(COLS, 0), see(COLS, ROWS), see(0, ROWS)], fill=wood)
+    d.polygon([see(0, 0), see(cols, 0), see(cols, rows), see(0, rows)], fill=wood)
     for k in range(1, 24):
-        y = ROWS * k / 24
+        y = rows * k / 24
         d.line(
-            [see(0, y), see(COLS, y)], fill=shade(wood, 0.96 if k % 3 else 0.9), width=1
+            [see(0, y), see(cols, y)], fill=shade(wood, 0.96 if k % 3 else 0.9), width=1
         )
     sx, sy = state["start"]
     d.polygon(ring(see, sx + 0.5, sy + 0.5, 0.36), outline="#3f6fb5", width=3)
@@ -143,7 +149,7 @@ def draw(state):
         if not placed and box[3] > row + 0.2:
             marble(image, see, state["ball"], False)
             placed = True
-        block(d, see, box, "#a8743f")
+        block(d, see, box, "#a8743f", cols)
     if not placed:
         marble(image, see, state["ball"], False)
     return image
