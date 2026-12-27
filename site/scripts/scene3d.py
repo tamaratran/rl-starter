@@ -244,7 +244,7 @@ def hotel():
         ((-half, top, -half), (-half + 12, top + 12, half)),
     ):
         box(low, high, "paint", "#f4f2ec")
-    told = {"floor": floor, "wall": half, "half": half, "pace": 280.0, "ceiling": top, "solids": found + added}
+    told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top, "solids": found + added}
     write("hotelquake", told)
 
 

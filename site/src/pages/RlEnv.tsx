@@ -36,7 +36,8 @@ const pill = (on: boolean) =>
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [live, setLive] = useState(true);
-  if (!walk) return <Around data={envAround[id]} name={name} />;
+  const [drawn, setDrawn] = useState(true); // false once the browser turns out to have no WebGL
+  if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
   return (
     <>
       <div className="mb-3 flex gap-2">
@@ -51,7 +52,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
           <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-            <Walk src={walk.src} name={name} note={walk.note} />
+            <Walk src={walk.src} name={name} note={walk.note} onFail={() => setDrawn(false)} />
           </Suspense>
         </div>
       ) : (

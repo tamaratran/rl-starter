@@ -204,17 +204,30 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
 };
 
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
-const Walk = ({ src, name, note }: { src: string; name: string; note: string }) => {
+// `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
+const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: string; onFail?: () => void }) => {
   const holder = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
   const steps = useRef({ ahead: 0, right: 0 });
+  const failed = useRef(onFail);
+  failed.current = onFail;
 
   useEffect(() => {
     const box = holder.current;
     if (!box) return;
     let stopped = false;
     let frame = 0;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = (() => {
+      try {
+        return new THREE.WebGLRenderer({ antialias: true });
+      } catch {
+        return null;
+      }
+    })();
+    if (!renderer) {
+      failed.current?.();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
