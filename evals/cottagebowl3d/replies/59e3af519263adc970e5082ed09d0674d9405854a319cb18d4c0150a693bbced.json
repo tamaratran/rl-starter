@@ -1,0 +1,1 @@
+{"request_hash": "59e3af519263adc970e5082ed09d0674d9405854a319cb18d4c0150a693bbced", "model": "command:python -m worlds.bench.claude_code claude-fable-5-2", "proposal": {"move": "turn left", "x": 0, "y": 0}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 22.26}
