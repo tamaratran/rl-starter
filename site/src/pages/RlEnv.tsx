@@ -270,13 +270,32 @@ const fitClass = (own: number | null, panel: number) =>
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
 
+// Stills cycle like a clip; hovering holds the frame, and a tap or click stops and starts them.
 const Stills = ({ images, label }: { images: string[]; label: string }) => {
   const [frame, setFrame] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [stopped, setStopped] = useState(false);
   useEffect(() => {
+    if (held || stopped) return;
     const timer = setInterval(() => setFrame((was) => (was + 1) % images.length), 500);
     return () => clearInterval(timer);
-  }, [images.length]);
-  return <img src={images[frame]} alt={label} className="absolute inset-0 h-full w-full object-contain" />;
+  }, [images.length, held, stopped]);
+  return (
+    <button
+      type="button"
+      aria-pressed={stopped}
+      aria-label={`${label}: ${stopped ? 'play' : 'pause'}`}
+      onClick={() => setStopped((was) => !was)}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      className="absolute inset-0 h-full w-full"
+    >
+      <img src={images[frame]} alt={label} className="h-full w-full object-contain" />
+      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+        {stopped ? 'Paused' : `${frame + 1} / ${images.length}`}
+      </span>
+    </button>
+  );
 };
 
 const ModelVideo = ({
