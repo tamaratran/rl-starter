@@ -25,6 +25,7 @@ from . import (
     draw_controls_overlay,
     drive_to_controls,
 )
+from .scene import BUSY
 
 FPS = 20
 SCALE = 1.5  # 640x360 observations are enlarged so the labels stay readable
@@ -65,8 +66,9 @@ def _banner(image, prefix, action_text):
 
 def frames(row, name):
     """Yield labelled cab pictures for one drive, then the verdict held for a second."""
-    env = Dockyard3DEnv()
+    env = Dockyard3DEnv(**row.get("size", {}))
     env.reset(seed=row["seed"], options={"case": row["case"]})
+    surfaces = BUSY if env.yard else None
     every = max(1, round(1 / (FPS * DT)))
     size = (round(WIDTH * SCALE), round(HEIGHT * SCALE))
 
@@ -78,6 +80,7 @@ def frames(row, name):
             state["speed"],
             state["elapsed"],
             show_controls=False,
+            surfaces=surfaces,
         )
         image = cab.convert("RGB").resize(size, Image.Resampling.LANCZOS)
         image = draw_controls_overlay(
@@ -148,7 +151,8 @@ def main():
     for row in map(json.loads, args.runs.read_text().splitlines()):
         if row["environment"] == "dockyard3d":
             name = args.name or row["model"]
-            path = args.output / f"{row['case']}-{row['seed']}.mp4"
+            large = "-large" if row.get("size") else ""
+            path = args.output / f"{row['case']}-{row['seed']}{large}.mp4"
             print(film(row, name, path))
 
 

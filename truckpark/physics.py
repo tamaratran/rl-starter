@@ -22,6 +22,25 @@ WALLS = {
     "back wall": box(57.0, 13.9, 58, 18.1),
     "parked trailer": box(3, 3, 15, 5.55),
 }
+# The busy yard: the same bay at the end of a yard 30 m longer, with seven more parked
+# trailers; two of them flank the lane into the bay.
+BUSY_YARD = box(-30, 0, 58, 32)
+BUSY_WALLS = WALLS | {
+    f"parked trailer {n}": box(x, y, x + 12, y + 2.55)
+    for n, (x, y) in enumerate(
+        [
+            (22, 9.2),
+            (22, 20.25),
+            (-28, 3),
+            (-13, 3),
+            (18, 3),
+            (-28, 26.45),
+            (-5, 26.45),
+        ],
+        2,
+    )
+}
+BUSY_RUN = 5  # more two-second reverses between the approach and the bay
 
 
 @dataclass(frozen=True)
@@ -97,7 +116,7 @@ CASES = {
 }
 
 
-def reference(case, rng):
+def reference(case, rng, run=0):
     variation = float(rng.uniform(0.82, 1.0))
     sign = int(rng.choice([-1, 1]))
     # Start poses are constructed by undoing a physically feasible maneuver below.
@@ -116,7 +135,7 @@ def reference(case, rng):
     return (
         approach_moves[case]
         + [[0, -2, 1.9 * variation]]
-        + [[0, -2, 2]] * 4
+        + [[0, -2, 2]] * (4 + run)
         + [[0, -1.0, 1.15], [0, 0, 2]]
     )
 

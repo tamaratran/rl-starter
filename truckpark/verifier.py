@@ -17,18 +17,19 @@ from .physics import (
 
 
 class Verifier:
-    def __init__(self):
+    def __init__(self, walls=WALLS, yard=YARD):
+        self.walls, self.yard = walls, yard
         self.crossed_in_reverse = False
         self.stopped_for = 0.0
         self.reason = "driving"
 
     def update(self, prev, pose, speed, t):
         cab, trailer = bodies(pose)
-        for name, obstacle in WALLS.items():
+        for name, obstacle in self.walls.items():
             if cab.intersects(obstacle) or trailer.intersects(obstacle):
                 self.reason = "contact: " + name
                 return
-        if not YARD.covers(cab) or not YARD.covers(trailer):
+        if not self.yard.covers(cab) or not self.yard.covers(trailer):
             self.reason = "yard boundary"
             return
         if abs(degrees(wrap(pose.cab - pose.trailer))) >= 72:

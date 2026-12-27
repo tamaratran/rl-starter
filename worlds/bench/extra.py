@@ -176,9 +176,23 @@ def steer(model, cache, env, info, frame, schema, limit, brief, budget=4096):
     return float(info["success"]), reason, reply, sent
 
 
-def dockyard3d(model, cache, case, seed):
+YARD_LIMIT_LARGE = 48
+
+
+def dockyard3d(model, cache, case, seed, large=False):
     """Drive from the cab picture alone: no coordinates."""
-    env = gym.make("Whim/Dockyard3D-v0").unwrapped
+    from worlds.dockyard3d import LARGE
+
+    size = LARGE if large else {}
+    limit = YARD_LIMIT_LARGE if large else LIMIT
+    goal = CAB_GOAL
+    if large:
+        goal = goal.replace(
+            "Touch nothing.",
+            "The bay is some 50 m behind you, at the far end of a yard with eight parked "
+            "trailers, two of them either side of the lane into the bay. Touch nothing.",
+        )
+    env = gym.make("Whim/Dockyard3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed, options={"case": case})
     schema = {**CONTROLS_TOOL["parameters"]}
     sent, used = (
@@ -186,9 +200,9 @@ def dockyard3d(model, cache, case, seed):
         {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0},
     )
     reply, done, live = {}, False, info["reason"]
-    while not done and len(sent) < LIMIT:
+    while not done and len(sent) < limit:
         prompt = (
-            f"{CAB_GOAL}\nCommand {len(sent) + 1} of at most {LIMIT}; "
+            f"{goal}\nCommand {len(sent) + 1} of at most {limit}; "
             f"{info['elapsed']} s driven. Your commands so far, in order: "
             f"{json.dumps(sent)}. Call submit_plan with the next command."
         )
@@ -211,7 +225,8 @@ def dockyard3d(model, cache, case, seed):
         done = ended or late
     reason = "call limit" if info["reason"] == live else info["reason"]
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason, reply, {"case": case, "actions": sent}
+    extra = {"case": case, "actions": sent} | ({"size": size} if large else {})
+    return float(info["success"]), reason, reply, extra
 
 
 def concert3d(model, cache, seed, large=False):
@@ -1672,6 +1687,14 @@ def jobs(take):
                 case,
                 seed,
                 partial(dockyard3d, case=case, seed=seed),
+            )
+    for case in CASES:
+        for seed in range(3):
+            yield (
+                "dockyard3d",
+                f"{case}, busy yard",
+                seed,
+                partial(dockyard3d, case=case, seed=seed, large=True),
             )
     for seed in range(6):
         yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
