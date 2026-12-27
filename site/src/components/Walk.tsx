@@ -1,0 +1,380 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+
+type Paint = string | { pattern: string; color: string; size: number };
+type Solid =
+  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean }
+  | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint }
+  | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint }
+  | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
+type Scene = { floor: number; wall: number; half: number; pace: number; solids: Solid[] };
+
+const CEILING = -440; // the environment's walls have no top; the page gives the room a ceiling here
+
+// The environment measures x right, y down and z ahead of the eye; three.js has y up and z behind.
+const at = (p: number[]) => new THREE.Vector3(p[0], -p[1], -p[2]);
+
+const SCALE = 119; // the environment's units in one metre, taking the cook's eye as 1.6 m up
+const PHOTOS = { floor: 1.7, tile: 2.4, plaster: 2, wood: 1 }; // metres each photograph covers
+
+// Photographed materials (Poly Haven, CC0), kept in a folder beside the scene.
+const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
+  const loader = new THREE.TextureLoader();
+  const sharp = renderer.capabilities.getMaxAnisotropy();
+  const made = new Map<string, THREE.MeshStandardMaterial>();
+  const sheet = (name: string, colour: boolean) => {
+    const texture = loader.load(`${folder}/${name}.jpg`);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = sharp;
+    if (colour) texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  const photo = (kind: keyof typeof PHOTOS, tint: string, gloss = 1) => {
+    const key = `${kind} ${tint} ${gloss}`;
+    if (!made.has(key))
+      made.set(
+        key,
+        new THREE.MeshStandardMaterial({
+          map: sheet(`${kind}-color`, true),
+          normalMap: sheet(`${kind}-normal`, false),
+          roughnessMap: kind === 'floor' ? null : sheet(`${kind}-rough`, false),
+          roughness: kind === 'floor' ? 0.72 : gloss,
+          color: tint,
+          envMapIntensity: kind === 'floor' ? 0.35 : 1,
+        }),
+      );
+    return made.get(key)!;
+  };
+  const flat = (paint: string, skin?: string) => {
+    const key = `${skin} ${paint}`;
+    if (made.has(key)) return made.get(key)!;
+    const color = new THREE.Color(paint);
+    const hsl = { h: 0, s: 0, l: 0 };
+    color.getHSL(hsl);
+    const steel = skin ? skin === 'steel' : hsl.s < 0.16 && hsl.l > 0.42 && hsl.l < 0.84;
+    const material =
+      skin === 'glow'
+        ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
+        : new THREE.MeshStandardMaterial({
+            color,
+            metalness: steel ? 0.9 : 0,
+            roughness: steel ? 0.3 : hsl.l < 0.2 ? 0.25 : hsl.l > 0.84 ? 0.35 : 0.55,
+          });
+    made.set(key, material);
+    return material;
+  };
+  return { photo, flat };
+};
+
+// Lay a photograph over a box at its real size instead of stretching it once across each face.
+const spread = (geometry: THREE.BoxGeometry, size: number[], metres: number) => {
+  const uv = geometry.attributes.uv;
+  const faces = [[2, 1], [2, 1], [0, 2], [0, 2], [0, 1], [0, 1]];
+  for (let k = 0; k < uv.count; k++) {
+    const [across, along] = faces[k >> 2];
+    uv.setXY(k, (uv.getX(k) * size[across]) / (metres * SCALE), (uv.getY(k) * size[along]) / (metres * SCALE));
+  }
+};
+
+const build = (data: Scene, look: ReturnType<typeof photographs>) => {
+  const room = new THREE.Group();
+  for (const each of data.solids) {
+    let mesh: THREE.Mesh;
+    if (each.kind === 'box') {
+      const low = [...each.low];
+      low[1] = Math.max(low[1], CEILING);
+      const size = each.high.map((v, k) => Math.max(v - low[k], 0.5));
+      const sorted = [...size].sort((a, b) => a - b);
+      const area = sorted[1] * sorted[2];
+      const level = size[1] === sorted[0];
+      const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+      let kind: keyof typeof PHOTOS | null = null;
+      let tint = '#fff';
+      let worktop = each.skin === 'stone';
+      if (typeof each.color !== 'string') {
+        kind = each.color.pattern === 'planks' ? 'floor' : 'tile';
+      } else if (each.skin === 'wood' || each.skin === 'stone') {
+        kind = each.skin === 'wood' ? 'wood' : 'plaster';
+        tint = each.color;
+      } else if (!each.skin && area > 400000) {
+        kind = 'plaster'; // a bare wall
+        tint = each.color;
+      } else if (!each.skin && level && size[1] <= 16 && area > 50000) {
+        const hsl = { h: 0, s: 0, l: 0 };
+        new THREE.Color(each.color).getHSL(hsl);
+        kind = hsl.s > 0.25 && hsl.l < 0.6 ? 'wood' : 'plaster'; // a wooden shelf or a cast worktop
+        tint = each.color;
+        if (kind === 'plaster') worktop = true;
+      }
+      if (kind) spread(geometry, size, PHOTOS[kind]);
+      const gloss = worktop ? 0.4 : kind === 'tile' ? 0.6 : 1;
+      mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : look.flat(each.color as string, each.skin));
+      mesh.position.copy(at(low.map((v, k) => v + size[k] / 2)));
+      if (each.skin === 'glow') {
+        mesh.castShadow = false;
+        room.add(mesh);
+        continue;
+      }
+    } else if (each.kind === 'rod') {
+      const a = at(each.a);
+      const b = at(each.b);
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string));
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    } else if (each.kind === 'egg') {
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string));
+      mesh.scale.set(each.radii[0], each.radii[1], each.radii[2]);
+      mesh.position.copy(at(each.middle));
+    } else {
+      const tall = Math.abs(each.foot - each.top);
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(each.narrow, each.wide, tall, 48), look.flat(each.color as string));
+      mesh.position.set(each.x, -(each.foot + each.top) / 2, -each.z);
+    }
+    mesh.castShadow = mesh.receiveShadow = true;
+    room.add(mesh);
+  }
+  const middle = -(data.wall - data.half);
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(data.half * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
+  (ceiling.material as THREE.MeshStandardMaterial).emissive.set('#8a857c'); // light bounced up off the room
+  ceiling.geometry.attributes.uv.array.forEach((v, k, all) => (all[k] = (v * data.half * 2) / (PHOTOS.plaster * SCALE)));
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set(0, -CEILING, middle);
+  room.add(ceiling);
+  for (const [x, z] of [[-430, -330], [430, -330], [-430, 330], [430, 330]]) {
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(260, 6, 90),
+      new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff4e0', emissiveIntensity: 2.2 }),
+    );
+    panel.position.set(x, -CEILING - 4, middle + z);
+    room.add(panel);
+    const lamp = new THREE.SpotLight('#fff1dc', 2.6, 0, 1.15, 0.9, 0);
+    lamp.position.set(x, -CEILING - 12, middle + z);
+    lamp.target.position.set(x * 1.25, -data.floor, middle + z * 1.25);
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.bias = -0.0004;
+    lamp.shadow.radius = 8;
+    lamp.shadow.camera.near = 40;
+    lamp.shadow.camera.far = 2400;
+    room.add(lamp, lamp.target);
+  }
+  // daylight through the page's added window, if the scene has one
+  const pane = data.solids.find((each) => each.kind === 'box' && each.skin === 'glow');
+  if (pane && pane.kind === 'box') {
+    const from = at(pane.low.map((v, k) => (v + pane.high[k]) / 2));
+    const sun = new THREE.SpotLight('#dfeaff', 1.8, 0, 1.2, 1, 0);
+    sun.position.copy(from).add(new THREE.Vector3(-Math.sign(from.x) * 30, 0, 0));
+    sun.target.position.set(0, -data.floor, middle);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0004;
+    sun.shadow.radius = 10;
+    sun.shadow.camera.near = 40;
+    sun.shadow.camera.far = 4000;
+    room.add(sun, sun.target);
+  }
+  room.add(new THREE.HemisphereLight('#fff8ee', '#b99870', 0.35));
+  const fill = new THREE.PointLight('#fff3e2', 1.5, 0, 0); // the lamps point down; this lights the walls above them
+  fill.position.set(0, -CEILING - 120, middle);
+  room.add(fill);
+  return { room, middle };
+};
+
+// A walk-through of one world, rebuilt for the page from the environment's own solids.
+const Walk = ({ src, name, note }: { src: string; name: string; note: string }) => {
+  const holder = useRef<HTMLDivElement>(null);
+  const [touched, setTouched] = useState(false);
+  const steps = useRef({ ahead: 0, right: 0 });
+
+  useEffect(() => {
+    const box = holder.current;
+    if (!box) return;
+    let stopped = false;
+    let frame = 0;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.domElement.className = 'block h-full w-full';
+    box.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#111');
+    const lit = new THREE.PMREMGenerator(renderer);
+    const folder = src.replace(/\.json$/, '');
+    new RGBELoader().load(`${folder}/light.hdr`, (sky) => {
+      if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
+      sky.dispose();
+    });
+    scene.environmentIntensity = 0.55;
+    const look3 = photographs(folder, renderer);
+    const camera = new THREE.PerspectiveCamera(62, 16 / 9, 5, 6000);
+    camera.rotation.order = 'YXZ';
+    const keys = new Set<string>();
+    let reach = 0;
+    let middle = 0;
+    let look = { yaw: 0, pitch: -0.12 };
+    let grab: { x: number; y: number; yaw: number; pitch: number } | null = null;
+
+    // soft contact shadows where things meet, drawn over the lit picture
+    const film = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    film.addPass(new RenderPass(scene, camera));
+    const contact = new GTAOPass(scene, camera, 1, 1);
+    contact.updateGtaoMaterial({ radius: 60, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 16 });
+    contact.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    film.addPass(contact);
+    film.addPass(new OutputPass());
+    const size = () => {
+      renderer.setSize(box.clientWidth, box.clientHeight, false);
+      film.setPixelRatio(renderer.getPixelRatio());
+      film.setSize(box.clientWidth, box.clientHeight);
+      camera.aspect = box.clientWidth / box.clientHeight;
+      camera.updateProjectionMatrix();
+    };
+    const watch = new ResizeObserver(size);
+    watch.observe(box);
+
+    fetch(src)
+      .then((reply) => reply.json())
+      .then((data: Scene) => {
+        if (stopped) return;
+        const built = build(data, look3);
+        scene.add(built.room);
+        middle = built.middle;
+        reach = data.pace * 1.1;
+        camera.position.set(0, 0, middle);
+        // ?walk=x,z,yaw,pitch opens the view somewhere else, for checking a spot
+        const spot = new URLSearchParams(window.location.search).get('walk')?.split(',').map(Number);
+        if (spot?.length === 4 && spot.every(Number.isFinite)) {
+          camera.position.set(spot[0], 0, middle + spot[1]);
+          look = { yaw: spot[2], pitch: spot[3] };
+        }
+        size();
+        let last = performance.now();
+        const tick = (now: number) => {
+          const passed = Math.min((now - last) / 1000, 0.05);
+          last = now;
+          const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+          const right = steps.current.right + (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+          look.yaw += ((keys.has('arrowleft') ? 1 : 0) - (keys.has('arrowright') ? 1 : 0)) * passed * 1.6;
+          const speed = 520 * passed;
+          camera.position.x += (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed;
+          camera.position.z += (-Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * right) * speed;
+          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -reach, reach);
+          camera.position.z = THREE.MathUtils.clamp(camera.position.z, middle - reach, middle + reach);
+          camera.rotation.set(look.pitch, look.yaw, 0);
+          film.render();
+          frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      });
+
+    const down = (event: PointerEvent) => {
+      box.setPointerCapture(event.pointerId);
+      grab = { x: event.clientX, y: event.clientY, ...look };
+      setTouched(true);
+    };
+    const move = (event: PointerEvent) => {
+      if (!grab) return;
+      look = {
+        yaw: grab.yaw + ((event.clientX - grab.x) / box.clientWidth) * 2.4,
+        pitch: THREE.MathUtils.clamp(grab.pitch + ((event.clientY - grab.y) / box.clientHeight) * 1.6, -1.1, 1.1),
+      };
+    };
+    const up = () => (grab = null);
+    const press = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (!['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) return;
+      event.preventDefault();
+      keys.add(key);
+      setTouched(true);
+    };
+    const release = (event: KeyboardEvent) => keys.delete(event.key.toLowerCase());
+    const blur = () => keys.clear();
+    box.addEventListener('pointerdown', down);
+    box.addEventListener('pointermove', move);
+    box.addEventListener('pointerup', up);
+    box.addEventListener('pointercancel', up);
+    box.addEventListener('keydown', press);
+    box.addEventListener('keyup', release);
+    box.addEventListener('blur', blur);
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      box.removeEventListener('pointerdown', down);
+      box.removeEventListener('pointermove', move);
+      box.removeEventListener('pointerup', up);
+      box.removeEventListener('pointercancel', up);
+      box.removeEventListener('keydown', press);
+      box.removeEventListener('keyup', release);
+      box.removeEventListener('blur', blur);
+      scene.traverse((thing) => {
+        if (thing instanceof THREE.Mesh) {
+          thing.geometry.dispose();
+          const material = thing.material as THREE.MeshStandardMaterial;
+          for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
+          material.dispose();
+        }
+      });
+      scene.environment?.dispose();
+      film.dispose();
+      lit.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [src]);
+
+  const pad = (label: string, ahead: number, right: number, place: string) => (
+    <button
+      type="button"
+      aria-label={label}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        steps.current = { ahead, right };
+        setTouched(true);
+      }}
+      onPointerUp={() => (steps.current = { ahead: 0, right: 0 })}
+      onPointerLeave={() => (steps.current = { ahead: 0, right: 0 })}
+      onPointerCancel={() => (steps.current = { ahead: 0, right: 0 })}
+      className={`absolute flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[15px] text-white hover:bg-black/80 ${place}`}
+    >
+      {ahead > 0 ? '↑' : ahead < 0 ? '↓' : right > 0 ? '→' : '←'}
+    </button>
+  );
+
+  return (
+    <>
+      <div
+        ref={holder}
+        role="application"
+        tabIndex={0}
+        aria-label={`${name}: drag to look, W A S D or the arrow buttons to walk`}
+        className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
+        style={{ aspectRatio: 16 / 9 }}
+      >
+        {!touched && (
+          <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
+            Drag to look, W A S D to walk
+          </span>
+        )}
+        <div className="absolute bottom-3 right-3 h-[84px] w-[124px]">
+          {pad('Walk forward', 1, 0, 'left-[44px] top-0')}
+          {pad('Step left', 0, -1, 'bottom-0 left-0')}
+          {pad('Walk back', -1, 0, 'bottom-0 left-[44px]')}
+          {pad('Step right', 0, 1, 'bottom-0 right-0')}
+        </div>
+      </div>
+      <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">{note}</p>
+    </>
+  );
+};
+
+export default Walk;
