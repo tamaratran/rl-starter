@@ -22,9 +22,14 @@ saved as one picture looking straight down. The page circles the station from th
 
 Labyrinth's board is the picture the environment paints of it from straight above, laid on a
 slab, with its walls standing on it as blocks and the marble as a ball. The board lies level.
+
+Dockyard's yard is the environment's own list of painted flat surfaces (`scene.SURFACES`), each
+written as a sheet with its picture. The environment only ever looks out of the cab, so it has no
+cab body, wheels or roofs; the page adds plain ones.
 """
 
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -529,6 +534,97 @@ def labyrinth():
     write("labyrinth", told)
 
 
+def dockyard():
+    """Seed 0 of Dockyard before the first move: every surface the environment paints, seen from outside."""
+    from math import cos, sin
+
+    from PIL import Image
+
+    from truckpark import physics
+    from worlds.dockyard3d import Dockyard3DEnv
+    from worlds.dockyard3d import scene as yard
+
+    env = Dockyard3DEnv()
+    env.reset(seed=0)
+    pose = env.pose
+    unit = 20.0
+    web = Path(yard.__file__).with_name("web")
+    pictures = OUT / "dockyard3d"
+    pictures.mkdir(exist_ok=True)
+
+    def world(p):
+        """The yard has x east, y north and z up, in metres; here y is down and z ahead."""
+        return [round(p[0] * unit, 1), round(-p[2] * unit, 1), round(p[1] * unit, 1)]
+
+    def placed(p, frame):
+        """A point of the cab or the trailer, where the pose puts it in the yard."""
+        if frame not in ("cab", "trailer"):
+            return np.array(p, float)
+        turn = getattr(pose, frame)
+        c, s = cos(turn), sin(turn)
+        return np.array((pose.x + p[0] * c - p[1] * s, pose.y + p[0] * s + p[1] * c, p[2]))
+
+    def block(low, high, color, frame="yard", skin="paint", **more):
+        a, b = np.array(world(placed(low, frame))), np.array(world(placed(high, frame)))
+        return {"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": color, "skin": skin} | more
+
+    found, seen = [], set()
+    for k, each in enumerate(yard.SURFACES):
+        if each.texture not in seen:
+            seen.add(each.texture)
+            if each.texture == "paving":  # the crop `render._texture` takes for bare paving
+                Image.open(web / "ground.webp").crop((40, 1130, 520, 1500)).save(pictures / "paving.webp", quality=85)
+            else:
+                shutil.copy(web / f"{each.texture}.webp", pictures / f"{each.texture}.webp")
+        origin = np.array(each.origin, float)
+        corner = [origin, origin + each.across, origin + each.down]
+        if each.frame != "sky" and abs(each.down[2]) < 1e-9:
+            # the environment draws back to front with no depth test; here each flat layer sits a hair above the last
+            corner = [p + (0, 0, 0.004 * (k % 40)) for p in corner]
+        a, b, c = (placed(p, each.frame) for p in corner)
+        with Image.open(pictures / f"{each.texture}.webp") as picture:
+            clear = picture.mode == "RGBA"
+        found.append({
+            "kind": "sheet", "origin": world(a), "across": world(b - a), "down": world(c - a),
+            "picture": f"/rl/scenes/dockyard3d/{each.texture}.webp", "flip": each.flip, "clear": clear and each.texture != "paving", "soft": each.texture == "shadow",
+        })
+    # beyond its paving the environment paints one flat colour
+    found.append(block((-150, -150, -1), (150, 150, -0.03), "#83796a"))
+    # added for the page: roofs behind the painted fronts, the trailer's roof and back, a cab, wheels
+    west = physics.YARD.bounds[0]
+    back, south, _, north = physics.WALLS["back wall"].bounds
+    gate, width, roof = physics.ENTRANCE + 0.06, physics.YARD.bounds[3], "#7c7f80"
+    found += [
+        block((gate, 0, 0), (back + 14, south - 0.06, 6.98), roof, added=True),
+        block((gate, north + 0.06, 0), (back + 14, width, 6.98), roof, added=True),
+        block((gate, south - 0.06, 4.96), (back + 14, north + 0.06, 6.98), roof, added=True),
+        block((back + 0.06, south - 0.06, 0), (back + 14, north + 0.06, 4.96), roof, added=True),
+        block((west - 24, -4, 0), (west - 10.06, 21, 7.28), roof, added=True),
+        block((-4, 43.06, 0), (22, 57, 6.98), roof, added=True),
+        block((7, -23, 0), (36, -9.06, 6.98), roof, added=True),
+    ]
+    for name, parked in physics.WALLS.items():
+        if name.startswith("parked trailer"):
+            x0, y0, x1, y1 = parked.bounds
+            found.append(block((x0 + 0.03, y0 + 0.03, 1.15), (x1 - 0.03, y1 - 0.03, 3.88), "#d9d7d0", added=True))
+    found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True))
+    found.append(block((-1.2, -1.14, 0.75), (3.75, 1.14, 1.3), "#2a2c30", "cab", added=True))  # chassis
+    found.append(block((1.0, -1.14, 1.05), (3.75, 1.14, 3.1), "#b3261e", "cab", added=True))  # cab body
+    found.append(block((3.74, -1.0, 2.0), (3.8, 1.0, 2.9), "#1b2530", "cab", skin="pane", added=True))  # windscreen
+    for x in (3.0, 0.0, -1.0):  # the trailer's own wheels are in its painted sides
+        for y in (-1.02, 1.02):
+            found.append({"kind": "egg", "middle": world(placed((x, y, 0.52), "cab")), "radii": [0.52 * unit, 0.52 * unit, 0.13 * unit], "color": "#17181a", "skin": "paint", "added": True})
+    about = placed((physics.REAR / 2 + 1.5, 0, 1.8), "trailer")
+    # the eye stops half a metre short of each building's front; three.js has z towards the south
+    keep = [(west - 9.5) * unit, (physics.ENTRANCE - 0.5) * unit, -42.5 * unit, 8.5 * unit]
+    told = {
+        "floor": 0.0, "wall": 0.0, "half": 0.0, "pace": 0.0,
+        "turn": {"about": world(about), "far": 420.0, "span": [0.6, 1.15], "keep": keep, "look": [-2.2, -0.42], "open": "#83796a"},
+        "solids": found,
+    }
+    write("dockyard3d", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -542,6 +638,7 @@ def main():
     cube()
     station()
     labyrinth()
+    dockyard()
 
 
 if __name__ == "__main__":

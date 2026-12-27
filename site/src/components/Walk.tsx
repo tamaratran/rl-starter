@@ -9,6 +9,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
   | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string } // `picture` is painted on its top
+  | { kind: 'sheet'; origin: number[]; across: number[]; down: number[]; picture: string; flip: boolean; clear: boolean; soft: boolean } // a flat painted surface
   | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint; skin?: string }
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
@@ -22,7 +23,8 @@ type Scene = {
   start?: number[]; // x and z, from the middle, where the visitor first stands
   // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
   // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
-  turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] } };
+  turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] }; open?: string; span?: number[]; keep?: number[] };
+  // `open` is out of doors: no photographed room behind, only this colour where nothing is painted
   solids: Solid[];
 };
 
@@ -103,8 +105,28 @@ const spread = (geometry: THREE.BoxGeometry, size: number[], metres: number) => 
 const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const CEILING = data.ceiling ?? HIGH;
   const room = new THREE.Group();
+  const painted = new Map<string, THREE.Texture>();
   for (const each of data.solids) {
     let mesh: THREE.Mesh;
+    if (each.kind === 'sheet') {
+      const [o, a, d] = [each.origin, each.across, each.down].map(at);
+      const corners = [o, o.clone().add(a), o.clone().add(d), o.clone().add(a).add(d)];
+      const flat = new THREE.BufferGeometry();
+      flat.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap((p) => p.toArray()), 3));
+      flat.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0].map((v, k) => (each.flip && k % 2 === 0 ? 1 - v : v)), 2));
+      flat.setIndex([0, 2, 1, 1, 2, 3]);
+      if (!painted.has(each.picture)) {
+        const picture = new THREE.TextureLoader().load(each.picture);
+        picture.colorSpace = THREE.SRGBColorSpace;
+        picture.anisotropy = 8;
+        painted.set(each.picture, picture);
+      }
+      const paint = new THREE.MeshBasicMaterial({ map: painted.get(each.picture), side: THREE.DoubleSide, toneMapped: false });
+      if (each.soft) Object.assign(paint, { transparent: true, depthWrite: false });
+      else if (each.clear) paint.alphaTest = 0.5;
+      room.add(new THREE.Mesh(flat, paint));
+      continue;
+    }
     if (each.kind === 'box') {
       const low = [...each.low];
       low[1] = Math.max(low[1], CEILING);
@@ -295,7 +317,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     const lit = new THREE.PMREMGenerator(renderer);
     new RGBELoader().load(`${MATERIALS}/light.hdr`, (sky) => {
       if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
-      if (!stopped && turn && !turn.sky) backdrop();
+      if (!stopped && turn && !turn.sky && !turn.open) backdrop();
       sky.dispose();
     });
     scene.environmentIntensity = 0.55;
@@ -351,7 +373,11 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           far = turn.far;
           look = { yaw: turn.look?.[0] ?? 0.65, pitch: turn.look?.[1] ?? -0.5 };
           camera.fov = 34;
-          if (turn.sky) {
+          if (turn.open) {
+            scene.background = new THREE.Color(turn.open);
+            camera.near = 10;
+            camera.far = 9000;
+          } else if (turn.sky) {
             scene.background = new THREE.Color('#040404');
             scene.environmentIntensity = 0.04;
             camera.near = 20;
@@ -374,10 +400,22 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           const right = steps.current.right + (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
           if (turn) {
             look.yaw += (right + (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * passed * 1.6;
-            far = THREE.MathUtils.clamp(far * (1 - ahead * passed * 0.9), turn.far * 0.55, turn.far * 1.7);
+            far = THREE.MathUtils.clamp(far * (1 - ahead * passed * 0.9), turn.far * (turn.span?.[0] ?? 0.55), turn.far * (turn.span?.[1] ?? 1.7));
             look.pitch = THREE.MathUtils.clamp(look.pitch, -1.35, -0.06); // never under the table
             camera.rotation.set(look.pitch, look.yaw, 0);
-            camera.position.copy(at(turn.about)).sub(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(far));
+            const from = at(turn.about);
+            const back = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(-far);
+            camera.position.copy(from).add(back);
+            if (turn.keep) {
+              // a building in the way: the eye stops at its front (x and z between these, three.js axes) and climbs it, as far off as before
+              const [x0, x1, z0, z1] = turn.keep;
+              const spot = camera.position;
+              spot.x = THREE.MathUtils.clamp(spot.x, x0, x1);
+              spot.z = THREE.MathUtils.clamp(spot.z, z0, z1);
+              const flat = (spot.x - from.x) ** 2 + (spot.z - from.z) ** 2;
+              spot.y = Math.max(spot.y, from.y + Math.sqrt(Math.max(far * far - flat, 0)));
+              camera.lookAt(from);
+            }
             film.render();
             frame = requestAnimationFrame(tick);
             return;
