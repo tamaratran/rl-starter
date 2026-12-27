@@ -18,6 +18,11 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
     title: 'Walk around the room',
     note: "Seed 0, before the shaking. Rebuilt for this page from the environment's own shapes. The environment draws each wall as a room of its own; here the four close one square room, with one wooden floor. The rug, door, lamps and cornice are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
   },
+  cameraman: {
+    src: '/rl/scenes/cameraman.json',
+    title: 'Walk around the office',
+    note: "Five seconds into the dance. Rebuilt for this page from the environment's own shapes: the office it paints behind the dancers, and the six dancers as the round limbs it draws from the real video's tracked joints. The environment has no end walls and nothing behind the camera; those walls, the door, the camera on its rail and the ceiling are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',

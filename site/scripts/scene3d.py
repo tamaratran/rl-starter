@@ -1,4 +1,4 @@
-"""Write Cottage Bowl's kitchen and the hotel room as lists of solids for the page's walk-through views.
+"""Write Cottage Bowl's kitchen, the hotel room and Cameraman's office as lists of solids for the page's walk-through views.
 
     python site/scripts/scene3d.py
 
@@ -9,6 +9,10 @@ It then adds cupboards, a window and a door the environment does not have, marke
 
 The hotel room's tracer draws each wall as its own room, 1040 wide. Here the four walls close
 a square room 1280 across, each wall's furniture and things kept as far from its wall as drawn.
+
+Cameraman's office is painted flat through a lens, with no end walls and nothing behind the
+camera. Its drawing is played with the lens and the brush swapped for recorders, between the
+ends of the camera's slider; the six dancers stand as they do five seconds into the dance.
 """
 
 import json
@@ -244,6 +248,156 @@ def hotel():
     write("hotelquake", told)
 
 
+class Spot:
+    """Where a recorded lens puts a point: the point itself, plus any shift added in the picture."""
+
+    def __init__(self, point, shift=0.0):
+        self.point, self.shift = np.asarray(point, float), shift
+
+    def __iter__(self):
+        return iter((Spot(self.point), Spot(self.point)))
+
+    def __add__(self, more):
+        return Spot(self.point, self.shift + more)
+
+    def __sub__(self, less):
+        return Spot(self.point, self.shift - less)
+
+
+def office():
+    """The office between the ends of the camera's slider, and the cast at frame 40."""
+    from worlds.cameraman import scene as film
+    from worlds.cameraman import tracked
+    from worlds.cameraman.moving import HIGH, LOW
+
+    middle = (LOW[0] + HIGH[0]) / 2 * film.WIDTH
+    ends = (LOW[0] * film.WIDTH - 110, HIGH[0] * film.WIDTH + 110)  # the page's end walls
+    back = -150.0  # the page's wall behind the camera
+    found = []
+
+    def put(low, high, color, skin="paint"):
+        low, high = np.minimum(low, high).astype(float), np.maximum(low, high).astype(float)
+        if low[0] < ends[0] - 0.01 and high[0] > ends[1] + 0.01:
+            low[0], high[0] = ends  # runs the length of the room
+        elif low[0] < ends[0] + 4 or high[0] > ends[1] - 4:
+            return  # one of the row that would stand in or past an end wall
+        low[0] -= middle
+        high[0] -= middle
+        told = {"kind": "box", "low": low.round(1).tolist(), "high": high.round(1).tolist(), "color": color}
+        found.append(told | ({"skin": skin} if skin else {}))
+
+    def flat(low, high, thick):
+        """A painted face or line as a thin slab, standing proud of what it is painted on."""
+        low, high = np.minimum(low, high).astype(float), np.maximum(low, high).astype(float)
+        for axis in (1, 2):
+            if high[axis] - low[axis] < 0.01:
+                if axis == 1 and low[1] < 0:
+                    high[1] += thick  # under the ceiling
+                else:
+                    low[axis] -= thick  # on the floor, or on the window wall
+        return low, high
+
+    class Lens:
+        at = np.array([middle, 0.0, 0.0])
+        focal = film.WALL - 52  # so the plant's leaves come out at their size in the room
+
+        def see(self, point):
+            return Spot(point)
+
+        def face(self, d, corners, fill, outline=None):
+            corners = np.asarray(corners, float)
+            low, high = corners.min(axis=0), corners.max(axis=0)
+            if high[1] - low[1] < 0.01 and high[2] - low[2] > 500:
+                if low[1] > 0:  # the carpet; the ceiling is left to the page
+                    low[2] = back
+                    put(low, high + (0, 10, 0), fill, None)
+                return
+            lamp = high[1] - low[1] < 0.01
+            pane = fill in ("#a9c1c9", "#c4d8de")
+            put(*flat(low, high, 3 if lamp else 2 if fill == "#c4d8de" else 1), fill, "lamp" if lamp else "pane" if pane else "paint")
+
+        def box(self, d, low, high, color):
+            put(np.asarray(low, float), np.asarray(high, float), color)
+
+    class Brush:
+        def rectangle(self, *a, **k):
+            pass
+
+        def line(self, ends_, fill, width=1):
+            a, b = (spot.point for spot in ends_)
+            wide = max(width / film.FINE, 1.5)
+            if np.count_nonzero(np.abs(a - b) > 0.01) > 1:  # a tape cross on the carpet
+                a, b = a - (middle, 1, 0), b - (middle, 1, 0)
+                found.append({"kind": "rod", "a": a.round(1).tolist(), "b": b.round(1).tolist(), "radius": 1.5, "color": fill, "skin": "paint"})
+                return
+            along = int(np.argmax(np.abs(a - b)))
+            low, high = np.minimum(a, b), np.maximum(a, b)
+            on_wall = abs(a[2] - film.WALL) < 0.01
+            for axis in range(3):
+                if axis != along:
+                    low[axis] -= wide / 2
+                    high[axis] += wide / 2
+            if on_wall:
+                low[2], high[2] = film.WALL - 3, film.WALL
+            else:
+                low[1], high[1] = film.FLOOR - 0.6, film.FLOOR
+                low[2] = back if along == 2 else low[2]
+            put(low, high, fill)
+
+        def ellipse(self, box, fill):
+            x0, y0, x1, y1 = box
+            at = x0.point + ((x0.shift + x1.shift) / 2, (y0.shift + y1.shift) / 2, 0)
+            radii = [(x1.shift - x0.shift) / 2, (y1.shift - y0.shift) / 2, (x1.shift - x0.shift) / 2]
+            if ends[0] < at[0] < ends[1]:
+                at = at - (middle, 0, 0)
+                found.append({"kind": "egg", "middle": at.round(1).tolist(), "radii": [round(r, 1) for r in radii], "color": fill, "skin": "paint"})
+
+    kept = film.ImageDraw
+    film.ImageDraw = type("Draw", (), {"Draw": staticmethod(lambda image: Brush())})
+    try:
+        film.office(Lens())
+    finally:
+        film.ImageDraw = kept
+    put((ends[0] - 1, film.CEILING, film.WALL), (ends[1] + 1, film.FLOOR, film.WALL + 10), "#d9d2c4", None)  # the picture's ground colour is the window wall
+    for dancer in range(film.SHOTS):
+        points, away = tracked.stand(dancer, 40, False)
+        parts, _, _ = film.solids(points, film.WARDROBE[dancer])
+        step = np.array([-middle, 0, away - film.STAGE])
+        for a, b, radius, color in parts:
+            a, b = np.asarray(a, float) + step, np.asarray(b, float) + step
+            if np.allclose(a, b):
+                found.append({"kind": "egg", "middle": a.round(1).tolist(), "radii": [round(float(radius), 1)] * 3, "color": color, "skin": "paint"})
+            else:
+                found.append({"kind": "rod", "a": a.round(1).tolist(), "b": b.round(1).tolist(), "radius": round(float(radius), 1), "color": color, "skin": "paint"})
+    added = []
+
+    def box(low, high, skin, color):
+        low, high = [min(a, b) for a, b in zip(low, high)], [max(a, b) for a, b in zip(low, high)]
+        added.append({"kind": "box", "low": list(map(float, low)), "high": list(map(float, high)), "color": color, "skin": skin, "added": True})
+
+    floor, top, wall = film.FLOOR, film.CEILING, film.WALL
+    left, right = ends[0] - middle, ends[1] - middle
+    wallpaint = "#d9d2c4"
+    box((left - 10, top, back), (left, floor, wall), None, wallpaint)
+    box((right, top, back), (right + 10, floor, wall), None, wallpaint)
+    box((left, top, back - 10), (right, floor, back), None, wallpaint)
+    for low, high in (((left, floor - 5, back), (left + 2, floor, wall)), ((right - 2, floor - 5, back), (right, floor, wall)), ((left, floor - 5, back), (right, floor, back + 2))):
+        box(low, high, "paint", "#efe9dc")
+    # a door in the end wall, and the camera's slider rail with the camera on it, where the lens is
+    box((right - 4, floor - 250, 300), (right, floor, 420), "wood", "#8f6c48")
+    box((right - 10, floor - 130, 318), (right - 4, floor - 124, 336), "steel", "#c9ced3")
+    low_x, high_x = LOW[0] * film.WIDTH - middle, HIGH[0] * film.WIDTH - middle
+    box((low_x, 34, -6), (high_x, 40, 6), "steel", "#8d949a")
+    for x in (low_x, 0.0, high_x - 8):
+        box((x, 40, -4), (x + 8, floor, 4), "paint", "#2b2d31")
+    box((-12, 8, -34), (12, 34, -4), "paint", "#26282d")
+    for solid_ in added:
+        if solid_["skin"] is None:
+            del solid_["skin"]
+    told = {"floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
+    write("cameraman", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -253,6 +407,7 @@ def write(name, told):
 def main():
     kitchen()
     hotel()
+    office()
 
 
 if __name__ == "__main__":
