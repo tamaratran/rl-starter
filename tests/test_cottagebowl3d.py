@@ -1,3 +1,4 @@
+import textwrap
 from itertools import pairwise
 
 import gymnasium as gym
@@ -6,7 +7,15 @@ import pytest
 
 import worlds  # noqa: F401
 from worlds.bench import extra
-from worlds.cottagebowl3d import LIMIT, MOVES, CottageBowl3D, replay, scene, solve
+from worlds.cottagebowl3d import (
+    LARGE,
+    LIMIT,
+    MOVES,
+    CottageBowl3D,
+    replay,
+    scene,
+    solve,
+)
 from worlds.cottagebowl3d.scene import (
     HEIGHT,
     PACE,
@@ -290,3 +299,32 @@ def test_the_larger_bench_shift_saves_its_size(monkeypatch):
     score, reason, _, more = extra.cottagebowl3d("m", None, 0, large=True)
     assert (score, reason) == (0.0, "sent no move")
     assert more["actions"] == [] and more["size"] == LARGE
+
+
+def test_kitchens_of_both_sizes_draw_the_same_side_by_side():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def first(size):
+        env = CottageBowl3D(**size)
+        frame, _ = env.reset(seed=0)
+        env.under(480, 300)
+        return frame
+
+    alone = [first({}), first(LARGE)]
+    with ThreadPoolExecutor(4) as pool:
+        together = list(pool.map(first, [{}, LARGE] * 6))
+    for k, frame in enumerate(together):
+        assert np.array_equal(frame, alone[k % 2])
+
+
+def test_film_shows_the_whole_four_bowl_ticket():
+    from worlds.cottagebowl3d.film import pictures
+
+    for seed in range(6):
+        env = CottageBowl3D(**LARGE)
+        _, info = env.reset(seed=seed)
+        assert len(textwrap.wrap(info["brief"], 135)) <= 4
+    small = pictures({"seed": 0, "actions": []}, "Reference")[0]
+    large = pictures({"seed": 0, "actions": [], "size": LARGE}, "Reference")[0]
+    strip = lambda shot: np.asarray(shot)[scene.HEIGHT + 4 : scene.HEIGHT + 64]
+    assert (strip(large) > 150).sum() > 1.5 * (strip(small) > 150).sum()
