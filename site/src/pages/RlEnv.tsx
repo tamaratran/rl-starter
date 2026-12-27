@@ -47,6 +47,11 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
     title: 'Go round the truck',
     note: "Seed 0, before the first move. Rebuilt for this page from the environment's own painted surfaces: the yard, its lines, fences, lamps, warehouse fronts, the bay, the parked trailer, the truck's trailer and the sky. The environment only ever looks out of the cab, so it has no cab body, wheels, trailer roof or roofs behind the warehouse fronts; those plain shapes are added for the page. The model is not sent this view: it gets the cab pictures under \"As the model sees it\".",
   },
+  concert3d: {
+    src: '/rl/scenes/concert3d.json',
+    title: 'Walk through the hall',
+    note: "Seed 0, at the first moment. The environment paints the hall and its people flat, so this is rebuilt for the page: the walls, stage, screens, bar and fittings are the shapes the environment paints, given a little thickness, and each of the 330 people and the four players is a modelled figure standing where the environment puts them, with the height, build, colours, hair, hat, hood and pose it deals them. Their faces, glasses and beards, and the cut of their clothes (sleeves, jackets, stripes, shorts, skirts) are dealt by the page, since the environment paints none. The figures, the lighting and the shadows are added for the page, nobody moves, and you can walk through people here. The model is not sent this view: it gets the pictures under \"As the model sees it\".",
+  },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',

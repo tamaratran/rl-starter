@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
@@ -25,6 +26,8 @@ type Scene = {
   // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
   turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] }; open?: string; span?: number[]; keep?: number[] };
   // `open` is out of doors: no photographed room behind, only this colour where nothing is painted
+  // a dark hall: no ceiling lamps, only these coloured lights (from, to, colour) and one white light from the stage
+  night?: { lamps: [number[], number[], string][]; stage: number[] };
   solids: Solid[];
 };
 
@@ -106,6 +109,7 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const CEILING = data.ceiling ?? HIGH;
   const room = new THREE.Group();
   const painted = new Map<string, THREE.Texture>();
+  const crowd = data.solids.length > 600;
   for (const each of data.solids) {
     let mesh: THREE.Mesh;
     if (each.kind === 'sheet') {
@@ -172,11 +176,14 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     } else if (each.kind === 'rod') {
       const a = at(each.a);
       const b = at(each.b);
-      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string, each.skin));
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), ...(crowd ? [3, 8] : [8, 20])), look.flat(each.color as string, each.skin));
       mesh.position.copy(a).add(b).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     } else if (each.kind === 'egg') {
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string, each.skin));
+      // in a crowd the small parts of a person are drawn with fewer faces
+      const big = Math.max(...each.radii);
+      const round = !crowd ? [40, 28] : big < 5 ? [8, 6] : big < 16 ? [18, 12] : [24, 16];
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, round[0], round[1]), look.flat(each.color as string, each.skin));
       mesh.scale.set(each.radii[0], each.radii[1], each.radii[2]);
       mesh.position.copy(at(each.middle));
     } else {
@@ -187,7 +194,49 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     mesh.castShadow = mesh.receiveShadow = true;
     room.add(mesh);
   }
+  if (crowd) {
+    // a crowd: everything that shares a material becomes one mesh, so a few hundred people cost a few dozen draws
+    const same = new Map<THREE.Material, THREE.Mesh[]>();
+    for (const child of [...room.children])
+      if (child instanceof THREE.Mesh && !Array.isArray(child.material) && child.castShadow) same.set(child.material, [...(same.get(child.material) ?? []), child]);
+    for (const [material, meshes] of same) {
+      if (meshes.length < 2) continue;
+      const parts = meshes.map((mesh) => {
+        mesh.updateMatrix();
+        const part = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+        part.applyMatrix4(mesh.matrix);
+        if (part !== mesh.geometry) mesh.geometry.dispose();
+        room.remove(mesh);
+        return part;
+      });
+      const all = new THREE.Mesh(mergeGeometries(parts), material);
+      parts.forEach((part) => part.dispose());
+      all.castShadow = all.receiveShadow = true;
+      room.add(all);
+    }
+  }
   const middle = -(data.wall - data.half);
+  if (data.night) {
+    const stage = at(data.night.stage);
+    const front = new THREE.SpotLight('#ffe9d8', 2.4, 0, 1.25, 0.8, 0); // the stage lights everyone from the front
+    front.position.copy(stage);
+    front.target.position.set(0, -data.floor, middle - data.half * 0.2);
+    front.castShadow = true;
+    front.shadow.mapSize.set(2048, 2048);
+    front.shadow.bias = -0.0004;
+    front.shadow.radius = 6;
+    front.shadow.camera.near = 40;
+    front.shadow.camera.far = 4000;
+    room.add(front, front.target);
+    for (const [from, to, color] of data.night.lamps) {
+      const beam = new THREE.SpotLight(color, 5, 0, 0.5, 0.7, 0);
+      beam.position.copy(at(from));
+      beam.target.position.copy(at(to));
+      room.add(beam, beam.target);
+    }
+    room.add(new THREE.HemisphereLight('#8a7cc0', '#3a3340', 0.9));
+    return { room, middle };
+  }
   if (data.turn?.sky) {
     const { earth, stars, sun } = data.turn.sky;
     const about = at(data.turn.about);
@@ -363,6 +412,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       .then((data: Scene) => {
         if (stopped) return;
         const built = build(data, look3);
+        if (data.night) scene.environmentIntensity = 0.06;
         scene.add(built.room);
         middle = built.middle;
         reach = data.pace * 1.1;
