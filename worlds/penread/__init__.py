@@ -47,10 +47,6 @@ def frames(clip):
     return np.frombuffer(raw, np.uint8).reshape(-1, HEIGHT, WIDTH, 3)
 
 
-def letters(text):
-    return "".join(each for each in str(text).lower() if each.isalpha())
-
-
 class PenRead(gym.Env):
     """Watch the whole clip, then name the word; the seed picks the clip."""
 
@@ -83,7 +79,7 @@ class PenRead(gym.Env):
             raise RuntimeError("The word has already been named")
         if not isinstance(action, str):
             raise ValueError("Name the word as text")
-        success = letters(action) == self.clip["word"]
+        success = action.strip().lower() == self.clip["word"]
         self.verdict = {
             "success": success,
             "reason": "named the word" if success else "named another word",

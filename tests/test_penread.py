@@ -25,8 +25,9 @@ def test_the_model_sees_frames_and_never_the_word():
 
 
 def test_only_the_exact_word_wins():
-    assert replay(0, " Happy. ")["success"]
-    assert not replay(0, "hoppy")["success"]
+    assert replay(0, " Happy ")["success"]
+    for other in ("hoppy", "happy2", "hap py", "happy."):
+        assert not replay(0, other)["success"]
     env = gym.make("Whim/PenRead-v0").unwrapped
     env.reset(seed=0)
     env.step("happy")
