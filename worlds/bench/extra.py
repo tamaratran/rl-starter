@@ -235,7 +235,7 @@ def concert3d(model, cache, seed, large=False):
     return score, reason, reply, {"actions": sent} | ({"size": size} if large else {})
 
 
-def grocery3d(model, cache, seed, clip=None):
+def grocery3d(model, cache, seed, clip=None, large=False):
     """Choose a lane from the shop floor: the signs and queues are only in the picture."""
     if clip is not None:
         env = gym.make("Whim/Grocery3D-v0", clip=clip).unwrapped
@@ -252,14 +252,26 @@ def grocery3d(model, cache, seed, clip=None):
             return 0.0, "sent no lane", reply, {}
         *_, verdict = env.step(lane - 1)
         return float(verdict["success"]), verdict["reason"], reply, {"picked": lane}
-    env = gym.make("Whim/Grocery3D-v0").unwrapped
+    from worlds.grocery3d import LARGE
+
+    size = LARGE if large else {}
+    goal = SHOP_GOAL
+    if large:
+        goal = goal.replace("row of eight checkout", "row of sixteen checkout")
+        goal = goal.replace("The self-checkout lane has", "Each self-checkout lane has")
+        goal = goal.replace(
+            "The picture is what you see right now.",
+            "The picture is what you see right now; the row is too long to see all of "
+            "from one place.",
+        )
+    env = gym.make("Whim/Grocery3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
     moves, sent = list(env.unwrapped.MOVES), []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
     reply, done, reason = {}, False, None
     while not done:
         prompt = (
-            f"{SHOP_GOAL.format(**info)}\nCommand {len(sent) + 1}; after "
+            f"{goal.format(**info)}\nCommand {len(sent) + 1}; after "
             f"{info['moves_left']} more you join whichever lane you are at. Your commands "
             f"so far, in order: {json.dumps(sent)}. Call submit_plan with the next command."
         )
@@ -278,7 +290,8 @@ def grocery3d(model, cache, seed, clip=None):
         sent.append(move)
         frame, _, done, _, info = env.step(moves.index(move))
     reply = {"request_hash": reply.get("request_hash")} | used
-    return float(info["success"]), reason or info["reason"], reply, {"actions": sent}
+    extra = {"actions": sent} | ({"size": size} if large else {})
+    return float(info["success"]), reason or info["reason"], reply, extra
 
 
 ROOM_GOAL = (
@@ -1684,6 +1697,8 @@ def jobs(take):
         )
     for seed in range(6):
         yield "grocery3d", "8 lanes", seed, partial(grocery3d, seed=seed)
+    for seed in range(6):
+        yield "grocery3d", "16 lanes", seed, partial(grocery3d, seed=seed, large=True)
     for clip in ("peak",):
         yield "grocery3d", f"real-{clip}", 0, partial(grocery3d, seed=0, clip=clip)
     for seed in range(6):

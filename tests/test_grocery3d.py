@@ -229,3 +229,48 @@ def test_real_peak_clip_grades_and_films(tmp_path, monkeypatch):
     monkeypatch.setattr(extra, "ask", fake_ask)
     score, reason, _, more = extra.grocery3d("m", None, 0, clip="peak")
     assert (score, reason, more) == (1.0, "fastest lane", {"picked": 1})
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_the_longer_row_has_sixteen_lanes_and_one_answer(seed):
+    from worlds.grocery3d import KINDS, LARGE
+
+    env = Grocery3D(**LARGE)
+    frame, info = env.reset(seed=seed)
+    assert frame.shape == (540, 960, 3) and info["moves_left"] == 48
+    assert sorted(lane["kind"] for lane in env.lanes) == sorted(KINDS * 2)
+    waits = sorted(w for w in env.waits() if w is not None)
+    assert waits[0] <= 0.8 * waits[1]
+    actions = solve(env)
+    assert replay(seed, actions, **LARGE)[1]["success"]
+    env.at = 0
+    for _ in range(20):  # the far end of the row is the sixteenth lane
+        env.step(1)
+    assert env.at == 15
+    _, _, done, _, info = env.step(2)
+    assert done and info["joined"] == 16
+
+
+def test_lanes_come_in_whole_sets():
+    with pytest.raises(ValueError):
+        Grocery3D(lanes=12)
+
+
+def test_the_longer_bench_shop_saves_its_size(monkeypatch):
+    from worlds.grocery3d import LARGE
+
+    def ask(model, prompt, image, schema, cache):
+        assert "row of sixteen checkout" in prompt and "after 48 more" in prompt
+        assert "Each self-checkout lane" in prompt and "too long to see" in prompt
+        return {
+            "proposal": {"move": "join"},
+            "request_hash": "h",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    *_, saved = extra.grocery3d("m", None, 0, large=True)
+    assert saved == {"actions": ["join"], "size": LARGE}
