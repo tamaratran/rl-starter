@@ -15,10 +15,12 @@ from .scene import (
     SLOTS,
     VIEWS,
     WIDTH,
+    base,
     bounds,
     cell,
     depth,
     draw,
+    pitch,
     seen,
 )
 
@@ -26,6 +28,8 @@ MOVES = ("look left", "look right", "take", "check out")
 LIMIT = 60
 SPACE = 14  # things the suitcase holds
 OWN, TWINS, FITTINGS = 10, 12, 11
+# A suite of two rooms: twice the walls, the things, the suitcase and the moves.
+LARGE = {"rooms": 2, "own": 20, "twins": 24, "fittings": 22, "space": 24, "limit": 120}
 HOTEL = ("mug", "notepad", "remote", "kettle", "hair dryer", "slippers", "bathrobe")
 BROUGHT = tuple(kind for kind in KINDS if kind not in HOTEL)
 
@@ -40,7 +44,7 @@ def name(item):
     return f"{'an' if words[0] in 'aeiou' else 'a'} {words}"
 
 
-def furnish(rng):
+def furnish(rng, own=OWN, twins=TWINS, fittings=FITTINGS):
     """What is in the room: the guest's things, look-alikes that are not theirs, fittings."""
     colors = list(COLORS)
 
@@ -51,8 +55,12 @@ def furnish(rng):
             striped = bool(KINDS[kind][3] and rng.random() < 0.5)
         return {"kind": kind, "color": color, "striped": striped, "own": own}
 
-    items = [make(str(kind), True) for kind in rng.choice(BROUGHT, OWN, replace=False)]
-    for mine in [items[i] for i in rng.choice(OWN, TWINS, replace=True)]:
+    if own <= len(BROUGHT):
+        kinds = rng.choice(BROUGHT, own, replace=False)
+    else:  # more things than kinds: every kind once, then some again in another colour
+        kinds = [*rng.permutation(BROUGHT), *rng.choice(BROUGHT, own - len(BROUGHT))]
+    items = [make(str(kind), True) for kind in kinds]
+    for mine in [items[i] for i in rng.choice(own, twins, replace=True)]:
         # A twin differs from the guest's thing in colour alone, or in stripes alone.
         if KINDS[mine["kind"]][3] and rng.random() < 0.5:
             twin = make(mine["kind"], False, mine["color"], not mine["striped"])
@@ -60,13 +68,13 @@ def furnish(rng):
             other = str(rng.choice([c for c in colors if c != mine["color"]]))
             twin = make(mine["kind"], False, other, mine["striped"])
         items.append(twin)
-    items += [make(str(kind), False) for kind in rng.choice(HOTEL, FITTINGS)]
+    items += [make(str(kind), False) for kind in rng.choice(HOTEL, fittings)]
     return items
 
 
-def place(rng, items):
+def place(rng, items, views=VIEWS):
     """Give every thing its own spot on some wall, or None when they do not fit."""
-    free = [(view, *slot) for view in VIEWS for slot in SLOTS[view]]
+    free = [(view, *slot) for view in views for slot in SLOTS[base(view)]]
     for item in items:
         fits = [s for s in free if s[3] == KINDS[item["kind"]][2]]
         if not fits:
@@ -91,9 +99,22 @@ class HotelRoom(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode=None):
+    def __init__(
+        self,
+        render_mode=None,
+        rooms=1,
+        own=OWN,
+        twins=TWINS,
+        fittings=FITTINGS,
+        space=SPACE,
+        limit=LIMIT,
+    ):
         super().__init__()
         self.render_mode = render_mode
+        self.views = VIEWS + tuple(
+            f"{v} {n}" for n in range(2, rooms + 1) for v in VIEWS
+        )
+        self.stock, self.space, self.limit = (own, twins, fittings), space, limit
         self.action_space = spaces.MultiDiscrete([len(MOVES), WIDTH, HEIGHT])
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.reason = "unstarted"
@@ -102,15 +123,15 @@ class HotelRoom(gym.Env):
         super().reset(seed=seed)
         rng = self.np_random
         while True:
-            items = furnish(rng)
+            items = furnish(rng, *self.stock)
             looks = [name(item) for item in items]
             # Nothing else in the room may look exactly like something the guest brought.
             if all(looks.count(name(item)) == 1 for item in items if item["own"]):
                 order = [items[i] for i in rng.permutation(len(items))]
-                if place(rng, order):
+                if place(rng, order, self.views):
                     break
         self.items = order
-        self.view = int(rng.integers(len(VIEWS)))
+        self.view = int(rng.integers(len(self.views)))
         self.moves, self.reason = 0, "packing"
         return self.render(), self.info()
 
@@ -124,31 +145,40 @@ class HotelRoom(gym.Env):
         return {
             "reason": self.reason,
             "brief": self.brief(),
-            "wall": VIEWS[self.view],
-            "moves_left": LIMIT - self.moves,
+            "wall": self.views[self.view],
+            "moves_left": self.limit - self.moves,
             "success": self.reason == "packed everything",
         }
 
     def state(self):
-        return {"view": VIEWS[self.view], "items": self.items}
+        return {
+            "view": self.views[self.view],
+            "items": self.items,
+            "views": self.views,
+            "space": self.space,
+        }
 
     def click(self, x, y):
         """Take the thing under the click, or put a packed thing back in its place."""
         packed = [item for item in self.items if item["packed"]]
         if y >= ROOM:
-            near = [i for i in packed if abs(cell(i["packed"]) - x) < 30]
+
+            def gap(item):
+                return abs(cell(item["packed"], self.space) - x)
+
+            near = [i for i in packed if gap(i) < pitch(self.space) / 2]
             if near and ROOM + 26 <= y <= ROOM + 98:
-                min(near, key=lambda i: abs(cell(i["packed"]) - x))["packed"] = 0
+                min(near, key=gap)["packed"] = 0
             return
         thing = self.under(x, y)
-        spots = set(range(1, SPACE + 1)) - {item["packed"] for item in packed}
+        spots = set(range(1, self.space + 1)) - {item["packed"] for item in packed}
         if thing and spots:
             thing["packed"] = min(spots)
 
     def under(self, x, y, wall=None):
         """The thing that shows at a point of the wall, else the nearest one whose outline
         covers the point, else the one showing closest within 8."""
-        wall = wall or VIEWS[self.view]
+        wall = wall or self.views[self.view]
         shown = seen(self.state(), wall)[:ROOM]
         if 0 <= y < ROOM and shown[y, x] >= 0:
             return self.items[shown[y, x]]
@@ -181,8 +211,8 @@ class HotelRoom(gym.Env):
             self.reason = self.grade()
         else:
             turn = -1 if MOVES[move] == "look left" else 1
-            self.view = (self.view + turn) % len(VIEWS)
-        if self.reason == "packing" and self.moves >= LIMIT:
+            self.view = (self.view + turn) % len(self.views)
+        if self.reason == "packing" and self.moves >= self.limit:
             self.reason = "never checked out"
         done = self.reason != "packing"
         info = self.info()
@@ -235,8 +265,9 @@ def solve(env):
         ]
         return room.items[int(patch[patch >= 0][0])]
 
-    for turn in range(len(VIEWS)):
-        wall = VIEWS[(env.view + turn) % len(VIEWS)]
+    views = env.views
+    for turn in range(len(views)):
+        wall = views[(env.view + turn) % len(views)]
         for item in room.items:
             if not (item["own"] and item["view"] == wall) or item["packed"]:
                 continue
@@ -247,15 +278,15 @@ def solve(env):
             take(*spot)
             for thing in reversed(lifted):
                 if not thing["own"]:
-                    take(cell(thing["packed"]), ROOM + 64)
+                    take(cell(thing["packed"], room.space), ROOM + 64)
         actions.append((1, 0, 0))
-        room.view = (room.view + 1) % len(VIEWS)
+        room.view = (room.view + 1) % len(views)
     return [*actions[:-1], (3, 0, 0)]
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Regrade a saved stay from its seed and moves (numbers or names) alone."""
-    env = HotelRoom()
+    env = HotelRoom(**size)
     frame, info = env.reset(seed=seed)
     for move, x, y in actions:
         if env.reason != "packing":

@@ -28,7 +28,7 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """Each wall the guest saw, with what they brought and their last move under it."""
-    env = HotelRoom()
+    env = HotelRoom(**row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK, at=None):

@@ -268,3 +268,64 @@ def test_reference_guest_packs_things_whose_outlines_are_covered():
     for action in solve(env):
         *_, info = env.step(action)
     assert info["success"]
+
+
+@pytest.mark.parametrize("seed", range(2))
+def test_the_suite_has_two_rooms_of_things_and_can_be_packed(seed):
+    from worlds.hotelroom import LARGE
+
+    env = HotelRoom(**LARGE)
+    frame, info = env.reset(seed=seed)
+    assert frame.shape == (640, 960, 3) and info["moves_left"] == 120
+    assert len(env.views) == 8 and len(env.items) == 66
+    own = [item for item in env.items if item["own"]]
+    assert len(own) == 20 == len({name(item) for item in own})
+    assert {item["view"] for item in env.items} == set(env.views)
+    spots = [(item["view"], item["x"], item["y"]) for item in env.items]
+    assert len(set(spots)) == len(spots)
+    for _ in range(8):  # looking right goes round every wall of both rooms
+        _, _, _, _, info = env.step((1, 0, 0))
+    assert info["wall"] == env.views[env.view] and env.moves == 8
+    env.reset(seed=seed)
+    actions = solve(env)
+    assert len(actions) <= 120
+    _, done = replay(seed, actions, **LARGE)
+    assert done["success"]
+    # One thing short is a loss.
+    takes = [k for k, a in enumerate(actions) if a[0] == 2]
+    _, short = replay(seed, actions[: takes[-1]] + actions[takes[-1] + 1 :], **LARGE)
+    assert not short["success"]
+
+
+def test_a_full_suitcase_in_the_suite_still_gives_things_back():
+    from worlds.hotelroom import LARGE
+    from worlds.hotelroom.scene import ROOM, cell
+
+    env = HotelRoom(**LARGE)
+    env.reset(seed=0)
+    for place, item in enumerate(env.items[:24], 1):
+        item["packed"] = place
+    last = env.items[23]
+    env.click(round(cell(24, 24)), ROOM + 64)
+    assert not last["packed"] and all(i["packed"] for i in env.items[:23])
+    assert cell(24, 24) <= 900 and cell(14) == 840
+
+
+def test_the_suite_benchmark_stay_saves_its_size(monkeypatch):
+    from worlds.hotelroom import LARGE
+
+    def ask(model, prompt, image, schema, cache):
+        assert "eight walls in all" in prompt and "of at most 120" in prompt
+        return {
+            "proposal": {"move": "check out", "x": 0, "y": 0},
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+            "request_hash": "x",
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    score, reason, _, saved = extra.hotelroom("m", None, 0, large=True)
+    assert (score, reason) == (0.0, "left something behind")
+    assert saved == {"actions": [["check out", 0, 0]], "size": LARGE}

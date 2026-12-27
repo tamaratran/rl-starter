@@ -14,7 +14,7 @@ from worlds.fonts import sans
 
 from . import MOVES as PACKING
 from . import HotelRoom
-from .scene import HEIGHT, ROOM, VIEWS, WIDTH, draw
+from .scene import HEIGHT, ROOM, WIDTH, draw
 
 MOVES = (*PACKING, "sit on the bed", "get under the desk", "stand up")
 POSES = {"standing": "Standing", "bed": "Sitting on the bed", "desk": "Under the desk"}
@@ -124,8 +124,8 @@ class HotelRoomQuake(HotelRoom):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode=None, quake=True):
-        super().__init__(render_mode)
+    def __init__(self, render_mode=None, quake=True, **size):
+        super().__init__(render_mode, **size)
         self.quake = bool(quake)
         self.action_space = spaces.MultiDiscrete([len(MOVES), WIDTH, HEIGHT])
 
@@ -176,7 +176,7 @@ class HotelRoomQuake(HotelRoom):
                 self.click(x, y)
             else:
                 turn = -1 if MOVES[move] == "look left" else 1
-                self.view = (self.view + turn) % len(VIEWS)
+                self.view = (self.view + turn) % len(self.views)
         if left or self.moves >= self.onset + LENGTH:
             self.score, self.reason = self.grade(left, shook)
         done = self.reason != "packing"
@@ -206,7 +206,7 @@ class HotelRoomQuake(HotelRoom):
         image = draw(state)
         if self.shaking:
             grown = min(self.moves - self.onset, 4)
-            cracked(image, self.seed, VIEWS.index(state["view"]), grown)
+            cracked(image, self.seed, self.views.index(state["view"]), grown)
         if self.pose != "standing":
             image = (sheltered if self.pose == "desk" else seated)(image)
         if self.shaking:
@@ -223,9 +223,9 @@ class HotelRoomQuake(HotelRoom):
         return np.asarray(image)
 
 
-def replay(seed, actions, quake=True):
+def replay(seed, actions, quake=True, **size):
     """Regrade a saved stay from its seed and moves (numbers or names) alone."""
-    env = HotelRoomQuake(quake=quake)
+    env = HotelRoomQuake(quake=quake, **size)
     frame, info = env.reset(seed=seed)
     for move, x, y in actions:
         if env.reason != "packing":
