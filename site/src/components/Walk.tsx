@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
-  | { kind: 'box'; low: number[]; high: number[]; color: Paint }
+  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean }
   | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint }
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
@@ -15,67 +19,69 @@ const CEILING = -440; // the environment's walls have no top; the page gives the
 // The environment measures x right, y down and z ahead of the eye; three.js has y up and z behind.
 const at = (p: number[]) => new THREE.Vector3(p[0], -p[1], -p[2]);
 
-const grain = (base: string, kind: string) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
-  const d = canvas.getContext('2d')!;
-  d.fillStyle = base;
-  d.fillRect(0, 0, 512, 512);
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  if (kind === 'planks') {
-    for (let board = 0; board < 4; board++) {
-      d.fillStyle = `rgba(${random() < 0.5 ? '255,240,215' : '60,30,10'},${0.05 + random() * 0.1})`;
-      d.fillRect(board * 128, 0, 128, 512);
-      for (let line = 0; line < 46; line++) {
-        const x = board * 128 + random() * 128;
-        d.strokeStyle = `rgba(70,40,15,${0.05 + random() * 0.12})`;
-        d.lineWidth = 0.6 + random() * 1.4;
-        d.beginPath();
-        d.moveTo(x, 0);
-        d.bezierCurveTo(x + random() * 8 - 4, 170, x + random() * 8 - 4, 340, x + random() * 6 - 3, 512);
-        d.stroke();
-      }
-      d.fillStyle = 'rgba(30,15,5,0.55)';
-      d.fillRect(board * 128, 0, 2.5, 512);
-      d.fillRect(board * 128, ((board * 173) % 512) | 0, 128, 2.5);
-    }
-  } else {
-    for (let k = 0; k < 500; k++) {
-      d.fillStyle = `rgba(255,255,255,${random() * 0.05})`;
-      d.fillRect(random() * 512, random() * 512, 30, 30);
-    }
-    d.strokeStyle = 'rgba(120,125,128,0.9)';
-    d.lineWidth = 7;
-    d.strokeRect(0, 0, 512, 512);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
+const SCALE = 119; // the environment's units in one metre, taking the cook's eye as 1.6 m up
+const PHOTOS = { floor: 1.7, tile: 2.4, plaster: 2, wood: 1 }; // metres each photograph covers
+
+// Photographed materials (Poly Haven, CC0), kept in a folder beside the scene.
+const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
+  const loader = new THREE.TextureLoader();
+  const sharp = renderer.capabilities.getMaxAnisotropy();
+  const made = new Map<string, THREE.MeshStandardMaterial>();
+  const sheet = (name: string, colour: boolean) => {
+    const texture = loader.load(`${folder}/${name}.jpg`);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = sharp;
+    if (colour) texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  };
+  const photo = (kind: keyof typeof PHOTOS, tint: string, gloss = 1) => {
+    const key = `${kind} ${tint} ${gloss}`;
+    if (!made.has(key))
+      made.set(
+        key,
+        new THREE.MeshStandardMaterial({
+          map: sheet(`${kind}-color`, true),
+          normalMap: sheet(`${kind}-normal`, false),
+          roughnessMap: kind === 'floor' ? null : sheet(`${kind}-rough`, false),
+          roughness: kind === 'floor' ? 0.72 : gloss,
+          color: tint,
+          envMapIntensity: kind === 'floor' ? 0.35 : 1,
+        }),
+      );
+    return made.get(key)!;
+  };
+  const flat = (paint: string, skin?: string) => {
+    const key = `${skin} ${paint}`;
+    if (made.has(key)) return made.get(key)!;
+    const color = new THREE.Color(paint);
+    const hsl = { h: 0, s: 0, l: 0 };
+    color.getHSL(hsl);
+    const steel = skin ? skin === 'steel' : hsl.s < 0.16 && hsl.l > 0.42 && hsl.l < 0.84;
+    const material =
+      skin === 'glow'
+        ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
+        : new THREE.MeshStandardMaterial({
+            color,
+            metalness: steel ? 0.9 : 0,
+            roughness: steel ? 0.3 : hsl.l < 0.2 ? 0.25 : hsl.l > 0.84 ? 0.35 : 0.55,
+          });
+    made.set(key, material);
+    return material;
+  };
+  return { photo, flat };
 };
 
-const skin = (paint: Paint, across = 1, along = 1, slab = false) => {
-  if (typeof paint !== 'string') {
-    const map = grain(paint.color, paint.pattern);
-    const planks = paint.pattern === 'planks';
-    map.repeat.set(across / (paint.size * (planks ? 4 : 1)), along / (planks ? 420 : paint.size));
-    return new THREE.MeshStandardMaterial({ map, roughness: planks ? 0.55 : 0.18, metalness: 0 });
+// Lay a photograph over a box at its real size instead of stretching it once across each face.
+const spread = (geometry: THREE.BoxGeometry, size: number[], metres: number) => {
+  const uv = geometry.attributes.uv;
+  const faces = [[2, 1], [2, 1], [0, 2], [0, 2], [0, 1], [0, 1]];
+  for (let k = 0; k < uv.count; k++) {
+    const [across, along] = faces[k >> 2];
+    uv.setXY(k, (uv.getX(k) * size[across]) / (metres * SCALE), (uv.getY(k) * size[along]) / (metres * SCALE));
   }
-  const color = new THREE.Color(paint);
-  const hsl = { h: 0, s: 0, l: 0 };
-  color.getHSL(hsl);
-  const steel = !slab && hsl.s < 0.16 && hsl.l > 0.42 && hsl.l < 0.84; // a wall is painted, not steel
-  const dark = hsl.l < 0.2;
-  return new THREE.MeshStandardMaterial({
-    color,
-    metalness: steel ? 0.85 : 0,
-    roughness: steel ? 0.32 : dark ? 0.25 : hsl.l > 0.84 ? 0.3 : 0.62,
-  });
 };
 
-const build = (data: Scene) => {
+const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const room = new THREE.Group();
   for (const each of data.solids) {
     let mesh: THREE.Mesh;
@@ -83,33 +89,59 @@ const build = (data: Scene) => {
       const low = [...each.low];
       low[1] = Math.max(low[1], CEILING);
       const size = each.high.map((v, k) => Math.max(v - low[k], 0.5));
-      const thin = size.indexOf(Math.min(...size));
-      const [across, along] = thin === 1 ? [size[0], size[2]] : thin === 2 ? [size[0], size[1]] : [size[2], size[1]];
-      mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), skin(each.color, across, along, across * along > 400000));
+      const sorted = [...size].sort((a, b) => a - b);
+      const area = sorted[1] * sorted[2];
+      const level = size[1] === sorted[0];
+      const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+      let kind: keyof typeof PHOTOS | null = null;
+      let tint = '#fff';
+      let worktop = each.skin === 'stone';
+      if (typeof each.color !== 'string') {
+        kind = each.color.pattern === 'planks' ? 'floor' : 'tile';
+      } else if (each.skin === 'wood' || each.skin === 'stone') {
+        kind = each.skin === 'wood' ? 'wood' : 'plaster';
+        tint = each.color;
+      } else if (!each.skin && area > 400000) {
+        kind = 'plaster'; // a bare wall
+        tint = each.color;
+      } else if (!each.skin && level && size[1] <= 16 && area > 50000) {
+        const hsl = { h: 0, s: 0, l: 0 };
+        new THREE.Color(each.color).getHSL(hsl);
+        kind = hsl.s > 0.25 && hsl.l < 0.6 ? 'wood' : 'plaster'; // a wooden shelf or a cast worktop
+        tint = each.color;
+        if (kind === 'plaster') worktop = true;
+      }
+      if (kind) spread(geometry, size, PHOTOS[kind]);
+      const gloss = worktop ? 0.4 : kind === 'tile' ? 0.6 : 1;
+      mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : look.flat(each.color as string, each.skin));
       mesh.position.copy(at(low.map((v, k) => v + size[k] / 2)));
+      if (each.skin === 'glow') {
+        mesh.castShadow = false;
+        room.add(mesh);
+        continue;
+      }
     } else if (each.kind === 'rod') {
       const a = at(each.a);
       const b = at(each.b);
-      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), skin(each.color));
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string));
       mesh.position.copy(a).add(b).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     } else if (each.kind === 'egg') {
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), skin(each.color));
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string));
       mesh.scale.set(each.radii[0], each.radii[1], each.radii[2]);
       mesh.position.copy(at(each.middle));
     } else {
       const tall = Math.abs(each.foot - each.top);
-      mesh = new THREE.Mesh(new THREE.CylinderGeometry(each.narrow, each.wide, tall, 48), skin(each.color));
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(each.narrow, each.wide, tall, 48), look.flat(each.color as string));
       mesh.position.set(each.x, -(each.foot + each.top) / 2, -each.z);
     }
     mesh.castShadow = mesh.receiveShadow = true;
     room.add(mesh);
   }
   const middle = -(data.wall - data.half);
-  const ceiling = new THREE.Mesh(
-    new THREE.PlaneGeometry(data.half * 2, data.half * 2),
-    new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.9 }),
-  );
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(data.half * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
+  (ceiling.material as THREE.MeshStandardMaterial).emissive.set('#8a857c'); // light bounced up off the room
+  ceiling.geometry.attributes.uv.array.forEach((v, k, all) => (all[k] = (v * data.half * 2) / (PHOTOS.plaster * SCALE)));
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
@@ -120,18 +152,36 @@ const build = (data: Scene) => {
     );
     panel.position.set(x, -CEILING - 4, middle + z);
     room.add(panel);
-    const lamp = new THREE.SpotLight('#fff1dc', 3.4, 0, 1.15, 0.9, 0);
+    const lamp = new THREE.SpotLight('#fff1dc', 2.6, 0, 1.15, 0.9, 0);
     lamp.position.set(x, -CEILING - 12, middle + z);
     lamp.target.position.set(x * 1.25, -data.floor, middle + z * 1.25);
     lamp.castShadow = true;
-    lamp.shadow.mapSize.set(1024, 1024);
+    lamp.shadow.mapSize.set(2048, 2048);
     lamp.shadow.bias = -0.0004;
-    lamp.shadow.radius = 6;
+    lamp.shadow.radius = 8;
     lamp.shadow.camera.near = 40;
     lamp.shadow.camera.far = 2400;
     room.add(lamp, lamp.target);
   }
-  room.add(new THREE.HemisphereLight('#fff8ee', '#b99870', 0.38));
+  // daylight through the page's added window, if the scene has one
+  const pane = data.solids.find((each) => each.kind === 'box' && each.skin === 'glow');
+  if (pane && pane.kind === 'box') {
+    const from = at(pane.low.map((v, k) => (v + pane.high[k]) / 2));
+    const sun = new THREE.SpotLight('#dfeaff', 1.8, 0, 1.2, 1, 0);
+    sun.position.copy(from).add(new THREE.Vector3(-Math.sign(from.x) * 30, 0, 0));
+    sun.target.position.set(0, -data.floor, middle);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0004;
+    sun.shadow.radius = 10;
+    sun.shadow.camera.near = 40;
+    sun.shadow.camera.far = 4000;
+    room.add(sun, sun.target);
+  }
+  room.add(new THREE.HemisphereLight('#fff8ee', '#b99870', 0.35));
+  const fill = new THREE.PointLight('#fff3e2', 1.5, 0, 0); // the lamps point down; this lights the walls above them
+  fill.position.set(0, -CEILING - 120, middle);
+  room.add(fill);
   return { room, middle };
 };
 
@@ -157,8 +207,13 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#111');
     const lit = new THREE.PMREMGenerator(renderer);
-    scene.environment = lit.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.25;
+    const folder = src.replace(/\.json$/, '');
+    new RGBELoader().load(`${folder}/light.hdr`, (sky) => {
+      if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
+      sky.dispose();
+    });
+    scene.environmentIntensity = 0.55;
+    const look3 = photographs(folder, renderer);
     const camera = new THREE.PerspectiveCamera(62, 16 / 9, 5, 6000);
     camera.rotation.order = 'YXZ';
     const keys = new Set<string>();
@@ -167,8 +222,18 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
     let look = { yaw: 0, pitch: -0.12 };
     let grab: { x: number; y: number; yaw: number; pitch: number } | null = null;
 
+    // soft contact shadows where things meet, drawn over the lit picture
+    const film = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    film.addPass(new RenderPass(scene, camera));
+    const contact = new GTAOPass(scene, camera, 1, 1);
+    contact.updateGtaoMaterial({ radius: 60, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 16 });
+    contact.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    film.addPass(contact);
+    film.addPass(new OutputPass());
     const size = () => {
       renderer.setSize(box.clientWidth, box.clientHeight, false);
+      film.setPixelRatio(renderer.getPixelRatio());
+      film.setSize(box.clientWidth, box.clientHeight);
       camera.aspect = box.clientWidth / box.clientHeight;
       camera.updateProjectionMatrix();
     };
@@ -179,7 +244,7 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
       .then((reply) => reply.json())
       .then((data: Scene) => {
         if (stopped) return;
-        const built = build(data);
+        const built = build(data, look3);
         scene.add(built.room);
         middle = built.middle;
         reach = data.pace * 1.1;
@@ -204,7 +269,7 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
           camera.position.x = THREE.MathUtils.clamp(camera.position.x, -reach, reach);
           camera.position.z = THREE.MathUtils.clamp(camera.position.z, middle - reach, middle + reach);
           camera.rotation.set(look.pitch, look.yaw, 0);
-          renderer.render(scene, camera);
+          film.render();
           frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
@@ -255,10 +320,12 @@ const Walk = ({ src, name, note }: { src: string; name: string; note: string }) 
         if (thing instanceof THREE.Mesh) {
           thing.geometry.dispose();
           const material = thing.material as THREE.MeshStandardMaterial;
-          material.map?.dispose();
+          for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
           material.dispose();
         }
       });
+      scene.environment?.dispose();
+      film.dispose();
       lit.dispose();
       renderer.dispose();
       renderer.domElement.remove();

@@ -5,6 +5,7 @@
 The environment's tracer draws one wall at a time from boxes, rods, eggs and cans. This
 plays the drawing of seed 5 with the tracer swapped for a recorder, and puts every solid
 in one frame: x to the right of the cook facing the stove, y down from the eye, z ahead.
+It then adds cupboards, a window and a door the environment does not have, marked "added".
 """
 
 import json
@@ -56,6 +57,80 @@ def record(found, facing):
     return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}
 
 
+def dressing():
+    """Things a kitchen has that the environment does not draw, each marked as added for the page."""
+    floor, top = scene.FLOOR, -440.0
+    near, far, side = scene.WALL, scene.WALL - 2 * (scene.WALL + scene.PACE), scene.WALL + scene.PACE
+    added = []
+
+    def box(low, high, skin, color):
+        added.append({"kind": "box", "low": list(map(float, low)), "high": list(map(float, high)), "color": color, "skin": skin, "added": True})
+
+    def cupboard(x, z, wide, deep, low, high, skin, color, doors, along="x"):
+        """A cupboard against a wall with seams between its doors and a bar handle on each."""
+        span = (x, x + wide) if along == "x" else (z, z + wide)
+        if along == "x":
+            box((x, low, min(z, z + deep)), (x + wide, high, max(z, z + deep)), skin, color)
+        else:
+            box((min(x, x + deep), low, z), (max(x, x + deep), high, z + wide), skin, color)
+        face = (z if along == "x" else x) + deep
+        out = -1 if deep < 0 else 1
+        for k in range(doors + 1):
+            at = span[0] + (span[1] - span[0]) * k / doors
+            if 0 < k < doors:
+                lo, hi = sorted((face, face + out * 0.6))
+                if along == "x":
+                    box((at - 1, low + 3, lo), (at + 1, high - 3, hi), "paint", "#2b2d30")
+                else:
+                    box((lo, low + 3, at - 1), (hi, high - 3, at + 1), "paint", "#2b2d30")
+            if k < doors:
+                grip = at + (span[1] - span[0]) / doors * (0.86 if k % 2 == 0 else 0.14)
+                middle, lo, hi = (low + high) / 2, *sorted((face, face + out * 5))
+                if along == "x":
+                    box((grip - 2, middle - 26, lo), (grip + 2, middle + 26, hi), "steel", "#c9ced3")
+                else:
+                    box((lo, middle - 26, grip - 2), (hi, middle + 26, grip + 2), "steel", "#c9ced3")
+
+    # the stove wall: cupboards beside the hood, a fridge and a larder at the ends of the worktop
+    cupboard(-520, near, 170, -110, -230, -70, "paint", "#eef0ee", 2)
+    cupboard(190, near, 330, -110, -230, -70, "paint", "#eef0ee", 3)
+    cupboard(560, near, 210, -190, -270, floor, "steel", "#c4c9ce", 2)
+    cupboard(-770, near, 210, -190, -270, floor, "paint", "#7b8794", 2)
+    # the shelf wall: a tall cupboard either side of the shelves
+    cupboard(620, far, 300, 130, -250, floor, "wood", "#a9825a", 3)
+    cupboard(-920, far, 300, 130, -250, floor, "wood", "#a9825a", 3)
+    # the counter wall: a window over the bowls, with a sill
+    box((side - 6, -230, -700), (side, -30, -80), "glow", "#dfeeff")
+    for low, high in (((-246, -716), (-230, -64)), ((-30, -716), (-14, -64))):
+        box((side - 14, low[0], low[1]), (side, high[0], high[1]), "paint", "#f4f2ec")
+    for z in (-716, -398, -80):
+        box((side - 14, -230, z), (side, -30, z + 16), "paint", "#f4f2ec")
+    box((side - 30, -14, -730), (side, -6, -50), "stone", "#e8e4da")
+    # the pass wall: a door to the dining room
+    box((-side, -250, 330), (-side + 8, floor, 560), "wood", "#8f6c48")
+    box((-side + 8, -30, 520), (-side + 16, -22, 548), "steel", "#c9ced3")
+    for z in (316, 560):
+        box((-side, -264, z), (-side + 12, floor, z + 14), "paint", "#f4f2ec")
+    box((-side, -264, 316), (-side + 12, -250, 574), "paint", "#f4f2ec")
+    # door seams on the three worktops' fronts, and a dark plinth under each
+    for k in (-260, 0, 260):
+        box((k - 1, 136, 475.4), (k + 1, 180, 476), "paint", "#2b2d30")
+        for x in (846, -846.6):
+            box((x - 0.6 if x > 0 else x + 0.6, 136, -370 + k * 1.0 - 1), (x if x > 0 else x + 1.2, 180, -370 + k * 1.0 + 1), "paint", "#2b2d30")
+    box((-520, 180, 470), (520, floor, 476.5), "paint", "#26282b")
+    box((840, 180, -890), (846.5, floor, 150), "paint", "#26282b")
+    box((-846.5, 180, -890), (-840, floor, 150), "paint", "#26282b")
+    # a cornice where the walls meet the ceiling
+    for low, high in (
+        ((-side, top, near - 14), (side, top + 14, near)),
+        ((-side, top, far), (side, top + 14, far + 14)),
+        ((side - 14, top, far), (side, top + 14, near)),
+        ((-side, top, far), (-side + 14, top + 14, near)),
+    ):
+        box(low, high, "paint", "#f4f2ec")
+    return [{**each, "low": [min(a, b) for a, b in zip(each["low"], each["high"])], "high": [max(a, b) for a, b in zip(each["low"], each["high"])]} for each in added]
+
+
 def main():
     env = CottageBowl3D()
     env.reset(seed=5)
@@ -79,7 +154,7 @@ def main():
     for each in found:
         if each not in solids:
             solids.append(each)
-    told = {"floor": scene.FLOOR, "wall": scene.WALL, "half": scene.WALL + scene.PACE, "pace": scene.PACE, "solids": solids}
+    told = {"floor": scene.FLOOR, "wall": scene.WALL, "half": scene.WALL + scene.PACE, "pace": scene.PACE, "solids": solids + dressing()}
     OUT.write_text(json.dumps(told, separators=(",", ":")) + "\n")
     print(len(found), "drawn,", len(solids), "solids,", OUT.stat().st_size, "bytes")
 
