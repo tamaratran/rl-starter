@@ -26,7 +26,7 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """Each picture the cook saw, with the ticket and their last move under it."""
-    env = CottageBowl3D()
+    env = CottageBowl3D(**row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK, spot=None):
@@ -80,7 +80,8 @@ def film(rows, out, name):
     paths = []
     for row in rows:
         frames = [np.asarray(image).tobytes() for image in pictures(row, name)]
-        paths.append(out / f"cottagebowl3d-seed{row['seed']}.mp4")
+        large = "-large" if row.get("size") else ""
+        paths.append(out / f"cottagebowl3d-seed{row['seed']}{large}.mp4")
         encode(frames, paths[-1], SIZE, FPS)
     return paths
 

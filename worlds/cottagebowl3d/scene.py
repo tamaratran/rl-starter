@@ -17,6 +17,21 @@ VIEWS = ("stove", "counter", "shelves", "pass")
 FOCAL = 560.0  # a wider look than the hotel room, so the walls to either side show
 PACE = 370.0  # one step; the kitchen is three steps each way
 HALF = WALL + PACE  # from the middle of the kitchen to a wall
+ROOMY = [
+    PACE
+]  # from the middle of the kitchen being drawn to where the cook touches a wall
+
+
+def half():
+    """From the middle of the kitchen being drawn to a wall."""
+    return WALL + ROOMY[0]
+
+
+def wide():
+    """How far a worktop of the kitchen being drawn runs either side of its middle."""
+    return 520 + ROOMY[0] - PACE
+
+
 POSE = [0, 0.0, 0.0]  # quarter turns right to the wall being drawn, then where the cook
 # stands: how far right of the middle of the wall faced, and how far back from reach
 
@@ -53,8 +68,8 @@ def turned(x, z, turns):
 
 def seen(point):
     """A point given against its own wall, from where the cook stands."""
-    x, z = turned(point[0], point[2] + PACE, POSE[0])
-    return x - POSE[1], point[1], z - PACE + POSE[2]
+    x, z = turned(point[0], point[2] + ROOMY[0], POSE[0])
+    return x - POSE[1], point[1], z - ROOMY[0] + POSE[2]
 
 
 def moved(color):
@@ -62,10 +77,11 @@ def moved(color):
     if not callable(color):
         return color
     turns, right, back = POSE
+    reach = ROOMY[0]
 
     def tint(spot):
-        x, z = turned(spot[:, 0] + right, spot[:, 2] + PACE - back, -turns)
-        return color(np.stack([x, spot[:, 1], z - PACE], -1))
+        x, z = turned(spot[:, 0] + right, spot[:, 2] + reach - back, -turns)
+        return color(np.stack([x, spot[:, 1], z - reach], -1))
 
     return tint
 
@@ -137,6 +153,13 @@ SPOTS = {  # where each fixed thing in the kitchen stands
     "mat 2": (200.0, TOP, DEEP),
     "bell": (0.0, TOP, DEEP),
 }
+MORE = {  # what the larger kitchen adds along its longer walls
+    "pan 2": (570.0, TOP, DEEP),
+    "knob 2": (685.0, -10.0, WALL - 12),
+    "mat 3": (500.0, TOP, DEEP),
+    "mat 4": (760.0, TOP, DEEP),
+}
+EVERY = SPOTS | MORE
 RISE = {"sink": 100}  # the tap stands taller than the rest
 HANDLE = 195  # how far left of its middle the pan can be held
 REACH = {"pan": 110, "knob": 44, "sink": 78, "bin": 40, "board": 62, "bell": 50}
@@ -149,7 +172,16 @@ WALL_OF = {
     "board": "counter",
     "mat 2": "counter",
     "bell": "pass",
+    "pan 2": "stove",
+    "knob 2": "stove",
+    "mat 3": "counter",
+    "mat 4": "counter",
 }
+
+
+def fixed(floor=3):
+    """The fixed things of a kitchen this many steps across."""
+    return SPOTS if floor == 3 else EVERY
 
 
 def stage(done):
@@ -201,12 +233,13 @@ def area(name, slots=None, right=0.0):
         x, y, _ = at((SHELF_X[column], SHELF_Y[row] - 28, DEEP + 100), pose)
         scale = FOCAL / (DEEP + 100)
         return x - 62 * scale, y - 42 * scale, x + 62 * scale, y + 42 * scale
-    x, y, _ = at(SPOTS[name], pose)
-    scale = FOCAL / SPOTS[name][2]
-    reach = REACH.get(name, 78) * scale
-    if name == "knob":
+    x, y, _ = at(EVERY[name], pose)
+    scale = FOCAL / EVERY[name][2]
+    kind = name.split()[0]
+    reach = REACH.get(kind, 78) * scale
+    if kind == "knob":
         return x - reach, y - reach, x + reach, y + reach
-    left = HANDLE * scale if name == "pan" else reach
+    left = HANDLE * scale if kind == "pan" else reach
     return x - left, y - RISE.get(name, 70) * scale, x + reach, y + 28 * scale
 
 
@@ -319,9 +352,10 @@ def bowl(c, z, spot, held):
 
 
 def worktop(c, z, color="#d8d2c6", front="#7b8794"):
-    box(c, z, (-520, TOP, DEEP - 110), (520, TOP + 12, WALL), rgb(color))
-    box(c, z, (-520, TOP + 12, DEEP - 104), (520, FLOOR, WALL), rgb(front))
-    for x in (-390, -130, 130, 390):
+    w = wide()
+    box(c, z, (-w, TOP, DEEP - 110), (w, TOP + 12, WALL), rgb(color))
+    box(c, z, (-w, TOP + 12, DEEP - 104), (w, FLOOR, WALL), rgb(front))
+    for x in np.arange(-w + 130, w, 260):
         rod(
             c,
             z,
@@ -333,17 +367,24 @@ def worktop(c, z, color="#d8d2c6", front="#7b8794"):
 
 
 def backdrop(c, z, wall):
-    box(c, z, (-HALF, -900, WALL), (HALF, FLOOR, WALL + 10), wall)
-    box(c, z, (-HALF, FLOOR - 14, WALL - 4), (HALF, FLOOR, WALL), rgb("#efe9dc"))
+    box(c, z, (-half(), -900, WALL), (half(), FLOOR, WALL + 10), wall)
+    box(c, z, (-half(), FLOOR - 14, WALL - 4), (half(), FLOOR, WALL), rgb("#efe9dc"))
 
 
 def stove(c, z):
     backdrop(c, z, tiles("#e7ecee", 60))
     worktop(c, z)
-    box(c, z, (-330, -230, WALL - 120), (-10, -150, WALL), rgb("#9aa3ab"))  # hood
-    box(
-        c, z, (-320, TOP - 4, DEEP - 100), (-30, TOP, DEEP + 110), rgb("#24262a")
-    )  # hob
+    pans = [n for n in fixed(floor()) if n.startswith("pan")]
+    for name in pans:
+        dx = SPOTS["pan"][0] - EVERY[name][0]
+        box(c, z, (-330 - dx, -230, WALL - 120), (-10 - dx, -150, WALL), rgb("#9aa3ab"))
+        box(
+            c,
+            z,
+            (-320 - dx, TOP - 4, DEEP - 100),
+            (-30 - dx, TOP, DEEP + 110),
+            rgb("#24262a"),
+        )  # the hood, and the hob under it
     x, y, deep = SPOTS["sink"]
     box(c, z, (x - 80, y - 2, deep - 70), (x + 80, y, deep + 70), rgb("#aeb6bd"))
     box(c, z, (x - 66, y - 3, deep - 56), (x + 66, y - 2, deep + 56), rgb("#6f7a84"))
@@ -352,24 +393,25 @@ def stove(c, z):
     x, y, deep = SPOTS["bin"]
     can(c, z, x, deep, y, y - 50, 30, 36, rgb("#3f7d5a"))
     can(c, z, x, deep, y - 50, y - 53, 28, 28, rgb("#16241c"))
-    x, y, deep = SPOTS["knob"]  # the four marks round the knob: off, low, medium, high
-    for level in range(4):
-        angle = np.radians(-135 + 90 * level)
-        r = 3 + level * 2.5
-        egg(
-            c,
-            z,
-            (x + 54 * np.sin(angle), y - 54 * np.cos(angle), WALL - 1),
-            (r, r, 2),
-            rgb("#f0f0f0"),
-        )
+    for name in pans:  # the four marks round each knob: off, low, medium, high
+        x, y, deep = EVERY[name.replace("pan", "knob")]
+        for level in range(4):
+            angle = np.radians(-135 + 90 * level)
+            r = 3 + level * 2.5
+            egg(
+                c,
+                z,
+                (x + 54 * np.sin(angle), y - 54 * np.cos(angle), WALL - 1),
+                (r, r, 2),
+                rgb("#f0f0f0"),
+            )
 
 
 def counter(c, z):
     backdrop(c, z, rgb("#e6dccb"))
     worktop(c, z, "#cdbb9c", "#5f7f73")
-    for name in ("mat 1", "mat 2"):
-        x, y, deep = SPOTS[name]
+    for name in (n for n in fixed(floor()) if n.startswith("mat")):
+        x, y, deep = EVERY[name]
         box(c, z, (x - 78, y - 3, deep - 75), (x + 78, y, deep + 75), rgb("#5a6ea8"))
         dots = int(name[-1])
         for k in range(dots):
@@ -389,7 +431,7 @@ def counter(c, z):
 def shelves(c, z):
     backdrop(c, z, rgb("#d5dde0"))
     for y in SHELF_Y:
-        box(c, z, (-520, y, DEEP + 40), (520, y + 10, WALL), rgb("#a9825a"))
+        box(c, z, (-wide(), y, DEEP + 40), (wide(), y + 10, WALL), rgb("#a9825a"))
 
 
 def hatch(c, z):
@@ -415,8 +457,13 @@ def walls(view):
     return [(VIEWS[(k + turns) % 4], turns) for turns in (0, 1, 3)]
 
 
+def floor():
+    """How many steps across the kitchen being drawn is."""
+    return round(ROOMY[0] / PACE) * 2 + 1
+
+
 def empty(view, eye):
-    key = (view, *eye)
+    key = (view, *eye, ROOMY[0])
     if key not in EMPTY:
         if len(EMPTY) >= 16:  # each is a whole traced picture
             EMPTY.pop(next(iter(EMPTY)))
@@ -430,8 +477,8 @@ def empty(view, eye):
         box(
             canvas,
             depth,
-            (-HALF, FLOOR, WALL - 2 * HALF),
-            (HALF, FLOOR + 10, WALL),
+            (-half(), FLOOR, WALL - 2 * half()),
+            (half(), FLOOR + 10, WALL),
             planks("#b98f63", 70),
         )
         for wall, turns in walls(view):
@@ -510,10 +557,75 @@ def thumb(held):
     return THUMBS[key]
 
 
+def draw_pan(c, z, rising, pan, mark):
+    """A pan on its flame, what is in it, and its knob on the wall."""
+    x, y, deep = EVERY[f"pan{mark}"]
+    for k in range(pan["heat"] * 3):  # flames, more and taller with the knob
+        fx = x - 56 + k * (112 / max(pan["heat"] * 3 - 1, 1))
+        can(
+            c,
+            z,
+            fx,
+            deep - 78,
+            y - 4,
+            y - 8 - 9 * pan["heat"],
+            7,
+            2,
+            rgb("#ff8a1e"),
+        )
+    can(c, z, x, deep, y - 10, y - 26, 70, 78, rgb("#34373c"))
+    rod(
+        c,
+        z,
+        (x - 60, y - 22, deep - 50),
+        (x - 120, y - 30, deep - 110),
+        7,
+        rgb("#1d1d1f"),
+    )
+    food = pan["food"]
+    if food:
+        can(
+            c,
+            z,
+            x,
+            deep,
+            y - 26,
+            y - 34,
+            60,
+            60,
+            tint(food["kind"], food["done"]),
+        )
+        rising((x, y - 34, deep), pan["temp"], food["done"], 1.3)
+    else:
+        rising((x, y - 30, deep), pan["temp"], 0, 1.3)
+    kx, ky, kd = EVERY[f"knob{mark}"]
+    egg(c, z, (kx, ky, kd + 6), (30, 30, 8), rgb("#e9e6df"))
+    angle = np.radians(-135 + 90 * pan["heat"])
+    rod(
+        c,
+        z,
+        (kx, ky, kd - 3),
+        (kx + 26 * np.sin(angle), ky - 26 * np.cos(angle), kd - 3),
+        4.5,
+        rgb("#d2331f"),
+    )
+
+
 @lens()
 def draw(state):
     """What the cook sees from where they stand, with what is in their hand along the bottom."""
+    ROOMY[0] = (state.get("floor", 3) - 1) / 2 * PACE
+    try:
+        return view(state)
+    finally:
+        ROOMY[0] = PACE
+
+
+def view(state):
     room, far = empty(state["view"], state["eye"])
+    pans = state.get("pans") or [
+        {"food": state["pan"], "heat": state["heat"], "temp": state["pan_temp"]}
+    ]
     c, z = room.astype(np.float32), far.copy()
     steam = []
 
@@ -525,62 +637,14 @@ def draw(state):
     for wall, turns in walls(state["view"]):
         POSE[:] = [turns, *state["eye"]]
         if wall == "stove":
-            x, y, deep = SPOTS["pan"]
-            for k in range(state["heat"] * 3):  # flames, more and taller with the knob
-                fx = x - 56 + k * (112 / max(state["heat"] * 3 - 1, 1))
-                can(
-                    c,
-                    z,
-                    fx,
-                    deep - 78,
-                    y - 4,
-                    y - 8 - 9 * state["heat"],
-                    7,
-                    2,
-                    rgb("#ff8a1e"),
-                )
-            can(c, z, x, deep, y - 10, y - 26, 70, 78, rgb("#34373c"))
-            rod(
-                c,
-                z,
-                (x - 60, y - 22, deep - 50),
-                (x - 120, y - 30, deep - 110),
-                7,
-                rgb("#1d1d1f"),
-            )
-            food = state["pan"]
-            if food:
-                can(
-                    c,
-                    z,
-                    x,
-                    deep,
-                    y - 26,
-                    y - 34,
-                    60,
-                    60,
-                    tint(food["kind"], food["done"]),
-                )
-                rising((x, y - 34, deep), state["pan_temp"], food["done"], 1.3)
-            else:
-                rising((x, y - 30, deep), state["pan_temp"], 0, 1.3)
-            kx, ky, kd = SPOTS["knob"]
-            egg(c, z, (kx, ky, kd + 6), (30, 30, 8), rgb("#e9e6df"))
-            angle = np.radians(-135 + 90 * state["heat"])
-            rod(
-                c,
-                z,
-                (kx, ky, kd - 3),
-                (kx + 26 * np.sin(angle), ky - 26 * np.cos(angle), kd - 3),
-                4.5,
-                rgb("#d2331f"),
-            )
+            for k, pan in enumerate(pans):
+                draw_pan(c, z, rising, pan, "" if k == 0 else f" {k + 1}")
         if wall == "counter":
             for k, held in enumerate(state["mats"]):
                 if held:
-                    bowl(c, z, SPOTS[f"mat {k + 1}"], held)
+                    bowl(c, z, EVERY[f"mat {k + 1}"], held)
                     for layer in held["layers"][1:2]:
-                        x, y, deep = SPOTS[f"mat {k + 1}"]
+                        x, y, deep = EVERY[f"mat {k + 1}"]
                         rising((x, y - 60, deep), layer["temp"], 0, 0.8)
             if state["board"]:
                 x, y, deep = SPOTS["board"]

@@ -13,7 +13,12 @@ from pathlib import Path
 
 import numpy as np
 
-from worlds.bench.extra import KITCHEN_GOAL, KITCHEN_SCHEMA, kitchen_prompt
+from worlds.bench.extra import (
+    KITCHEN_GOAL,
+    KITCHEN_GOAL_LARGE,
+    KITCHEN_SCHEMA,
+    kitchen_prompt,
+)
 from worlds.bench.site import model_slug, short
 from worlds.dockyard3d.film import encode
 
@@ -25,14 +30,18 @@ FPS = 1
 
 def replay(row):
     """The pictures sent in order, and for each one the prompt, reply and outcome."""
-    env = CottageBowl3D()
+    env = CottageBowl3D(**row.get("size", {}))
     frame, info = env.reset(seed=row["seed"])
-    goal = KITCHEN_GOAL.format(**info)
+    wording = KITCHEN_GOAL_LARGE if row.get("size") else KITCHEN_GOAL
+    goal = wording.format(**info)
     frames, steps, sent = [], [], []
     replies = row.get("replies") or [None] * len(row["actions"])
     for k, reply in enumerate(replies):
         frames.append(frame)
-        step = {"tail": kitchen_prompt(info, sent).removeprefix(goal), "reply": reply}
+        step = {
+            "tail": kitchen_prompt(info, sent, wording).removeprefix(goal),
+            "reply": reply,
+        }
         steps.append(step)
         if k >= len(row["actions"]):  # the reply that held no move ended the run
             step["outcome"] = "no move sent; the run ended"
@@ -77,6 +86,7 @@ def main():
             frames, run = replay(row)
             stem = f"{model_slug(row['model']).rpartition('-claude_code-')[2]}"
             stem = f"{stem.removeprefix('command-codex-')}-seed{row['seed']}"
+            stem += "-large" if row.get("size") else ""
             if any(entry["run"] == f"{stem}.json" for entry in index):
                 raise ValueError(f"two saved runs would both be written as {stem}")
             encode(

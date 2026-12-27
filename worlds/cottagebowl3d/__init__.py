@@ -12,7 +12,6 @@ from .scene import (
     PACE,
     ROOM,
     SCALDING,
-    SPOTS,
     THINGS,
     VIEWS,
     WALL_OF,
@@ -20,6 +19,7 @@ from .scene import (
     WIDTH,
     area,
     draw,
+    fixed,
     stage,
     turned,
 )
@@ -41,6 +41,8 @@ STEPS = {
     "step right": (1, 0),
 }
 LIMIT = 200
+# A kitchen five steps across with a second pan and knob, and a ticket of four bowls.
+LARGE = {"floor": 5, "bowls": 4, "pans": 2, "limit": 400}
 COLD = 22
 TARGET = (
     COLD,
@@ -83,9 +85,14 @@ class CottageBowl3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode=None):
+    def __init__(self, render_mode=None, floor=3, bowls=2, pans=1, limit=LIMIT):
         super().__init__()
         self.render_mode = render_mode
+        self.floor, self.bowls, self.limit = floor, bowls, limit
+        self.far = (floor - 1) // 2  # steps from the middle of the floor to a wall
+        self.spots = fixed(floor)
+        self.foods, self.heats, self.temps = [None] * pans, [0] * pans, [COLD] * pans
+        self.won = "both bowls right" if bowls == 2 else "all bowls right"
         self.action_space = spaces.MultiDiscrete([len(MOVES), WIDTH, HEIGHT])
         self.observation_space = spaces.Box(0, 255, (HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.reason = "unstarted"
@@ -94,7 +101,7 @@ class CottageBowl3D(gym.Env):
         super().reset(seed=seed)
         rng = self.np_random
         self.recipes = [
-            RECIPES[int(i)] for i in rng.choice(len(RECIPES), 2, replace=False)
+            RECIPES[int(i)] for i in rng.choice(len(RECIPES), self.bowls, replace=False)
         ]
         bases = sorted({recipe[0] for recipe in self.recipes})
         self.watery = {
@@ -107,15 +114,44 @@ class CottageBowl3D(gym.Env):
             kind: (int(k) % 5, int(k) // 5)
             for kind, k in zip(THINGS, order, strict=True)
         }
-        self.mats = [{"layers": [], "whey": False}, {"layers": [], "whey": False}]
-        self.board, self.hand, self.pan = None, None, None
-        self.heat, self.pan_temp = 0, COLD
+        self.mats = [{"layers": [], "whey": False} for _ in range(self.bowls)]
+        self.board, self.hand = None, None
+        pans = len(self.foods)
+        self.foods, self.heats, self.temps = [None] * pans, [0] * pans, [COLD] * pans
         self.view = int(rng.integers(len(VIEWS)))
-        # where the cook stands on the 3x3 floor, as the stove wall would count it:
+        # where the cook stands on the floor, as the stove wall would count it:
         # steps right of the middle and steps towards that wall
-        self.place = [int(rng.integers(-1, 2)), int(rng.integers(-1, 2))]
+        far = self.far
+        self.place = [
+            int(rng.integers(-far, far + 1)),
+            int(rng.integers(-far, far + 1)),
+        ]
         self.moves, self.reason = 0, "cooking"
         return self.render(), self.info()
+
+    @property
+    def pan(self):
+        return self.foods[0]
+
+    @pan.setter
+    def pan(self, food):
+        self.foods[0] = food
+
+    @property
+    def heat(self):
+        return self.heats[0]
+
+    @heat.setter
+    def heat(self, level):
+        self.heats[0] = level
+
+    @property
+    def pan_temp(self):
+        return self.temps[0]
+
+    @pan_temp.setter
+    def pan_temp(self, temp):
+        self.temps[0] = temp
 
     def brief(self):
         lines = []
@@ -131,9 +167,9 @@ class CottageBowl3D(gym.Env):
             "reason": self.reason,
             "brief": self.brief(),
             "wall": VIEWS[self.view],
-            "within_reach": self.stood()[1] == 1,
-            "moves_left": LIMIT - self.moves,
-            "success": self.reason == "both bowls right",
+            "within_reach": self.stood()[1] == self.far,
+            "moves_left": self.limit - self.moves,
+            "success": self.reason == self.won,
         }
 
     def stood(self):
@@ -142,9 +178,20 @@ class CottageBowl3D(gym.Env):
 
     def state(self):
         right, forward = self.stood()
-        return {
+        size = {}
+        if self.floor != 3 or len(self.foods) > 1:
+            size = {
+                "floor": self.floor,
+                "pans": [
+                    {"food": food, "heat": heat, "temp": temp}
+                    for food, heat, temp in zip(
+                        self.foods, self.heats, self.temps, strict=True
+                    )
+                ],
+            }
+        return size | {
             "view": VIEWS[self.view],
-            "eye": (right * PACE, (1 - forward) * PACE),
+            "eye": (right * PACE, (self.far - forward) * PACE),
             "slots": self.slots,
             "mats": self.mats,
             "board": self.board,
@@ -158,12 +205,12 @@ class CottageBowl3D(gym.Env):
         """What a click on the wall you face lands on, the smallest thing first."""
         wall = VIEWS[self.view]
         right, forward = self.stood()
-        if forward < 1:  # too far from the wall to touch anything on it
+        if forward < self.far:  # too far from the wall to touch anything on it
             return None
         names = (
             list(self.slots)
             if wall == "shelves"
-            else [n for n in SPOTS if WALL_OF[n] == wall]
+            else [n for n in self.spots if WALL_OF[n] == wall]
         )
         hits = []
         for name in names:
@@ -181,15 +228,17 @@ class CottageBowl3D(gym.Env):
         if name in self.slots:
             if hand is None:
                 self.hand = some(name)
-        elif name == "knob":
-            x0, _, x1, _ = area("knob", right=self.stood()[0] * PACE)
+        elif name.startswith("knob"):
+            k = int(name[5:] or 1) - 1
+            x0, _, x1, _ = area(name, right=self.stood()[0] * PACE)
             turn = -1 if x < (x0 + x1) / 2 else 1
-            self.heat = min(max(self.heat + turn, 0), 3)
-        elif name == "pan":
-            if hand is None and self.pan:
-                self.hand, self.pan = self.pan, None
-            elif hand and not bowl and self.pan is None:
-                self.pan, self.hand = hand, None
+            self.heats[k] = min(max(self.heats[k] + turn, 0), 3)
+        elif name.startswith("pan"):
+            k = int(name[4:] or 1) - 1
+            if hand is None and self.foods[k]:
+                self.hand, self.foods[k] = self.foods[k], None
+            elif hand and not bowl and self.foods[k] is None:
+                self.foods[k], self.hand = hand, None
         elif name == "sink":
             if bowl:
                 hand["whey"] = False
@@ -224,14 +273,15 @@ class CottageBowl3D(gym.Env):
 
     def tick(self):
         """Time passes: the pan moves toward its flame, food in it cooks, food off it cools."""
-        goal = TARGET[self.heat]
-        if self.pan_temp < goal:
-            self.pan_temp = min(goal, self.pan_temp + HEATING)
-        else:
-            self.pan_temp = max(goal, self.pan_temp - COOLING)
-        if self.pan:
-            self.pan["temp"] = self.pan_temp
-            self.pan["done"] += 2 if self.pan_temp >= 120 else int(self.pan_temp >= 60)
+        for k, food in enumerate(self.foods):
+            goal = TARGET[self.heats[k]]
+            if self.temps[k] < goal:
+                self.temps[k] = min(goal, self.temps[k] + HEATING)
+            else:
+                self.temps[k] = max(goal, self.temps[k] - COOLING)
+            if food:
+                food["temp"] = self.temps[k]
+                food["done"] += 2 if self.temps[k] >= 120 else int(self.temps[k] >= 60)
         for loose in (self.hand, self.board):
             if loose and "layers" not in loose:
                 loose["temp"] = max(COLD, loose["temp"] - IN_HAND)
@@ -248,15 +298,15 @@ class CottageBowl3D(gym.Env):
         elif MOVES[move] in STEPS:
             right, forward = turned(*STEPS[MOVES[move]], self.view)
             self.place = [
-                min(max(self.place[0] + right, -1), 1),
-                min(max(self.place[1] + forward, -1), 1),
+                min(max(self.place[0] + right, -self.far), self.far),
+                min(max(self.place[1] + forward, -self.far), self.far),
             ]
         elif MOVES[move] != "wait":
             turn = -1 if MOVES[move] == "turn left" else 1
             self.view = (self.view + turn) % len(VIEWS)
         if self.reason == "cooking":
             self.tick()
-            if self.moves >= LIMIT:
+            if self.moves >= self.limit:
                 self.reason = "never rang the bell"
         done = self.reason != "cooking"
         info = self.info()
@@ -287,8 +337,10 @@ class CottageBowl3D(gym.Env):
         return None
 
     def grade(self):
-        faults = [f"bowl {k + 1} {self.fault(k)}" for k in (0, 1) if self.fault(k)]
-        return "; ".join(faults) or "both bowls right"
+        faults = [
+            f"bowl {k + 1} {self.fault(k)}" for k in range(self.bowls) if self.fault(k)
+        ]
+        return "; ".join(faults) or self.won
 
     def render(self):
         return np.asarray(draw(self.state()).convert("RGB"))
@@ -297,31 +349,36 @@ class CottageBowl3D(gym.Env):
 def solve(env):
     """The reference cook, who knows the ticket and which tub is watery."""
     room = copy.deepcopy(env)
+    room.render = lambda: None  # the reference cook needs no pictures
     actions = []
+    far = room.far > 1  # a long walk to the mats: carry the food off a hotter flame
 
     def act(move, x=0, y=0):
         actions.append((MOVES.index(move), int(x), int(y)))
         room.step(actions[-1])
 
-    def face(wall):
-        """Walk to the middle of a wall: back off, turn, and step up to it."""
+    def face(wall, along=0):
+        """Walk to a place along a wall: back off, turn, and step up to it."""
         if VIEWS[room.view] != wall:
             while room.stood()[1] > 0:
                 act("step back")
         gap = (VIEWS.index(wall) - room.view) % len(VIEWS)
         for _ in range(min(gap, 4 - gap)):
             act("turn right" if gap <= 2 else "turn left")
-        while room.stood()[0]:
-            act("step left" if room.stood()[0] > 0 else "step right")
-        while room.stood()[1] < 1:
+        while room.stood()[0] != along:
+            act("step left" if room.stood()[0] > along else "step right")
+        while room.stood()[1] < room.far:
             act("step forward")
 
     def use(name, side=0):
+        along = 0
         if name in room.slots:
             face("shelves")
-        else:
-            face(WALL_OF[name])
-        x0, y0, x1, y1 = area(name, room.slots)
+        else:  # stand in front of a thing that is far along a longer wall
+            x = room.spots[name][0]
+            along = min(round(x / PACE), room.far) if abs(x) > 300 else 0
+            face(WALL_OF[name], along)
+        x0, y0, x1, y1 = area(name, room.slots, along * PACE)
         act("use", (x0 + x1) / 2 + side * 12, (y0 + y1) / 2)
 
     for k, (base, cooked, look, fresh, finish) in enumerate(room.recipes):
@@ -334,16 +391,21 @@ def solve(env):
             use(mat)
         use(cooked)
         use("pan")
-        level = 1 if look == "golden" else 2
+        level = 2 if far or look == "brown" else 1
         for _ in range(level):
             use("knob", 1)
-        while room.pan["done"] < WANTED[look][0] - (level - 1):
+        while room.pan["done"] < WANTED[look][0] - (0 if far else level - 1):
             act("wait")
-        for _ in range(level - 1):  # off the scalding flame before it is lifted
+        for _ in range(
+            0 if far else level - 1
+        ):  # off the scalding flame before lifting
             use("knob", -1)
         use("pan")
-        use("knob", -1)
+        if not far:
+            use("knob", -1)
         use(mat)
+        for _ in range(level if far else 0):  # it cooled to warm on the way over
+            use("knob", -1)
         use(fresh)
         use("board")
         use("board")
@@ -355,9 +417,9 @@ def solve(env):
     return actions
 
 
-def replay(seed, actions):
+def replay(seed, actions, **size):
     """Regrade a saved shift from its seed and moves (numbers or names) alone."""
-    env = CottageBowl3D()
+    env = CottageBowl3D(**size)
     frame, info = env.reset(seed=seed)
     for move, x, y in actions:
         if env.reason != "cooking":
