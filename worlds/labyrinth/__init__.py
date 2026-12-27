@@ -41,8 +41,8 @@ def carve(rng, cols=COLS, rows=ROWS, gaps=GAPS):
         trail.append(cell)
     shut = [
         frozenset(((x, y), (x + dx, y + dy)))
-        for x in range(COLS)
-        for y in range(ROWS)
+        for x in range(cols)
+        for y in range(rows)
         for dx, dy in ((1, 0), (0, 1))
         if x + dx < cols and y + dy < rows
     ]
@@ -82,8 +82,8 @@ def walls(doors, cols=COLS, rows=ROWS):
         (-t, -t, t, rows + t),
         (cols - t, -t, cols + t, rows + t),
     ]
-    for x in range(COLS):
-        for y in range(ROWS):
+    for x in range(cols):
+        for y in range(rows):
             if x + 1 < cols and frozenset(((x, y), (x + 1, y))) not in doors:
                 bars.append((x + 1 - t, y - t, x + 1 + t, y + 1 + t))
             if y + 1 < rows and frozenset(((x, y), (x, y + 1))) not in doors:

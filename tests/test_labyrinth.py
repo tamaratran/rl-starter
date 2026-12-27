@@ -213,6 +213,11 @@ def test_the_large_board_is_four_times_the_maze_and_can_be_won(seed):
     assert max(x for x, _ in env.holes) >= COLS and max(y for _, y in env.holes) >= ROWS
     safe = route(env.doors, env.start, env.goal, set(env.holes))
     assert len(safe) > COLS + ROWS and env.state()["size"] == (16, 12)
+    # Every shut edge of the whole board is a wall: a spanning maze plus the extra doors.
+    edges = 16 * 11 + 12 * 15
+    assert len(env.doors) == 16 * 12 - 1 + LARGE["gaps"]
+    assert len(env.bars) == 4 + edges - len(env.doors)
+    assert max(bar[2] for bar in env.bars[4:]) > 15  # walls reach the far columns
     actions = solve(env)
     assert sum(a[2] for a in actions) < 180
     _, done = replay(seed, actions, **LARGE)
