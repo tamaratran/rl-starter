@@ -50,7 +50,7 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0, at the first moment. The environment paints the hall and its people flat, so this is rebuilt for the page: the walls, stage, screens, bar and fittings are the shapes the environment paints, given a little thickness, and each of the 330 people and the four players is a simple solid figure standing where the environment puts them, with the height, build, colours, hair, hat and pose it deals them. The figures, the lighting and the shadows are added for the page, nobody moves, and you can walk through people here. The model is not sent this view: it gets the pictures under \"As the model sees it\".",
+    note: "Seed 0, at the first moment. The environment paints the hall and its people flat, so this is rebuilt for the page: the walls, stage, screens, bar and fittings are the shapes the environment paints, given a little thickness, and each of the 330 people and the four players is a modelled figure standing where the environment puts them, with the height, build, colours, hair, hat, hood and pose it deals them; everyone has the same face. The figures, the lighting and the shadows are added for the page, nobody moves, and you can walk through people here. The model is not sent this view: it gets the pictures under \"As the model sees it\".",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',

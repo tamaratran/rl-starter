@@ -714,31 +714,78 @@ def concert():
         def spot(a, ahead, up):
             return world(x + a * way, y + ahead * way, base + up)
 
-        for s in (-1, 1):
-            part("rod", paint(who["legs"]), a=spot(s * sw * 0.45, 0, 0.07), b=spot(s * sw * 0.45, 0, 0.47 * tall), radius=round(0.075 * unit, 1))
-            part("egg", paint(who["shoes"]), middle=spot(s * sw * 0.45, 0.05, 0.045), radii=[round(v * unit, 1) for v in (0.06, 0.045, 0.13)])
-        part("egg", top, middle=spot(0, 0, 0.655 * tall), radii=[round(v * unit, 1) for v in (sw * 0.98, 0.215 * tall, 0.135)])
-        shoulder, pose = 0.8 * tall, who["pose"]
+        def r(*sizes):
+            return [round(v * unit, 1) for v in sizes]
+
+        def limb(color, a, b, radius):
+            part("rod", color, a=spot(*a), b=spot(*b), radius=round(radius * unit, 1))
+
+        def ball(color, middle, across, high, deep_):
+            part("egg", color, middle=spot(*middle), radii=r(across, high, deep_))
+
+        legs, shoes, dark = paint(who["legs"]), paint(who["shoes"]), paint(hall.shade(who["top"], 0.72))
+        hip, shoulder, crown, pose = 0.47 * tall, 0.8 * tall, tall, who["pose"]
+        for s in (-1, 1):  # thigh, shin, and a shoe with a sole
+            foot = s * sw * 0.45
+            limb(legs, (foot, 0, hip), (foot, 0.01, 0.27 * tall), 0.08)
+            limb(legs, (foot, 0.01, 0.27 * tall), (foot, 0, 0.09), 0.062)
+            ball(shoes, (foot, 0.05, 0.05), 0.058, 0.05, 0.135)
+            ball("#101012", (foot, 0.05, 0.018), 0.06, 0.018, 0.14)
+        ball(legs, (0, 0, hip + 0.02), sw * 0.86, 0.1, 0.125)
+        # a jacket: chest, shoulders, a darker hem, an open collar, and a hood for those dealt one
+        ball(top, (0, 0, 0.655 * tall), sw * 0.95, 0.2 * tall, 0.135)
+        limb(top, (-sw * 0.82, 0, shoulder - 0.02), (sw * 0.82, 0, shoulder - 0.02), 0.075)
+        ball(dark, (0, 0, hip + 0.085), sw * 0.9, 0.035, 0.13)
+        ball(skin, (0, 0.045, 0.835 * tall), 0.045, 0.03, 0.03)
+        limb(dark, (0, 0.128, 0.76 * tall), (0, 0.125, 0.56 * tall), 0.007)
+        if who["hood"]:
+            ball(paint(hall.shade(who["top"], 0.84)), (0, -0.09, 0.815 * tall), 0.115, 0.075, 0.065)
         up = {"phone": (1,), "fist": (1,), "hands": (-1, 1), "clap": (-1, 1)}.get(pose, ())
-        for s in (-1, 1):
-            hand = (s * sw * (0.3 if pose == "clap" else 0.9), 0.12, tall + 0.2) if s in up else (s * (sw + 0.05), 0.02, 0.45 * tall)
-            part("rod", top, a=spot(s * sw, 0, shoulder), b=spot(*hand), radius=round(0.045 * unit, 1))
-            part("egg", skin, middle=spot(*hand), radii=[round(0.05 * unit, 1)] * 3)
+        for s in (-1, 1):  # upper arm, elbow, forearm, cuff, and a hand with a thumb
+            if s in up:
+                wrist = (s * sw * (0.25 if pose == "clap" else 0.85), 0.12, tall + 0.14)
+                elbow, tip = (s * (sw + 0.1), 0.06, 0.93 * tall), (0, 0, 0.075)
+            else:
+                wrist = (s * (sw + 0.045), 0.05, 0.47 * tall)
+                elbow, tip = (s * (sw + 0.055), -0.02, 0.63 * tall), (0, 0.01, -0.075)
+            limb(top, (s * sw * 0.92, 0, shoulder - 0.02), elbow, 0.052)
+            limb(top, elbow, wrist, 0.043)
+            ball(dark, wrist, 0.046, 0.02, 0.046)
+            palm = tuple(a + b * 0.55 for a, b in zip(wrist, tip))
+            if s in up and pose == "fist":
+                ball(skin, palm, 0.045, 0.045, 0.045)
+            else:
+                ball(skin, palm, 0.04, 0.05, 0.022)
+                ball(skin, tuple(a + b * 1.25 for a, b in zip(wrist, tip)), 0.034, 0.04, 0.016)  # fingers
+                limb(skin, palm, (palm[0] - s * 0.045, palm[1] + 0.02, palm[2] + tip[2] * 0.3), 0.012)  # thumb
             if s in up and pose == "phone":  # the lit screen faces whoever stands behind
-                a, b = np.array(spot(hand[0] - 0.04, hand[1] - 0.02, hand[2] + 0.02)), np.array(spot(hand[0] + 0.04, hand[1] - 0.008, hand[2] + 0.18))
+                a, b = np.array(spot(wrist[0] - 0.04, wrist[1] - 0.03, wrist[2] + 0.03)), np.array(spot(wrist[0] + 0.04, wrist[1] - 0.02, wrist[2] + 0.19))
+                found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": "#101014", "skin": "paint", "added": True})
+                a, b = np.array(spot(wrist[0] - 0.034, wrist[1] - 0.033, wrist[2] + 0.04)), np.array(spot(wrist[0] + 0.034, wrist[1] - 0.03, wrist[2] + 0.18))
                 found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": "#dfeaff", "skin": "lamp", "added": True})
-        part("rod", skin, a=spot(0, 0, 0.82 * tall), b=spot(0, 0, 0.88 * tall), radius=round(0.045 * unit, 1))
-        part("egg", skin, middle=spot(0, 0, tall - 0.115), radii=[round(v * unit, 1) for v in (0.09, 0.115, 0.1)])
+        # a head with a face: ears, eyes under brows, a nose and a mouth
+        limb(skin, (0, 0, 0.82 * tall), (0, 0, 0.88 * tall), 0.045)
+        ball(skin, (0, 0, crown - 0.115), 0.09, 0.115, 0.1)
+        shadow, lips = paint(hall.shade(who["skin"], 0.82)), paint(hall.shade(who["skin"], 0.6))
+        for s in (-1, 1):
+            ball(skin, (s * 0.09, -0.005, crown - 0.125), 0.014, 0.028, 0.018)
+            ball("#f4f1ea", (s * 0.034, 0.087, crown - 0.108), 0.014, 0.009, 0.008)
+            ball("#17120f", (s * 0.034, 0.092, crown - 0.108), 0.007, 0.007, 0.005)
+            limb(hair, (s * 0.018, 0.094, crown - 0.088), (s * 0.052, 0.086, crown - 0.086), 0.005)
+        ball(shadow, (0, 0.1, crown - 0.132), 0.013, 0.022, 0.014)
+        ball(lips, (0, 0.089, crown - 0.168), 0.026, 0.006, 0.008)
         hat, style = who["hat"], who["style"]
         cover = paint(who["hat_color"]) if hat != "none" else None if style == "bald" else hair
         if cover:  # hair or a hat over the top and back of the head; the face is left clear
-            part("egg", cover, middle=spot(0, -0.04, tall - 0.085), radii=[round(v * unit, 1) for v in (0.094, 0.105, 0.092)])
+            ball(cover, (0, -0.022, crown - 0.068), 0.095, 0.095, 0.098)
+        if hat == "beanie":  # a turned-up brim
+            limb(paint(hall.shade(who["hat_color"], 0.8)), (-0.06, -0.02, crown - 0.07), (0.06, -0.02, crown - 0.07), 0.052)
         if hat == "cap":
-            part("egg", cover, middle=spot(0, 0.1, tall - 0.075), radii=[round(v * unit, 1) for v in (0.07, 0.012, 0.07)])
+            ball(cover, (0, 0.1, crown - 0.068), 0.07, 0.01, 0.075)
         if hat == "none" and style in ("long", "tail"):
-            part("rod", hair, a=spot(0, -0.09, 0.76 * tall), b=spot(0, -0.09, tall - 0.12), radius=round((0.09 if style == "long" else 0.03) * unit, 1))
+            limb(hair, (0, -0.09, 0.76 * tall), (0, -0.09, crown - 0.12), 0.09 if style == "long" else 0.03)
         if hat == "none" and style == "bun":
-            part("egg", hair, middle=spot(0, -0.02, tall + 0.02), radii=[round(0.045 * unit, 1)] * 3)
+            ball(hair, (0, -0.02, crown + 0.02), 0.045, 0.045, 0.045)
 
     # where the environment's picture has dark above the horizon and floor below it
     block(0, wide, 0, deep, -0.2, 0, "#3a3340")

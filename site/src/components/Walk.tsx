@@ -109,6 +109,7 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const CEILING = data.ceiling ?? HIGH;
   const room = new THREE.Group();
   const painted = new Map<string, THREE.Texture>();
+  const crowd = data.solids.length > 600;
   for (const each of data.solids) {
     let mesh: THREE.Mesh;
     if (each.kind === 'sheet') {
@@ -175,11 +176,14 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     } else if (each.kind === 'rod') {
       const a = at(each.a);
       const b = at(each.b);
-      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), 8, 20), look.flat(each.color as string, each.skin));
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(each.radius, a.distanceTo(b), ...(crowd ? [3, 8] : [8, 20])), look.flat(each.color as string, each.skin));
       mesh.position.copy(a).add(b).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     } else if (each.kind === 'egg') {
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), look.flat(each.color as string, each.skin));
+      // in a crowd the small parts of a person are drawn with fewer faces
+      const big = Math.max(...each.radii);
+      const round = !crowd ? [40, 28] : big < 5 ? [8, 6] : big < 16 ? [18, 12] : [24, 16];
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(1, round[0], round[1]), look.flat(each.color as string, each.skin));
       mesh.scale.set(each.radii[0], each.radii[1], each.radii[2]);
       mesh.position.copy(at(each.middle));
     } else {
@@ -190,7 +194,7 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     mesh.castShadow = mesh.receiveShadow = true;
     room.add(mesh);
   }
-  if (data.solids.length > 600) {
+  if (crowd) {
     // a crowd: everything that shares a material becomes one mesh, so a few hundred people cost a few dozen draws
     const same = new Map<THREE.Material, THREE.Mesh[]>();
     for (const child of [...room.children])
