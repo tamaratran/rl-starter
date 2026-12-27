@@ -127,6 +127,7 @@ def lamps(clock, size):
 
 def hall(draw, cam, size, clock):
     wide, deep = size
+    mid = wide / 2 - 12  # the stage set was laid out for a hall 24 m across
     draw.rectangle((0, 0, WIDTH * SS, HEIGHT * SS // 2), fill="#0b0912")
     for i in range(24):  # the floor lightens toward your feet
         y = HEIGHT * SS // 2 + i * HEIGHT * SS // 48
@@ -213,8 +214,8 @@ def hall(draw, cam, size, clock):
         if high > low:
             cam.wall(
                 draw,
-                (5, deep - 0.01),
-                (19, deep - 0.01),
+                (mid + 5, deep - 0.01),
+                (mid + 19, deep - 0.01),
                 low,
                 high,
                 SCREEN[i % rows],
@@ -223,7 +224,7 @@ def hall(draw, cam, size, clock):
     for k in range(3):  # rings widen on every beat
         r = 0.5 + 0.55 * k + 0.5 * (1 - beat)
         ring = [
-            (12 + r * 1.5 * cos(a), deep - 0.012, 4.2 + r * sin(a))
+            (mid + 12 + r * 1.5 * cos(a), deep - 0.012, 4.2 + r * sin(a))
             for a in np.linspace(0, 2 * pi, 25)[:-1]
         ]
         seen = cam.view(ring + ring[:1])
@@ -233,7 +234,7 @@ def hall(draw, cam, size, clock):
                 fill=shade("#ffe9f6", 0.8 + 0.2 * beat),
                 width=max(1, round(0.09 * FOCAL / seen[:, 2].mean())),
             )
-    for x in (1, 20.5):  # side screens carry the singer
+    for x in (mid + 1, mid + 20.5):  # side screens carry the singer
         cam.wall(draw, (x, deep - 0.01), (x + 2.5, deep - 0.01), 2.6, 5.4, "#7d6cf0")
         nod = 0.08 * sin(clock * BEAT * pi)
         cam.wall(
@@ -266,7 +267,7 @@ def hall(draw, cam, size, clock):
     cam.box(draw, 10.6, 13.4, deep - 0.75, deep - 0.05, RISE, RISE + 0.35, "#211c2c")
     cam.dot(draw, (12, deep - 0.6, RISE + 0.78), 0.33, "#d9d4c8")
     cam.dot(draw, (12, deep - 0.6, RISE + 0.78), 0.26, "#221d2c")
-    for x in (11.35, 12.65):
+    for x in (mid + 11.35, mid + 12.65):
         cam.dot(draw, (x, deep - 0.6, RISE + 1.0), 0.17, "#6e6a78")
         cam.wall(
             draw,
@@ -276,7 +277,7 @@ def hall(draw, cam, size, clock):
             RISE + 1.46,
             "#d8b45a",
         )
-    for x in (6.6, 9.0, 14.6, 17.0):
+    for x in (mid + 6.6, mid + 9.0, mid + 14.6, mid + 17.0):
         cam.box(draw, x, x + 0.9, deep - 0.5, deep - 0.1, RISE, RISE + 1.0, "#1a1722")
         cam.wall(
             draw,
@@ -641,6 +642,7 @@ def person(draw, cam, at, who, base=0.0, facing=None):
 def band(pen, cam, size, clock):
     """Four players on the stage, lit from above and moving with the song."""
     deep = size[1]
+    mid = size[0] / 2 - 12
     beat = sin(clock * BEAT * pi)
     for i, (x, top, pose) in enumerate(
         (
@@ -670,7 +672,7 @@ def band(pen, cam, size, clock):
             "wash": (0.9, 0.8, 1.0),
         }
         back = 0.8 if i != 2 else 0.35
-        spot = (x + roam, deep - back)
+        spot = (mid + x + roam, deep - back)
         person(pen, cam, spot, who, base=RISE + (0.35 if i == 2 else 0), facing=-1.0)
         if i in (0, 3):  # a guitar slung across the body
             neck = [
@@ -700,8 +702,10 @@ def band(pen, cam, size, clock):
 
 def draw(state):
     """The picture from where you stand."""
-    from . import COLORS, HAIR, HALL, HATS, SKIN
+    from . import COLORS, HAIR, HATS, SKIN
+    from . import HALL as SMALL
 
+    HALL = state.get("hall", SMALL)
     clock = float(state.get("clock", 0.0))
     image = Image.new("RGBA", (WIDTH * SS, HEIGHT * SS))
     pen = ImageDraw.Draw(image)

@@ -21,6 +21,7 @@ picture, reward, done, _, info = env.step([30, 2.5])  # turn 30 degrees left, wa
 - **Clock:** turning takes a second per 120 degrees and walking a second per 1.2 m. Walking into someone stops you and costs 1.5 seconds; they step back or aside if they have room. Every command costs at least half a second, so standing still also runs the clock down. The allowance is 25 seconds plus 4 per metre between you and the friend.
 - **Verdict:** `met friend` when you stand within a metre of them, `out of time` otherwise. `worlds.concert3d.replay(seed, actions)` regrades any walk.
 - **Crowd:** 24 m by 20 m hall, people at least 0.62 m apart and packed tighter toward the stage. The friend stands at least 9 m in. Every seed has a walkable gap all the way to them.
+- **Larger venue:** `gym.make("Whim/Concert3D-v0", **worlds.concert3d.LARGE)` is a 48 m by 40 m hall of 1,320 people at the same crowding, with the stage set centred. The friend can be 40 m away and a few pixels tall from the door. The benchmark runs it as the `1,320 people` variant with 80 commands; saved walks carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same hall.
 - **Motion:** the crowd bobs, claps, and films, the band plays, and the lights sweep the hall, all as a function of the clock, so a replay draws the same pictures. Nobody's place on the floor changes unless you walk into them.
 
 ## Film a model's walk

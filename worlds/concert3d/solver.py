@@ -9,11 +9,13 @@ CELL = 0.2
 MARGIN = 0.5  # keep this far from every centre, a little more than two bodies
 
 
-def route(start, spots, friend):
+def route(start, spots, friend, hall=None):
     """Floor points from start to within reach of the friend, or None if walled in."""
     from . import HALL, REACH
 
-    cols, rows = round(HALL[0] / CELL), round((HALL[1] - 1.5) / CELL)
+    hall = hall or HALL
+
+    cols, rows = round(hall[0] / CELL), round((hall[1] - 1.5) / CELL)
     xs, ys = np.meshgrid((np.arange(cols) + 0.5) * CELL, (np.arange(rows) + 0.5) * CELL)
     free = np.ones((rows, cols), bool)
     goal = np.zeros((rows, cols), bool)
@@ -70,7 +72,9 @@ def solve(env):
     sent = []
     while env.reason == "searching":
         spots = env.people["spot"]
-        path = route(env.spot, spots, env.friend) or [tuple(spots[env.friend])]
+        path = route(env.spot, spots, env.friend, env.hall) or [
+            tuple(spots[env.friend])
+        ]
         others = np.delete(spots, env.friend, axis=0)
         aim = path[min(1, len(path) - 1)]
         for point in path[1:]:

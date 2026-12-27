@@ -31,7 +31,7 @@ HOLD = FPS * 3 // 4  # how long each picture the model is given stays on screen
 
 def plan(state, friend, trail, pixels):
     """The hall from above, for the viewer only: the model is never given this."""
-    wide, deep = HALL
+    wide, deep = state.get("hall", HALL)
     k = min(pixels[0] / wide, pixels[1] / deep)
     image = Image.new("RGB", (round(wide * k), round(deep * k)), "#1b1c1f")
     pen = ImageDraw.Draw(image)
@@ -73,7 +73,8 @@ def wrap(text, face, width):
 
 def pictures(row, name):
     """Each picture and message the model was given, its reply, and the walk between them."""
-    env = Concert3D()
+    env = Concert3D(**row.get("size", {}))
+    limit = 2 * LIMIT if row.get("size") else LIMIT
     _, info = env.reset(seed=row["seed"])
     trail = [env.spot.copy()]
 
@@ -130,7 +131,7 @@ def pictures(row, name):
     for count, action in enumerate(row["actions"], 1):
         # The model is given exactly this picture and this message, then answers.
         message = (
-            f"Command {count} of at most {LIMIT}; {info['remaining']} s left; you have "
+            f"Command {count} of at most {limit}; {info['remaining']} s left; you have "
             f"walked into {info['bumps']} people. Your commands so far, in order: "
             f"{json.dumps(sent[-5:])}"
         )

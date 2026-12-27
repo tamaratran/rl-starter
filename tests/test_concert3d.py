@@ -5,7 +5,16 @@ import json
 import numpy as np
 import pytest
 
-from worlds.concert3d import BODY, COLORS, HATS, HEADCOUNT, REACH, Concert3D, replay
+from worlds.concert3d import (
+    BODY,
+    COLORS,
+    HATS,
+    HEADCOUNT,
+    LARGE,
+    REACH,
+    Concert3D,
+    replay,
+)
 from worlds.concert3d.film import film
 from worlds.concert3d.scene import draw
 from worlds.concert3d.solver import solve
@@ -98,3 +107,15 @@ def test_the_hall_moves_with_the_clock_and_replays_the_same():
 def test_film_shows_a_walk_whose_first_reply_was_refused(tmp_path):
     row = {"seed": 0, "actions": [], "score": 0.0, "reason": "sent no command"}
     assert film(row, "Test", tmp_path / "walk.mp4").stat().st_size
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_the_large_hall_holds_four_times_the_crowd_and_can_be_walked(seed):
+    env = Concert3D(**LARGE)
+    frame, _ = env.reset(seed=seed)
+    spots = env.people["spot"]
+    assert len(spots) == 4 * HEADCOUNT and frame.shape == (360, 640, 3)
+    assert spots[:, 0].max() > 40 and spots[:, 1].max() > 30
+    actions = solve(env)
+    assert env.info()["success"] and len(actions) <= 80
+    assert replay(seed, actions, **LARGE)[1] == env.info()
