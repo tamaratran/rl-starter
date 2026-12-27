@@ -20,6 +20,7 @@ type Scene = {
   pace: number; // how far from the middle a visitor may walk, front to back
   ceiling?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
+  turn?: { about: number[]; far: number }; // no room to walk: the visitor circles this point from this far
   solids: Solid[];
 };
 
@@ -70,6 +71,8 @@ const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
     const material =
       skin === 'glow'
         ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
+        : skin === 'mirror'
+        ? new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: 0.22, envMapIntensity: 3.2 })
         : skin === 'lamp'
         ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6 })
         : skin === 'pane'
@@ -154,6 +157,20 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     room.add(mesh);
   }
   const middle = -(data.wall - data.half);
+  if (data.turn) {
+    // a thing on a table, not a room: one lamp above and to the side, and the photographed room all round
+    const lamp = new THREE.DirectionalLight('#fff4e4', 2.2);
+    const about = at(data.turn.about);
+    lamp.position.copy(about).add(new THREE.Vector3(-260, 520, 300));
+    lamp.target.position.copy(about);
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.bias = -0.0004;
+    lamp.shadow.radius = 6;
+    Object.assign(lamp.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 50, far: 1400 });
+    room.add(lamp, lamp.target, new THREE.HemisphereLight('#fff8ee', '#b99870', 0.4));
+    return { room, middle };
+  }
   const across = data.across ?? data.half;
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(across * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
   (ceiling.material as THREE.MeshStandardMaterial).emissive.set('#8a857c'); // light bounced up off the room
@@ -208,6 +225,7 @@ const build = (data: Scene, look: ReturnType<typeof photographs>) => {
 const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: string; onFail?: () => void }) => {
   const holder = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
+  const [turning, setTurning] = useState(false);
   const steps = useRef({ ahead: 0, right: 0 });
   const failed = useRef(onFail);
   failed.current = onFail;
@@ -240,6 +258,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     const lit = new THREE.PMREMGenerator(renderer);
     new RGBELoader().load(`${MATERIALS}/light.hdr`, (sky) => {
       if (!stopped) scene.environment = lit.fromEquirectangular(sky).texture;
+      if (!stopped && turn) backdrop();
       sky.dispose();
     });
     scene.environmentIntensity = 0.55;
@@ -248,6 +267,15 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     camera.rotation.order = 'YXZ';
     const keys = new Set<string>();
     let reach = 0;
+    let turn: Scene['turn'];
+    let far = 0;
+    // round a turned thing, the photographed room that lights it is also what stands behind it
+    const backdrop = () => {
+      if (!scene.environment) return;
+      scene.background = scene.environment;
+      scene.backgroundBlurriness = 0.35;
+      scene.environmentIntensity = 1;
+    };
     let wide = 0;
     let middle = 0;
     let look = { yaw: 0, pitch: -0.12 };
@@ -281,6 +309,14 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         reach = data.pace * 1.1;
         wide = (data.across ?? data.half) - (data.half - reach);
         camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+        turn = data.turn;
+        if (turn) {
+          far = turn.far;
+          look = { yaw: 0.65, pitch: -0.5 };
+          camera.fov = 34;
+          backdrop();
+          setTurning(true);
+        }
         // ?walk=x,z,yaw,pitch opens the view somewhere else, for checking a spot
         const spot = new URLSearchParams(window.location.search).get('walk')?.split(',').map(Number);
         if (spot?.length === 4 && spot.every(Number.isFinite)) {
@@ -294,6 +330,16 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           last = now;
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
           const right = steps.current.right + (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+          if (turn) {
+            look.yaw += (right + (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * passed * 1.6;
+            far = THREE.MathUtils.clamp(far * (1 - ahead * passed * 0.9), turn.far * 0.55, turn.far * 1.7);
+            look.pitch = THREE.MathUtils.clamp(look.pitch, -1.35, -0.06); // never under the table
+            camera.rotation.set(look.pitch, look.yaw, 0);
+            camera.position.copy(at(turn.about)).sub(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(far));
+            film.render();
+            frame = requestAnimationFrame(tick);
+            return;
+          }
           look.yaw += ((keys.has('arrowleft') ? 1 : 0) - (keys.has('arrowright') ? 1 : 0)) * passed * 1.6;
           const speed = 520 * passed;
           camera.position.x += (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed;
@@ -314,9 +360,10 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     };
     const move = (event: PointerEvent) => {
       if (!grab) return;
+      const way = turn ? -1 : 1; // a turned thing follows the hand; a room slides against it
       look = {
-        yaw: grab.yaw + ((event.clientX - grab.x) / box.clientWidth) * 2.4,
-        pitch: THREE.MathUtils.clamp(grab.pitch + ((event.clientY - grab.y) / box.clientHeight) * 1.6, -1.1, 1.1),
+        yaw: grab.yaw + way * ((event.clientX - grab.x) / box.clientWidth) * (turn ? 4 : 2.4),
+        pitch: THREE.MathUtils.clamp(grab.pitch + way * ((event.clientY - grab.y) / box.clientHeight) * 1.6, -1.35, 1.1),
       };
     };
     const up = () => (grab = null);
@@ -388,20 +435,20 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         ref={holder}
         role="application"
         tabIndex={0}
-        aria-label={`${name}: drag to look, W A S D or the arrow buttons to walk`}
+        aria-label={turning ? `${name}: drag to turn it, W and S or the arrow buttons to come closer` : `${name}: drag to look, W A S D or the arrow buttons to walk`}
         className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
         style={{ aspectRatio: 16 / 9 }}
       >
         {!touched && (
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-            Drag to look, W A S D to walk
+            {turning ? 'Drag to turn, W S to come closer' : 'Drag to look, W A S D to walk'}
           </span>
         )}
         <div className="absolute bottom-3 right-3 h-[84px] w-[124px]">
-          {pad('Walk forward', 1, 0, 'left-[44px] top-0')}
-          {pad('Step left', 0, -1, 'bottom-0 left-0')}
-          {pad('Walk back', -1, 0, 'bottom-0 left-[44px]')}
-          {pad('Step right', 0, 1, 'bottom-0 right-0')}
+          {pad(turning ? 'Come closer' : 'Walk forward', 1, 0, 'left-[44px] top-0')}
+          {pad(turning ? 'Go round to the left' : 'Step left', 0, -1, 'bottom-0 left-0')}
+          {pad(turning ? 'Move away' : 'Walk back', -1, 0, 'bottom-0 left-[44px]')}
+          {pad(turning ? 'Go round to the right' : 'Step right', 0, 1, 'bottom-0 right-0')}
         </div>
       </div>
       <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">{note}</p>

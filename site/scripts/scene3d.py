@@ -13,6 +13,9 @@ a square room 1280 across, each wall's furniture and things kept as far from its
 Cameraman's office is painted flat through a lens, with no end walls and nothing behind the
 camera. Its drawing is played with the lens and the brush swapped for recorders, between the
 ends of the camera's slider; the six dancers stand as they do five seconds into the dance.
+
+Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
+inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
 """
 
 import json
@@ -398,6 +401,37 @@ def office():
     write("cameraman", told)
 
 
+def cube():
+    """Seed 0 of Mirror, scrambled by 6 turns, as it rests on the table for the first photograph."""
+    from worlds.mirror import Mirror
+    from worlds.mirror import scene as shot
+
+    env = Mirror()
+    env.reset(seed=0, options={"depth": 6})
+    unit = 100.0  # the walk-through's lights and lens are set for rooms hundreds of units across
+    ends = env.boxes() * shot.SCALE * unit
+    # the tracer has y up and the lens on +z; here y is down and z ahead, the same handedness
+    ends = ends * (1, -1, -1)
+    lows, highs = ends.min(axis=1), ends.max(axis=1)
+    floor = float(highs[:, 1].max())
+    rim, proud = shot.RIM * shot.SCALE * unit, 0.4
+    chrome, plastic = paint(shot.CHROME * 255), "#141416"
+    found = [{"kind": "box", "low": [-900.0, floor, -900.0], "high": [900.0, floor + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
+    for low, high in zip(lows, highs):
+        found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint"})
+        for axis in range(3):
+            for side in (0, 1):
+                a, b = low + rim, high - rim
+                if (b <= a).any():
+                    continue
+                a[axis], b[axis] = (low[axis] - proud, low[axis]) if side == 0 else (high[axis], high[axis] + proud)
+                found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror"})
+    middle = [0.0, round(float(lows[:, 1].min() + floor) / 2, 1), 0.0]
+    far = float(np.linalg.norm(shot.CAMERA)) * unit
+    told = {"floor": floor, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
+    write("mirror", told)
+
+
 def write(name, told):
     out = OUT / f"{name}.json"
     out.write_text(json.dumps(told, separators=(",", ":")) + "\n")
@@ -408,6 +442,7 @@ def main():
     kitchen()
     hotel()
     office()
+    cube()
 
 
 if __name__ == "__main__":
