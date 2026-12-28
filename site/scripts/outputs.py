@@ -8,7 +8,7 @@ this copies its answer from its saved attempt in `site/public/rl/calls/<env>/<mo
 variant and seed as the other models' saved attempts. Nothing is invented: a model with no
 saved attempt on the page's round keeps an empty card.
 
-Keysound's answer key is the text typed in the recording, taken from the saved row in `evals/`.
+Keysound's answer key is the keys typed in the note, taken from the saved row in `evals/`.
 """
 
 import json
@@ -58,9 +58,11 @@ def main():
                 "reason": run.get("reason", ""),
             }
             print(name, slug, page["answers"][slug]["text"][:60])
-    rows = (EVALS / "claude-code/command-claude_code-claude-fable-5-2.jsonl").read_text()
+    rows = (
+        EVALS / "claude-code/command-claude_code-claude-fable-5-2.jsonl"
+    ).read_text()
     for row in map(json.loads, rows.splitlines()):
-        if row["environment"] == "keysound_real" and row["seed"] == 0:
+        if (row["environment"], row["variant"], row["seed"]) == ("keysound", "note", 0):
             inputs["keysound"]["correct"] = {
                 "label": "The correct answer",
                 "text": row["typed"],

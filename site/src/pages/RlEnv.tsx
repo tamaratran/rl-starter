@@ -423,7 +423,8 @@ const RlEnv = () => {
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
   // The maze is drawn above the results, so its Input panel would only repeat it.
-  const above = world.id === 'maze';
+  // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
+  const above = world.id === 'maze' || world.id === 'keysound';
 
   const results = (
     <>

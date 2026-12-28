@@ -31,12 +31,11 @@ FOLDERS = [
     "bagsreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
-# environments, and Cups rounds whose variant starts `real-`.
+# environments, and Cups rounds whose variant starts `real-`. Keysound shows the typed note.
 REAL = {
     "lipread_real": "lipread",
     "retro_real": "retro",
     "cups_real": "cups",
-    "keysound_real": "keysound",
     "bagsreal": "bags",
 }
 MODELS = {
@@ -57,7 +56,10 @@ def attempts():
                     (s for part, s in MODELS.items() if part in row.get("model", "")),
                     None,
                 )
-                if folder in ("hotelreal", "bagsreal"):  # the runner saves the one request's hash
+                if folder in (
+                    "hotelreal",
+                    "bagsreal",
+                ):  # the runner saves the one request's hash
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
@@ -70,6 +72,8 @@ def attempts():
                     shown = (row["variant"], row["seed"]) == ("100x150", 0)
                     if name == "maze" and not shown:
                         continue  # the page shows one maze; no reply on it, no calls
+                    if name == "keysound" and row["variant"] != "note":
+                        continue  # the page shows the typed note
                     if name == "cups" and str(row.get("variant")).startswith("real-"):
                         name = "cups_real"
                     old = found.get((name, slug))

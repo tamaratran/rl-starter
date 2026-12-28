@@ -271,19 +271,19 @@
     },
     "keysound": {
       "gpt-6.3-astra": {
-        "score": 0.2917,
+        "score": 0.2125,
         "wins": 0,
-        "attempts": 6
+        "attempts": 3
       },
       "claude-fable-5-2": {
-        "score": 0.1667,
+        "score": 0.2201,
         "wins": 0,
-        "attempts": 6
+        "attempts": 3
       },
       "gpt-6.1-terra": {
-        "score": 0.1458,
+        "score": 0.151,
         "wins": 0,
-        "attempts": 6
+        "attempts": 3
       }
     },
     "labyrinth": {
