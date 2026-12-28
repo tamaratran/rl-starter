@@ -47,12 +47,12 @@ def cubes(plans, saved):
     solved = 0
     for number, (cube, image) in enumerate(agent.mixed(), 1):
         label = f"Cube {number}"
-        chip(image, 12, 12, label)
+        chip(image, 6, 5, label, size=17)
         yield from [image] * 5
         moves = cube.reference() if plans is None else [NAMES.index(t) for t in plans[number - 1]]
         for move in moves:
             image = Image.fromarray(cube.step(move)[0])
-            chip(image, 12, 12, f"{label}   {NAMES[move]}")
+            chip(image, 6, 5, f"{label}  {NAMES[move]}", size=17)
             yield image
         solved += cube.solved()
         yield from [image] * 6
