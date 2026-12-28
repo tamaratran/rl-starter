@@ -130,7 +130,8 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           scene.environmentIntensity = 0.06;
           scene.fog = new THREE.FogExp2('#624674', 0.00027);
           built.room.add(concert.model);
-          look.pitch = 0.05;
+          look.pitch = 0;
+          camera.near = 0.15 * data.night!.unit;
         } else {
           if (data.cracks) {
             scene.environmentIntensity = 0.29;
