@@ -135,29 +135,53 @@ export function batchFans(model: THREE.Group, actors: THREE.Object3D[]) {
   model.add(shadows);
   const bounds = new THREE.Sphere(new THREE.Vector3(), 1.35);
   const matrix = new THREE.Matrix4();
-  const sway = Array.from({ length: 3 }, () => new THREE.Matrix4());
+  // Everyone hears the same 120 beats a minute but moves to it in their own way.
+  const grooves = fans.map(({ actor }) => {
+    const chance = (salt: number) => {
+      const x = Math.sin(actor.userData.castIndex * 127.1 + salt * 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const keen = chance(1) ** 1.6; // most fans groove on the spot, a few go all out
+    return {
+      late: 0.07 * (chance(2) - 0.5), // seconds off the beat
+      side: chance(3) < 0.5 ? 1 : -1,
+      sway: 0.02 + 0.045 * chance(4),
+      dip: 0.012 + 0.03 * keen,
+      hop: keen > 0.45 ? 0.05 + 0.12 * (keen - 0.45) : 0,
+      twist: 0.03 + 0.07 * chance(5),
+      nod: 0.015 + 0.03 * chance(6),
+      mood: [0.19 + 0.2 * chance(7), 6.3 * chance(8)],
+    };
+  });
+  const groove = new THREE.Matrix4();
+  const turn = new THREE.Euler();
   function update(camera: THREE.Camera, elapsed: number) {
-    // Stagger the beat across three groups. The origin of each actor is at their feet.
     const cycle = 2 * Math.PI;
-    sway.forEach((transform, index) => {
-      const offset = index * cycle / sway.length;
-      const lean = 0.058 * Math.sin(cycle * elapsed + offset);
-      const bob = 0.024 * (1 - Math.cos(2 * cycle * elapsed + offset * 0.3));
-      transform.makeShear(0, 0, lean, 0, 0, 0);
-      transform.elements[5] = 1 + bob;
-    });
     camera.updateMatrixWorld();
     model.updateWorldMatrix(true, false);
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(model.matrixWorld);
     frustum.setFromProjectionMatrix(matrix);
     shadows.count = 0;
-    for (const { actor } of fans) {
+    for (const [index, { actor }] of fans.entries()) {
       bounds.center.copy(actor.position);
       bounds.center.y = 1.05;
       actor.visible = frustum.intersectsSphere(bounds);
       if (actor.visible) {
         actor.updateMatrix();
-        actor.matrix.multiply(sway[actor.userData.castIndex % sway.length]);
+        const { late, side, sway, dip, hop, twist, nod, mood } = grooves[index];
+        const beat = 2 * (elapsed + late);
+        // Energy comes and goes over several bars.
+        const lively = 0.55 + 0.45 * Math.sin(mood[0] * elapsed + mood[1]);
+        const step = side * Math.sin(cycle * beat / 2); // weight on one foot per beat
+        const down = 0.5 - 0.5 * Math.cos(cycle * beat); // knees give between beats
+        const jump = hop * THREE.MathUtils.smoothstep(lively, 0.6, 0.9) * Math.abs(Math.sin(cycle * beat / 2));
+        turn.set(nod * lively * down, twist * lively * Math.sin(cycle * beat / 4), -0.5 * sway * lively * step);
+        groove.makeRotationFromEuler(turn);
+        // The origin of each actor is at their feet: the hips shift over the standing foot.
+        groove.multiply(matrix.makeShear(0, 0, 0.5 * sway * lively * step, 0, 0, 0));
+        groove.elements[5] *= 1 - dip * lively * down;
+        groove.elements[13] = jump;
+        actor.matrix.multiply(groove);
         shadows.setMatrixAt(shadows.count++, matrix.makeTranslation(actor.position.x, 0.006, actor.position.z));
       }
     }
