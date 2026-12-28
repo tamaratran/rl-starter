@@ -27,7 +27,15 @@ export type Scene = {
   turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] }; open?: string; span?: number[]; keep?: number[] };
   // `open` is out of doors: no photographed room behind, only this colour where nothing is painted
   // a dark hall: no ceiling lamps, only these coloured lights (from, to, colour) and one white light from the stage
-  night?: { lamps: [number[], number[], string][]; stage: number[] };
+  night?: {
+    lamps: [number[], number[], string][];
+    stage: number[];
+    count: number;
+    unit: number;
+    body: number;
+    stride: number;
+    pardon: number;
+  };
   solids: (Solid & { seared?: boolean; standIn?: boolean })[];
 };
 
@@ -240,12 +248,6 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     const front = new THREE.SpotLight('#ffe9d8', 2.4, 0, 1.25, 0.8, 0); // the stage lights everyone from the front
     front.position.copy(stage);
     front.target.position.set(0, -data.floor, middle - data.half * 0.2);
-    front.castShadow = true;
-    front.shadow.mapSize.set(2048, 2048);
-    front.shadow.bias = -0.0004;
-    front.shadow.radius = 6;
-    front.shadow.camera.near = 40;
-    front.shadow.camera.far = 4000;
     room.add(front, front.target);
     for (const [from, to, color] of data.night.lamps) {
       const beam = new THREE.SpotLight(color, 5, 0, 0.5, 0.7, 0);
@@ -253,7 +255,11 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       beam.target.position.copy(at(to));
       room.add(beam, beam.target);
     }
-    room.add(new THREE.HemisphereLight('#8a7cc0', '#3a3340', 0.9));
+    const rim = new THREE.DirectionalLight('#ff7bc0', 2.2);
+    rim.position.set(1, 1, 1);
+    const side = new THREE.DirectionalLight('#75bfff', 1.7);
+    side.position.set(-1, 0.7, 0.2);
+    room.add(rim, side, new THREE.HemisphereLight('#cabdfc', '#694973', 1.35));
     return { room, middle };
   }
   if (data.turn?.sky) {

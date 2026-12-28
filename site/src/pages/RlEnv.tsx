@@ -50,7 +50,7 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0 at the start of the show. You can walk through this frozen crowd. The figures follow the crowd’s positions, outfits and poses, with extra detail on the stage. See “As the model sees it” for the original views.",
+    note: 'Walk into a fan to see them react. Each bump costs 1.5 seconds and they move 40 cm if there’s room. This page recreates the seed 0 crowd using Blender and MakeHuman (CC0). The turns, expressions and lighting are for the page. See “As the model sees it” for the original pictures.',
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
@@ -82,22 +82,40 @@ const ViewSwitch = ({
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
-  const [live, setLive] = useState(true);
+  const [view, setView] = useState<'walk' | 'stage' | 'crowd' | 'model'>('walk');
   const [drawn, setDrawn] = useState(true); // false once the browser turns out to have no WebGL
-  if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
+  const concert = id === 'concert3d';
+  if (!walk || (!drawn && !concert)) return <Around data={envAround[id]} name={name} />;
   return (
     <>
-      <ViewSwitch
-        label={walk.tab ?? 'Walk-through'}
-        secondaryLabel={id === 'cottagebowl3d' ? 'Kitchen views' : undefined}
-        primary={live}
-        onChange={setLive}
-      />
-      {live ? (
+      <div className="mb-3 flex flex-wrap gap-2">
+        {drawn && (
+          <button type="button" aria-pressed={view === 'walk'} onClick={() => setView('walk')} className={pill(view === 'walk')}>
+            {walk.tab ?? 'Walk-through'}
+          </button>
+        )}
+        {concert && (['stage', 'crowd'] as const).map(angle => (
+          <button key={angle} type="button" aria-pressed={view === angle} onClick={() => setView(angle)} className={pill(view === angle)}>
+            {angle === 'stage' ? 'Stage' : 'Crowd'}
+          </button>
+        ))}
+        <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')} className={pill(view === 'model')}>
+          {id === 'cottagebowl3d' ? 'Kitchen views' : 'As the model sees it'}
+        </button>
+      </div>
+      {view === 'stage' || view === 'crowd' ? (
+        <figure className="mb-10">
+          <img className="aspect-video w-full rounded-[14px]" src={`/rl/scenes/concert3d/${view}.webp`}
+            alt={view === 'stage' ? 'The band seen over raised phones' : 'Fans cheering as seen from the stage'} />
+          <figcaption className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+            Seed 0, rendered for the page in Blender with MakeHuman characters (CC0). The model gets the original pictures under “As the model sees it”.
+          </figcaption>
+        </figure>
+      ) : view === 'walk' ? (
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
           <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-            <Walk src={walk.src} name={name} note={walk.note} onFail={() => setDrawn(false)} />
+            <Walk src={walk.src} name={name} note={walk.note} onFail={() => { setDrawn(false); setView('model'); }} />
           </Suspense>
         </div>
       ) : (
