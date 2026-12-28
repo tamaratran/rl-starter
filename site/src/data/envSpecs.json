@@ -14,7 +14,7 @@
     ],
     "turns": "One camera setting per frame, 155 frames at 8 fps.",
     "agent": true,
-    "replay": "First take. Astra’s score averages two takes."
+    "replay": "One take per model, scored across all 155 frames."
   },
   "keysound": {
     "category": "predictive",

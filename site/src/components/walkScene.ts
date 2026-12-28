@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { Dance } from '../observations/cameraman';
+import { addDeck, type Board } from './labyrinth';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -8,6 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hotelLights } from './hotelMotion';
 
 type Paint = string | { pattern: string; color: string; size: number };
+type Stripes = { direction: number[]; start: number; gap: number; pale: string };
 type Solid =
   | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string; bevel?: number } // `picture` is painted on its top
   | { kind: 'sheet'; origin: number[]; across: number[]; down: number[]; picture: string; flip: boolean; clear: boolean; soft: boolean } // a flat painted surface
@@ -15,6 +18,7 @@ type Solid =
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
+  details?: boolean; // Some worlds build their full geometry per round.
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
   half: number; // half the room's depth
@@ -23,6 +27,8 @@ export type Scene = {
   ceiling?: number;
   fov?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
+  look?: [number, number]; // starting yaw and pitch in radians
+  lens?: { width: number; height: number; focal: number; middle: [number, number] };
   // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
   // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
   turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] }; open?: string; span?: number[]; keep?: number[] };
@@ -38,8 +44,10 @@ export type Scene = {
     pardon: number;
   };
   cracks?: [number, number, number, number, number, number][][]; // rows of x, y, end x, end y, depth, radius
-  marblePath?: number[][]; // opening positions every 100 ms on the level board
-  solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
+  dance?: Dance;
+  board?: Board;
+  marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
+  solids: (Solid & { seared?: boolean; stripes?: Stripes; standIn?: boolean; motion?: string })[];
 };
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
@@ -103,18 +111,21 @@ export const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
     made.set(key, material);
     return material;
   };
-  // Diagonal sear marks are the visual cue for brown food in the kitchen.
-  const seared = () => {
-    if (!made.has('seared')) {
-      const stripes = new THREE.DataTexture(new Uint8Array([138, 79, 34, 255, 61, 36, 18, 255]), 2, 1);
+  const striped = (base: string, pale: string) => {
+    const key = `stripes ${base} ${pale}`;
+    if (!made.has(key)) {
+      const pixels = [base, pale].flatMap(hex => [
+        parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255,
+      ]);
+      const stripes = new THREE.DataTexture(new Uint8Array(pixels), 2, 1);
       stripes.colorSpace = THREE.SRGBColorSpace;
       stripes.wrapS = THREE.RepeatWrapping;
       stripes.needsUpdate = true;
-      made.set('seared', new THREE.MeshStandardMaterial({ map: stripes }));
+      made.set(key, new THREE.MeshStandardMaterial({ map: stripes }));
     }
-    return made.get('seared')!;
+    return made.get(key)!;
   };
-  return { photo, flat, seared };
+  return { photo, flat, striped };
 };
 
 // Lay a photograph over a box at its real size instead of stretching it once across each face.
@@ -257,10 +268,26 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     if (each.seared) {
       const { position, uv } = mesh.geometry.attributes;
       for (let i = 0; i < uv.count; i++) uv.setX(i, (position.getX(i) - position.getZ(i)) / 18);
-      mesh.material = look.seared();
+      mesh.material = look.striped('#8a4f22', '#3d2412');
+    } else if (each.stripes && typeof each.color === 'string') {
+      const { direction, start, gap, pale } = each.stripes;
+      const axis = at(direction);
+      const point = new THREE.Vector3();
+      const { position, uv } = mesh.geometry.attributes;
+      mesh.updateMatrix();
+      for (let i = 0; i < uv.count; i++) {
+        point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrix);
+        uv.setX(i, (point.dot(axis) - start) / (2 * gap));
+      }
+      mesh.material = look.striped(each.color, pale);
     }
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
+  }
+  if (data.board) {
+    const board = movers.get('board')!;
+    addDeck(board, data.board);
+    board.add(movers.get('marble')!);
   }
   if (crowd) {
     batch(room);
@@ -401,3 +428,20 @@ export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
   film.addPass(new OutputPass());
   return film;
 };
+
+export function attachDetails(built: ReturnType<typeof build>, details: THREE.Group) {
+  details.traverse((part) => {
+    // A skinned mesh's cached first-frame bounds don't follow its bones.
+    if (part instanceof THREE.SkinnedMesh && part.skeleton.bones[0]?.name.startsWith('figure')) part.frustumCulled = false;
+    if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
+  });
+  built.room.traverse((part) => {
+    if (part.userData.standIn) part.visible = false;
+  });
+  // The detailed cab and suit travel with their underlying solids.
+  for (const [name, group] of built.movers) {
+    const part = details.getObjectByName(name);
+    if (part) group.add(part);
+  }
+  built.room.add(details);
+}

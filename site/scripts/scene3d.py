@@ -4,7 +4,7 @@
 
 Walk.tsx loads a model with optional animation clips from details/<name>.glb over each of these scenes.
 The model replaces shapes marked standIn. Keep it aligned when changing the
-layout, particularly the tracked dancers and the holes on the seed 0 board.
+layout, particularly the tracked dancers.
 A motion tag groups parts that move together. The truck and astronaut groups
 include the matching named node in their GLB, in the same world coordinates.
 
@@ -18,7 +18,7 @@ a square room 1280 across, each wall's furniture and things kept as far from its
 
 Cameraman's office is painted flat through a lens, with no end walls and nothing behind the
 camera. Its drawing is played with the lens and the brush swapped for recorders, between the
-ends of the camera's slider; the six dancers stand as they do five seconds into the dance.
+ends of the camera's slider. Each dancer repeats their own tracked cut throughout the dance.
 
 Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
 inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
@@ -26,8 +26,7 @@ inside a rim of black plastic, as the tracer shades them. The page turns it; nob
 Spacewalk's station is its own boxes and panel plates, with its stars, and a NASA Blue Marble
 composite projected onto the sky below. The page circles the station from the sunlit side.
 
-Labyrinth's board is the picture the environment paints of it from straight above, laid on a
-slab, with its walls standing on it as blocks and the marble as a ball. The board lies level.
+Labyrinth uses the first VM board, with the reference tilts and marble sampled at 10 Hz.
 
 Dockyard's yard is the environment's own list of painted flat surfaces (`scene.SURFACES`), each
 written as a sheet with its picture. The environment only ever looks out of the cab, so it has no
@@ -38,131 +37,57 @@ movement rules and light positions the walk-through uses.
 """
 
 import json
-import random
 import shutil
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 
-from worlds.cottagebowl3d import CottageBowl3D, scene
-from worlds.cottagebowl3d.walk import kitchen_scene, paint
-from worlds.hotelroom import solid
+from worlds.cottagebowl3d import CottageBowl3D
+from worlds.cottagebowl3d.walk import kitchen_scene
 
 OUT = Path(__file__).resolve().parents[1] / "public/rl/scenes"
 
 
 def kitchen():
+    from worlds.cottagebowl3d import scene
+
     env = CottageBowl3D()
     env.reset(seed=5)
-    write("cottagebowl3d", kitchen_scene(env.state()))
+    room = kitchen_scene(env.state())
+    # The cook's floor coordinates count forward toward the stove (negative Z).
+    right, forward = env.place
+    room["start"] = [right * scene.PACE, -forward * scene.PACE]
+    room["look"] = [-env.view * np.pi / 2, 0]
+    room["lens"] = {
+        "width": scene.WIDTH,
+        "height": scene.ROOM,
+        "focal": scene.FOCAL,
+        "middle": scene.MIDDLE,
+    }
+    write("cottagebowl3d", room)
 
 
 def hotel():
     """Seed 0 of the earthquake room before the shaking, its four walls closed into one room."""
-    from worlds.hotelroom import scene as room
+    from worlds.hotelroom import scene
     from worlds.hotelroom.quake import HotelRoomQuake
+    from worlds.hotelroom.walk import geometry
 
     env = HotelRoomQuake(quake=True)
     env.reset(seed=0)
     state = env.state()
-    half, found = 640.0, []
-    names = ("box", "rod", "egg", "can", "shadow")
-    kept = {name: getattr(room, name) for name in names}
 
-    def tools(facing):
-        def world(point):
-            x, z = scene.turned(float(point[0]), float(point[2]) - room.WALL + half, facing)
-            return [round(x, 1), round(float(point[1]), 1), round(z, 1)]
-
-        def sizes(radii):
-            radii = [float(r) for r in radii]
-            return radii[::-1] if facing % 2 else radii
-
-        def box(c, z, low, high, color):
-            low, high = np.minimum(low, high).astype(float), np.maximum(low, high).astype(float)
-            if low[2] <= 1:
-                return  # the side walls, floor and ceiling of this wall's own room
-            if high[0] - low[0] >= 2 * room.SIDE:
-                low[0], high[0] = -half, half  # the wall and its skirting run on to the corners
-            a, b = world(low), world(high)
-            found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": paint(color)})
-
-        def rod(c, z, a, b, radius, color):
-            found.append({"kind": "rod", "a": world(a), "b": world(b), "radius": float(radius), "color": paint(color)})
-
-        def egg(c, z, middle, radii, color):
-            found.append({"kind": "egg", "middle": world(middle), "radii": sizes(radii), "color": paint(color)})
-
-        def can(c, z, x, deep, foot, top, wide, narrow, color):
-            x, _, deep = world((x, 0.0, deep))
-            found.append({"kind": "can", "x": x, "z": deep, "foot": float(foot), "top": float(top), "wide": float(wide), "narrow": float(narrow), "color": paint(color)})
-
-        return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}, world
-
-    try:
-        for facing, view in enumerate(room.VIEWS):
-            handlers, world = tools(facing)
-            for name, tool in handlers.items():
-                setattr(room, name, tool)
-            first = len(found)
-            room.ROOMS[view](None, None)
-            if view in ("desk", "bed"):
-                # Preserve the walls and skirting. The GLB replaces the furniture in front.
-                for part in found[first + 2:]:
-                    part["standIn"] = True
-            for item in state["items"]:
-                if item["view"] == view and not item["packed"]:
-                    at = room.stand(view, item["x"], item["y"], room.KINDS[item["kind"]][2])
-                    first = len(found)
-                    for trace, *rest in room.parts(item["kind"], room.COLORS[item["color"]], item["striped"], at):
-                        trace(None, None, *rest)
-                    if view in ("desk", "bed") or item["kind"] == "hair dryer":
-                        for part in found[first:]:
-                            part["standIn"] = True
-                            part["item"] = item["kind"]
-                            part["anchor"] = world(at)
-    finally:
-        for name, tool in kept.items():
-            setattr(room, name, tool)
-    added = []
-
-    def box(low, high, skin, color):
-        low, high = [min(a, b) for a, b in zip(low, high)], [max(a, b) for a, b in zip(low, high)]
-        added.append({"kind": "box", "low": list(map(float, low)), "high": list(map(float, high)), "color": color, "skin": skin, "added": True})
-
-    floor, top = room.FLOOR, room.CEILING
-    found.insert(0, {"kind": "box", "low": [-half, floor, -half], "high": [half, floor + 10, half], "color": {"pattern": "planks", "color": "#b98f63", "size": 70}})
-    # a rug in the middle, and the door to the corridor in the corner past the wardrobe
-    box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
-    added[-1]["standIn"] = True  # the detailed room supplies a patterned rug
-    box((-half, -200, 395), (-half + 8, floor, 605), "wood", "#8f6c48")
-    box((-half + 8, -20, 410), (-half + 16, -12, 438), "steel", "#c9ced3")
-    for z in (381, 605):
-        box((-half, -214, z), (-half + 12, floor, z + 14), "paint", "#f4f2ec")
-    box((-half, -214, 381), (-half + 12, -200, 619), "paint", "#f4f2ec")
-    for low, high in (
-        ((-half, top, half - 12), (half, top + 12, half)),
-        ((-half, top, -half), (half, top + 12, -half + 12)),
-        ((half - 12, top, -half), (half, top + 12, half)),
-        ((-half, top, -half), (-half + 12, top + 12, half)),
-    ):
-        box(low, high, "paint", "#f4f2ec")
-    # Cracks start just below the cornice. Keep the desk's central crack on the wood slats.
-    rng = random.Random(31)
-    cracks = [[] for _ in range(18)]
-    for start in (-310, 34, 297, 565):
-        x, y = start, -260
-        depth = 632 if start == 34 else 639
-        for i, segments in enumerate(cracks):
-            nx, ny = x + rng.uniform(-19, 19), y + rng.uniform(6, 18)
-            segments.append([round(x, 1), round(y, 1), round(nx, 1), round(ny, 1), depth, round(1.5 - 0.06 * i, 2)])
-            if i % 4 == 2:
-                branch = x + rng.uniform(-40, 40)
-                segments.append([round(x, 1), round(y, 1), round(branch, 1), round(y + 16, 1), depth, 0.68])
-            x, y = nx, ny
-    told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top,
-            "cracks": cracks, "start": [0, 145], "fov": 46, "solids": found + added}
-    write("hotelquake", told)
+    room = geometry(state)
+    room["start"] = [0, scene.WALL - room["half"]]
+    room["look"] = [0, 0]
+    room["lens"] = {
+        "width": scene.WIDTH,
+        "height": scene.ROOM,
+        "focal": scene.FOCAL,
+        "middle": scene.MIDDLE,
+    }
+    write("hotelquake", room)
 
 
 class Spot:
@@ -182,7 +107,7 @@ class Spot:
 
 
 def office():
-    """The office between the ends of the camera's slider, and the cast at frame 40."""
+    """The office, fallback figures at frame 40 and the full tracked dance."""
     from worlds.cameraman import scene as film
     from worlds.cameraman import tracked
     from worlds.cameraman.moving import HIGH, LOW
@@ -313,124 +238,65 @@ def office():
             del solid_["skin"]
     # Fit the two outside dancers without moving the eye behind the camera rail.
     told = {"fov": 69, "floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
+    # Store each cut once, in Three.js coordinates. The VM and the walkthrough
+    # repeat each track relative to its cut start, just like tracked.stand().
+    tracks = []
+    for dancer, (start, end) in enumerate(pairwise(film.CUTS)):
+        frames = []
+        for frame in range(start, end):
+            points, away = tracked.stand(dancer, frame, False)
+            frames.append([[x * film.WIDTH - middle, -y * film.HEIGHT, -away] for x, y in points])
+        tracks.append({"start": start, "frames": frames})
+    told["dance"] = {"fps": film.FPS, "length": film.CUTS[-1], "tracks": tracks}
     write("cameraman", told)
 
 
 def cube():
-    """Seed 0 of Mirror, scrambled by 6 turns, as it rests on the table for the first photograph."""
+    """Open on the first cube in the VM's first photograph."""
     from worlds.mirror import Mirror
-    from worlds.mirror import scene as shot
+    from worlds.mirror.agent import DEPTHS, SEED
+    from worlds.mirror.walk import geometry
 
     env = Mirror()
-    env.reset(seed=0, options={"depth": 6})
-    unit = 100.0  # the walk-through's lights and lens are set for rooms hundreds of units across
-    ends = env.boxes() * shot.SCALE * unit
-    # the tracer has y up and the lens on +z; here y is down and z ahead, the same handedness
-    ends = ends * (1, -1, -1)
-    lows, highs = ends.min(axis=1), ends.max(axis=1)
-    floor = float(highs[:, 1].max())
-    rim, proud = shot.RIM * shot.SCALE * unit, 0.4
-    chrome, plastic = paint(shot.CHROME * 255), "#141416"
-    found = [{"kind": "box", "low": [-900.0, floor, -900.0], "high": [900.0, floor + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
-    for low, high in zip(lows, highs):
-        first = len(found)
-        found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint", "bevel": 2})
-        for axis in range(3):
-            for side in (0, 1):
-                a, b = low + rim, high - rim
-                if (b <= a).any():
-                    continue
-                a[axis], b[axis] = (low[axis] - proud, low[axis]) if side == 0 else (high[axis], high[axis] + proud)
-                found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror", "bevel": 0.2})
-        if high[1] < 0:  # turn all nine top pieces with their six plates
-            for piece in found[first:]:
-                piece["motion"] = "top"
-    middle = [0.0, round(float(lows[:, 1].min() + floor) / 2, 1), 0.0]
-    far = float(np.linalg.norm(shot.CAMERA)) * unit
-    told = {"floor": floor, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
-    write("mirror", told)
+    env.reset(seed=SEED, options={"depth": DEPTHS[0]})
+    write("mirror", geometry(env.boxes()))
 
 
 def station():
     """Seed 0 of Spacewalk at the start of the walk: the station, its panels, the tether, the sky."""
     from worlds.spacewalk3d import Spacewalk3D
-    from worlds.spacewalk3d import scene as space
 
     env = Spacewalk3D()
     env.reset(seed=0)
     state = env.state()
-    unit = 20.0
+    from worlds.spacewalk3d.walk import geometry
 
-    def world(p):
-        """The station has z up and y ahead; here y is down and z ahead, the same handedness."""
-        x, y, z = (float(v) * unit for v in p)
-        return [round(x, 1), round(-z, 1), round(y, 1)]
-
-    def block(low, high, color, skin="paint", **more):
-        a, b = np.array(world(low)), np.array(world(high))
-        return {"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": color, "skin": skin} | more
-
-    boxes, sites = space.STATIONS[state.get("station", "small")]
-    found = [block(low, high, color) for low, high, color in boxes]
-    broken = state.get("faults", () if state["repaired"] else (state["site"],))
-    marks = [(space.AIRLOCK, 0.9, "#282e34", "#46e678")]
-    marks += [(site, 0.55, *(("#ffb000", "#1e1808") if k in broken else ("#768496", "#465060"))) for k, site in enumerate(sites)]
-    for (point, out), size, fill, edge in marks:
-        point, out = np.array(point, float), np.array(out, float)
-        across = (1 - np.abs(out)) * size
-        found.append(block(point - across, point + across + 0.04 * out, edge))
-        found.append(block(point - across * 0.82, point + across * 0.82 + 0.07 * out, fill))
-    at = np.asarray(state["at"], float)
-    ahead, right, up = space.axes(state["yaw"], state["pitch"])
-    hip = at - 0.45 * up + 0.25 * ahead + 0.2 * right
-    found.append({"kind": "rod", "motion": "tether", "a": world(hip), "b": world(space.AIRLOCK[0]), "radius": 0.8, "color": "#ece2be", "skin": "paint"})
-    # the environment draws from inside the helmet and has no astronaut to show; the page adds one
-    found.append({"kind": "egg", "motion": "astronaut", "middle": world(at - 0.35 * up), "radii": [7.0, 7.0, 11.0], "color": "#f1f0ec", "skin": "paint", "added": True})
-    found.append({"kind": "egg", "motion": "astronaut", "middle": world(at + 0.2 * up), "radii": [5.0, 5.0, 5.0], "color": "#c9a24a", "skin": "steel", "added": True})
-    spots, _ = space.stars()
-    stars = [round(float(v), 3) for spot in spots if -spot[2] < space.EARTH for v in (spot[0], spot[2], -spot[1])]
-    # The static Blue Marble texture fits the 66 degree horizon used for the stars.
-    sun = space.LIGHT / np.linalg.norm(space.LIGHT)
-    told = {
-        "floor": 0.0, "wall": 0.0, "half": 0.0, "pace": 0.0,
-        "turn": {"about": [0.0, 0.0, 0.0], "far": 900.0, "look": [2.5, -0.55], "sky": {"earth": "/rl/scenes/spacewalk3d-earth.jpg", "stars": stars, "sun": [round(float(sun[0]), 3), round(float(sun[2]), 3), round(float(-sun[1]), 3)]}},
-        "solids": found,
-    }
-    write("spacewalk3d", told)
+    write("spacewalk3d", geometry(state))
 
 
 def labyrinth():
-    """Seed 0 of the line labyrinth, marble at the start, board level."""
-    from worlds.labyrinth import look
-    from worlds.labyrinth.line import LabyrinthLine, solve, ticks
+    """The VM's first board in the same frame and on the same desk as the live game."""
+    from winning import labyrinth_actions
 
-    env = LabyrinthLine()
+    from worlds.labyrinth import Labyrinth
+    from worlds.labyrinth.walk import board_texture, geometry, marble, slopes
+
+    env = Labyrinth()
+    env.render = lambda: None
     env.reset(seed=0)
     state = env.state()
-    unit, cols, rows, edge = 60.0, look.COLS, look.ROWS, look.EDGE
-    top = look.board(state).convert("RGB")
-    top.resize((top.width * 2 // 3, top.height * 2 // 3)).save(OUT / "labyrinth-board.jpg", quality=86)
-
-    def block(left, up, right, base, low, high, color, skin, **more):
-        """A box over part of the board, between two heights above it. x is to the right and z away from the player."""
-        a = ((left - cols / 2) * unit, -high * unit, (rows / 2 - base) * unit)
-        b = ((right - cols / 2) * unit, -low * unit, (rows / 2 - up) * unit)
-        return {"kind": "box", "low": [round(v, 1) for v in a], "high": [round(v, 1) for v in b], "color": color, "skin": skin} | more
-
-    found = [
-        block(-15, -15, cols + 15, rows + 15, -0.6, -0.5, "#6b4a2e", "wood", added=True),  # a table to stand on
-        block(-edge, -edge, cols + edge, rows + edge, -0.5, 0, "#5a3a22", "paint", picture="/rl/scenes/labyrinth-board.jpg", standIn=True),
-    ]
-    found += [block(*bar, 0, look.TALL, "#a8743f", "wood") for bar in state["bars"]]
-    x, y = state["ball"]
-    found.append({"kind": "egg", "motion": "marble", "middle": [round((x - cols / 2) * unit, 1), -look.BALL * unit, round((rows / 2 - y) * unit, 1)], "radii": [look.BALL * unit] * 3, "color": "#dfe4ea", "skin": "steel"})
-    told = {"floor": 0.5 * unit, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": [0.0, 0.0, 0.0], "far": 900.0, "look": [0.0, -0.95]}, "solids": found}
-    # Sample the opening of the reference drive at 10 Hz, in board coordinates.
-    path = [found[-1]["middle"]]
-    for right, forward, hold in solve(env, hold=0.1)[:50]:
-        env.roll((right, forward), ticks(hold))
-        x, y = env.ball
-        path.append([round((x - cols / 2) * unit, 2), -look.BALL * unit, round((rows / 2 - y) * unit, 2)])
+    (OUT / "labyrinth-board.jpg").write_bytes(board_texture(state))
+    told = geometry(state, "/rl/scenes/labyrinth-board.jpg")
+    path = [marble(state) + slopes(env.tilt)]
+    # Sample the same 13 commands as the Answer film at ten frames per second.
+    for right, toward, seconds in labyrinth_actions():
+        for _ in range(round(seconds * 10)):
+            env.step((right, toward, 0.1))
+            path.append(marble(env.state()) + slopes(env.tilt))
+            if env.reason != "rolling":
+                break
+    if not env.info()["success"]:
+        raise ValueError("The displayed marble path did not reach the goal")
     told["marblePath"] = path
     write("labyrinth", told)
 
@@ -481,7 +347,10 @@ def dockyard():
         corner = [origin, origin + each.across, origin + each.down]
         if each.frame != "sky" and abs(each.down[2]) < 1e-9:
             # the environment draws back to front with no depth test; here each flat layer sits a hair above the last
-            corner = [p + (0, 0, 0.004 * (k % 40)) for p in corner]
+            # The truck shadow comes after the yard's 40th sheet. Keep it above
+            # the pavement even when the layer counter wraps.
+            lift = 0.02 if each.texture == "shadow" else 0.004 * (k % 40)
+            corner = [p + (0, 0, lift) for p in corner]
         a, b, c = (placed(p, each.frame) for p in corner)
         with Image.open(pictures / f"{each.texture}.webp") as picture:
             clear = picture.mode == "RGBA"
@@ -490,7 +359,7 @@ def dockyard():
             "picture": f"/rl/scenes/dockyard3d/{each.texture}.webp", "flip": each.flip, "clear": clear and each.texture != "paving", "soft": each.texture == "shadow",
         })
         if each.frame in ("cab", "trailer"):
-            found[-1]["motion"] = "truck"
+            found[-1]["motion"] = each.frame
     # beyond its paving the environment paints one flat colour
     found.append(block((-150, -150, -1), (150, 150, -0.03), "#83796a"))
     # added for the page: roofs behind the painted fronts, the trailer's roof and back, a cab, wheels
@@ -510,16 +379,16 @@ def dockyard():
         if name.startswith("parked trailer"):
             x0, y0, x1, y1 = parked.bounds
             found.append(block((x0 + 0.03, y0 + 0.03, 1.15), (x1 - 0.03, y1 - 0.03, 3.88), "#d9d7d0", added=True))
-    truck = len(found)
-    found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True))
+    found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True, motion="trailer"))
+    cab = len(found)
     found.append(block((-1.2, -1.14, 0.75), (3.75, 1.14, 1.3), "#2a2c30", "cab", added=True))  # chassis
     found.append(block((1.0, -1.14, 1.05), (3.75, 1.14, 3.1), "#b3261e", "cab", added=True))  # cab body
     found.append(block((3.74, -1.0, 2.0), (3.8, 1.0, 2.9), "#1b2530", "cab", skin="pane", added=True))  # windscreen
     for x in (3.0, 0.0, -1.0):  # the trailer's own wheels are in its painted sides
         for y in (-1.02, 1.02):
             found.append({"kind": "egg", "middle": world(placed((x, y, 0.52), "cab")), "radii": [0.52 * unit, 0.52 * unit, 0.13 * unit], "color": "#17181a", "skin": "paint", "added": True})
-    for part in found[truck:]:
-        part["motion"] = "truck"
+    for part in found[cab:]:
+        part["motion"] = "cab"
     about = placed((physics.REAR / 2 + 1.5, 0, 1.8), "trailer")
     # the eye stops half a metre short of each building's front; three.js has z towards the south
     keep = [(west - 9.5) * unit, (physics.ENTRANCE - 0.5) * unit, -42.5 * unit, 8.5 * unit]
@@ -533,11 +402,14 @@ def dockyard():
 
 def concert():
     """Use the same scale as the other rooms, with the origin at eye level in the centre."""
-    from worlds.concert3d import BODY, HALL, HEADCOUNT, PACE, PARDON, STRIDE
+    from worlds.concert3d import BODY, HALL, HEADCOUNT, PACE, PARDON, STRIDE, Concert3D
     from worlds.concert3d import scene as hall
+    from worlds.concert3d.walk import UNIT as unit
 
     wide, deep = HALL
-    unit = 119.0
+    env = Concert3D()
+    env.reset(seed=0)
+    x, y = env.spot
 
     def world(x, y, up):
         return [round((x - wide / 2) * unit, 1), round((hall.EYE - up) * unit, 1), round((y - deep / 2) * unit, 1)]
@@ -550,8 +422,8 @@ def concert():
         "half": deep / 2 * unit,
         "across": wide / 2 * unit,
         "pace": round(PACE * unit, 2),
-        # Frame the first fan with a raised phone for a straight-ahead bump in the page preview.
-        "start": [0.2 * unit, (deep / 2 - 2.5) * unit],
+        "start": [(x - wide / 2) * unit, (deep / 2 - y) * unit],
+        "fov": float(np.degrees(2 * np.arctan(hall.HEIGHT * hall.SS / (2 * hall.FOCAL)))),
         "night": {
             "lamps": lamps, "stage": world(wide / 2, deep - hall.STAGE, 6.3),
             "count": HEADCOUNT,

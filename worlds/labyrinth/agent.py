@@ -124,6 +124,8 @@ def tools(server, kit):
 
     seed = chosen()
     env = Labyrinth()
+    picture = env.render
+    env.render = lambda: None
     env.reset(seed=seed)
     sent = []
     # If Codex starts this server again, the board carries on from the saved calls.
@@ -145,7 +147,7 @@ def tools(server, kit):
         )
 
     def show(tool, given):
-        image = Image.fromarray(env.render())
+        image = Image.fromarray(picture())
         where = f"{HOME}/views/{len(sent):02d}.png"
         text = f"{left()}\nSaved in the VM at {where}"
         # Saved here first, so a tilt is never lost if the VM write fails.

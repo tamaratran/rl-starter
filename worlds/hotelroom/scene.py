@@ -110,6 +110,7 @@ def striped(color, axis, gap, start=0.0):
         band = np.floor((spot[:, axis] - start) / gap) % 2 == 0
         return np.where(band[:, None], base, pale)
 
+    tint.stripes = (axis, gap, start, pale)
     return tint
 
 
@@ -669,6 +670,12 @@ def thumb(kind, color, stripes):
 
 def draw(state):
     """The wall the guest is facing, with the open suitcase along the bottom."""
+    from worlds import walkthrough
+
+    if walkthrough.enabled:
+        from . import walk
+
+        return walk.draw(state)
     room, far = empty(state["view"])
     canvas, depth = room.copy(), far.copy()
     here = [i for i in state["items"] if i["view"] == state["view"] and not i["packed"]]
@@ -682,6 +689,10 @@ def draw(state):
     image = Image.fromarray(canvas.astype(np.uint8)).resize(
         (WIDTH, HEIGHT), Image.Resampling.LANCZOS
     )
+    return suitcase(image, state)
+
+
+def suitcase(image, state):
     d = ImageDraw.Draw(image)
     d.rectangle((0, ROOM, WIDTH, HEIGHT), fill="#2b2622")
     d.rounded_rectangle(

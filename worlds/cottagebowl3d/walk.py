@@ -1,16 +1,11 @@
 """Draw the two-bowl benchmark with the website's Three.js walk-through."""
 
-import atexit
-import base64
-import json
-import subprocess
-import threading
 from functools import lru_cache
-from io import BytesIO
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+from worlds.walkthrough import render
 
 from . import scene
 
@@ -214,45 +209,6 @@ def kitchen_scene(state, rising=None):
         }
 
 
-class Renderer:
-    """Serialize frame requests through one Chrome process across parallel shifts."""
-
-    def __init__(self):
-        self.lock = threading.Lock()
-        self.process = None
-        self.picture = lru_cache(maxsize=128)(self._picture)
-        atexit.register(self.close)
-
-    def close(self):
-        if self.process is not None:
-            self.process.stdin.close()
-            self.process.wait()
-            self.process.stdout.close()
-            self.process = None
-
-    def _picture(self, request):
-        with self.lock:
-            if self.process is None:
-                self.process = subprocess.Popen(
-                    ["node", "scripts/kitchen.mjs"],
-                    cwd=Path(__file__).resolve().parents[2] / "site",
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                )
-            self.process.stdin.write(request + b"\n")
-            self.process.stdin.flush()
-            data = self.process.stdout.readline()
-            if not data:
-                self.close()
-                raise RuntimeError(
-                    "Kitchen renderer stopped. Check Chrome and run npm ci in site/."
-                )
-            return base64.b64decode(data)
-
-
-renderer = Renderer()
-
-
 def draw(state):
     """Match the focal length and principal point that scene.area uses for clicks."""
     turns = scene.VIEWS.index(state["view"])
@@ -268,18 +224,18 @@ def draw(state):
                 (x, y, temp, done, size * spot[2] / deep * scene.FOCAL / 1000 * 1.6)
             )
 
-    request = {
-        "room": kitchen_scene(state, rising),
-        "position": [x, 0, scene.PACE - z],
-        "turns": turns,
-        "focal": scene.FOCAL,
-        "middle": scene.MIDDLE,
-        "width": scene.WIDTH,
-        "height": scene.ROOM,
-    }
-    png = renderer.picture(json.dumps(request, default=float).encode())
+    frame = render(
+        "cottagebowl3d",
+        room=kitchen_scene(state, rising),
+        position=[x, 0, scene.PACE - z],
+        turns=turns,
+        focal=scene.FOCAL,
+        middle=scene.MIDDLE,
+        width=scene.WIDTH,
+        height=scene.ROOM,
+    )
     image = Image.new("RGB", (scene.WIDTH, scene.HEIGHT))
-    image.paste(Image.open(BytesIO(png)))
+    image.paste(frame)
     d = ImageDraw.Draw(image, "RGBA")
 
     for cue in steam:

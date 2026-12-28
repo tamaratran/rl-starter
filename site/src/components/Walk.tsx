@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { playback } from '../observations/cameraman';
 import { walkMotion } from './walkMotion';
-import { at, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
+import { at, attachDetails, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
 const disposeMeshes = (root: THREE.Object3D) => {
   const materials = new Set<THREE.Material>();
@@ -51,6 +52,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     if (!box) return;
     let stopped = false;
     let frame = 0;
+    let dance: ((seconds: number) => void) | undefined;
     let mixer: THREE.AnimationMixer | undefined;
     const renderer = (() => {
       try {
@@ -128,40 +130,35 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           scene.environmentIntensity = 0.06;
           scene.fog = new THREE.FogExp2('#624674', 0.00027);
           built.room.add(concert.model);
-          look.pitch = 0.05;
+          look.pitch = 0;
+          camera.near = 0.15 * data.night!.unit;
         } else {
           if (data.cracks) {
-            look.pitch = -0.04;
             scene.environmentIntensity = 0.29;
           }
           film = compose(renderer, scene, camera);
           // Other worlds can be explored while their optional detail layer loads.
-          loader.load(
-            model,
-            ({ scene: details, animations }) => {
-              if (stopped) return disposeMeshes(details);
-              details.traverse((part) => {
-                if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
-              });
-              built.room.traverse((part) => {
-                if (part.userData.standIn) part.visible = false;
-              });
-              // The detailed cab and suit travel with their underlying solids.
-              for (const [name, group] of built.movers) {
-                const part = details.getObjectByName(name);
-                if (part) group.add(part);
-              }
-              scene.add(details);
-              dirty = true;
-              if (animations.length) {
-                mixer = new THREE.AnimationMixer(details);
-                for (const clip of animations) mixer.clipAction(clip).play();
-                mixer.setTime(elapsed);
-              }
-            },
-            undefined,
-            () => console.warn('Using basic walk-through geometry for', src),
-          );
+          if (data.details !== false) {
+            loader.load(
+              model,
+              ({ scene: details, animations }) => {
+                if (stopped) return disposeMeshes(details);
+                attachDetails(built, details);
+                dirty = true;
+                if (data.dance) {
+                  dance = playback(details, data.dance, data.floor);
+                  elapsed = 0;
+                  dance(0);
+                } else if (animations.length) {
+                  mixer = new THREE.AnimationMixer(details);
+                  for (const clip of animations) mixer.clipAction(clip).play();
+                  mixer.setTime(elapsed);
+                }
+              },
+              undefined,
+              () => console.warn('Using basic walk-through geometry for', src),
+            );
+          }
         }
         scene.add(built.room);
         const animate = walkMotion(data, built);
@@ -169,7 +166,15 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         reach = data.pace * 1.1;
         wide = (data.across ?? data.half) - (data.half - reach);
         camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+        if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
         if (data.fov) camera.fov = data.fov;
+        if (data.lens) {
+          // Match the task projection above the inventory strip.
+          const { width, height, focal, middle: [cx, cy] } = data.lens;
+          camera.far = 9000;
+          camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / (2 * focal)));
+          camera.setViewOffset(width, height, width / 2 - cx, height / 2 - cy, width, height);
+        }
         turn = data.turn;
         if (turn) {
           far = turn.far;
@@ -204,6 +209,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             const advance = Math.min(delta, 0.25);
             elapsed += advance;
             animate(elapsed);
+            dance?.(elapsed);
             mixer?.update(advance);
           }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
@@ -245,7 +251,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             }
           } else {
             camera.position.x = THREE.MathUtils.clamp(camera.position.x + dx, -wide, wide);
-            camera.position.z = THREE.MathUtils.clamp(camera.position.z + dz, middle - reach, middle + reach);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z + dz, middle - reach, middle + Math.max(reach, data.start?.[1] ?? 0));
             film!.render();
           }
           frame = requestAnimationFrame(tick);
@@ -345,13 +351,14 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           {paused ? 'Play motion' : 'Pause motion'}
         </button>
         {(loading || bump) && (
-          <span role="status" className="pointer-events-none absolute right-3 top-3 whitespace-nowrap rounded-full bg-black/80 px-3 py-1.5 text-[13px] font-semibold text-white">
+          <span role="status" className="pointer-events-none absolute right-3 top-3 max-w-[calc(100%-150px)] rounded-2xl bg-black/80 px-3 py-1.5 text-[13px] font-semibold text-white">
             {loading ? 'Loading 3D view…' : bump}
           </span>
         )}
         {!loading && !touched && (
-          <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-            {turning ? 'Drag to turn, W S to come closer' : 'Drag to look, W A S D to walk'}
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white sm:left-1/2 sm:-translate-x-1/2">
+            {turning ? 'Drag to turn' : 'Drag to look'}
+            <span className="hidden sm:inline">{turning ? ', W S to come closer' : ', W A S D to walk'}</span>
           </span>
         )}
         <div className="pointer-events-none absolute bottom-3 right-3 h-[84px] w-[124px]">

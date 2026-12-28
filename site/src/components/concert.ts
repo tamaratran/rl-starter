@@ -4,7 +4,19 @@ import type { Scene } from './walkScene';
 
 type Hall = NonNullable<Scene['night']>;
 type Fan = { actor: THREE.Object3D; spot: THREE.Vector3; facing: THREE.Quaternion };
-type Contact = { fan: Fan; from: THREE.Vector3; turn: number; elapsed: number; animate: boolean };
+type Contact = { fan: Fan; from: THREE.Vector3; visitor: THREE.Vector3; elapsed: number; animate: boolean };
+
+// The interactive walkthrough and the replay use the same pose during the penalty.
+export function reaction({ actor, spot, facing }: Fan, from: THREE.Vector3, visitor: THREE.Vector3, t: number) {
+  const local = visitor.clone().sub(spot).applyQuaternion(facing.clone().invert());
+  const step = THREE.MathUtils.smootherstep(t, 0, 0.34);
+  const glance = THREE.MathUtils.smoothstep(t, 0.04, 0.35) - THREE.MathUtils.smoothstep(t, 0.66, 1);
+  actor.position.lerpVectors(from, spot, step);
+  actor.position.y = Math.sin(step * Math.PI) * 0.045;
+  actor.quaternion.copy(facing);
+  actor.rotateY(Math.atan2(local.x, local.z) * glance);
+  actor.rotateX(-0.11 * Math.sin(Math.PI * step));
+}
 
 // Coordinates here are metres in the glTF. The environment's +y points towards the stage (Three's -z).
 function stepAside(fan: Fan, fans: Fan[], visitor: THREE.Vector3, width: number, front: number, body: number) {
@@ -33,14 +45,7 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
     // Finish the pose immediately on pause. Resuming must not rewind a completed step.
     hit.animate &&= playing;
     const t = hit.animate ? Math.min(hit.elapsed / pardon, 1) : 1;
-    const { actor, spot, facing } = hit.fan;
-    const step = THREE.MathUtils.smootherstep(t, 0, 0.34);
-    const glance = THREE.MathUtils.smoothstep(t, 0.04, 0.35) - THREE.MathUtils.smoothstep(t, 0.66, 1);
-    actor.position.lerpVectors(hit.from, spot, step);
-    actor.position.y = Math.sin(step * Math.PI) * 0.045;
-    actor.quaternion.copy(facing);
-    actor.rotateY(hit.turn * glance);
-    actor.rotateX(-0.11 * Math.sin(Math.PI * step));
+    reaction(hit.fan, hit.from, hit.visitor, t);
     if (hit.elapsed >= pardon) {
       contact = null;
       onBump('');
@@ -74,8 +79,7 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
       if (hit) {
         const from = hit.spot.clone();
         const moved = stepAside(hit, fans, visitor, width, front, body);
-        const local = visitor.clone().sub(hit.spot).applyQuaternion(hit.facing.clone().invert());
-        contact = { fan: hit, from, turn: Math.atan2(local.x, local.z), elapsed: 0, animate: playing };
+        contact = { fan: hit, from, visitor: visitor.clone(), elapsed: 0, animate: playing };
         if (!playing) hit.actor.position.copy(hit.spot);
         onBump(`${moved ? 'Stepped aside' : 'No room to move'} · ${pardon} s lost`);
         break;
@@ -88,11 +92,11 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
 }
 
 // Keep a transform for every fan but share the geometry and draw calls by pose and outfit.
-function batchFans(model: THREE.Group, fans: Fan[]) {
+export function batchFans(model: THREE.Group, actors: THREE.Object3D[]) {
+  const fans = actors.map(actor => ({ actor, spot: actor.position.clone(), facing: actor.quaternion.clone() }));
   type Part = { actor: THREE.Object3D; local: THREE.Matrix4; color: THREE.Color };
   const batches = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; parts: Part[] }>();
   for (const { actor } of fans) {
-    actor.removeFromParent();
     actor.updateMatrixWorld(true);
     const inverse = actor.matrixWorld.clone().invert();
     actor.traverse(mesh => {
@@ -132,7 +136,7 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
   const bounds = new THREE.Sphere(new THREE.Vector3(), 1.35);
   const matrix = new THREE.Matrix4();
   const sway = Array.from({ length: 3 }, () => new THREE.Matrix4());
-  return (camera: THREE.Camera, elapsed: number) => {
+  function update(camera: THREE.Camera, elapsed: number) {
     // Stagger the beat across three groups. The origin of each actor is at their feet.
     const cycle = 2 * Math.PI;
     sway.forEach((transform, index) => {
@@ -147,13 +151,13 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(model.matrixWorld);
     frustum.setFromProjectionMatrix(matrix);
     shadows.count = 0;
-    for (const [index, { actor }] of fans.entries()) {
+    for (const { actor } of fans) {
       bounds.center.copy(actor.position);
       bounds.center.y = 1.05;
       actor.visible = frustum.intersectsSphere(bounds);
       if (actor.visible) {
         actor.updateMatrix();
-        actor.matrix.multiply(sway[index % sway.length]);
+        actor.matrix.multiply(sway[actor.userData.castIndex % sway.length]);
         shadows.setMatrixAt(shadows.count++, matrix.makeTranslation(actor.position.x, 0.006, actor.position.z));
       }
     }
@@ -169,16 +173,32 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-  };
+  }
+
+  function dispose() {
+    // The hall owns the shared GLB geometry and materials across rounds.
+    for (const { mesh } of draws) {
+      mesh.removeFromParent();
+      mesh.dispose();
+    }
+    shadows.removeFromParent();
+    shadows.dispose();
+    shadows.geometry.dispose();
+    shadows.material.map?.dispose();
+    shadows.material.dispose();
+  }
+  return { fans, update, dispose };
 }
 
-export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, onBump: (message: string) => void) {
+export async function loadHall(data: Scene, loader: GLTFLoader, url: string) {
   const { unit, count }: Hall = data.night!;
   const { scene: model } = await loader.loadAsync(url);
-  const fans: Fan[] = [];
+  const actors: THREE.Object3D[] = [];
   model.traverse(node => {
     if (node.userData.fan) {
-      fans.push({ actor: node, spot: node.position.clone(), facing: node.quaternion.clone() });
+      // Clones retain their original beat even when outfits arrive in simulator order.
+      node.userData.castIndex = actors.length;
+      actors.push(node);
     }
     if (node instanceof THREE.Mesh && node.material.transparent) {
       node.material.transparent = false;
@@ -188,8 +208,8 @@ export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, 
       node.material.roughness = 0.62;
     }
   });
-  if (fans.length !== count) throw new Error('Incomplete concert crowd');
-  const update = batchFans(model, fans);
+  if (actors.length !== count) throw new Error('Incomplete concert crowd');
+  for (const actor of actors) actor.removeFromParent();
   model.traverse(node => {
     if (node instanceof THREE.Mesh && node.parent?.userData.tint) {
       node.material = node.material.clone();
@@ -198,5 +218,11 @@ export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, 
   });
   model.scale.setScalar(unit);
   model.position.set(-data.across!, -data.floor, data.half);
+  return { model, actors };
+}
+
+export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, onBump: (message: string) => void) {
+  const { model, actors } = await loadHall(data, loader, url);
+  const { fans, update } = batchFans(model, actors);
   return { model, update, move: concertMotion(data, fans, onBump) };
 }

@@ -2,7 +2,7 @@
 
     python site/scripts/winning.py [environment ...]
 
-For VM tasks use the recorded worlds revision as described in agent_replays.py.
+For VM tasks install site dependencies and Chrome as described in agent_replays.py.
 
 Each run is played through its environment, must be graded a win there, and is filmed with the
 environment's own replay film to `site/public/rl/correct/<env>.mp4`, written as `correct` in
@@ -22,7 +22,7 @@ import gymnasium as gym
 import imageio_ffmpeg
 import numpy as np
 
-import worlds  # noqa: F401
+from worlds import walkthrough
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ROOT / "site/src/data/envInputs.json"
@@ -69,15 +69,44 @@ def concert3d():
     return write("concert3d", raw(walk(row)), (WIDTH, HEIGHT), CONCERT_FPS)
 
 
-def labyrinth():
-    from worlds.labyrinth import Labyrinth, film, solve
+def labyrinth_actions():
+    from worlds.labyrinth import agent
 
+    # Terra's seed-0 VM win (gpt-6.1-terra-20261226-220155). Keep this answer
+    # reproducible when newer model runs replace the selected site replays.
+    actions = [
+        [0.0, -0.7, 1.5],
+        [0.7, 0.7, 0.7],
+        [0.7, 0.0, 2.0],
+        [0.1, -0.7, 1.0],
+        [0.6, -0.4, 1.2],
+        [-0.5, -0.7, 1.2],
+        [-0.6, -0.5, 1.2],
+        [-0.5, 0.7, 1.1],
+        [-0.6, 0.0, 0.8],
+        [-0.2, -0.8, 1.5],
+        [-0.7, -0.2, 1.3],
+        [0.3, 0.7, 1.3],
+        [-0.2, 0.5, 0.7],
+    ]
+    if len(actions) > agent.TILTS:
+        raise ValueError("Labyrinth answer exceeds the VM tilt budget")
+    return actions
+
+
+def labyrinth():
+    from worlds.labyrinth import Labyrinth, film
+
+    actions = labyrinth_actions()
     env = Labyrinth()
-    env.reset(seed=0)
-    row = {"seed": 0, "actions": solve(env), "score": 1.0, "reason": "reached the goal"}
-    row |= {"variant": "8x6 board", "environment": "labyrinth"}
-    fps = film.board(row)[1]
-    return write("labyrinth", raw(film.pictures(row, NAME)), film.SIZE, fps)
+    env.render = lambda: None
+    _, info = env.reset(seed=0)
+    for action in actions:
+        *_, info = env.step(action)
+    if not info["success"]:
+        raise ValueError(f"Labyrinth answer failed: {info['reason']}")
+    row = {"seed": 0, "actions": actions, "score": 1.0, "reason": info["reason"]}
+    return write("labyrinth", raw(film.pictures(row, NAME)), film.SIZE, film.FPS)
 
 
 def grocery3d():
@@ -98,7 +127,7 @@ def cottagebowl3d():
 
     env = CottageBowl3D()
     env.reset(seed=5)
-    row = {"seed": 5, "actions": solve(env), "score": 1}
+    row = {"seed": 5, "actions": solve(env), "score": 1, "walkthrough": True}
     encode(raw(film.pictures(row, NAME)), CLIPS / "cottagebowl3d.mp4", film.SIZE, 6)
     return ANY
 
@@ -235,6 +264,10 @@ def main():
         name = run.__name__
         if sys.argv[1:] and name not in sys.argv[1:]:
             continue
+        walkthrough.enabled = name in {
+            "cameraman", "mirror", "dockyard3d", "concert3d", "spacewalk3d",
+            "labyrinth", "hotelquake", "cottagebowl3d",
+        }
         made = run()
         if isinstance(made, str):
             made = {"label": made, "video": f"/rl/correct/{name}.mp4"}

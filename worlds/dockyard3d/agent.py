@@ -79,9 +79,11 @@ def seal(round, commands):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def start(round):
+def start(round, *, observe=True):
     case, seed = ROUNDS[round]
     env = Dockyard3DEnv()
+    if not observe:
+        env.render = lambda: None
     env.reset(seed=seed, options={"case": case})
     return env
 
@@ -124,7 +126,7 @@ def tools(server, kit):
     from mcp.types import TextContent
 
     round = chosen()
-    env = start(round)
+    env = start(round, observe=False)
     sent = []
 
     def step(row):
@@ -139,7 +141,7 @@ def tools(server, kit):
                 step(call["given"])
 
     def shown(tool, given):
-        image = Image.fromarray(env.render())
+        image = Image.fromarray(Dockyard3DEnv.render(env))
         where = f"{HOME}/views/{len(sent):02d}.png"
         if env.done or len(sent) >= LIMIT:
             state = "The drive is over."

@@ -1,10 +1,8 @@
 """Render the submitted VM actions and rebuild scores from evals/agent-site.jsonl.
 
-Use the environment versions that graded these attempts. From the repository root:
+Run from the repository root with site dependencies installed and Chrome available:
 
-    original=$(mktemp -d)
-    git archive 4fed4558 worlds | tar -x -C "$original"
-    PYTHONPATH="$original:." python site/scripts/agent_replays.py
+    PYTHONPATH=. python site/scripts/agent_replays.py
 
 Pass environment IDs to render a subset. Use the same PYTHONPATH for winning.py.
 Each clip shows the same round across models. Scores cover all rounds.
@@ -19,6 +17,7 @@ from statistics import mean
 
 from PIL import Image
 
+from worlds import walkthrough
 from worlds.dockyard3d.film import encode
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,12 +47,12 @@ def cubes(plans, saved):
     solved = 0
     for number, (cube, image) in enumerate(agent.mixed(), 1):
         label = f"Cube {number}"
-        chip(image, 12, 12, label)
+        chip(image, 6, 5, label, size=17)
         yield from [image] * 5
         moves = cube.reference() if plans is None else [NAMES.index(t) for t in plans[number - 1]]
         for move in moves:
             image = Image.fromarray(cube.step(move)[0])
-            chip(image, 12, 12, f"{label}   {NAMES[move]}")
+            chip(image, 6, 5, f"{label}  {NAMES[move]}", size=17)
             yield image
         solved += cube.solved()
         yield from [image] * 6
@@ -85,9 +84,45 @@ def walk(row):
     yield from [Image.fromarray(frame)] * 15
 
 
+def inputs(env, number):
+    """Capture the same opening observation as the VM before its first action."""
+    if env == "cameraman":  # The input is the original reference movie.
+        return
+    if env == "mirror":
+        from worlds.mirror.agent import mixed
+
+        pictures = [image for _, image in mixed()]
+    else:
+        if env == "hotelquake":
+            from worlds.hotelroom.agent import ROUNDS
+            from worlds.hotelroom.quake import HotelRoomQuake
+
+            seed, quake = ROUNDS[number]
+            frame, _ = HotelRoomQuake(quake=quake).reset(seed=seed)
+        elif env == "dockyard3d":
+            from worlds.dockyard3d.agent import start
+
+            frame = start(number).render()
+        elif env == "cottagebowl3d":
+            from worlds.cottagebowl3d.agent import kitchen
+
+            _, frame, _ = kitchen(number, observe=True)
+        else:
+            from worlds.concert3d import Concert3D
+            from worlds.labyrinth import Labyrinth
+            from worlds.spacewalk3d import Spacewalk3D
+
+            world = {"concert3d": Concert3D, "labyrinth": Labyrinth, "spacewalk3d": Spacewalk3D}[env]
+            frame, _ = world().reset(seed=number)
+        pictures = [Image.fromarray(frame)]
+    for index, image in enumerate(pictures):
+        image.convert("RGB").save(PUBLIC / "inputs" / env / f"{index:02}.jpg", quality=94)
+
+
 def film_run(row, name, path):
     env = row["env"]
     answer = row["replay"]
+    walkthrough.enabled = row.get("renderer") == "walkthrough"
     if env == "cameraman":
         camera(answer["frames"], row["score"], path)
         return
@@ -113,7 +148,7 @@ def film_run(row, name, path):
         seed, shakes = ROUNDS[row["round"]]
         if not shakes:
             raise ValueError("Select a shaking room for this replay")
-    row = dict(row, seed=seed, environment=env)
+    row = dict(row, seed=seed, environment=env, walkthrough=walkthrough.enabled)
     row["actions"] = answer.get("commands", answer.get("moves"))
     if env == "dockyard3d":
         encode(film.frames(row, name), path, film.SIZE, film.FPS)
@@ -168,9 +203,18 @@ def main():
     if sys.argv[1:]:
         environments.intersection_update(sys.argv[1:])
     names = {model["slug"]: model["name"] for model in runs["models"]}
+    examples = {}
     for row in rows:
         if row["env"] not in environments or "replay" not in row:
             continue
+        env = row["env"]
+        if row.get("renderer") == "walkthrough":
+            if env not in examples:
+                walkthrough.enabled = True
+                inputs(env, row["round"])
+                examples[env] = row["round"]
+            elif examples[env] != row["round"]:
+                raise ValueError(f"Different replay rounds for {env}")
         slug = row["model"]
         path = PUBLIC / "models" / row["env"] / f"{slug}.mp4"
         print(path, flush=True)

@@ -1,10 +1,12 @@
 {"environment": "alarm-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 1, "calls": 9, "codex_exit": 0, "other_tools": [], "score": 0, "reason": "none of it"}
-{"environment": "cameraman-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 8, "codex_exit": 0, "other_tools": [], "score": 0.11303782379832952, "reason": "11% like the real video"}
-{"environment": "concert-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 49, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "call limit"}
-{"environment": "cottagebowl3d-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 5, "calls": 11, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "never rang the bell"}
-{"environment": "dockyard-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 4, "calls": 14, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "stopped before parking"}
+{"environment": "cameraman-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 8, "codex_exit": 0, "other_tools": [], "score": 0.15525241604805967, "reason": "16% like the real video"}
+{"environment": "concert-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 47, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "call limit"}
+{"environment": "cottagebowl3d-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 5, "calls": 213, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "never rang the bell"}
+{"environment": "dockyard-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 13, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "stopped before parking"}
+{"environment": "dockyard-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 2, "calls": 15, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "stopped before parking"}
+{"environment": "dockyard-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 4, "calls": 16, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "stopped before parking"}
 {"environment": "grocery-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 45, "codex_exit": 0, "other_tools": [], "score": 0.16666666666666666, "reason": "1 of 6 fastest lanes"}
-{"environment": "hotelquake-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 4, "calls": 19, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "carried on packing"}
-{"environment": "labyrinth-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 32, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "fell in a hole"}
+{"environment": "hotelquake-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 4, "calls": 20, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "carried on packing"}
+{"environment": "labyrinth-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 31, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "fell in a hole"}
 {"environment": "mirror-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 17, "codex_exit": 0, "other_tools": [], "score": 0.3333333333333333, "reason": "solved 1 of 3"}
-{"environment": "spacewalk-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 40, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "ran out of oxygen"}
+{"environment": "spacewalk-agent", "agent": "codex", "model": "gpt-6.3-astra", "round": 0, "calls": 36, "codex_exit": 0, "other_tools": [], "score": 0.0, "reason": "on the walk"}

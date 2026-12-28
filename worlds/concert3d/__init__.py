@@ -47,6 +47,7 @@ def crowd(rng, hall=HALL, headcount=HEADCOUNT):
     names = list(COLORS)
     people = {
         "spot": spots,
+        "origin": spots.copy(),  # facing is fixed even after a spectator steps aside
         "height": rng.normal(1.71, 0.085, headcount).clip(1.5, 1.98),
         "skin": rng.integers(len(SKIN), size=headcount),
         "hair": rng.integers(len(HAIR), size=headcount),
@@ -109,6 +110,7 @@ class Concert3D(gym.Env):
         gap = hypot(*(spots[self.friend] - self.spot))
         self.remaining = round(25 + 4 * gap, 1)
         self.elapsed, self.bumps, self.reason = 0.0, 0, "searching"
+        self.contact = None
         return self.render(), self.info()
 
     def info(self):
@@ -129,6 +131,7 @@ class Concert3D(gym.Env):
             "people": self.people | {"spot": self.people["spot"].copy()},
             "left": max(self.remaining - clock, 0),
             "clock": clock,  # the crowd, the band, and the lights move with it
+            "contact": self.contact,
             "hall": self.hall,
         }
 
@@ -140,6 +143,7 @@ class Concert3D(gym.Env):
             raise ValueError("Turn up to 180 degrees and walk up to 3 metres")
         turn, walk = float(action[0]), float(action[1])
         spots = self.people["spot"]
+        self.contact = None
         spent = 0.0
         while turn:
             part = float(np.sign(turn) * min(15, abs(turn)))
@@ -161,6 +165,12 @@ class Concert3D(gym.Env):
             apart = np.hypot(*(spots - target).T)
             hit = int(apart.argmin())
             if apart[hit] < 2 * BODY:
+                # The replay fills in the reaction during the collision penalty.
+                self.contact = {
+                    "index": hit,
+                    "start": self.elapsed + spent,
+                    "from": spots[hit].tolist(),
+                }
                 # They step back or aside, whichever way has room.
                 away = (spots[hit] - self.spot) / max(
                     hypot(*(spots[hit] - self.spot)), 1e-6

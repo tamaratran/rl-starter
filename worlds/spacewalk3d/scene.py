@@ -203,6 +203,12 @@ def visor():
 
 
 def draw(state):
+    from worlds import walkthrough
+
+    if walkthrough.enabled:
+        from . import walk
+
+        return walk.draw(state)
     at = np.asarray(state["at"], dtype=float)
     ahead, right, up = axes(state["yaw"], state["pitch"])
     turn = np.array((right, up, ahead))
@@ -266,6 +272,11 @@ def draw(state):
             d.line(
                 flat(part), fill=(236, 226, 190), width=max(1, round(5 / part[0][2]))
             )
+    return display(image, state)
+
+
+def display(image, state):
+    d = ImageDraw.Draw(image)
     image.paste(visor(), (0, 0), visor())
     used, length = state["tether"]
     words = (

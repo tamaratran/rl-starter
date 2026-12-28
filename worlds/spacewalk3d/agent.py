@@ -130,10 +130,13 @@ def tools(server, kit):
 
     seed = chosen()
     env = Spacewalk3D()
-    walk = {"frame": env.reset(seed=seed)[0], "moves": [], "looks": 0}
+    picture = env.render
+    env.render = lambda: None
+    env.reset(seed=seed)
+    walk = {"moves": [], "looks": 0}
 
     def show(tool, given, text):
-        image = Image.fromarray(walk["frame"])
+        image = Image.fromarray(picture())
         where = f"{HOME}/views/{len(walk['moves']):03d}.png"
         kit.put(where, image)
         text = f"{text} Saved in the VM at {where}"
@@ -159,7 +162,7 @@ def tools(server, kit):
         walk["looks"] += 1
         for move in moves:
             walk["moves"].append(move)
-            walk["frame"], _, done, _, _ = env.step(MOVES.index(move))
+            _, _, done, _, _ = env.step(MOVES.index(move))
             if done:
                 break
         record = sealed(seed, walk["moves"])

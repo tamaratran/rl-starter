@@ -8,7 +8,7 @@ const bundle = await build({
   logLevel: 'error',
   build: {
     write: false,
-    lib: { entry: 'src/kitchen.ts', name: 'kitchen', formats: ['iife'] },
+    lib: { entry: 'src/observation.ts', name: 'observation', formats: ['iife'] },
   },
 });
 const browser = await chromium.launch({
@@ -21,14 +21,14 @@ try {
   await page.route('**/*', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
-    if (/^\/rl\/scenes\/materials\/[a-z-]+\.(jpg|hdr)$/.test(path)) return route.fulfill({ path: 'public' + path });
+    if (/^\/rl\/scenes\/[\w/-]+\.(jpg|hdr|json|glb|png|webp)$/.test(path)) return route.fulfill({ path: 'public' + path });
     return route.abort();
   });
-  await page.goto('http://kitchen.localhost/');
+  await page.goto('http://observation.localhost/');
   await page.addScriptTag({ content: bundle[0].output[0].code });
   const lines = createInterface({ input: process.stdin });
   for await (const line of lines) {
-    const png = await page.evaluate((frame) => window.kitchen.draw(frame), JSON.parse(line));
+    const png = await page.evaluate((frame) => window.observation.draw(frame), JSON.parse(line));
     process.stdout.write(png + '\n');
   }
 } finally {

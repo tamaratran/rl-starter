@@ -79,28 +79,28 @@
     },
     "cameraman": {
       "gpt-6.3-astra": {
-        "score": 0.7952,
-        "attempts": 2,
+        "score": 0.7849,
+        "attempts": 1,
         "video": "/rl/models/cameraman/gpt-6.3-astra.mp4"
       },
       "claude-fable-5-2": {
-        "score": 0.1933,
+        "score": 0.2824,
         "attempts": 1,
         "video": "/rl/models/cameraman/claude-fable-5-2.mp4"
       },
       "gpt-6.1-terra": {
-        "score": 0.2366,
+        "score": 0.2165,
         "attempts": 1,
         "video": "/rl/models/cameraman/gpt-6.1-terra.mp4"
       }
     },
     "concert3d": {
       "gpt-6.3-astra": {
-        "score": 0.8333,
+        "score": 0.3333,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.3-astra.mp4",
         "won": true,
-        "wins": 5
+        "wins": 2
       },
       "claude-fable-5-2": {
         "score": 0.8333,
@@ -110,11 +110,11 @@
         "wins": 5
       },
       "gpt-6.1-terra": {
-        "score": 0.5,
+        "score": 0.1667,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
         "won": false,
-        "wins": 3
+        "wins": 1
       }
     },
     "cups": {
@@ -136,18 +136,18 @@
     },
     "dockyard3d": {
       "gpt-6.3-astra": {
-        "score": 0.3333,
-        "attempts": 9,
-        "video": "/rl/models/dockyard3d/gpt-6.3-astra.mp4",
-        "won": false,
-        "wins": 3
-      },
-      "claude-fable-5-2": {
         "score": 0.2222,
         "attempts": 9,
-        "video": "/rl/models/dockyard3d/claude-fable-5-2.mp4",
+        "video": "/rl/models/dockyard3d/gpt-6.3-astra.mp4",
         "won": true,
         "wins": 2
+      },
+      "claude-fable-5-2": {
+        "score": 0.1111,
+        "attempts": 9,
+        "video": "/rl/models/dockyard3d/claude-fable-5-2.mp4",
+        "won": false,
+        "wins": 1
       },
       "gpt-6.1-terra": {
         "score": 0.0,
@@ -231,21 +231,21 @@
     },
     "hotelquake": {
       "gpt-6.3-astra": {
-        "score": 0.5,
+        "score": 0.3889,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.3-astra.mp4",
         "won": false,
-        "wins": 4
+        "wins": 3
       },
       "claude-fable-5-2": {
-        "score": 0.8333,
+        "score": 0.5556,
         "attempts": 9,
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
         "won": false,
-        "wins": 6
+        "wins": 3
       },
       "gpt-6.1-terra": {
-        "score": 0.3333,
+        "score": 0.3889,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.1-terra.mp4",
         "won": false,
@@ -302,11 +302,11 @@
         "wins": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.3333,
+        "score": 0.1667,
         "attempts": 6,
         "video": "/rl/models/labyrinth/gpt-6.1-terra.mp4",
-        "won": true,
-        "wins": 2
+        "won": false,
+        "wins": 1
       }
     },
     "lipread": {
@@ -375,11 +375,11 @@
         "wins": 3
       },
       "claude-fable-5-2": {
-        "score": 0.3333,
+        "score": 1,
         "attempts": 3,
         "video": "/rl/models/mirror/claude-fable-5-2.mp4",
-        "won": false,
-        "wins": 1
+        "won": true,
+        "wins": 3
       },
       "gpt-6.1-terra": {
         "score": 0.3333,
@@ -537,11 +537,11 @@
         "wins": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.3333,
+        "score": 0.0,
         "attempts": 6,
         "video": "/rl/models/cottagebowl3d/gpt-6.1-terra.mp4",
         "won": false,
-        "wins": 2
+        "wins": 0
       }
     },
     "penread": {

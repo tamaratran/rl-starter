@@ -14,59 +14,46 @@ const Walk = lazy(() => import('../components/Walk'));
 const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
-type Still = { file: string; label: string; alt: string };
-const WALKS: Record<string, { src: string; title: string; note: string; tab?: string; stills?: Still[] }> = {
+const WALKS: Record<string, { src: string; title: string; note: string }> = {
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: 'This page recreates seed 0 with new furnishings and lighting. Cracks spread and plaster falls on an eight-second loop. See “As the model sees it” for the original room views.',
-    stills: [
-      { file: 'room', label: 'Room', alt: 'Bed and desk before the earthquake' },
-      { file: 'quake', label: 'Earthquake', alt: 'Cracks above the desk and falling plaster during the earthquake' },
-    ],
+    note: "The lamp and pictures swing when the room shakes.",
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: 'The six dancers wear outfits recreated from the reference video. This walkthrough loops six seconds of tracked poses with approximate footwork and depth. See “As the model sees it” for the simulated camera’s view.',
+    note: "The six dancers wear outfits from the reference video. Footwork and depth are approximate.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
-    tab: 'Live 3D',
     title: 'Turn the cube',
-    note: "Seed 0 after six turns. The top layer turns and returns to the original scramble. “As the model sees it” includes the underside.",
+    note: "Drag to inspect the scrambled cube.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
-    tab: 'Live 3D',
     title: 'Fly round the station',
-    note: "Seed 0. The astronaut drifts on the tether above NASA’s Blue Marble. The faulty panel is amber and the airlock is green.",
+    note: "The faulty panel is amber and the airlock is green.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
-    tab: 'Live 3D',
     title: 'Go round the board',
-    note: "Seed 0. The marble retraces the first five seconds of the reference player’s path on a level board. The model sees the board tilt as it plays.",
+    note: "The marble follows the 13 tilts in the Answer clip.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
-    tab: 'Live 3D',
     title: 'Go round the truck',
-    note: "Seed 0. The truck backs into the bay and pulls forward in this preview. See “As the model sees it” for the windshield and mirrors.",
+    note: "The truck backs into the bay and pulls forward.",
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    stills: [
-      { file: 'stage', label: 'Stage', alt: 'The band seen over raised phones' },
-      { file: 'crowd', label: 'Crowd', alt: 'Fans cheering as seen from the stage' },
-    ],
-    note: 'Walk into a fan to see them react. Each bump costs 1.5 seconds and they move 40 cm if there’s room. This page recreates the seed 0 crowd using Blender and MakeHuman (CC0). The swaying, expressions and lighting are for the page. See “As the model sees it” for the original pictures.',
+    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5. The hanging pans and lamps move in this preview. The models walk between nine positions and turn in quarter turns.",
+    note: "The cook can stand in nine positions and turn in quarter turns.",
   },
 };
 
@@ -75,46 +62,22 @@ const pill = (on: boolean) =>
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
-  const [view, setView] = useState('walk');
-  const [drawn, setDrawn] = useState(true); // false once the browser turns out to have no WebGL
-  const still = walk?.stills?.find(item => item.file === view);
-  if (!walk || (!drawn && !walk.stills)) return <Around data={envAround[id]} name={name} />;
-  return (
-    <>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {drawn && (
-          <button type="button" aria-pressed={view === 'walk'} onClick={() => setView('walk')} className={pill(view === 'walk')}>
-            {walk.tab ?? 'Walk-through'}
-          </button>
-        )}
-        {walk.stills?.map(({ file, label }) => (
-          <button key={file} type="button" aria-pressed={view === file} onClick={() => setView(file)} className={pill(view === file)}>
-            {label}
-          </button>
-        ))}
-        <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')} className={pill(view === 'model')}>
-          {id === 'cottagebowl3d' ? 'Kitchen views' : 'As the model sees it'}
-        </button>
+  const [drawn, setDrawn] = useState(true);
+  if (!walk) return <Around data={envAround[id]} name={name} />;
+  if (!drawn) {
+    return (
+      <div className="mb-10 aspect-video overflow-hidden rounded-[14px] bg-[#111]">
+        <Stage input={envInputs[id]} name={name} aspect={16 / 9} />
       </div>
-      {still ? (
-        <figure className="mb-10">
-          <img className="aspect-video w-full rounded-[14px]" src={`/rl/scenes/${id}/${still.file}.webp`}
-            alt={still.alt} />
-          <figcaption className="mt-2 text-[12px] leading-[1.4] text-[#777]">
-            Seed 0, rendered for the page in Blender{id === 'concert3d' ? ' with MakeHuman characters (CC0)' : ''}. The model gets the original pictures under “As the model sees it”.
-          </figcaption>
-        </figure>
-      ) : view === 'walk' ? (
-        <div className="mb-10">
-          <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
-          <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-            <Walk src={walk.src} name={name} note={walk.note} onFail={() => { setDrawn(false); setView('model'); }} />
-          </Suspense>
-        </div>
-      ) : (
-        <Around data={envAround[id]} name={name} />
-      )}
-    </>
+    );
+  }
+  return (
+    <div className="mb-10">
+      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
+      <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
+        <Walk src={walk.src} name={name} note={walk.note} onFail={() => setDrawn(false)} />
+      </Suspense>
+    </div>
   );
 };
 
