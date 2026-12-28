@@ -293,8 +293,13 @@ const SavedCalls = ({ envId }: { envId: string }) => {
   return (
     <section className="mt-12">
       <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] font-medium text-[#111]">
-        One attempt, call by call
+        {envId === 'alarm' ? 'Earlier screen-only attempt, call by call' : 'One attempt, call by call'}
       </h2>
+      {envId === 'alarm' && (
+        <p className="mt-1 text-[15px] text-[#666]">
+          These runs used the hub screen. The scores above come from separate VM runs.
+        </p>
+      )}
       {run?.rebuilt && (
         <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
           This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
@@ -788,7 +793,7 @@ const RlEnv = () => {
               </div>
             )}
 
-            {!spec?.agent && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
+            {(!spec?.agent || world.id === 'alarm') && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
                 {world.href ? 'Source' : 'View code'}
