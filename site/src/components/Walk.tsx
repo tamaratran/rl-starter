@@ -160,7 +160,15 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         reach = data.pace * 1.1;
         wide = (data.across ?? data.half) - (data.half - reach);
         camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+        if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
         if (data.fov) camera.fov = data.fov;
+        if (data.lens) {
+          // Keep the cook's off-center projection above the hand strip.
+          const { width, height, focal, middle: [cx, cy] } = data.lens;
+          camera.far = 9000;
+          camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / (2 * focal)));
+          camera.setViewOffset(width, height, width / 2 - cx, height / 2 - cy, width, height);
+        }
         turn = data.turn;
         if (turn) {
           far = turn.far;

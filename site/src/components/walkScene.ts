@@ -24,6 +24,8 @@ export type Scene = {
   ceiling?: number;
   fov?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
+  look?: [number, number]; // starting yaw and pitch in radians
+  lens?: { width: number; height: number; focal: number; middle: [number, number] };
   // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
   // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
   turn?: { about: number[]; far: number; look?: number[]; sky?: { earth: string; stars: number[]; sun: number[] }; open?: string; span?: number[]; keep?: number[] };

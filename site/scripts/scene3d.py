@@ -50,9 +50,22 @@ OUT = Path(__file__).resolve().parents[1] / "public/rl/scenes"
 
 
 def kitchen():
+    from worlds.cottagebowl3d import scene
+
     env = CottageBowl3D()
     env.reset(seed=5)
-    write("cottagebowl3d", kitchen_scene(env.state()))
+    room = kitchen_scene(env.state())
+    # The cook's floor coordinates count forward toward the stove (negative Z).
+    right, forward = env.place
+    room["start"] = [right * scene.PACE, -forward * scene.PACE]
+    room["look"] = [-env.view * np.pi / 2, 0]
+    room["lens"] = {
+        "width": scene.WIDTH,
+        "height": scene.ROOM,
+        "focal": scene.FOCAL,
+        "middle": scene.MIDDLE,
+    }
+    write("cottagebowl3d", room)
 
 
 def hotel():
