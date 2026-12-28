@@ -7,8 +7,6 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
-const ReplayView = lazy(() => import('../components/replay/Replay'));
-const replayIds = new Set(['maze', 'longword', 'sudoku1000', 'alarm']);
 const Walk = lazy(() => import('../components/Walk'));
 
 const envAround = envAroundData as Record<string, AroundData>;
@@ -304,8 +302,13 @@ const SavedCalls = ({ envId }: { envId: string }) => {
   return (
     <section className="mt-12">
       <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] font-medium text-[#111]">
-        One attempt, call by call
+        {envId === 'alarm' ? 'Earlier screen-only attempt, call by call' : 'One attempt, call by call'}
       </h2>
+      {envId === 'alarm' && (
+        <p className="mt-1 text-[15px] text-[#666]">
+          These runs used the hub screen. The scores above come from separate VM runs.
+        </p>
+      )}
       {run?.rebuilt && (
         <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
           This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
@@ -763,7 +766,7 @@ const RlEnv = () => {
 
     </>
   );
-  const hasWorld = Boolean(envAround[world.id]);
+  const hasWorld = spec?.category === 'interactive' && Boolean(envAround[world.id]);
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
       {hasWorld || input?.real ? (
@@ -775,7 +778,7 @@ const RlEnv = () => {
               <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
             )}
           </div>
-          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id] || input?.real)} />}
+          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean((hasWorld && WALKS[world.id]) || input?.real)} />}
         </div>
       ) : (
         spec && <SpecPanel spec={spec} />
@@ -799,7 +802,7 @@ const RlEnv = () => {
               </div>
             )}
 
-            {!spec?.agent && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
+            {(!spec?.agent || world.id === 'alarm') && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
                 {world.href ? 'Source' : 'View code'}
@@ -829,13 +832,6 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {input && spec?.category === 'digital' && replayIds.has(world.id) && (
-        <Suspense fallback={null}>
-          <div className="px-5">
-            <ReplayView key={world.id} id={world.id} input={input} models={models} />
-          </div>
-        </Suspense>
-      )}
       {about}
       {results}
       {rest}

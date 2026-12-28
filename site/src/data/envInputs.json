@@ -835,7 +835,7 @@
     "reason": "all hidden inputs correct"
    },
    "gpt-6.1-terra": {
-    "text": "I couldn’t submit the solution because the requested submit_plan tool is unavailable.",
+    "text": "I couldn't produce a reliably character-reversed submission.",
     "won": false,
     "reason": "not valid Python once reversed"
    }

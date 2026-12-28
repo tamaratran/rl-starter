@@ -321,7 +321,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       onPointerUp={() => (steps.current = { ahead: 0, right: 0 })}
       onPointerLeave={() => (steps.current = { ahead: 0, right: 0 })}
       onPointerCancel={() => (steps.current = { ahead: 0, right: 0 })}
-      className={`absolute flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[15px] text-white hover:bg-black/80 ${place}`}
+      className={`pointer-events-auto absolute flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[15px] text-white hover:bg-black/80 ${place}`}
     >
       {ahead > 0 ? '↑' : ahead < 0 ? '↓' : right > 0 ? '→' : '←'}
     </button>
@@ -354,7 +354,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             {turning ? 'Drag to turn, W S to come closer' : 'Drag to look, W A S D to walk'}
           </span>
         )}
-        <div className="absolute bottom-3 right-3 h-[84px] w-[124px]">
+        <div className="pointer-events-none absolute bottom-3 right-3 h-[84px] w-[124px]">
           {pad(turning ? 'Come closer' : 'Walk forward', 1, 0, 'left-[44px] top-0')}
           {pad(turning ? 'Go round to the left' : 'Step left', 0, -1, 'bottom-0 left-0')}
           {pad(turning ? 'Move away' : 'Walk back', -1, 0, 'bottom-0 left-[44px]')}

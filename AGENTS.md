@@ -21,7 +21,7 @@ Classify the **specific variant the model plays** by its input and actions. A si
 |---|---|---|
 | Interactive 3D (`interactive`) | `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d` | Actions change a physical simulation and return new views. Replay the actual moves. Cameraman uses real dance footage as a target while the model controls a simulated camera. |
 | Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source and the actual input, keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
-| Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. A 3D visualization is for visitors only. Maze receives the full text grid and submits one walk. |
+| Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. Show the original text, board or screen and the submitted answers or actions. Do not turn digital tasks into 3D benchmarks, walkthroughs or synthetic 3D replays. Maze receives the full text grid and submits one walk. |
 
 The site uses the real variants of Cups, Keysound, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound receives spectrograms of recorded typing and Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
 
@@ -29,7 +29,7 @@ Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitti
 
 | Category | Additional environments |
 |---|---|
-| Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, Maze3D, PocketCube, Rubik |
+| Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, PocketCube, Rubik |
 | Predictive media | CottageBowlReal, Keysound, LipReadNASA, VoiceLieReal |
 | Digital | Codetalk, CottageBowl, Cups, Dockyard, GroceryCheckout, HotelCheckout, LipRead, Marble, OneHand, Pandemic, ProofGame, Retro, Shop, Spacewalk, Store, Sudoku, VoiceLie |
 

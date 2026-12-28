@@ -119,7 +119,6 @@ Open an environment folder to see its animated preview and run it independently.
 | [Keysound](worlds/keysound/) | Name the keys typed from a recording of the keyboard. |
 | [Backwards](worlds/backwards/) | Write Python code in reverse. |
 | [Maze](worlds/maze/) | Find a path through a maze drawn in 400,000 ASCII characters. |
-| [Maze 3D](worlds/maze/#maze-3d) | Explore from eye level, backtrack along your trail and reach the green pillar. |
 | [Cups](worlds/cups/) | Follow the ball while two hands slide up to seven cups around a table, hiding cups behind hands and each other. |
 | [EyeRead](worlds/eyeread/) | Tell which page of a book someone is reading from a webcam clip of their eyes. |
 | [PenRead](worlds/penread/) | Name the word a hand wrote from a silent clip of the pen moving; the pen leaves no ink. |

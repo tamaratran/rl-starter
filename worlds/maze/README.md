@@ -17,26 +17,3 @@ maze, info = env.reset(seed=1)
 ```sh
 uv run --frozen --extra players python -m worlds.maze.preview
 ```
-
-## Maze 3D
-
-`Whim/Maze3D-v0` uses the same seeded layout, start and goal as the text maze at matching dimensions. The player starts facing an open passage. Each turn shows one 576×360 RGB view. Teal dots mark visited tiles. Entering the tile with the green pillar earns 1 and ends the walk. Every other action earns 0. Bumping a wall spends a move in place. Running out of moves truncates the episode.
-
-```python
-import gymnasium as gym
-import worlds
-from worlds.maze.first_person import ACTIONS
-
-env = gym.make("Whim/Maze3D-v0", rows=4, cols=5)
-frame, info = env.reset(seed=0)
-frame, reward, won, timeout, info = env.step(ACTIONS.index("forward"))
-```
-
-The tools-off benchmark sends the view, rules, move history and blocked move numbers. Each reply chooses one move. `forward` and `back` move one tile while keeping the same heading. `left` and `right` turn 90° in place. An invalid reply ends the attempt with a zero. The runner saves the replies, actions and blocked moves alongside the verdict.
-
-Run seeds 0–2 on each size with the subscription harnesses. The 4×5 and 5×6 layouts allow 80 and 120 actions respectively, including turns. Use `--env maze` for the separate one-shot text puzzle.
-
-```sh
-uv run --frozen --extra bench python -m worlds.bench \
-  codex:gpt-6.3-astra claude-code:claude-fable-5-2 codex:gpt-6.1-terra --env maze3d
-```
