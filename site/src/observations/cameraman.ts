@@ -270,8 +270,9 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
       const toes = points[13 + foot].clone().sub(points[11 + foot]);
       return Math.atan2(toes.y, Math.hypot(toes.x, toes.z));
     };
-    const flat = [0, 1].map(foot => median(clip
-      .filter(points => points[11 + foot].y < 0.25 * scale).map(points => slope(points, foot))));
+    const flat = [0, 1].map(foot => median([...clip]
+      .sort((a, b) => a[11 + foot].y - b[11 + foot].y).slice(0, Math.ceil(clip.length / 4))
+      .map(points => slope(points, foot))));
 
     return (seconds: number) => {
       const points = between(clip, seconds * moves.fps);
