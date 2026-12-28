@@ -351,13 +351,14 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           {paused ? 'Play motion' : 'Pause motion'}
         </button>
         {(loading || bump) && (
-          <span role="status" className="pointer-events-none absolute right-3 top-3 whitespace-nowrap rounded-full bg-black/80 px-3 py-1.5 text-[13px] font-semibold text-white">
+          <span role="status" className="pointer-events-none absolute right-3 top-3 max-w-[calc(100%-150px)] rounded-2xl bg-black/80 px-3 py-1.5 text-[13px] font-semibold text-white">
             {loading ? 'Loading 3D view…' : bump}
           </span>
         )}
         {!loading && !touched && (
-          <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-            {turning ? 'Drag to turn, W S to come closer' : 'Drag to look, W A S D to walk'}
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white sm:left-1/2 sm:-translate-x-1/2">
+            {turning ? 'Drag to turn' : 'Drag to look'}
+            <span className="hidden sm:inline">{turning ? ', W S to come closer' : ', W A S D to walk'}</span>
           </span>
         )}
         <div className="pointer-events-none absolute bottom-3 right-3 h-[84px] w-[124px]">
