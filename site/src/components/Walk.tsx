@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
-import { playback } from '../observations/cameraman';
+import { groove, playback, type Moves } from '../observations/cameraman';
 import { walkMotion } from './walkMotion';
 import { at, attachDetails, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
@@ -147,9 +147,17 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
                 attachDetails(built, details);
                 dirty = true;
                 if (data.dance) {
-                  dance = playback(details, data.dance, data.floor, true);
-                  elapsed = 0;
-                  dance(0);
+                  const track = data.dance;
+                  // Fall back to the poses tracked from the video if the dance clips fail to load.
+                  fetch(src.replace('.json', '-moves.json'))
+                    .then(reply => (reply.ok ? reply.json() as Promise<Moves> : null), () => null)
+                    .then(moves => {
+                      if (stopped) return;
+                      dance = moves ? groove(details, track, moves, data.floor) : playback(details, track, data.floor, true);
+                      elapsed = 0;
+                      dance(0);
+                      dirty = true;
+                    });
                 } else if (animations.length) {
                   mixer = new THREE.AnimationMixer(details);
                   for (const clip of animations) mixer.clipAction(clip).play();
