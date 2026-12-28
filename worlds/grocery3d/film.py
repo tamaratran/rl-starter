@@ -1,6 +1,6 @@
 """Film a saved shop move by move and check it grades as it was recorded.
 
-python -m worlds.grocery3d.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "GPT-6 Astra"
+python -m worlds.grocery3d.film evals/grocery3d/command-codex-gpt-6.3-astra.jsonl out/ --name "GPT-6.3 Astra"
 python -m worlds.grocery3d.film --preview worlds/grocery3d/preview.gif
 """
 
@@ -78,13 +78,14 @@ def pictures(row, name):
     if clip is not None:
         yield from _real_pictures(row, name, clip)
         return
-    env = Grocery3D(**row.get("size", {}))
+    classic = "model" in row and "edition" not in row
+    env = Grocery3D(classic=classic, **row.get("size", {}))
     _, info = env.reset(seed=row["seed"])
 
     def shot(x, note, color=INK):
         image = draw(env.state() | {"x": x})
         chip(image, 12, 12, name, size=17)
-        chip(image, WIDTH - 12, 12, note, right=True, color=color, size=17)
+        chip(image, WIDTH - 12, HEIGHT - 47, note, right=True, color=color, size=17)
         return image
 
     yield from [shot(env.at, "Start")] * FPS
@@ -95,10 +96,10 @@ def pictures(row, name):
         for part in np.linspace(0, 1, 7)[1:] if env.at != was else ():
             yield shot(was + (env.at - was) * part, note)
         yield from [shot(env.at, note)] * (FPS // 2)
-    if float(info["success"]) != row["score"]:
-        raise ValueError(
-            f"The shop regraded as {info['success']}, saved as {row['score']}"
-        )
+    if float(info["success"]) != row["score"] or (
+        info["joined"] and info["reason"] != row["reason"]
+    ):
+        raise ValueError(f"Saved shop does not replay: {info['reason']}")
     verdict = row["reason"].capitalize()
     if info["joined"]:
         verdict = f"Joined lane {info['joined']}: {row['reason']}"

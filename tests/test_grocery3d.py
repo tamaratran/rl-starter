@@ -8,6 +8,7 @@ import worlds  # noqa: F401
 from worlds.bench import extra
 from worlds.grocery3d import LANES, LIMIT, LOADS, Grocery3D, replay, solve, takes, wait
 from worlds.grocery3d.film import film
+from worlds.grocery3d.people import RULES, cast, lane_wait
 
 
 def test_signs_decide_who_is_served():
@@ -43,7 +44,7 @@ def test_every_shop_has_one_answer_and_a_trap(seed):
     mine = sorted(w for w in waits if w is not None)
     assert mine[0] <= 0.8 * mine[1]
     refused = [
-        wait(lane["kind"], lane["queue"])
+        lane_wait(lane)
         for lane, w in zip(env.lanes, waits)
         if w is None and lane["kind"] != "closed"
     ]
@@ -114,13 +115,15 @@ def test_gym_make_and_bad_action():
 def test_model_sees_only_the_picture(monkeypatch):
     env = Grocery3D()
     env.reset(seed=1)
-    script = iter([extra.field, *[Grocery3D.MOVES[a] for a in solve(env)]])
-    next(script)
+    script = iter(Grocery3D.MOVES[a] for a in solve(env))
     prompts = []
 
     def ask(model, prompt, image, schema, cache, **_):
         prompts.append(prompt)
-        assert image.size == (960, 540)
+        views = image if isinstance(image, list) else [image]
+        assert len(views) == len(prompts)
+        assert all(view.size == (960, 540) for view in views)
+        assert RULES in prompt
         assert schema["properties"]["move"]["enum"] == ["left", "right", "join"]
         return {
             "proposal": {"move": next(script)},
@@ -141,9 +144,45 @@ def test_model_sees_only_the_picture(monkeypatch):
     monkeypatch.setattr(
         extra, "ask", lambda *a, **k: ask(*a, **k) | {"proposal": {"move": "up"}}
     )
+    prompts.clear()
     script = iter(["left"])
     score, reason, _, more = extra.grocery3d("m", None, 1)
     assert (score, reason, more["actions"]) == (0.0, "sent no command", [])
+
+
+def test_revisiting_a_lane_moves_its_picture_to_the_end(monkeypatch):
+    env = Grocery3D()
+    first, _ = env.reset(seed=0)
+    left, *_ = env.step(0)
+    env.step(1)
+    right, *_ = env.step(1)
+    orders = iter(
+        [
+            [first],
+            [first, left],
+            [left, first],
+            [left, first, right],
+            [left, right, first],
+        ]
+    )
+    moves = iter(["left", "right", "right", "left", "join"])
+
+    def ask(model, prompt, image, schema, cache):
+        views = image if isinstance(image, list) else [image]
+        for picture, expected in zip(views, next(orders), strict=True):
+            assert np.array_equal(picture, expected)
+        return {
+            "proposal": {"move": next(moves)},
+            "request_hash": "h",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost": 0.0,
+            "seconds": 0.0,
+        }
+
+    monkeypatch.setattr(extra, "ask", ask)
+    *_, saved = extra.grocery3d("m", None, 0)
+    assert saved["actions"] == ["left", "right", "right", "left", "join"]
 
 
 def test_film_refuses_a_score_that_does_not_replay(tmp_path):
@@ -273,4 +312,71 @@ def test_the_longer_bench_shop_saves_its_size(monkeypatch):
 
     monkeypatch.setattr(extra, "ask", ask)
     *_, saved = extra.grocery3d("m", None, 0, large=True)
-    assert saved == {"actions": ["join"], "size": LARGE}
+    assert saved == {"actions": ["join"], "size": LARGE, "edition": "people"}
+
+
+@pytest.mark.parametrize(
+    ("cue", "seconds"),
+    [("elder", 67.5), ("phone", 75), ("child", 85), ("coupons", 105), ("coins", 135)],
+)
+def test_visible_shopper_changes_service_time(cue, seconds):
+    assert wait("cashier", [{"load": "basket", cue: True}]) == seconds
+
+
+def test_staff_affect_the_whole_lane_and_sleep_is_charged_once():
+    queue = [{"load": "basket", "phone": True}, {"load": "half trolley"}]
+    assert wait("cashier", queue, trainee=True) == 175 * 1.5
+    assert wait("cashier", queue, bagger=True) == 175 * 0.75
+    assert wait("cashier", queue, asleep=True) == 295
+    assert wait("self", queue) == 175 / 4
+
+
+def test_cast_has_a_render_for_every_queue():
+    from worlds.grocery3d.scene import background
+
+    for key in cast():
+        assert background(key).size == (960, 540)
+
+
+def test_opening_lane_matches_the_approved_scene():
+    env = Grocery3D()
+    first, _ = env.reset(seed=0)
+    lane = env.lanes[env.at]
+    assert env.at == 4 and lane["view"] == "08-4"
+    assert env.waits()[4] == 135 + 240 + 260 + 100 + 120
+    env.step(0)
+    again, *_ = env.step(1)
+    assert np.array_equal(first, again)
+    lane["queue"][0]["coins"] = False
+    assert env.waits()[4] == 765
+    env.reset(seed=0)
+    assert env.waits()[4] == 855
+
+
+@pytest.mark.parametrize("count", [8, 16])
+def test_benchmark_shops_require_looking_beyond_loads(count):
+    env = Grocery3D(lanes=count)
+    tickets = set()
+    for seed in range(6):
+        env.reset(seed=seed)
+        tickets.add((env.items, env.payment))
+        waits = env.waits()
+        loads = [
+            wait(lane["kind"], [{"load": p["load"]} for p in lane["queue"]])
+            if seconds is not None
+            else float("inf")
+            for lane, seconds in zip(env.lanes, waits)
+        ]
+        winner = waits.index(min(w for w in waits if w is not None))
+        assert loads[winner] > min(loads)
+        lanes = env.lanes
+        env.reset(seed=seed)
+        assert env.lanes == lanes
+    assert len(tickets) == 6
+
+
+def test_archived_shop_uses_its_original_seed_and_grading():
+    env = Grocery3D(classic=True)
+    env.reset(seed=0)
+    assert "view" not in env.lanes[env.at]
+    assert replay(0, solve(env), classic=True)[1]["success"]
