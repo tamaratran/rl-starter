@@ -7,11 +7,14 @@ const cycle = 2 * Math.PI;
 // Page-only motion. Each update uses elapsed playback time, independent of camera controls.
 export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof build>) {
   const updates: Update[] = [];
-  const truck = movers.get('truck');
-  if (truck) {
+  const cab = movers.get('cab');
+  const trailer = movers.get('trailer');
+  if (cab && trailer) {
     // Reverse into the bay and pull forward, in the yard's 20 units per metre.
     updates.push((t) => {
-      truck.position.x = 40 * (1 - Math.cos(cycle * t / 9));
+      const distance = 40 * (1 - Math.cos(cycle * t / 9));
+      cab.position.x = distance;
+      trailer.position.x = distance;
     });
   }
 

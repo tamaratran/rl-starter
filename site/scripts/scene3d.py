@@ -308,7 +308,10 @@ def dockyard():
         corner = [origin, origin + each.across, origin + each.down]
         if each.frame != "sky" and abs(each.down[2]) < 1e-9:
             # the environment draws back to front with no depth test; here each flat layer sits a hair above the last
-            corner = [p + (0, 0, 0.004 * (k % 40)) for p in corner]
+            # The truck shadow comes after the yard's 40th sheet. Keep it above
+            # the pavement even when the layer counter wraps.
+            lift = 0.02 if each.texture == "shadow" else 0.004 * (k % 40)
+            corner = [p + (0, 0, lift) for p in corner]
         a, b, c = (placed(p, each.frame) for p in corner)
         with Image.open(pictures / f"{each.texture}.webp") as picture:
             clear = picture.mode == "RGBA"
@@ -317,7 +320,7 @@ def dockyard():
             "picture": f"/rl/scenes/dockyard3d/{each.texture}.webp", "flip": each.flip, "clear": clear and each.texture != "paving", "soft": each.texture == "shadow",
         })
         if each.frame in ("cab", "trailer"):
-            found[-1]["motion"] = "truck"
+            found[-1]["motion"] = each.frame
     # beyond its paving the environment paints one flat colour
     found.append(block((-150, -150, -1), (150, 150, -0.03), "#83796a"))
     # added for the page: roofs behind the painted fronts, the trailer's roof and back, a cab, wheels
@@ -337,16 +340,16 @@ def dockyard():
         if name.startswith("parked trailer"):
             x0, y0, x1, y1 = parked.bounds
             found.append(block((x0 + 0.03, y0 + 0.03, 1.15), (x1 - 0.03, y1 - 0.03, 3.88), "#d9d7d0", added=True))
-    truck = len(found)
-    found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True))
+    found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True, motion="trailer"))
+    cab = len(found)
     found.append(block((-1.2, -1.14, 0.75), (3.75, 1.14, 1.3), "#2a2c30", "cab", added=True))  # chassis
     found.append(block((1.0, -1.14, 1.05), (3.75, 1.14, 3.1), "#b3261e", "cab", added=True))  # cab body
     found.append(block((3.74, -1.0, 2.0), (3.8, 1.0, 2.9), "#1b2530", "cab", skin="pane", added=True))  # windscreen
     for x in (3.0, 0.0, -1.0):  # the trailer's own wheels are in its painted sides
         for y in (-1.02, 1.02):
             found.append({"kind": "egg", "middle": world(placed((x, y, 0.52), "cab")), "radii": [0.52 * unit, 0.52 * unit, 0.13 * unit], "color": "#17181a", "skin": "paint", "added": True})
-    for part in found[truck:]:
-        part["motion"] = "truck"
+    for part in found[cab:]:
+        part["motion"] = "cab"
     about = placed((physics.REAR / 2 + 1.5, 0, 1.8), "trailer")
     # the eye stops half a metre short of each building's front; three.js has z towards the south
     keep = [(west - 9.5) * unit, (physics.ENTRANCE - 0.5) * unit, -42.5 * unit, 8.5 * unit]
