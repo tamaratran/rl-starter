@@ -32,6 +32,7 @@ from worlds.cottagebowl3d import MOVES as KITCHEN_MOVES
 from worlds.dockyard3d.controls import CONTROLS_TOOL, validate_controls
 from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
+from worlds.grocery3d.people import RULES as SHOP_RULES
 from worlds.hotelroom import MOVES as ROOM_MOVES
 from worlds.hotelroom.quake import MOVES as QUAKE_MOVES
 from worlds.keysound import KEYS, TAKES, load, spectrogram
@@ -110,14 +111,13 @@ CROWD_SCHEMA = {
 
 
 SHOP_GOAL = (
-    "You are in a supermarket with {shopper}, standing behind the row of eight checkout "
-    "lanes. The picture is what you see right now. Each lane has a hanging sign with its "
-    "number and who it serves, and a queue of shoppers. A cashier takes about 45 seconds "
-    "for a shopper carrying a basket, 100 for a part-filled trolley and 200 for a piled-up "
-    "trolley. The self-checkout lane has one queue for four machines, so it moves four "
-    "times as fast. Join the lane that will serve you soonest among those that will serve "
-    "you. Each command is one of: left (step one lane left), right (step one lane right), "
-    "join (join the lane straight ahead of you, which ends the task)."
+    "You are in a supermarket with {shopper}. The row of {count} checkout lanes is too long to see "
+    "from one place. The last picture is your current lane. Earlier pictures show the other "
+    "lanes you have visited, in lane number order. Background lanes are scenery. "
+    "The sign says who the lane serves and whether there is a trainee or bagger. "
+    f"{SHOP_RULES} Join the fastest eligible lane. You can explore before joining. "
+    "Move left or right one lane at a time (numbers increase to the right), or join "
+    "the current lane to end the task. The queues stay fixed while you walk."
 )
 
 
@@ -270,15 +270,8 @@ def grocery3d(model, cache, seed, clip=None, large=False):
     from worlds.grocery3d import LARGE
 
     size = LARGE if large else {}
-    goal = SHOP_GOAL
-    if large:
-        goal = goal.replace("row of eight checkout", "row of sixteen checkout")
-        goal = goal.replace("The self-checkout lane has", "Each self-checkout lane has")
-        goal = goal.replace(
-            "The picture is what you see right now.",
-            "The picture is what you see right now; the row is too long to see all of "
-            "from one place.",
-        )
+    count = "sixteen" if large else "eight"
+    seen = {}
     env = gym.make("Whim/Grocery3D-v0", **size).unwrapped
     frame, info = env.reset(seed=seed)
     moves, sent = list(env.unwrapped.MOVES), []
@@ -286,14 +279,19 @@ def grocery3d(model, cache, seed, clip=None, large=False):
     reply, done, reason = {}, False, None
     while not done:
         prompt = (
-            f"{goal.format(**info)}\nCommand {len(sent) + 1}; after "
+            f"{SHOP_GOAL.format(count=count, **info)}\nCommand {len(sent) + 1}; after "
             f"{info['moves_left']} more you join whichever lane you are at. Your commands "
             f"so far, in order: {json.dumps(sent)}. Call submit_plan with the next command."
         )
+        # Each call is stateless. Restore visual memory without revealing unseen lanes.
+        current = Image.fromarray(frame)
+        current.info["lossy"] = True
+        seen[env.at] = current
+        earlier = [seen[i] for i in sorted(seen) if i != env.at]
         reply = ask(
             model,
             prompt,
-            Image.fromarray(frame),
+            [*earlier, current] if earlier else current,
             field("move", "string", enum=moves),
             cache,
         )
@@ -305,7 +303,7 @@ def grocery3d(model, cache, seed, clip=None, large=False):
         sent.append(move)
         frame, _, done, _, info = env.step(moves.index(move))
     reply = {"request_hash": reply.get("request_hash")} | used
-    extra = {"actions": sent} | ({"size": size} if large else {})
+    extra = {"actions": sent, "edition": "people"} | ({"size": size} if large else {})
     return float(info["success"]), reason or info["reason"], reply, extra
 
 

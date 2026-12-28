@@ -137,13 +137,13 @@ def grocery3d():
     env = Grocery3D()
     env.reset(seed=0)
     state = env.state()
-    spots = np.linspace(0, len(state["lanes"]) - 1, 4 * (len(state["lanes"]) - 1) + 1)
+    spots = range(len(state["lanes"]))
     size = (960, 540)
     view = sheet("grocery3d", "shop", lambda c, r: draw(state | {"x": float(spots[c])}), len(spots), 1, size)
     return told(
         "Walk along the checkouts",
         "Drag to walk sideways",
-        f"Seed 0. Drawn by the environment's own renderer from {len(spots)} places along the lanes.",
+        "Seed 0. Slide between the eight checkout views from the simulator.",
         [view], len(spots), 1, size,
     )
 

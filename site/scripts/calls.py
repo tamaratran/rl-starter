@@ -19,6 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site/public/rl/calls"
 FOLDERS = [
+    "grocery3d",
     "extra",
     "bench",
     "codex",
@@ -57,6 +58,12 @@ def attempts():
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
+                    if name == "grocery3d" and (
+                        row.get("edition") != "people"
+                        or row["variant"] != "8 lanes"
+                        or row["seed"] != 0
+                    ):
+                        continue
                     shown = (row["variant"], row["seed"]) == ("100x150", 0)
                     if name == "maze" and not shown:
                         continue  # the page shows one maze; no reply on it, no calls

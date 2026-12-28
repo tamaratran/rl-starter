@@ -205,25 +205,28 @@
     },
     "grocery3d": {
       "gpt-6.3-astra": {
-        "score": 1,
-        "attempts": 6,
+        "score": 1.0,
+        "wins": 12,
+        "attempts": 12,
         "video": "/rl/models/grocery3d/gpt-6.3-astra.mp4",
         "won": true,
-        "wins": 6
+        "variant": "8 and 16 lanes"
       },
       "claude-fable-5-2": {
-        "score": 1,
-        "attempts": 6,
+        "score": 0.75,
+        "wins": 9,
+        "attempts": 12,
         "video": "/rl/models/grocery3d/claude-fable-5-2.mp4",
         "won": true,
-        "wins": 6
+        "variant": "8 and 16 lanes"
       },
       "gpt-6.1-terra": {
-        "score": 1,
-        "attempts": 6,
+        "score": 0.5833,
+        "wins": 7,
+        "attempts": 12,
         "video": "/rl/models/grocery3d/gpt-6.1-terra.mp4",
         "won": true,
-        "wins": 6
+        "variant": "8 and 16 lanes"
       }
     },
     "hotelquake": {

@@ -1,6 +1,8 @@
-"""Draw the checkouts from where you stand: floor, counters, signs, then queues far to near."""
+"""Show a rendered queue with its live sign, or draw an archived shop procedurally."""
 
-from math import radians, tan
+from functools import lru_cache
+from math import floor, radians, tan
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw
@@ -359,7 +361,7 @@ def figure(view, x, y, who):
         )
 
 
-def draw(state):
+def classic(state):
     """The picture from where you stand, facing the checkouts."""
     view = View(state["x"])
     lanes = state["lanes"]
@@ -388,4 +390,53 @@ def draw(state):
     pen.text(
         (WIDTH / 2, HEIGHT - 18), state["note"], anchor="mm", font=face, fill="#f4f3ee"
     )
+    return image
+
+
+@lru_cache(maxsize=40)
+def background(view):
+    with Image.open(Path(__file__).with_name("views") / f"{view}.jpg") as source:
+        return source.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+
+
+def checkout(state, index):
+    """The saved queue plus the sign assigned to this position in this shop."""
+    from . import SIGNS
+
+    lane = state["lanes"][index]
+    image = background(lane["view"]).copy()
+    pen = ImageDraw.Draw(image)
+    title, rule = SIGNS[lane["kind"]]
+    sign = "   /   ".join(filter(None, (f"LANE {index + 1}", title, rule)))
+    if lane["trainee"]:
+        sign += "   /   TRAINEE"
+    if lane["bagger"]:
+        sign += "   /   BAGGER"
+    color = "#9b2929" if lane["kind"] == "closed" else "#00523e"
+    face = sans(20, bold=True)
+    wide = face.getlength(sign) + 32
+    pen.rounded_rectangle(
+        (WIDTH - wide - 15, 14, WIDTH - 15, 57), 8, fill=color, outline="white", width=2
+    )
+    pen.text((WIDTH - 31, 35), sign, fill="white", font=face, anchor="rm")
+    face = sans(16)
+    pen.rounded_rectangle(
+        (14, HEIGHT - 43, face.getlength(state["note"]) + 42, HEIGHT - 12),
+        7,
+        fill="#152328",
+    )
+    pen.text((28, HEIGHT - 28), state["note"], fill="white", font=face, anchor="lm")
+    return image
+
+
+def draw(state):
+    """Integer positions are observations. Films slide between adjacent views."""
+    if "view" not in state["lanes"][0]:
+        return classic(state)
+    left = floor(state["x"])
+    offset = round((state["x"] - left) * WIDTH)
+    image = checkout(state, left)
+    if offset:
+        image.paste(image.copy(), (-offset, 0))
+        image.paste(checkout(state, left + 1), (WIDTH - offset, 0))
     return image

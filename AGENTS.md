@@ -39,9 +39,9 @@ The digital row includes older 2D simulations and generated puzzles. For example
 
 ## Agent tasks (`worlds/agent`)
 
-The site reports VM agent results for the nine interactive 3D worlds and a separate Last Alarm VM experiment. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
+The site reports VM agent results for eight interactive 3D worlds and a separate Last Alarm VM experiment. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
 
-Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. The site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
+Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -83,8 +83,8 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
-- **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
-- **All three models, tools off:** `sudoku1000`, `timedreply`.
+- **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
+- **All three models, tools off:** `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (6 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `poker`
 

@@ -21,23 +21,18 @@ from pydantic import Field
 
 from worlds.agent import HOME, LIMITS
 
-from . import LIMIT, LOADS, MOVES, Grocery3D, replay
+from . import LIMIT, MOVES, Grocery3D, replay
+from .people import RULES
 
 __doc__ = __doc__.format(LIMIT=LIMIT)
 NAME = "grocery-agent"
 ANSWER = "lanes.json"
 SEEDS = range(6)  # shop n is seed n - 1
 SHOPS = len(SEEDS)
-BASKET, HALF, FULL = (
-    LOADS[load] for load in ("basket", "half trolley", "full trolley")
-)
-
 PROMPT = f"""You are shopping in {SHOPS} supermarkets, one after another, working in a Linux VM.
 
-In each shop you stand behind a row of eight checkout lanes. Each lane has a hanging sign with \
-its number and who it serves, and a queue of shoppers. A cashier takes about {BASKET} seconds \
-for a shopper carrying a basket, {HALF} for a part-filled trolley and {FULL} for a piled-up \
-trolley. The self-checkout lane has one queue for four machines, so it moves four times as fast. \
+You see one checkout at a time in a row of eight. The sign gives the lane number, who it serves \
+and whether there is a trainee or bagger. Background lanes are scenery. {RULES} \
 In each shop, join the lane that will serve you soonest among those that will serve you. What \
 you are buying and how you pay changes from shop to shop.
 

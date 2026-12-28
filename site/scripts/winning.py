@@ -87,7 +87,9 @@ def grocery3d():
     env.reset(seed=0)
     row = {"seed": 0, "actions": [MOVES[move] for move in solve(env)], "score": 1.0}
     row |= {"reason": "fastest lane", "variant": "8 lanes", "environment": "grocery3d"}
-    return write("grocery3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS)
+    return write(
+        "grocery3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS, look="scale=960:-2", crf=21
+    )
 
 
 def cottagebowl3d():

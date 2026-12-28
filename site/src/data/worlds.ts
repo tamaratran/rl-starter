@@ -133,8 +133,8 @@ export const worlds: WorldItem[] = [
     id: 'grocery3d',
     name: 'Grocery',
     folder: 'worlds/grocery3d',
-    text: 'In each of six shops, join the fastest checkout lane that accepts your items and payment method.',
-    result: 'Astra scored 100%, Fable 100% and Terra 100%.',
+    text: 'Walk along a supermarket’s checkouts and judge how long each queue will take. Watch for coin jars, coupons and sleeping cashiers.',
+    result: 'The simulator scores the lane you join against every checkout that serves you.',
     video: true,
   },
   {

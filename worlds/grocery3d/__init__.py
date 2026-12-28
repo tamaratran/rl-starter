@@ -1,7 +1,8 @@
 """Pick a checkout lane from the shop floor: read the signs, size up the queues."""
 
-from functools import lru_cache
 import json
+from copy import deepcopy
+from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar
 
@@ -10,6 +11,8 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image
 
+from .people import LOADS, TILLS, arrange, lane_wait
+from .people import wait as wait
 from .scene import HEIGHT, WIDTH, draw
 
 REAL_CLIPS = ("peak",)
@@ -54,9 +57,6 @@ LANES = 8
 LIMIT = 24  # sidesteps before the lane you are in is the lane you get
 MOVES = ("left", "right", "join")
 LARGE = {"lanes": 16, "limit": 48}  # twice the row: two of every kind of lane
-# Seconds a cashier needs for what one shopper has brought.
-LOADS = {"basket": 45, "half trolley": 100, "full trolley": 200}
-TILLS = 4  # self-checkout machines fed by its one queue
 ITEMS = (6, 14, 30)
 SIGNS = {
     "cashier": ("CASHIER", ""),
@@ -95,12 +95,6 @@ def takes(kind, items, payment):
     }[kind]
 
 
-def wait(kind, queue):
-    """Seconds until the till is free for you."""
-    total = sum(LOADS[shopper["load"]] for shopper in queue)
-    return total / TILLS if kind == "self" else float(total)
-
-
 def shoppers(rng, kind):
     if kind == "closed":
         return []
@@ -125,7 +119,7 @@ def shoppers(rng, kind):
 class Grocery3D(gym.Env):
     """Stand behind the checkouts, sidestep along them, and join one lane.
 
-    The observation is what you see from where you stand: eight lanes, each with a hanging
+    The observation is what you see from where you stand: one lane at a time, with a
     sign and a queue of shoppers with baskets and trolleys. ``info["shopper"]`` says what
     you are buying and how you pay. Actions: 0 steps one lane left, 1 one lane right,
     2 joins the lane in front of you. You win by joining the lane that serves you soonest.
@@ -134,12 +128,15 @@ class Grocery3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 8}
 
-    def __init__(self, render_mode=None, clip=None, lanes=LANES, limit=LIMIT):
+    def __init__(
+        self, render_mode=None, clip=None, lanes=LANES, limit=LIMIT, classic=False
+    ):
         super().__init__()
-        if lanes % len(KINDS):
+        if lanes < 1 or lanes % len(KINDS):
             raise ValueError(f"Use a multiple of {len(KINDS)} lanes")
         self.render_mode = render_mode
         self.count, self.limit = lanes, limit
+        self.classic = classic
         self.clip = clip
         if clip is not None:
             obs, _, meta = load_real(clip)
@@ -163,33 +160,69 @@ class Grocery3D(gym.Env):
             self.moves, self.joined, self.reason = 0, None, "choosing"
             return self.video, self.info()
         rng = self.np_random
-        while True:
-            self.items = int(rng.choice(ITEMS))
-            self.payment = str(rng.choice(["cash", "card"]))
-            kinds = [KINDS[i % len(KINDS)] for i in rng.permutation(self.count)]
-            self.lanes = [
-                {"kind": kind, "queue": shoppers(rng, kind)} for kind in kinds
-            ]
+        showcase = seed == 0 and self.count == LANES and not self.classic
+        if not self.classic:
+            # Each six-seed block covers all three loads with both payment methods.
+            ticket = seed if seed is not None else int(rng.integers(6))
+            self.items = ITEMS[(ticket + 1) % len(ITEMS)]
+            self.payment = ("card", "cash")[ticket % 2]
+        # Custom rows beyond the benchmark sizes reuse non-winning scenes.
+        count = self.count if self.classic else min(self.count, LARGE["lanes"])
+        for _ in range(5000):
+            if self.classic:
+                self.items = int(rng.choice(ITEMS))
+                self.payment = str(rng.choice(["cash", "card"]))
+            kinds = [KINDS[i % len(KINDS)] for i in rng.permutation(count)]
+            if self.classic:
+                self.lanes = [
+                    {"kind": kind, "queue": shoppers(rng, kind)} for kind in kinds
+                ]
+            else:
+                self.lanes = arrange(rng, kinds, showcase, busy=bool(rng.integers(2)))
             waits = self.waits()
             mine = sorted(w for w in waits if w is not None)
             others = [
-                wait(lane["kind"], lane["queue"])
+                lane_wait(lane)
                 for lane, w in zip(self.lanes, waits)
                 if w is None and lane["kind"] != "closed"
             ]
             # One clear answer, and a quicker lane that will not take you.
             if mine[0] <= 0.8 * mine[1] and others and min(others) < mine[0]:
+                if not self.classic:
+                    # A shopper who looks only at loads must miss the best lane.
+                    plain = [
+                        sum(LOADS[p["load"]] for p in lane["queue"])
+                        / (TILLS if lane["kind"] == "self" else 1)
+                        if w is not None
+                        else float("inf")
+                        for lane, w in zip(self.lanes, waits)
+                    ]
+                    if plain[waits.index(mine[0])] <= min(plain):
+                        continue
+                if count < self.count:
+                    # Sixteen lanes give at least two of each kind. Reusing the
+                    # slower one preserves the gap and avoids duplicating the winner.
+                    slower = {
+                        lane["kind"]: lane
+                        for lane, seconds in zip(self.lanes, waits)
+                        if seconds != mine[0]
+                    }
+                    self.lanes.extend(
+                        slower[KINDS[i % len(KINDS)]] for i in range(count, self.count)
+                    )
+                    rng.shuffle(self.lanes)
+                self.lanes = [deepcopy(lane) for lane in self.lanes]
                 break
-        self.at = int(rng.integers(self.count))
+        else:
+            raise RuntimeError("Could not deal a shop with a clear fastest lane")
+        self.at = 4 if showcase else int(rng.integers(self.count))
         self.moves, self.joined, self.reason = 0, None, "choosing"
         return self.render(), self.info()
 
     def waits(self):
         """Seconds to wait in each lane, or None where you cannot be served."""
         return [
-            wait(lane["kind"], lane["queue"])
-            if takes(lane["kind"], self.items, self.payment)
-            else None
+            lane_wait(lane) if takes(lane["kind"], self.items, self.payment) else None
             for lane in self.lanes
         ]
 

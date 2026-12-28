@@ -201,23 +201,28 @@
   "grocery3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "In each of six shops, join the fastest checkout lane that accepts your items and payment method.",
+    "objective": "Join the fastest checkout that accepts your items and payment method.",
     "given": [
-      "Eight checkout lanes, cashier speeds, the items to buy and how to pay in each shop"
+      "The current checkout from beside the till, with its lane number, restrictions, staff and queue",
+      "Pictures of previously visited lanes and the commands so far",
+      "Your items and payment method, plus timing rules for loads, shoppers, staff and self-checkout"
     ],
     "actions": [
       {
-        "name": "see",
-        "detail": "Check a shop and its shopping list."
+        "name": "left",
+        "detail": "step one lane left"
       },
       {
-        "name": "step",
-        "detail": "Move left or right, or join the lane ahead."
+        "name": "right",
+        "detail": "step one lane right"
+      },
+      {
+        "name": "join",
+        "detail": "join the lane straight ahead, which ends the task"
       }
     ],
-    "turns": "24 moves per shop across six shops. The last move joins a lane.",
-    "agent": true,
-    "replay": "First of six shops"
+    "turns": "One command per look. You automatically join your current lane after 24 moves for eight lanes or 48 moves for sixteen.",
+    "replay": "First eight-lane shop. Scores cover six eight-lane and six sixteen-lane shops."
   },
   "retro": {
     "category": "predictive",

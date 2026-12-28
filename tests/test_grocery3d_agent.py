@@ -91,5 +91,8 @@ def test_the_tools_keep_the_move_limit_and_give_no_verdict(world):
 
 
 def test_nothing_but_the_prompt_is_given_up_front():
+    from worlds.grocery3d.people import RULES
+
+    assert RULES in PROMPT
     assert files() == {}
     assert "seed" not in PROMPT.lower()
