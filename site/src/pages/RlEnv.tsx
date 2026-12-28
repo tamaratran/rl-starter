@@ -766,6 +766,7 @@ const RlEnv = () => {
 
     </>
   );
+  const showDetails = spec && world.id !== 'bags';
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
       {spec?.category === 'interactive' ? (
@@ -775,10 +776,10 @@ const RlEnv = () => {
           <div className="min-w-0 flex-1">
             <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
           </div>
-          {spec && <SpecPanel spec={spec} besidePrediction />}
+          {showDetails && <SpecPanel spec={spec} besidePrediction />}
         </div>
       ) : (
-        spec && <SpecPanel spec={spec} />
+        showDetails && <SpecPanel spec={spec} />
       )}
     </div>
   );
