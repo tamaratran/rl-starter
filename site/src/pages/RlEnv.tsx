@@ -210,10 +210,15 @@ const RealFootage = ({ input, name, round, onRound }: {
         </a>
       )}
       {rounds && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           {rounds.map((each, number) => (
             <button key={each.name} type="button" aria-pressed={number === round} onClick={() => onRound(number)} className={pill(number === round)}>
               {each.name}
+              {each.answers && (
+                <span className={number === round ? 'ml-1.5 text-[#bbb]' : 'ml-1.5 text-[#777]'}>
+                  {Object.values(each.answers).filter((answer) => answer.won).length}/{Object.keys(each.answers).length}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -423,11 +428,15 @@ const RlEnv = () => {
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
 
+  // The footage at the top carries the round buttons; without it they sit above the results.
+  const footage = Boolean(input?.real && (input.real.video ?? input.video))
+    && world.id !== 'geoguesser' && world.id !== 'maze' && !(spec?.category === 'interactive' && envAround[world.id]);
+
   const results = (
     <>
       <div className="bg-[#fafafa] px-5 py-5">
         <div className="mx-auto max-w-[1160px]">
-        {rounds && (
+        {rounds && !footage && (
           <div className="mb-5 flex flex-wrap justify-center gap-2">
             {rounds.map((each, number) => {
               const given = Object.values(each.answers ?? {});
