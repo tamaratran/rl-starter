@@ -131,7 +131,7 @@ export async function draw(frame: Frame) {
   current.quake?.(frame.time ?? 0);
   current.mixer?.setTime(frame.time ?? 0);
   await adapters['./observations/' + world + '.ts']?.(current, frame);
-  if (current.data.night || current.data.turn?.open) renderer.render(scene, camera);
+  if (current.data.night) renderer.render(scene, camera);
   else film.render();
   return renderer.domElement.toDataURL().split(',')[1];
 }

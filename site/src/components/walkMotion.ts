@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tiltBoard } from './labyrinth';
 import { hotelMotion } from './hotelMotion';
 import { at, type build, type Scene } from './walkScene';
 
@@ -9,11 +10,14 @@ const cycle = 2 * Math.PI;
 export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof build>) {
   const updates: Update[] = [];
   if (data.cracks) updates.push(hotelMotion(room, data, data.cracks));
-  const truck = movers.get('truck');
-  if (truck) {
+  const cab = movers.get('cab');
+  const trailer = movers.get('trailer');
+  if (cab && trailer) {
     // Reverse into the bay and pull forward, in the yard's 20 units per metre.
     updates.push((t) => {
-      truck.position.x = 40 * (1 - Math.cos(cycle * t / 9));
+      const distance = 40 * (1 - Math.cos(cycle * t / 9));
+      cab.position.x = distance;
+      trailer.position.x = distance;
     });
   }
 
@@ -47,14 +51,20 @@ export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof buil
   }
 
   const marble = movers.get('marble')?.children[0];
-  if (marble && data.marblePath && data.marblePath.length > 1) {
-    const path = data.marblePath.map(at);
+  const board = movers.get('board');
+  const samples = data.marblePath;
+  if (board && marble && samples && samples.length > 1) {
+    const path = samples.map(at);
     const end = path.length - 1;
     updates.push((t) => {
-      const step = (t * 10) % (2 * end);
-      const sample = Math.min(step, 2 * end - step);
+      // Hold briefly at the end, then replay forward from the start.
+      const sample = Math.min((t * 10) % (end + 10), end);
       const index = Math.min(Math.floor(sample), end - 1);
-      marble.position.lerpVectors(path[index], path[index + 1], sample - index);
+      const fraction = sample - index;
+      marble.position.lerpVectors(path[index], path[index + 1], fraction);
+      const right = THREE.MathUtils.lerp(samples[index][3], samples[index + 1][3], fraction);
+      const toward = THREE.MathUtils.lerp(samples[index][4], samples[index + 1][4], fraction);
+      tiltBoard(board, right, toward);
     });
   }
 
