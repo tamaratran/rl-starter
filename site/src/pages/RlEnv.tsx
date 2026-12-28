@@ -134,17 +134,19 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
   </div>
 );
 
-const SpecPanel = ({ spec, beside }: { spec: EnvSpec; beside?: boolean }) => (
+const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolean; hideGiven?: boolean }) => (
   <section className={`mb-10 text-[15px] leading-[1.5] ${beside ? 'w-full lg:w-[380px] lg:shrink-0' : 'mx-auto max-w-[640px]'}`}>
     <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
     <dl className="border-t border-[#e6e6e6]">
-      <DetailRow label="What the AI is given">
-        {spec.given.map((item) => (
-          <span key={item} className="block">
-            {item}
-          </span>
-        ))}
-      </DetailRow>
+      {!hideGiven && (
+        <DetailRow label="What the AI is given">
+          {spec.given.map((item) => (
+            <span key={item} className="block">
+              {item}
+            </span>
+          ))}
+        </DetailRow>
+      )}
       <DetailRow label="Actions">
         <span className="flex flex-wrap gap-1.5 sm:justify-end">
           {spec.actions.map((action) => (
@@ -681,7 +683,7 @@ const RlEnv = () => {
                 <div className="min-w-0 flex-1">
                   <World key={`around-${world.id}`} id={world.id} name={world.name} />
                 </div>
-                {spec && <SpecPanel spec={spec} beside />}
+                {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id])} />}
               </div>
             ) : real ? (
               <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
