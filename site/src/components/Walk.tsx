@@ -217,6 +217,8 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       });
 
     const down = (event: PointerEvent) => {
+      // Capturing a control's pointer here would redirect its click to the container.
+      if (event.target !== renderer.domElement) return;
       box.setPointerCapture(event.pointerId);
       grab = { x: event.clientX, y: event.clientY, ...look };
       setTouched(true);
@@ -272,8 +274,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     <button
       type="button"
       aria-label={label}
-      onPointerDown={(event) => {
-        event.stopPropagation();
+      onPointerDown={() => {
         steps.current = { ahead, right };
         setTouched(true);
       }}
@@ -299,7 +300,6 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         <button
           type="button"
           className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-black/85"
-          onPointerDown={(event) => event.stopPropagation()}
           onClick={() => setPaused((current) => !current)}
         >
           {paused ? 'Play motion' : 'Pause motion'}
