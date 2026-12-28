@@ -432,9 +432,8 @@ const RlEnv = () => {
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
     && world.id !== 'geoguesser' && world.id !== 'maze' && !walked;
-  // Footage at the top already shows what a predictive task's model was given. Vinyl and Poker
-  // keep the panel: their models get a drawn groove and a sheet of frames, not the clip.
-  const bare = walked || (footage && spec?.category === 'predictive' && world.id !== 'vinyl' && world.id !== 'poker');
+  // A predictive page opens with its footage and has no Input panel either.
+  const bare = walked || (footage && spec?.category === 'predictive');
 
   const results = (
     <>

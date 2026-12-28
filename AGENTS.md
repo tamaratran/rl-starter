@@ -20,7 +20,7 @@ Classify the **specific variant the model plays** by its input and actions. A si
 | Category | Site IDs | Input and replay rules |
 |---|---|---|
 | Interactive 3D (`interactive`) | `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d` | Actions change a physical simulation and return new views. Replay the actual moves. Cameraman uses real dance footage as a target while the model controls a simulated camera. |
-| Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source and the actual input, keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
+| Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source footage at the top (no separate Input panel), keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
 | Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. Show the original text, board or screen and the submitted answers or actions. Do not turn digital tasks into 3D benchmarks, walkthroughs or synthetic 3D replays. Maze receives the full text grid and submits one walk. |
 
 The site uses the real variants of Cups, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound uses the typed note in `worlds/keysound/takes/note` (the `keysound` `note` rows): the model receives spectrograms of that recording with no labelled practice, and the page plays the note's clip and sound as source footage with the answer and each model's first attempt, without the spectrogram panel or the saved calls. Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
@@ -92,7 +92,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Answer panel (`correct` in `site/src/data/envInputs.json`)
 
-Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. Vinyl and Poker keep the panel, because their models receive a drawn groove and a sheet of frames instead of the clip at the top.
+Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
 
 - Text answers come from `site/scripts/correct.py`.
 - Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
