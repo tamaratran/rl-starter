@@ -16,46 +16,46 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: "Seed 0, before the shaking. This walk joins the four wall views into one room and adds furnishings. See “As the model sees it” for the packing task.",
+    note: "Seed 0. The swinging lamp and pictures illustrate the earthquake. See “As the model sees it” for the packing task.",
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Five seconds into the dance. The six figures approximate the tracked poses. See “As the model sees it” for the camera’s view.",
+    note: "Six dancers loop through poses based on the tracked dance. The footwork and depth are approximate. See “As the model sees it” for the camera’s view.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
     tab: 'Live 3D',
     title: 'Turn the cube',
-    note: "Seed 0 after six turns. Rotate the cube to inspect its mirrored faces. “As the model sees it” includes the underside.",
+    note: "Seed 0 after six turns. The top layer turns and returns to the original scramble. “As the model sees it” includes the underside.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
     tab: 'Live 3D',
     title: 'Fly round the station',
-    note: "Seed 0, above NASA’s Blue Marble. The faulty panel is amber and the airlock is green. Switch to “As the model sees it” for the view from inside the helmet.",
+    note: "Seed 0. The astronaut drifts on the tether above NASA’s Blue Marble. The faulty panel is amber and the airlock is green.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
     tab: 'Live 3D',
     title: 'Go round the board',
-    note: "Seed 0 with the board level and the marble at the start. The model sees the board tilt as it plays.",
+    note: "Seed 0. The marble retraces the first five seconds of the reference player’s path on a level board. The model sees the board tilt as it plays.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
     tab: 'Live 3D',
     title: 'Go round the truck',
-    note: "Seed 0, before the first move. This view adds the truck exterior and surroundings. Switch to “As the model sees it” for the windshield and mirrors.",
+    note: "Seed 0. The truck backs into the bay and pulls forward in this preview. See “As the model sees it” for the windshield and mirrors.",
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0 at the start of the show. You can walk through this frozen crowd. The figures follow the crowd’s positions, outfits and poses, with extra detail on the stage. See “As the model sees it” for the original views.",
+    note: "Seed 0. The crowd sways to the beat as the lights sweep the hall. See “As the model sees it” for the original views.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5 at the start of the shift. The models move between nine positions and turn in quarter turns. This walk adds decorative props and lighting.",
+    note: "Seed 5. The hanging pans and lamps move in this preview. The models walk between nine positions and turn in quarter turns.",
   },
 };
 
