@@ -12,7 +12,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw
 
-from truckpark.physics import DT, Pose
+from truckpark.physics import Pose
 from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK, chip
 
@@ -69,7 +69,6 @@ def frames(row, name):
     env = Dockyard3DEnv(**row.get("size", {}))
     env.reset(seed=row["seed"], options={"case": row["case"]})
     surfaces = BUSY if env.yard else None
-    every = max(1, round(1 / (FPS * DT)))
     size = (round(WIDTH * SCALE), round(HEIGHT * SCALE))
 
     def shot(state, ctrl, verdict=None, color=INK):
@@ -99,11 +98,16 @@ def frames(row, name):
 
     state, info = env.pose_dict(), env.info()
     ctrl = {"gear": "R", "steer_deg": 0.0, "gas": 0.0, "brake": 0.0, "seconds": 0.2}
+    frame = 0
     for drive in row["actions"]:
         ctrl = drive_to_controls(drive, default_gear=env.gear)
         *_, info, trace = env.step_with_trace(drive)
-        for state in trace[::every]:
-            yield shot(state, ctrl)
+        # Sample one continuous clock. Each trace includes both endpoints, so
+        # the last pose of a command is also the first pose of the next one.
+        for state, following in zip(trace, trace[1:]):
+            while frame / FPS < following["elapsed"]:
+                yield shot(state, ctrl)
+                frame += 1
         state = trace[-1]
     won = info["success"]
     if float(won) != row["score"]:
