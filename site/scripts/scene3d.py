@@ -18,7 +18,7 @@ a square room 1280 across, each wall's furniture and things kept as far from its
 
 Cameraman's office is painted flat through a lens, with no end walls and nothing behind the
 camera. Its drawing is played with the lens and the brush swapped for recorders, between the
-ends of the camera's slider; the six dancers stand as they do five seconds into the dance.
+ends of the camera's slider. Each dancer repeats their own tracked cut throughout the dance.
 
 Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
 inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
@@ -39,6 +39,7 @@ movement rules and light positions the walk-through uses.
 
 import json
 import shutil
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -84,7 +85,7 @@ class Spot:
 
 
 def office():
-    """The office between the ends of the camera's slider, and the cast at frame 40."""
+    """The office, fallback figures at frame 40 and the full tracked dance."""
     from worlds.cameraman import scene as film
     from worlds.cameraman import tracked
     from worlds.cameraman.moving import HIGH, LOW
@@ -215,6 +216,16 @@ def office():
             del solid_["skin"]
     # Fit the two outside dancers without moving the eye behind the camera rail.
     told = {"fov": 69, "floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
+    # Store each cut once, in Three.js coordinates. The VM and the walkthrough
+    # repeat each track relative to its cut start, just like tracked.stand().
+    tracks = []
+    for dancer, (start, end) in enumerate(pairwise(film.CUTS)):
+        frames = []
+        for frame in range(start, end):
+            points, away = tracked.stand(dancer, frame, False)
+            frames.append([[x * film.WIDTH - middle, -y * film.HEIGHT, -away] for x, y in points])
+        tracks.append({"start": start, "frames": frames})
+    told["dance"] = {"fps": film.FPS, "length": film.CUTS[-1], "tracks": tracks}
     write("cameraman", told)
 
 

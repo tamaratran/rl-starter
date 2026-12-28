@@ -55,7 +55,7 @@ async function setup(frame: Frame) {
     const asset = assets.get(world)!;
     details = clone(asset.scene) as THREE.Group;
     attachDetails(base, details);
-    if (asset.animations.length) {
+    if (asset.animations.length && !data.dance) {
       mixer = new THREE.AnimationMixer(details);
       for (const clip of asset.animations) mixer.clipAction(clip).play();
     }

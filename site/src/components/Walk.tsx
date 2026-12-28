@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { walkMotion } from './walkMotion';
+import { playback } from '../observations/cameraman';
 import { at, attachDetails, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
 const disposeMeshes = (root: THREE.Object3D) => {
@@ -52,6 +53,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     let stopped = false;
     let frame = 0;
     let mixer: THREE.AnimationMixer | undefined;
+    let dance: ((seconds: number) => void) | undefined;
     const renderer = (() => {
       try {
         return new THREE.WebGLRenderer({ antialias: true });
@@ -137,7 +139,11 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
               ({ scene: details, animations }) => {
                 if (stopped) return disposeMeshes(details);
                 attachDetails(built, details);
-                if (animations.length) {
+                if (data.dance) {
+                  dance = playback(details, data.dance, data.floor);
+                  elapsed = 0;
+                  dance(0);
+                } else if (animations.length) {
                   mixer = new THREE.AnimationMixer(details);
                   for (const clip of animations) mixer.clipAction(clip).play();
                   mixer.update(0);
@@ -190,6 +196,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             const advance = Math.min(delta, 0.25);
             elapsed += advance;
             animate(elapsed);
+            dance?.(elapsed);
             mixer?.update(advance);
           }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);

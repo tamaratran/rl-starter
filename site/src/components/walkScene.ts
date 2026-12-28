@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Dance } from '../observations/cameraman';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -14,6 +15,7 @@ type Solid =
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
+  dance?: Dance;
   details?: boolean; // Some worlds build their full geometry per round.
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
@@ -400,6 +402,8 @@ export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
 export function attachDetails(built: ReturnType<typeof build>, details: THREE.Group) {
   details.traverse((part) => {
     if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
+    // A skinned mesh's cached first-frame bounds don't follow its bones.
+    if (part instanceof THREE.SkinnedMesh && part.skeleton.bones[0]?.name.startsWith('figure')) part.frustumCulled = false;
   });
   built.room.traverse((part) => {
     if (part.userData.standIn) part.visible = false;

@@ -13,6 +13,7 @@ video like `Whim/Cameraman-v2`, with no gliding between settings.
 """
 
 import json
+from itertools import pairwise
 from typing import Annotated
 
 import numpy as np
@@ -22,7 +23,8 @@ from worlds.agent import HOME, LIMITS
 
 from .moving import DIAGONAL, HIGH, LOW, WORST
 from .scene import CUTS, FPS, ROOT, SHOTS, poses
-from .tracked import filmed, real_camera, stand, view as original_view
+from .tracked import filmed, real_camera, stand
+from .tracked import view as original_view
 
 NAME = "cameraman-agent"
 ANSWER = "camera.json"
@@ -59,6 +61,7 @@ replying with one line."""
 
 def view(frame, camera):
     from worlds import walkthrough
+
     from .scene import FINE, FLOOR, HEIGHT, STAGE, WIDTH
 
     if not walkthrough.enabled:
@@ -66,20 +69,20 @@ def view(frame, camera):
     # The website centers the office at the midpoint of the camera rail.
     middle = (LOW[0] + HIGH[0]) / 2
     pan, tilt, zoom = camera
-    dancers = []
-    for dancer in range(SHOTS):
-        points, away = stand(dancer, frame, False)
-        # The tracked dance can extend behind the office wall. Move it forward
-        # along the camera rays, preserving every projected joint for the grader.
-        depth = min(away, STAGE + 50)
-        foot = points[:, 1].max() * HEIGHT
-        if foot > FLOOR - 13 and tilt * HEIGHT < FLOOR - 13:
-            depth = min(depth, away * (FLOOR - 13 - tilt * HEIGHT) / (foot - tilt * HEIGHT))
-        projected = (points - [pan, tilt]) * (depth / away) + [pan, tilt]
-        dancers.append([[(x - middle) * WIDTH, -y * HEIGHT, -depth] for x, y in projected])
+    # Keep the lens above the floor. Shift its principal point for lower aims
+    # and compensate for each dancer's distance in the shared pose renderer.
+    eye = min(tilt * HEIGHT, FLOOR - 80)
+    # Leave room to ground the cast in front of the desks, even in wide shots.
+    shift = (tilt * HEIGHT - eye) / STAGE + 0.09
     return walkthrough.render(
-        "cameraman", width=WIDTH * FINE, height=HEIGHT * FINE, focal=zoom * STAGE * FINE,
-        position=[(pan - middle) * WIDTH, -tilt * HEIGHT, 0], state=dancers,
+        "cameraman",
+        width=WIDTH * FINE,
+        height=HEIGHT * FINE,
+        focal=zoom * STAGE * FINE,
+        position=[(pan - middle) * WIDTH, -eye, 0],
+        middle=[WIDTH * FINE / 2, (HEIGHT / 2 - shift * zoom * STAGE) * FINE],
+        near=10,  # the slider rail extends six units in front of the lens
+        state={"frame": frame, "tilt": tilt * HEIGHT, "shift": shift},
     )
 
 
@@ -107,9 +110,13 @@ def grade(text):
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
     by_cut = [
         float(np.clip(1 - np.asarray(errors[a:b]) / WORST, 0, 1).mean())
-        for a, b in zip(CUTS, CUTS[1:])
+        for a, b in pairwise(CUTS)
     ]
-    return {"score": value, "reason": f"{value:.0%} like the real video", "cuts": by_cut}
+    return {
+        "score": value,
+        "reason": f"{value:.0%} like the real video",
+        "cuts": by_cut,
+    }
 
 
 def real():
@@ -136,5 +143,13 @@ def tools(server, kit):
         image = view(frame, [pan, tilt, zoom])
         where = f"{HOME}/views/f{frame:03d}_p{pan:.3f}_t{tilt:.3f}_z{zoom:.3f}.png"
         kit.put(where, image)
-        kit.note("camera", {"frame": frame, "pan": pan, "tilt": tilt, "zoom": zoom}, where, image)
-        return [kit.shown(image), TextContent(type="text", text=f"Saved in the VM at {where}")]
+        kit.note(
+            "camera",
+            {"frame": frame, "pan": pan, "tilt": tilt, "zoom": zoom},
+            where,
+            image,
+        )
+        return [
+            kit.shown(image),
+            TextContent(type="text", text=f"Saved in the VM at {where}"),
+        ]
