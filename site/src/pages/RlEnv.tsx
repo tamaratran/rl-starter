@@ -110,6 +110,62 @@ interface EnvInput {
 
 const envInputs = envInputsData as Record<string, EnvInput>;
 
+// The text maze the model is sent, drawn one square per character.
+const MazeView = ({ prompt, name }: { prompt: string; name: string }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const rows = prompt.split('\n').filter((line) => /^[#SG ]+$/.test(line) && line.includes('#'));
+  const columns = Math.max(...rows.map((line) => line.length));
+  const size = 4;
+
+  useEffect(() => {
+    const pen = canvas.current?.getContext('2d');
+    if (!pen) return;
+    pen.fillStyle = '#f4f1ea';
+    pen.fillRect(0, 0, columns * size, rows.length * size);
+    pen.fillStyle = '#23262d';
+    const marks: [string, number, number][] = [];
+    rows.forEach((line, y) => {
+      [...line].forEach((letter, x) => {
+        if (letter === '#') pen.fillRect(x * size, y * size, size, size);
+        else if (letter !== ' ') marks.push([letter, x, y]);
+      });
+    });
+    pen.font = `700 ${size * 5}px sans-serif`;
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    marks.forEach(([letter, x, y]) => {
+      const [cx, cy] = [(x + 0.5) * size, (y + 0.5) * size];
+      pen.fillStyle = letter === 'S' ? '#16a34a' : '#ff5a36';
+      pen.beginPath();
+      pen.arc(cx, cy, size * 4.5, 0, Math.PI * 2);
+      pen.fill();
+      pen.fillStyle = '#fff';
+      pen.fillText(letter, cx, cy + 1);
+    });
+  }, [prompt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="mx-auto mb-10 max-w-[980px]">
+      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
+        {(rows.length - 1) / 2} by {(columns - 1) / 2} cells
+      </h2>
+      <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">
+        <canvas
+          ref={canvas}
+          width={columns * size}
+          height={rows.length * size}
+          role="img"
+          aria-label={`${name}: walk from S to G`}
+          className="block h-auto w-full rounded-[6px]"
+        />
+      </div>
+      <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+        The model receives this maze as {rows.length} lines of {columns} characters and walks from S (green) to G (orange).
+      </p>
+    </div>
+  );
+};
+
 interface EnvSpec {
   category: 'interactive' | 'predictive' | 'digital';
   agent?: boolean;
@@ -499,6 +555,8 @@ const RlEnv = () => {
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
+  // The maze is drawn above the results, so its Input panel would only repeat it.
+  const above = world.id === 'maze';
 
   const results = (
     <>
@@ -536,20 +594,22 @@ const RlEnv = () => {
           className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
           style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
-            <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
-            <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
-              {input ? (
-                <Stage input={input} name={world.name} aspect={aspect} />
-              ) : world.video ? (
-                <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
-              ) : (
-                <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
-              )}
+          {!above && (
+            <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+              <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
+              <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
+                {input ? (
+                  <Stage input={input} name={world.name} aspect={aspect} />
+                ) : world.video ? (
+                  <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+                ) : (
+                  <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+                )}
+              </div>
             </div>
-          </div>
+          )}
           {correct && (
-            <div className={`${panel} ${reference.edge} ${reference.fill} ${wide ? 'lg:col-span-3' : ''}`}>
+            <div className={`${panel} ${reference.edge} ${reference.fill} ${above ? 'lg:col-span-6' : wide ? 'lg:col-span-3' : ''}`}>
               <h2 className={`${panelTitle} ${reference.bar}`} title={correct.label}>
                 Answer <VerdictMark passed label="Reference answer" />
               </h2>
@@ -638,6 +698,8 @@ const RlEnv = () => {
     preview = <GeoguesserGallery />;
   } else if (spec?.category === 'interactive' && envAround[world.id]) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
+  } else if (world.id === 'maze' && input) {
+    preview = <MazeView key={input.prompt} prompt={input.prompt} name={world.name} />;
   } else if (input?.real) {
     preview = <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />;
   }
