@@ -165,24 +165,9 @@
    }
   },
   "real": {
-   "images": [
-    "/rl/inputs/eyeread/02.jpg",
-    "/rl/inputs/eyeread/03.jpg",
-    "/rl/inputs/eyeread/04.jpg",
-    "/rl/inputs/eyeread/05.jpg",
-    "/rl/inputs/eyeread/06.jpg",
-    "/rl/inputs/eyeread/07.jpg",
-    "/rl/inputs/eyeread/08.jpg",
-    "/rl/inputs/eyeread/09.jpg",
-    "/rl/inputs/eyeread/10.jpg",
-    "/rl/inputs/eyeread/11.jpg",
-    "/rl/inputs/eyeread/12.jpg",
-    "/rl/inputs/eyeread/13.jpg",
-    "/rl/inputs/eyeread/14.jpg",
-    "/rl/inputs/eyeread/15.jpg"
-   ],
+   "video": "/rl/inputs/eyeread/real.mp4",
    "aspect": 1.7777777777777777,
-   "text": "14 of the 72 webcam frames the model is sent: a reader's face and the edge of the book, never the page.",
+   "text": "All 72 webcam frames at five frames per second. The reader’s face and the edge of the book are visible, but the page is hidden.",
    "by": "Srijit Iyer",
    "href": "https://x.com/srijitiyer/status/2133985648436715909"
   }

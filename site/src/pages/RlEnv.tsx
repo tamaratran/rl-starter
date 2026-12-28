@@ -62,6 +62,24 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
 const pill = (on: boolean) =>
   `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
+const ViewSwitch = ({
+  label, secondaryLabel = 'As the model sees it', primary, onChange,
+}: {
+  label: string;
+  secondaryLabel?: string;
+  primary: boolean;
+  onChange: (value: boolean) => void;
+}) => (
+  <div className="mb-3 flex flex-wrap gap-2">
+    <button type="button" aria-pressed={primary} onClick={() => onChange(true)} className={pill(primary)}>
+      {label}
+    </button>
+    <button type="button" aria-pressed={!primary} onClick={() => onChange(false)} className={pill(!primary)}>
+      {secondaryLabel}
+    </button>
+  </div>
+);
+
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [live, setLive] = useState(true);
@@ -69,14 +87,12 @@ const World = ({ id, name }: { id: string; name: string }) => {
   if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
   return (
     <>
-      <div className="mb-3 flex gap-2">
-        <button type="button" aria-pressed={live} onClick={() => setLive(true)} className={pill(live)}>
-          {walk.tab ?? 'Walk-through'}
-        </button>
-        <button type="button" aria-pressed={!live} onClick={() => setLive(false)} className={pill(!live)}>
-          {id === 'cottagebowl3d' ? 'Kitchen views' : 'As the model sees it'}
-        </button>
-      </div>
+      <ViewSwitch
+        label={walk.tab ?? 'Walk-through'}
+        secondaryLabel={id === 'cottagebowl3d' ? 'Kitchen views' : undefined}
+        primary={live}
+        onChange={setLive}
+      />
       {live ? (
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
@@ -93,8 +109,8 @@ const World = ({ id, name }: { id: string; name: string }) => {
 
 interface EnvInput {
   note?: string;
-  // Real footage behind the task, shown at the top: its own clip or stills, else the round's input clip.
-  real?: { video?: string; images?: string[]; aspect?: number; by?: string; href?: string; text: string };
+  // Real footage behind the task, shown at the top: its own clip, else the round's input clip.
+  real?: { video?: string; aspect?: number; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -361,31 +377,67 @@ const fitClass = (own: number | null, panel: number) =>
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
 
-// Stills cycle like a clip; hovering holds the frame, and a tap or click stops and starts them.
-const Stills = ({ images, label }: { images: string[]; label: string }) => {
-  const [frame, setFrame] = useState(0);
-  const [held, setHeld] = useState(false);
-  const [stopped, setStopped] = useState(false);
-  useEffect(() => {
-    if (held || stopped) return;
-    const timer = setInterval(() => setFrame((was) => (was + 1) % images.length), 500);
-    return () => clearInterval(timer);
-  }, [images.length, held, stopped]);
+const Prediction = ({ input, name, spec, round, onRound }: {
+  input: EnvInput;
+  name: string;
+  spec: EnvSpec;
+  round: number;
+  onRound: (index: number) => void;
+}) => {
+  const [playingClip, setPlayingClip] = useState(true);
+  const { real, rounds } = input;
+  const footage = real?.video ?? input.video;
+  if (!real || !footage) return null;
+  const shape = real.aspect ?? input.aspect ?? 16 / 9;
   return (
-    <button
-      type="button"
-      aria-pressed={stopped}
-      aria-label={`${label}: ${stopped ? 'play' : 'pause'}`}
-      onClick={() => setStopped((was) => !was)}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      className="absolute inset-0 h-full w-full"
-    >
-      <img src={images[frame]} alt={label} className="h-full w-full object-contain" />
-      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-        {stopped ? 'Paused' : `${frame + 1} / ${images.length}`}
-      </span>
-    </button>
+    <div className="mb-10">
+      <ViewSwitch label="Video" primary={playingClip} onChange={setPlayingClip} />
+      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
+        {playingClip ? 'Real footage' : 'Model input'}
+      </h2>
+      {playingClip ? (
+        <>
+          <div
+            className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
+            style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
+          >
+            <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} className="absolute inset-0 h-full w-full object-contain" />
+          </div>
+          <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+            {real.text}
+            {real.by && real.href && (
+              <a href={real.href} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-[#c2410c] hover:underline">
+                Footage: {real.by}
+              </a>
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          {spec.given.map((item) => <p key={item} className="mb-2 text-[15px]">{item}</p>)}
+          {(input.video || input.images.length > 0) && (
+            <div
+              className="relative flex w-full justify-center overflow-hidden rounded-[14px]"
+              style={{ aspectRatio: input.aspect ?? 16 / 9, maxWidth: (input.aspect ?? 1) < 1 ? 300 : undefined }}
+            >
+              <Stage input={input} name={name} aspect={input.aspect ?? 16 / 9} />
+            </div>
+          )}
+          <p className="mt-3 max-h-[360px] overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#f6f6f7] px-4 py-3 text-[14px]">
+            {input.prompt}
+          </p>
+        </>
+      )}
+      {rounds && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {rounds.map((each, number) => (
+            <button key={each.name} type="button" aria-pressed={number === round} onClick={() => onRound(number)} className={pill(number === round)}>
+              {each.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -477,7 +529,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
         <ModelVideo
           src={input.video}
           label={`What the model is shown in ${name}`}
-          controls={false}
+          controls={Boolean(input.real)}
           className="absolute inset-0 h-full w-full object-contain"
         />
       ) : (
@@ -681,65 +733,23 @@ const RlEnv = () => {
 
     </>
   );
-  const real = input?.real;
-  const footage = real && (real.video ?? (real.images ? undefined : input?.video));
-  const shape = real?.aspect ?? aspect;
+  const hasWorld = Boolean(envAround[world.id]);
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
-            {envAround[world.id] ? (
-              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
-                <div className="min-w-0 flex-1">
-                  <World key={`around-${world.id}`} id={world.id} name={world.name} />
-                </div>
-                {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id])} />}
-              </div>
-            ) : real ? (
-              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
-                <div className="mb-10 min-w-0 flex-1">
-                  <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                    <h2 className="mr-2 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Real footage</h2>
-                    {!real.video &&
-                      rounds?.map((each, number) => (
-                        <button
-                          key={each.name}
-                          type="button"
-                          onClick={() => setRound(number)}
-                          className={`rounded-full px-3 py-1 text-[12px] font-medium ${
-                            number === round ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'
-                          }`}
-                        >
-                          {each.name}
-                        </button>
-                      ))}
-                  </div>
-                  <div
-                    className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
-                    style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
-                  >
-                    {footage ? (
-                      <ModelVideo key={footage} src={footage} label={`Real footage in ${world.name}`} aspect={shape} />
-                    ) : (
-                      <Stills key={world.id} images={real.images ?? []} label={`Real footage in ${world.name}`} />
-                    )}
-                  </div>
-                  <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
-                    {real.text}
-                    {real.by && real.href && (
-                      <>
-                        {' '}
-                        <a href={real.href} target="_blank" rel="noopener noreferrer" className="font-medium text-[#c2410c] hover:underline">
-                          Footage: {real.by}
-                        </a>
-                      </>
-                    )}
-                  </p>
-                </div>
-                {spec && <SpecPanel spec={spec} beside />}
-              </div>
+      {hasWorld || input?.real ? (
+        <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            {hasWorld ? (
+              <World key={world.id} id={world.id} name={world.name} />
             ) : (
-              spec && <SpecPanel spec={spec} />
+              <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
             )}
-
+          </div>
+          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id] || input?.real)} />}
+        </div>
+      ) : (
+        spec && <SpecPanel spec={spec} />
+      )}
     </div>
   );
   const rest = (
