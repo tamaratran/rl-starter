@@ -232,13 +232,13 @@ def office():
 
 
 def cube():
-    """Seed 0 of Mirror, scrambled by 6 turns, as it rests on the table for the first photograph."""
+    """Open on the first cube in the VM's first photograph."""
     from worlds.mirror import Mirror
-
-    env = Mirror()
-    env.reset(seed=0, options={"depth": 6})
+    from worlds.mirror.agent import DEPTHS, SEED
     from worlds.mirror.walk import geometry
 
+    env = Mirror()
+    env.reset(seed=SEED, options={"depth": DEPTHS[0]})
     write("mirror", geometry(env.boxes()))
 
 
