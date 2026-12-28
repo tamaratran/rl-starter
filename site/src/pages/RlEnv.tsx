@@ -7,8 +7,6 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
-const ReplayView = lazy(() => import('../components/replay/Replay'));
-const replayIds = new Set(['maze', 'longword', 'sudoku1000', 'alarm']);
 const Walk = lazy(() => import('../components/Walk'));
 
 const envAround = envAroundData as Record<string, AroundData>;
@@ -754,7 +752,7 @@ const RlEnv = () => {
 
     </>
   );
-  const hasWorld = Boolean(envAround[world.id]);
+  const hasWorld = spec?.category === 'interactive' && Boolean(envAround[world.id]);
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
       {hasWorld || input?.real ? (
@@ -766,7 +764,7 @@ const RlEnv = () => {
               <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
             )}
           </div>
-          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id] || input?.real)} />}
+          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean((hasWorld && WALKS[world.id]) || input?.real)} />}
         </div>
       ) : (
         spec && <SpecPanel spec={spec} />
@@ -820,13 +818,6 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {input && spec?.category === 'digital' && replayIds.has(world.id) && (
-        <Suspense fallback={null}>
-          <div className="px-5">
-            <ReplayView key={world.id} id={world.id} input={input} models={models} />
-          </div>
-        </Suspense>
-      )}
       {about}
       {results}
       {rest}

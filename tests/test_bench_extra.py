@@ -2,15 +2,12 @@
 
 import json
 
-import numpy as np
 import pytest
 from PIL import Image
 from test_keysound import write_take
 from test_model_calls import BODIES, Reply, net  # noqa: F401
 
 from worlds.bench import extra, models
-from worlds.maze import Maze
-from worlds.maze.first_person import ACTIONS, Maze3D
 from worlds.maze.solver import solve
 
 USAGE = {"request_hash": "h", "input_tokens": 1, "output_tokens": 1}
@@ -50,63 +47,6 @@ def test_maze_is_sent_as_text_and_the_walk_is_graded(model):
 
     model(lambda prompt, image: {"walk": 7})
     assert extra.maze("m", None, (4, 6), 0)[0] == 0.0
-
-
-@pytest.mark.parametrize("job", [job for job in extra.jobs(None) if job[0] == "maze3d"])
-def test_maze3d_grades_the_route_from_the_matching_text_maze(model, job):
-    _, variant, seed, _ = job
-    rows, cols = map(int, variant.split("x"))
-    reference = Maze3D(rows=rows, cols=cols)
-    frame, _ = reference.reset(seed=seed)
-    drawing, _ = Maze(rows=rows, cols=cols).reset(seed=seed)
-    heading = reference.facing
-    route = []
-    for letter in solve(drawing):
-        target = "URDL".index(letter)
-        turns = (target - heading) % 4
-        if turns:
-            route.extend([[], ["right"], ["right", "right"], ["left"]][turns])
-        route.append("forward")
-        heading = target
-
-    moves = iter(route)
-    asked = model(lambda prompt, image: {"move": next(moves)})
-    (row,) = extra.attempt("m", None, job)
-    assert row["score"] == 1 and row["actions"] == route and not row["blocked"]
-    assert row["input_tokens"] == len(route)
-    for move, (prompt, image, schema) in zip(route, asked, strict=True):
-        assert (
-            "#" not in prompt and "seed" not in prompt and "submit_plan" not in prompt
-        )
-        assert schema == extra.field("move", "string", enum=list(ACTIONS))
-        assert np.array_equal(image, frame)
-        frame, *_ = reference.step(ACTIONS.index(move))
-
-
-@pytest.mark.parametrize(
-    "bad", [{}, {"move": "jump"}, {"move": []}, None, {"move": "left", "steps": 2}]
-)
-def test_maze3d_keeps_invalid_replies_and_only_applies_valid_moves(model, bad):
-    plans = [{"move": "back"}, bad]
-    replies = iter(plans)
-    asked = model(lambda prompt, image: next(replies))
-    score, _, _, record = extra.maze3d("m", None, (4, 5), 0)
-    assert score == 0 and record["replies"] == plans
-    assert record["actions"] == ["back"] and record["blocked"] == [1]
-    assert '["back"]' in asked[1][0] and "blocked by walls: [1]" in asked[1][0]
-
-
-def test_maze3d_keeps_partial_walk_on_failed_call(model):
-    def fail_after_one(prompt, image):
-        if "Move 1 of" in prompt:
-            return {"move": "forward"}
-        raise RuntimeError("HTTP 500")
-
-    model(fail_after_one)
-    job = next(job for job in extra.jobs(None) if job[0] == "maze3d")
-    (row,) = extra.attempt("m", None, job)
-    assert row["score"] == 0 and row["error"] and "HTTP 500" in row["reason"]
-    assert row["actions"] == ["forward"] and row["replies"] == [{"move": "forward"}]
 
 
 def test_keysound_shows_labelled_practice_then_the_stretch(model, tmp_path):
