@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import inputs from '../data/envInputs.json';
 import { envRuns, models } from '../data/worlds';
+import VerdictBox from './VerdictBox';
 
 const photos = inputs.geoguesser.photos.map(photo => ({
   ...photo,
@@ -46,35 +47,27 @@ export default function GeoguesserGallery() {
           onAnimationEnd={() => move(1)}
         />
       </figure>
-      <table className="mt-3 w-full table-fixed text-left text-[13px] sm:text-[15px]">
-        <thead className="text-xs text-[#666]">
-          <tr>
-            <th scope="col" className="w-[43%] pb-1 font-normal sm:w-2/5">Model</th>
-            <th scope="col" className="pb-1 font-normal">Guess</th>
-            <th scope="col" className="w-12 pb-1 text-right font-normal sm:w-32">Overall</th>
-          </tr>
-        </thead>
-        <tbody aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
-          {models.map(({ name, slug }) => {
-            const answer = photo.answers[slug];
-            const run = envRuns.geoguesser[slug];
-            return (
-              <tr key={slug} className="border-t">
-                <th scope="row" className="py-1.5 pr-2 font-normal">{name}</th>
-                <td className={`pr-2 font-medium ${answer.won ? 'text-green-700' : 'text-red-700'}`}>
-                  <span className="sr-only">{answer.won ? 'Correct' : 'Incorrect'}: </span>
-                  <span aria-hidden="true">{answer.won ? '✓' : '×'} </span>
-                  {answer.text}
-                </td>
-                <td className="whitespace-nowrap text-right tabular-nums">
-                  <span className="mr-2 hidden text-sm text-[#666] sm:inline">{run.wins} / {run.attempts}</span>
-                  {Math.round(run.score * 100)}%
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <ul className="my-3 grid gap-2 sm:grid-cols-3" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+        {models.map(({ name, slug }) => {
+          const answer = photo.answers[slug];
+          const run = envRuns.geoguesser[slug];
+          return (
+            <li key={slug}>
+              <VerdictBox passed={answer.won} className="gap-2.5 px-3 py-2 text-left sm:items-start sm:py-3">
+                <span className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-2 sm:grid-cols-1">
+                  <span className="text-[13px] font-medium">{name}</span>
+                  <span className="row-span-2 text-right font-['Google_Sans',sans-serif] text-base font-semibold sm:row-span-1 sm:text-left sm:text-xl">
+                    {answer.text}
+                  </span>
+                  <span className="text-xs tabular-nums text-[#565656]">
+                    {run.wins}/{run.attempts} overall · {Math.round(run.score * 100)}%
+                  </span>
+                </span>
+              </VerdictBox>
+            </li>
+          );
+        })}
+      </ul>
       <div className="mt-3 grid grid-cols-9 gap-1 sm:gap-2">
         {photos.map((item, i) => (
           <button
