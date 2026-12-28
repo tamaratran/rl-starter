@@ -121,23 +121,6 @@ def maze(variant, seed):
     )
 
 
-def turns(world, name, variant, seed):
-    """A saved winning answer, played again."""
-    depth = int(variant.removesuffix("turns"))
-    for path in sorted((CALLS / name).glob("*.json")):
-        saved = json.loads(path.read_text())
-        if saved["score"] != 1.0 or len(saved["calls"]) != 1:
-            continue
-        sent = saved["calls"][0]["answer"]["turns"]
-        env = gym.make(world).unwrapped
-        _, info = env.reset(seed=seed, options={"depth": depth})
-        for turn in sent.split():
-            *_, info = env.step(info["moves"].index(turn))
-        assert info["success"], sent
-        return ANY, sent
-    raise AssertionError(world)
-
-
 def retro(variant, seed):
     make = lambda: gym.make("Whim/RetroReal-v0")  # noqa: E731
     start = seeded(seed, clip_index=seed)
@@ -165,7 +148,6 @@ FOUND = {
     "sudoku1000": sudoku1000,
     "vinyl": vinyl,
     "maze": maze,
-    "mirror": lambda variant, seed: turns("Whim/Mirror-v0", "mirror", variant, seed),
     "retro": retro,
     "longword": longword,
 }

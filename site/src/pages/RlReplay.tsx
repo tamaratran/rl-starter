@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import RunReplay from "../components/RunReplay";
+import envSpecs from "../data/envSpecs.json";
 import { worlds } from "../data/worlds";
 
 const RlReplay = () => {
@@ -14,6 +15,11 @@ const RlReplay = () => {
       document.title = previous;
     };
   }, [world]);
+
+  const spec = envSpecs[id as keyof typeof envSpecs];
+  if (spec && "agent" in spec && spec.agent) {
+    return <Navigate to={`/env/${id}`} replace />;
+  }
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">

@@ -2,17 +2,12 @@
 
     python site/scripts/calls.py
 
-For each environment page this writes `site/public/rl/calls/<env>/<model>.json`: the attempt's
+For each tools-off environment page this writes `site/public/rl/calls/<env>/<model>.json`: the attempt's
 score and, for every request in order, the text sent, the pictures sent and the model's reply.
 The pictures are the saved files re-encoded as WebP, the same size in pixels, in
 `site/public/rl/calls/pictures/`; the files as sent stay under `evals/<run>/replies/inputs/`.
 
-Last Alarm runs saved the model's notes and actions but not the requests. Their calls
-are rebuilt by playing the saved actions again, which draws the same screens and text, and are
-marked `rebuilt`. Run this with the project's Python so `worlds` can be imported.
 """
-
-import hashlib
 
 import json
 import re
@@ -24,9 +19,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site/public/rl/calls"
 FOLDERS = [
-    "cottagebowl3d",
-    "cameraman-v1/codex",
-    "cameraman-v1/claude-code",
     "extra",
     "bench",
     "codex",
@@ -65,8 +57,6 @@ def attempts():
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
-                    if name == "cottagebowl3d" and not (row.get("walkthrough") and row["seed"] == 5):
-                        continue  # the ticket shown in the page input and all three films
                     shown = (row["variant"], row["seed"]) == ("100x150", 0)
                     if name == "maze" and not shown:
                         continue  # the page shows one maze; no reply on it, no calls
@@ -86,42 +76,6 @@ def attempts():
     return found
 
 
-def picture(image):
-    """Save a replayed screen, named by its pixels, and return the file name."""
-    name = f"{hashlib.sha256(image.tobytes()).hexdigest()[:16]}.webp"
-    if not (OUT / "pictures" / name).exists():
-        image.save(OUT / "pictures" / name, quality=80)
-    return name
-
-
-def alarm(saved):
-    import gymnasium as gym
-
-    import worlds  # noqa: F401
-    from worlds.alarm import play
-
-    env = gym.make("Whim/LastAlarm-v1").unwrapped
-    _, info = env.reset(seed=saved["seed"])
-    steps, calls, facts = saved["story"][1:], [], env.verdict()
-    for n, step in enumerate(steps):
-        calls.append(
-            {
-                "prompt": play.prompt(info["statement"], steps[:n]),
-                "pictures": [picture(env.shown.convert("RGB"))],
-                "answer": step,
-            }
-        )
-        *_, facts = env.step(json.dumps(step["call"]))
-    assert facts["score"] == saved["verdict"]["score"]
-    return {"seed": saved["seed"], "score": facts["score"], "rebuilt": True, "calls": calls}
-
-
-# Environments whose runs are one file per attempt: the file shown per model, and how to replay it.
-REPLAYED = {
-    "alarm": ("alarm/{slug}-0.json", alarm),
-}
-
-
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "pictures").mkdir(parents=True)
@@ -133,6 +87,8 @@ def main():
             re.MULTILINE,
         )
     )
+    specs = json.loads((ROOT / "site/src/data/envSpecs.json").read_text())
+    pages -= {key for key, spec in specs.items() if spec.get("agent")}
     for (name, slug), (folder, row) in sorted(attempts().items()):
         if name not in pages:
             continue
@@ -159,14 +115,6 @@ def main():
         (OUT / name).mkdir(exist_ok=True)
         (OUT / name / f"{slug}.json").write_text(json.dumps(run) + "\n")
         index.setdefault(name, []).append(slug)
-    for name, (file, replay) in REPLAYED.items():
-        for slug in MODELS.values():
-            path = ROOT / "evals" / file.format(slug=slug)
-            if path.exists():
-                (OUT / name).mkdir(exist_ok=True)
-                run = replay(json.loads(path.read_text()))
-                (OUT / name / f"{slug}.json").write_text(json.dumps(run) + "\n")
-                index.setdefault(name, []).append(slug)
     (ROOT / "site/src/data/envCalls.json").write_text(
         json.dumps(dict(sorted(index.items())), indent=1) + "\n"
     )
