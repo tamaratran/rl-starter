@@ -22,7 +22,7 @@ from worlds.agent import HOME, LIMITS
 
 from .moving import DIAGONAL, HIGH, LOW, WORST
 from .scene import CUTS, FPS, ROOT, SHOTS, poses
-from .tracked import filmed, real_camera, stand, view
+from .tracked import filmed, real_camera, stand, view as original_view
 
 NAME = "cameraman-agent"
 ANSWER = "camera.json"
@@ -55,6 +55,32 @@ Answer: write {HOME}/camera.json holding {{"frames": [[pan, tilt, zoom], ...]}} 
 filmed along it and each frame is compared with the real video. A missing or malformed file \
 scores 0. {LIMITS} Finish by writing the file and \
 replying with one line."""
+
+
+def view(frame, camera):
+    from worlds import walkthrough
+    from .scene import FINE, FLOOR, HEIGHT, STAGE, WIDTH
+
+    if not walkthrough.enabled:
+        return original_view(frame, camera)
+    # The website centers the office at the midpoint of the camera rail.
+    middle = (LOW[0] + HIGH[0]) / 2
+    pan, tilt, zoom = camera
+    dancers = []
+    for dancer in range(SHOTS):
+        points, away = stand(dancer, frame, False)
+        # The tracked dance can extend behind the office wall. Move it forward
+        # along the camera rays, preserving every projected joint for the grader.
+        depth = min(away, STAGE + 50)
+        foot = points[:, 1].max() * HEIGHT
+        if foot > FLOOR - 13 and tilt * HEIGHT < FLOOR - 13:
+            depth = min(depth, away * (FLOOR - 13 - tilt * HEIGHT) / (foot - tilt * HEIGHT))
+        projected = (points - [pan, tilt]) * (depth / away) + [pan, tilt]
+        dancers.append([[(x - middle) * WIDTH, -y * HEIGHT, -depth] for x, y in projected])
+    return walkthrough.render(
+        "cameraman", width=WIDTH * FINE, height=HEIGHT * FINE, focal=zoom * STAGE * FINE,
+        position=[(pan - middle) * WIDTH, -tilt * HEIGHT, 0], state=dancers,
+    )
 
 
 def score(frames):

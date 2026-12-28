@@ -64,8 +64,14 @@ def shot(boxes, turn):
 def render(boxes):
     image = Image.new("RGB", (WIDTH, HEIGHT), "#17181a")
     draw = ImageDraw.Draw(image)
+    from worlds import walkthrough
+
+    photograph = shot
+    if walkthrough.enabled:
+        from .walk import photograph
+
     for i, (label, turn) in enumerate(VIEWS):
-        image.paste(shot(boxes, turn), (i * ACROSS, 40))
+        image.paste(photograph(boxes, turn), (i * ACROSS, 40))
         draw.text(
             (i * ACROSS + ACROSS // 2, 20),
             label,

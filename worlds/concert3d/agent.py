@@ -122,15 +122,18 @@ def files():
 def tools(server, kit):
     from mcp.types import TextContent
 
-    env, frame, info = hall()
+    env = Concert3D()
+    picture = env.render
+    env.render = lambda: None
+    _, info = env.reset(seed=SEEDS[ROUND])
     sent = []
-    now = {"frame": frame, "info": info}
+    now = {"info": info}
     # If this server is started again mid-attempt, carry on the same walk, not a new one.
     if kit.log.exists():
         for row in map(json.loads, kit.log.read_text().splitlines()):
             if row["tool"] == "walk" and env.reason == "searching":
                 sent.append(row["given"])
-                now["frame"], *_, now["info"] = env.step(sent[-1])
+                *_, now["info"] = env.step(sent[-1])
 
     def status():
         info = now["info"]
@@ -143,7 +146,7 @@ def tools(server, kit):
         return text
 
     def show(tool, given):
-        image = Image.fromarray(now["frame"])
+        image = Image.fromarray(picture())
         where = f"{HOME}/views/{len(sent):03d}.png"
         text = f"{status()} Saved in the VM at {where}"
         # Logged first, then sent: if the VM write fails, `view` sends the same walk again.
@@ -168,5 +171,5 @@ def tools(server, kit):
         if env.reason != "searching" or len(sent) >= LIMIT:
             raise ValueError(status())
         sent.append([turn_deg, walk_m])
-        now["frame"], *_, now["info"] = env.step(sent[-1])
+        *_, now["info"] = env.step(sent[-1])
         return show("walk", sent[-1])

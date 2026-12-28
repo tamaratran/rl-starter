@@ -40,6 +40,8 @@ from typing import Annotated
 
 from pydantic import Field
 
+from worlds import walkthrough
+
 HOME = "/home/user"
 TEMPLATE = "whimsical-bench-agent"
 CALLS = 400  # tool calls per attempt
@@ -59,6 +61,7 @@ class Kit:
     """What a task's tools use: the VM, the call counter and the saved log."""
 
     def __init__(self, vm, log):
+        self.blind = os.environ.get("AGENT_BLIND") == "1"
         self.vm = vm
         self.log = Path(log)
         (self.log.parent / "pictures").mkdir(exist_ok=True)
@@ -73,7 +76,7 @@ class Kit:
         """Save one call, with the picture it returned."""
         self.count += 1
         row = {"call": self.count, "at": time.time(), "tool": tool, "given": given, "text": text}
-        if image is not None:
+        if image is not None and not self.blind:
             row["picture"] = f"pictures/{self.count:03d}.jpg"
             image.convert("RGB").save(self.log.parent / row["picture"], quality=85)
         with self.log.open("a") as file:
@@ -83,7 +86,10 @@ class Kit:
         """A PIL picture as the content a tool returns."""
         import base64
 
-        from mcp.types import ImageContent
+        from mcp.types import ImageContent, TextContent
+
+        if self.blind:
+            return TextContent(type="text", text="[picture withheld]")
 
         data = io.BytesIO()
         image.convert("RGB").save(data, "PNG")
@@ -93,6 +99,8 @@ class Kit:
 
     def put(self, path, image):
         """Save a PIL picture in the VM so the agent's code can read it."""
+        if self.blind:
+            return
         data = io.BytesIO()
         image.save(data, "PNG")
         self.vm.files.write(path, data.getvalue())
@@ -175,6 +183,7 @@ def line(name, model, out):
     words = ["codex", "exec", "-m", model, "--skip-git-repo-check", "--json"]
     words += ["-s", "read-only", "--ephemeral", "--ignore-user-config"]
     words += ["--ignore-rules", "--no-subagents", "-c", 'web_search="disabled"']
+    words += ["-c", 'developer_instructions="This benchmark is unattended. Use only the VM tools. Do not ask for input or contact the user. If images are unavailable, make your best attempt with the information available."']
     for feature in OFF:
         words += ["--disable", feature]
     here = Path(__file__).resolve().parents[2]
@@ -184,7 +193,7 @@ def line(name, model, out):
     words += ["-c", "mcp_servers.vm.startup_timeout_sec=120"]
     words += ["-c", "mcp_servers.vm.tool_timeout_sec=330"]
     words += ["-c", 'mcp_servers.vm.default_tools_approval_mode="approve"']
-    names = ("E2B_API_KEY", "AGENT_VM", "AGENT_LOG", "AGENT_ROUND")
+    names = ("PATH", "E2B_API_KEY", "AGENT_VM", "AGENT_LOG", "AGENT_ROUND", "AGENT_BLIND")
     words += ["-c", f"mcp_servers.vm.env_vars={json.dumps(list(names))}"]
     return [*words, "-o", str(out), "-"]
 
@@ -236,12 +245,13 @@ def claude_reply(text):
     return ""
 
 
-def run(name, model, folder=None, number=0, agent="codex"):
+def run(name, model, folder=None, number=0, agent="codex", blind=False):
     from e2b import Sandbox
 
     os.environ["AGENT_ROUND"] = str(number)
 
     task = importlib.import_module(name)
+    walkthrough.enabled = not blind
     auth = Path.home() / ".codex" / "auth.json"
     if agent == "codex" and (
         not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY")
@@ -255,6 +265,8 @@ def run(name, model, folder=None, number=0, agent="codex"):
     started = time.time()
     try:
         for file, data in task.files().items():
+            if blind and file.lower().endswith((".png", ".jpg", ".jpeg", ".mp4", ".webp")):
+                continue
             vm.files.write(f"{HOME}/{file}", data)
         # the subscription, not a key
         keys = (
@@ -264,6 +276,7 @@ def run(name, model, folder=None, number=0, agent="codex"):
             "ANTHROPIC_AUTH_TOKEN",
         )
         env = {k: v for k, v in os.environ.items() if k not in keys}
+        env["AGENT_BLIND"] = str(int(blind))
         env |= {"AGENT_VM": vm.sandbox_id, "AGENT_LOG": str(folder / "calls.jsonl")}
         if agent == "claude":
             words = claude_line(name, model)
@@ -289,6 +302,7 @@ def run(name, model, folder=None, number=0, agent="codex"):
             answer = None
     finally:
         vm.kill()
+    walkthrough.enabled = False
     if answer:
         (folder / task.ANSWER).write_text(answer)
         verdict = task.grade(answer)
@@ -297,6 +311,7 @@ def run(name, model, folder=None, number=0, agent="codex"):
     log = folder / "calls.jsonl"
     row = {
         "environment": task.NAME,
+        "blind": blind,
         "agent": agent,
         "model": model,
         "round": number,
@@ -321,11 +336,14 @@ def main():
     parser.add_argument("--out")
     parser.add_argument("--round", type=int, default=0, help="which round of the task to play")
     parser.add_argument("--agent", choices=["codex", "claude"], default="codex")
+    parser.add_argument("--blind", action="store_true", help="withhold all supplied pictures and videos")
     args = parser.parse_args()
     if args.what == "serve":
-        serve(importlib.import_module(args.task))
+        task = importlib.import_module(args.task)
+        walkthrough.enabled = os.environ.get("AGENT_BLIND") != "1"
+        serve(task)
     elif args.what == "grade":
         os.environ["AGENT_ROUND"] = str(args.round)
         print(json.dumps(importlib.import_module(args.task).grade(Path(args.model).read_text())))
     else:
-        run(args.task, args.model, args.out, args.round, args.agent)
+        run(args.task, args.model, args.out, args.round, args.agent, args.blind)

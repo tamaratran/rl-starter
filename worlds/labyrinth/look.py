@@ -95,12 +95,10 @@ def board(state):
     paint = Image.new("RGBA", image.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(paint)
     ink = (34, 30, 28, 235)
-    d.line(
-        [spot(p) for p in state["line"]],
-        fill=ink,
-        width=round(0.075 * INCH),
-        joint="curve",
-    )
+    if "start" in state:
+        disc(d, state["start"], 0.36, outline="#3f6fb5", width=round(0.03 * INCH))
+    else:
+        d.line([spot(p) for p in state["line"]], fill=ink, width=round(0.075 * INCH), joint="curve")
     disc(d, state["line"][0], 0.3, outline=ink, width=round(0.05 * INCH))
     disc(d, state["line"][0], 0.09, fill=ink)
     disc(d, state["goal"], HOLE + 0.13, fill=(46, 150, 82, 255))

@@ -14,6 +14,7 @@ type Solid =
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
+  details?: boolean; // Some worlds build their full geometry per round.
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
   half: number; // half the room's depth
@@ -395,3 +396,18 @@ export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
   film.addPass(new OutputPass());
   return film;
 };
+
+export function attachDetails(built: ReturnType<typeof build>, details: THREE.Group) {
+  details.traverse((part) => {
+    if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
+  });
+  built.room.traverse((part) => {
+    if (part.userData.standIn) part.visible = false;
+  });
+  // The detailed cab and suit travel with their underlying solids.
+  for (const [name, group] of built.movers) {
+    const part = details.getObjectByName(name);
+    if (part) group.add(part);
+  }
+  built.room.add(details);
+}

@@ -128,13 +128,15 @@ def tools(server, kit):
         )  # in case the last write there failed
     seed, quake = ROUNDS[round]
     env = HotelRoomQuake(quake=quake)
+    picture = env.render
+    env.render = lambda: None
     env.reset(seed=seed)
     for move, x, y in moves:
         env.step((MOVES.index(move), x, y))
 
     def shown(tool, given):
         """The picture and words the one-shot benchmark gives before each move."""
-        image = Image.fromarray(env.render())
+        image = Image.fromarray(picture())
         where = f"{HOME}/views/move_{len(moves):02d}.png"
         kit.put(where, image)
         if env.reason == "packing":

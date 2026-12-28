@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from truckpark.physics import ENTRANCE, REAR
+from worlds import walkthrough
 from worlds.fonts import sans
 
 from .scene import CAMERAS, DESIGN_WIDTH, HEIGHT, NEAR, SURFACES, WIDTH
@@ -119,6 +120,18 @@ def _view(pose, camera, planes, surfaces):
     left, top, width, height = (round(n * SCALE) for n in camera.rect)
     view = Image.new("RGB", (width, height), "#83796a")
     eye = _rotation(pose.cab) @ camera.eye + (pose.x, pose.y, 0)
+    if walkthrough.enabled and surfaces is SURFACES:
+        yaw = pose.cab + camera.yaw
+        view = walkthrough.render(
+            "dockyard3d", width=width, height=height,
+            position=[20 * eye[0], 20 * eye[2], -20 * eye[1]],
+            rotation=[0, yaw - radians(90), 0], near=NEAR * 20,
+            focal=camera.focal * SCALE, middle=[width / 2, camera.horizon * SCALE],
+            state=[pose.x, pose.y, pose.cab, pose.trailer, int(camera.mirror)],
+        )
+        if camera.mirror:
+            view = view.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        return view, (left, top)
     relative = planes.copy()
     relative[frames != "sky", :, 2] -= eye
     f, h = camera.focal * SCALE, camera.horizon * SCALE

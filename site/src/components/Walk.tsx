@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { walkMotion } from './walkMotion';
-import { at, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
+import { at, attachDetails, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
 const disposeMeshes = (root: THREE.Object3D) => {
   const materials = new Set<THREE.Material>();
@@ -131,31 +131,22 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         } else {
           film = compose(renderer, scene, camera);
           // Other worlds can be explored while their optional detail layer loads.
-          loader.load(
-            model,
-            ({ scene: details, animations }) => {
-              if (stopped) return disposeMeshes(details);
-              details.traverse((part) => {
-                if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
-              });
-              built.room.traverse((part) => {
-                if (part.userData.standIn) part.visible = false;
-              });
-              // The detailed cab and suit travel with their underlying solids.
-              for (const [name, group] of built.movers) {
-                const part = details.getObjectByName(name);
-                if (part) group.add(part);
-              }
-              scene.add(details);
-              if (animations.length) {
-                mixer = new THREE.AnimationMixer(details);
-                for (const clip of animations) mixer.clipAction(clip).play();
-                mixer.update(0);
-              }
-            },
-            undefined,
-            () => console.warn('Using basic walk-through geometry for', src),
-          );
+          if (data.details !== false) {
+            loader.load(
+              model,
+              ({ scene: details, animations }) => {
+                if (stopped) return disposeMeshes(details);
+                attachDetails(built, details);
+                if (animations.length) {
+                  mixer = new THREE.AnimationMixer(details);
+                  for (const clip of animations) mixer.clipAction(clip).play();
+                  mixer.update(0);
+                }
+              },
+              undefined,
+              () => console.warn('Using basic walk-through geometry for', src),
+            );
+          }
         }
         scene.add(built.room);
         const animate = walkMotion(data, built);

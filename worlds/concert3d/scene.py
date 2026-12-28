@@ -701,6 +701,16 @@ def band(pen, cam, size, clock):
 
 
 def draw(state):
+    from worlds import walkthrough
+
+    if walkthrough.enabled:
+        from . import walk
+
+        return timer(walk.draw(state), state)
+    return original_draw(state)
+
+
+def original_draw(state):
     """The picture from where you stand."""
     from . import COLORS, HAIR, HATS, SKIN
     from . import HALL as SMALL
@@ -777,6 +787,10 @@ def draw(state):
         }
         person(pen, cam, spots[i], who)
     image = image.convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+    return timer(image, state)
+
+
+def timer(image, state):
     pen = ImageDraw.Draw(image)
     label = f"{state['left']:.0f} s left"
     face = sans(13)

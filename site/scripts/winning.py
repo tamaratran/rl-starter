@@ -2,7 +2,7 @@
 
     python site/scripts/winning.py [environment ...]
 
-For VM tasks use the recorded worlds revision as described in agent_replays.py.
+For VM tasks install site dependencies and Chrome as described in agent_replays.py.
 
 Each run is played through its environment, must be graded a win there, and is filmed with the
 environment's own replay film to `site/public/rl/correct/<env>.mp4`, written as `correct` in
@@ -22,7 +22,7 @@ import gymnasium as gym
 import imageio_ffmpeg
 import numpy as np
 
-import worlds  # noqa: F401
+from worlds import walkthrough
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ROOT / "site/src/data/envInputs.json"
@@ -98,7 +98,7 @@ def cottagebowl3d():
 
     env = CottageBowl3D()
     env.reset(seed=5)
-    row = {"seed": 5, "actions": solve(env), "score": 1}
+    row = {"seed": 5, "actions": solve(env), "score": 1, "walkthrough": True}
     encode(raw(film.pictures(row, NAME)), CLIPS / "cottagebowl3d.mp4", film.SIZE, 6)
     return ANY
 
@@ -235,6 +235,10 @@ def main():
         name = run.__name__
         if sys.argv[1:] and name not in sys.argv[1:]:
             continue
+        walkthrough.enabled = name in {
+            "cameraman", "mirror", "dockyard3d", "concert3d", "spacewalk3d",
+            "labyrinth", "hotelquake", "cottagebowl3d",
+        }
         made = run()
         if isinstance(made, str):
             made = {"label": made, "video": f"/rl/correct/{name}.mp4"}

@@ -23,8 +23,9 @@ from typing import Annotated, Literal
 from PIL import Image
 from pydantic import Field
 
+from worlds import walkthrough
 from worlds.agent import HOME, LIMITS
-from worlds.bench.extra import KITCHEN_GOAL
+from worlds.bench.extra import KITCHEN_WALK_GOAL
 
 from . import LIMIT, MOVES, CottageBowl3D, replay
 from .scene import HEIGHT, WIDTH
@@ -37,13 +38,13 @@ if SEED not in SEEDS:
     raise ValueError(f"Cottage Bowl 3D has rounds 0 to {len(SEEDS) - 1}")
 
 
-def kitchen(seed=SEED):
-    env = CottageBowl3D()
+def kitchen(seed=SEED, *, observe=False):
+    env = CottageBowl3D(walkthrough=observe and walkthrough.enabled)
     frame, info = env.reset(seed=seed)
     return env, frame, info
 
 
-PROMPT = f"""{KITCHEN_GOAL.format(**kitchen()[2])}
+PROMPT = f"""{KITCHEN_WALK_GOAL.format(**kitchen()[2])}
 
 You work from a Linux VM. The kitchen is not in the VM: you see it and act in it only through \
 the tools below.
@@ -113,7 +114,7 @@ def files():
     import io
 
     data = io.BytesIO()
-    Image.fromarray(kitchen()[1]).save(data, "PNG")
+    Image.fromarray(kitchen(observe=True)[1]).save(data, "PNG")
     return {"views/000.png": data.getvalue()}
 
 
@@ -126,15 +127,15 @@ def tools(server, kit):
         seed, old = SEED, []
     if seed != SEED:
         raise ValueError(f"{ANSWER} is from another kitchen")
-    env, frame, _ = kitchen(seed)
+    env, _, _ = kitchen(seed)
     moves = []
     for name, x, y in old:
-        frame = env.step((MOVES.index(name), x, y))[0]
+        env.step((MOVES.index(name), x, y))
         moves.append([name, x, y])
-    now = {"frame": frame}
+    env.walkthrough = walkthrough.enabled
 
     def shown(tool, given):
-        image = Image.fromarray(now["frame"])
+        image = Image.fromarray(env.render())
         where = f"{HOME}/views/{len(moves):03d}.png"
         kit.put(where, image)
         over = env.reason != "cooking"
@@ -162,7 +163,7 @@ def tools(server, kit):
         kit.spend()
         if env.reason != "cooking":
             raise ValueError("The shift is over")
-        now["frame"] = env.step((MOVES.index(move), x, y))[0]
+        env.step((MOVES.index(move), x, y))
         moves.append([move, x, y])
         answer = {"moves": moves, "receipt": receipt(seed, moves)}
         kit.vm.files.write(f"{HOME}/{ANSWER}", json.dumps(answer))

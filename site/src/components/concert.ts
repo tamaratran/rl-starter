@@ -167,7 +167,8 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
   };
 }
 
-export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, onBump: (message: string) => void) {
+export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, onBump: (message: string) => void,
+  dress?: (actors: THREE.Object3D[]) => THREE.Object3D[]) {
   const { unit, count }: Hall = data.night!;
   const { scene: model } = await loader.loadAsync(url);
   const fans: Fan[] = [];
@@ -184,6 +185,14 @@ export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, 
     }
   });
   if (fans.length !== count) throw new Error('Incomplete concert crowd');
+  if (dress) {
+    const actors = dress(fans.map(fan => fan.actor));
+    for (const { actor } of fans) actor.removeFromParent();
+    fans.length = 0;
+    for (const actor of actors) {
+      fans.push({ actor, spot: actor.position.clone(), facing: actor.quaternion.clone() });
+    }
+  }
   const update = batchFans(model, fans);
   model.traverse(node => {
     if (node instanceof THREE.Mesh && node.parent?.userData.tint) {
@@ -193,5 +202,5 @@ export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, 
   });
   model.scale.setScalar(unit);
   model.position.set(-data.across!, -data.floor, data.half);
-  return { model, update, move: concertMotion(data, fans, onBump) };
+  return { model, update, fans, move: concertMotion(data, fans, onBump) };
 }

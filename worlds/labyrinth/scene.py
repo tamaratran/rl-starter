@@ -106,6 +106,12 @@ def marble(image, see, ball, sunk):
 
 
 def draw(state):
+    from worlds import walkthrough
+
+    if walkthrough.enabled:
+        from . import walk
+
+        return walk.draw(state)
     image = Image.new("RGB", (WIDTH, HEIGHT), "#2f3a40")
     d = ImageDraw.Draw(image)
     for y in range(0, HEIGHT, 4):
