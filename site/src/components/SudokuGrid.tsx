@@ -26,10 +26,10 @@ const RangeSelect = ({ label, step, value, onChange }: {
   value: number;
   onChange: (start: number) => void;
 }) => (
-  <label className="flex items-center gap-1">
+  <label className="flex flex-col gap-1 text-[#666] sm:flex-row sm:items-center">
     {label}
     <select
-      className="rounded-md border border-[#ddd] bg-white px-1 py-1.5 tabular-nums"
+      className="rounded-md border border-[#ddd] bg-white px-1 py-1.5 tabular-nums text-[#363636]"
       value={value}
       onChange={event => onChange(Number(event.target.value))}
     >
@@ -71,15 +71,24 @@ const SudokuGrid = ({ prompt }: { prompt: string }) => {
   useEffect(() => {
     const container = viewport.current;
     if (!container) return;
+    container.scrollTop = 0;
     const first = container.querySelector<HTMLTableCellElement>('td[data-target]');
-    container.scrollLeft = first ? first.offsetLeft - container.clientWidth / 2 : 0;
+    if (!first) {
+      container.scrollLeft = 0;
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      container.scrollLeft = first.offsetLeft - container.clientWidth / 2;
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [top, left]);
 
   if (!boxes.length) return <pre className="max-h-96 overflow-auto text-xs">{prompt}</pre>;
 
   return (
     <section className="mb-5" aria-label="Sudoku 1000 grid">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-[13px]">
+      <div className="mb-3 flex flex-col items-center gap-3 text-[13px] sm:flex-row sm:justify-between">
         <div className="flex gap-2">
           {boxes.map((box, index) => (
             <button
@@ -101,20 +110,20 @@ const SudokuGrid = ({ prompt }: { prompt: string }) => {
           <RangeSelect label="Columns" step={width} value={left} onChange={setLeft} />
         </div>
       </div>
-      <div ref={viewport} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-[#ccc] bg-white">
+      <div ref={viewport} tabIndex={0} className="relative max-h-[480px] overflow-auto rounded-lg border border-[#ddd] bg-white lg:max-h-none">
         {current || board ? (
           <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-center text-[11px] tabular-nums leading-[22px]">
             <caption className="sr-only">Rows {top + 1}–{top + height}, columns {left + 1}–{left + width}</caption>
-            <thead className="bg-[#363636] text-white">
+            <thead className="sticky top-0 z-10 bg-[#f4f4f4] text-[#555]">
               <tr>
-                <th className="sticky left-0 w-9 bg-[#363636]" />
+                <th className="sticky left-0 w-9 bg-[#f4f4f4]" />
                 {Array.from({ length: width }, (_, x) => <th key={x} scope="col">{left + x + 1}</th>)}
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: height }, (_, y) => (
                 <tr key={y} className="hover:bg-[#f6f6f6]">
-                  <th scope="row" className="sticky left-0 bg-[#363636] text-white">{top + y + 1}</th>
+                  <th scope="row" className="sticky left-0 bg-[#f4f4f4] text-[#555]">{top + y + 1}</th>
                   {Array.from({ length: width }, (_, x) => {
                     const offset = (top + y) * size + left + x;
                     const value = current ? current.cells[y][x] : String(board.getUint16(offset * 2, true) || '_');
