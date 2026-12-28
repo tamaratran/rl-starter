@@ -1,7 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { at, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
+
+const disposeMeshes = (root: THREE.Object3D) => {
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  root.traverse((part) => {
+    if (!(part instanceof THREE.Mesh || part instanceof THREE.Points)) return;
+    part.geometry.dispose();
+    for (const material of [part.material].flat()) materials.add(material);
+  });
+  for (const material of materials) {
+    for (const value of Object.values(material)) {
+      if (value instanceof THREE.Texture) textures.add(value);
+    }
+    material.dispose();
+  }
+  for (const texture of textures) {
+    // GLTFLoader creates ImageBitmaps, whose backing store needs explicit release.
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close();
+    texture.dispose();
+  }
+};
 
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
 // `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
@@ -79,10 +102,29 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         const built = build(data, look3);
         if (data.night) scene.environmentIntensity = 0.06;
         scene.add(built.room);
+        // Each walk has a static detail layer in the same coordinates. Keep the
+        // simpler scene visible and navigable throughout loading or on failure.
+        const model = src.replace(/([^/]+)\.json$/, 'details/$1.glb');
+        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
+          model,
+          ({ scene: details }) => {
+            if (stopped) return disposeMeshes(details);
+            details.traverse((part) => {
+              if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
+            });
+            built.room.traverse((part) => {
+              if (part.userData.standIn) part.visible = false;
+            });
+            scene.add(details);
+          },
+          undefined,
+          () => console.warn('Using basic walk-through geometry for', src),
+        );
         middle = built.middle;
         reach = data.pace * 1.1;
         wide = (data.across ?? data.half) - (data.half - reach);
         camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+        if (data.fov) camera.fov = data.fov;
         turn = data.turn;
         if (turn) {
           far = turn.far;
@@ -190,15 +232,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       box.removeEventListener('keydown', press);
       box.removeEventListener('keyup', release);
       box.removeEventListener('blur', blur);
-      scene.traverse((thing) => {
-        if (thing instanceof THREE.Mesh || thing instanceof THREE.Points) {
-          thing.geometry.dispose();
-          for (const material of [thing.material].flat() as THREE.MeshStandardMaterial[]) {
-            for (const sheet of [material.map, material.normalMap, material.roughnessMap]) sheet?.dispose();
-            material.dispose();
-          }
-        }
-      });
+      disposeMeshes(scene);
       scene.environment?.dispose();
       film.dispose();
       lit.dispose();

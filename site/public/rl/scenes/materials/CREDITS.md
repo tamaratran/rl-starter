@@ -9,3 +9,18 @@ All from Poly Haven (https://polyhaven.com), licensed CC0. The 1k maps were re-s
 | `plaster-*.jpg` | white_stucco | Amal Kumar |
 | `wood-*.jpg` | white_maple_veneer | Jenelle van Heerden |
 | `light.hdr` | kiara_interior | Greg Zaal |
+
+## Walk-through models
+
+The window views and prints in the office, hotel and kitchen use crops of four CC0 panoramas from Poly Haven.
+
+| Panorama | Authors |
+|---|---|
+| [Greenwich Park](https://polyhaven.com/a/greenwich_park) | Andreas Mischok |
+| [Homecoming Center Rooftop](https://polyhaven.com/a/homecoming_center_rooftop) | Dario Barresi |
+| [Modern Buildings](https://polyhaven.com/a/modern_buildings) | Greg Zaal |
+| [Hotel Rooftop Balcony](https://polyhaven.com/a/hotel_rooftop_balcony) | Dimitrios Savva and Jarod Guest |
+
+The six office figures use the MakeHuman base mesh, clothing, shoes, hair, eyes and skin textures (CC0). They were posed from Cameraman’s tracked joints and recoloured for the scene. [MakeHuman Community](https://www.makehumancommunity.org/)
+
+The Spacewalk sky uses NASA’s public domain Blue Marble composite, cropped and colour adjusted with an added atmospheric rim. [NASA via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Earth_Eastern_Hemisphere.jpg)

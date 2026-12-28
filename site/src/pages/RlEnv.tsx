@@ -16,51 +16,69 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: "Seed 0, before the shaking. Rebuilt for this page from the environment's own shapes. The environment draws each wall as a room of its own; here the four close one square room, with one wooden floor. The rug, door, lamps and cornice are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+    note: "Seed 0, before the shaking. This walk joins the four wall views into one room and adds furnishings. See “As the model sees it” for the packing task.",
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Five seconds into the dance. Rebuilt for this page from the environment's own shapes: the office it paints behind the dancers, and the six dancers as the round limbs it draws from the real video's tracked joints. The environment has no end walls and nothing behind the camera; those walls, the door, the camera on its rail and the ceiling are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+    note: "Five seconds into the dance. The six figures approximate the tracked poses. See “As the model sees it” for the camera’s view.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
     tab: 'Live 3D',
     title: 'Turn the cube',
-    note: "Seed 0, scrambled by 6 turns. Rebuilt for this page from the environment's own blocks, with a mirrored plate on each face inside a rim of black plastic, as its ray tracer shades them. The table's wood, the lighting and the room reflected in the mirrors are photographs added for the page (Poly Haven, CC0). The underside stays hidden here; the model is not sent this view: it gets the two photographs under \"As the model sees it\", the second with the cube turned over.",
+    note: "Seed 0 after six turns. Rotate the cube to inspect its mirrored faces. “As the model sees it” includes the underside.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
     tab: 'Live 3D',
     title: 'Fly round the station',
-    note: "Seed 0, at the start of the walk. Rebuilt for this page from the environment's own shapes: the station's boxes, the airlock (green), the panels and the faulty one (amber), the tether, the stars and its painted Earth. The astronaut at the end of the tether and the cast shadows are added for the page; the environment only draws from inside the helmet. The model is not sent this view: it gets the helmet pictures under \"As the model sees it\".",
+    note: "Seed 0, above NASA’s Blue Marble. The faulty panel is amber and the airlock is green. Switch to “As the model sees it” for the view from inside the helmet.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
     tab: 'Live 3D',
     title: 'Go round the board',
-    note: "Seed 0, marble at the start, board level. Rebuilt for this page from the environment's own shapes: the board is the picture the environment paints of it from above (wood, line and holes), with its walls and marble standing on it. The holes are painted, not cut, the board does not tilt here, and the table, lighting and shadows are added for the page (Poly Haven, CC0). The model is not sent this view: it gets the pictures under \"As the model sees it\", where the board tilts.",
+    note: "Seed 0 with the board level and the marble at the start. The model sees the board tilt as it plays.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
     tab: 'Live 3D',
     title: 'Go round the truck',
-    note: "Seed 0, before the first move. Rebuilt for this page from the environment's own painted surfaces: the yard, its lines, fences, lamps, warehouse fronts, the bay, the parked trailer, the truck's trailer and the sky. The environment only ever looks out of the cab, so it has no cab body, wheels, trailer roof or roofs behind the warehouse fronts; those plain shapes are added for the page. The model is not sent this view: it gets the cab pictures under \"As the model sees it\".",
+    note: "Seed 0, before the first move. This view adds the truck exterior and surroundings. Switch to “As the model sees it” for the windshield and mirrors.",
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0, at the first moment. The environment paints the hall and its people flat, so this is rebuilt for the page: the walls, stage, screens, bar and fittings are the shapes the environment paints, given a little thickness, and each of the 330 people and the four players is a modelled figure standing where the environment puts them, with the height, build, colours, hair, hat, hood and pose it deals them. Their faces, glasses and beards, and the cut of their clothes (sleeves, jackets, stripes, shorts, skirts) are dealt by the page, since the environment paints none. The figures, the lighting and the shadows are added for the page, nobody moves, and you can walk through people here. The model is not sent this view: it gets the pictures under \"As the model sees it\".",
+    note: "Seed 0 at the start of the show. You can walk through this frozen crowd. The figures follow the crowd’s positions, outfits and poses, with extra detail on the stage. See “As the model sees it” for the original views.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5 at the start of the shift. The models see this kitchen from nine positions, turning in quarter turns. The cupboards, fridge, window and door are scenery. Materials and lighting by Poly Haven (CC0).",
+    note: "Seed 5 at the start of the shift. The models move between nine positions and turn in quarter turns. This walk adds decorative props and lighting.",
   },
 };
 
 const pill = (on: boolean) =>
   `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
+
+const ViewSwitch = ({
+  label, secondaryLabel = 'As the model sees it', primary, onChange,
+}: {
+  label: string;
+  secondaryLabel?: string;
+  primary: boolean;
+  onChange: (value: boolean) => void;
+}) => (
+  <div className="mb-3 flex flex-wrap gap-2">
+    <button type="button" aria-pressed={primary} onClick={() => onChange(true)} className={pill(primary)}>
+      {label}
+    </button>
+    <button type="button" aria-pressed={!primary} onClick={() => onChange(false)} className={pill(!primary)}>
+      {secondaryLabel}
+    </button>
+  </div>
+);
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
@@ -69,14 +87,12 @@ const World = ({ id, name }: { id: string; name: string }) => {
   if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
   return (
     <>
-      <div className="mb-3 flex gap-2">
-        <button type="button" aria-pressed={live} onClick={() => setLive(true)} className={pill(live)}>
-          {walk.tab ?? 'Walk-through'}
-        </button>
-        <button type="button" aria-pressed={!live} onClick={() => setLive(false)} className={pill(!live)}>
-          As the model sees it
-        </button>
-      </div>
+      <ViewSwitch
+        label={walk.tab ?? 'Walk-through'}
+        secondaryLabel={id === 'cottagebowl3d' ? 'Kitchen views' : undefined}
+        primary={live}
+        onChange={setLive}
+      />
       {live ? (
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
@@ -93,8 +109,8 @@ const World = ({ id, name }: { id: string; name: string }) => {
 
 interface EnvInput {
   note?: string;
-  // Real footage behind the task, shown at the top: its own clip or stills, else the round's input clip.
-  real?: { video?: string; images?: string[]; aspect?: number; by?: string; href?: string; text: string };
+  // Real footage behind the task, shown at the top: its own clip, else the round's input clip.
+  real?: { video?: string; aspect?: number; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -114,6 +130,8 @@ interface EnvInput {
 const envInputs = envInputsData as Record<string, EnvInput>;
 
 interface EnvSpec {
+  agent?: boolean;
+  replay?: string;
   kind: 'world' | 'virtual' | 'oneshot';
   objective: string;
   given: string[];
@@ -147,6 +165,9 @@ const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolea
           ))}
         </DetailRow>
       )}
+      {spec.agent && (
+        <DetailRow label="Agent">Offline Linux VM with shell and image viewer</DetailRow>
+      )}
       <DetailRow label="Actions">
         <span className="flex flex-wrap gap-1.5 sm:justify-end">
           {spec.actions.map((action) => (
@@ -164,6 +185,8 @@ const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolea
         )}
       </DetailRow>
       <DetailRow label="Turns">{spec.turns}</DetailRow>
+      {spec.agent && <DetailRow label="VM limits">400 tool calls, 50 minutes</DetailRow>}
+      {spec.replay && <DetailRow label="Replay">{spec.replay}</DetailRow>}
     </dl>
     {spec.accepted && (
       <div className="mt-7">
@@ -354,31 +377,67 @@ const fitClass = (own: number | null, panel: number) =>
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
 
-// Stills cycle like a clip; hovering holds the frame, and a tap or click stops and starts them.
-const Stills = ({ images, label }: { images: string[]; label: string }) => {
-  const [frame, setFrame] = useState(0);
-  const [held, setHeld] = useState(false);
-  const [stopped, setStopped] = useState(false);
-  useEffect(() => {
-    if (held || stopped) return;
-    const timer = setInterval(() => setFrame((was) => (was + 1) % images.length), 500);
-    return () => clearInterval(timer);
-  }, [images.length, held, stopped]);
+const Prediction = ({ input, name, spec, round, onRound }: {
+  input: EnvInput;
+  name: string;
+  spec: EnvSpec;
+  round: number;
+  onRound: (index: number) => void;
+}) => {
+  const [playingClip, setPlayingClip] = useState(true);
+  const { real, rounds } = input;
+  const footage = real?.video ?? input.video;
+  if (!real || !footage) return null;
+  const shape = real.aspect ?? input.aspect ?? 16 / 9;
   return (
-    <button
-      type="button"
-      aria-pressed={stopped}
-      aria-label={`${label}: ${stopped ? 'play' : 'pause'}`}
-      onClick={() => setStopped((was) => !was)}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      className="absolute inset-0 h-full w-full"
-    >
-      <img src={images[frame]} alt={label} className="h-full w-full object-contain" />
-      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
-        {stopped ? 'Paused' : `${frame + 1} / ${images.length}`}
-      </span>
-    </button>
+    <div className="mb-10">
+      <ViewSwitch label="Video" primary={playingClip} onChange={setPlayingClip} />
+      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
+        {playingClip ? 'Real footage' : 'Model input'}
+      </h2>
+      {playingClip ? (
+        <>
+          <div
+            className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
+            style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
+          >
+            <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} className="absolute inset-0 h-full w-full object-contain" />
+          </div>
+          <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+            {real.text}
+            {real.by && real.href && (
+              <a href={real.href} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-[#c2410c] hover:underline">
+                Footage: {real.by}
+              </a>
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          {spec.given.map((item) => <p key={item} className="mb-2 text-[15px]">{item}</p>)}
+          {(input.video || input.images.length > 0) && (
+            <div
+              className="relative flex w-full justify-center overflow-hidden rounded-[14px]"
+              style={{ aspectRatio: input.aspect ?? 16 / 9, maxWidth: (input.aspect ?? 1) < 1 ? 300 : undefined }}
+            >
+              <Stage input={input} name={name} aspect={input.aspect ?? 16 / 9} />
+            </div>
+          )}
+          <p className="mt-3 max-h-[360px] overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#f6f6f7] px-4 py-3 text-[14px]">
+            {input.prompt}
+          </p>
+        </>
+      )}
+      {rounds && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {rounds.map((each, number) => (
+            <button key={each.name} type="button" aria-pressed={number === round} onClick={() => onRound(number)} className={pill(number === round)}>
+              {each.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -470,7 +529,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
         <ModelVideo
           src={input.video}
           label={`What the model is shown in ${name}`}
-          controls={false}
+          controls={Boolean(input.real)}
           className="absolute inset-0 h-full w-full object-contain"
         />
       ) : (
@@ -633,7 +692,7 @@ const RlEnv = () => {
 
             return (
               <div key={model.slug} className={`${panel} ${edge} ${wide ? 'lg:col-span-2' : ''}`}>
-                <h2 className={`${panelTitle} ${bar}`} title={won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
+                <h2 className={`${panelTitle} ${bar}`} title={spec?.agent || won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
                   <span className="min-w-0">
                     {name}
                     {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
@@ -659,6 +718,7 @@ const RlEnv = () => {
                       <span className="text-[#888]">
                         {' '}
                         {run.wins} of {run.attempts}
+                        {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
                     {!answer && video && run?.variant && <span className="text-[#888]"> · {run.variant}</span>}
@@ -673,70 +733,28 @@ const RlEnv = () => {
 
     </>
   );
-  const real = input?.real;
-  const footage = real && (real.video ?? (real.images ? undefined : input?.video));
-  const shape = real?.aspect ?? aspect;
+  const hasWorld = Boolean(envAround[world.id]);
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
-            {envAround[world.id] ? (
-              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
-                <div className="min-w-0 flex-1">
-                  <World key={`around-${world.id}`} id={world.id} name={world.name} />
-                </div>
-                {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id])} />}
-              </div>
-            ) : real ? (
-              <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
-                <div className="mb-10 min-w-0 flex-1">
-                  <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                    <h2 className="mr-2 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Real footage</h2>
-                    {!real.video &&
-                      rounds?.map((each, number) => (
-                        <button
-                          key={each.name}
-                          type="button"
-                          onClick={() => setRound(number)}
-                          className={`rounded-full px-3 py-1 text-[12px] font-medium ${
-                            number === round ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'
-                          }`}
-                        >
-                          {each.name}
-                        </button>
-                      ))}
-                  </div>
-                  <div
-                    className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
-                    style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
-                  >
-                    {footage ? (
-                      <ModelVideo key={footage} src={footage} label={`Real footage in ${world.name}`} aspect={shape} />
-                    ) : (
-                      <Stills key={world.id} images={real.images ?? []} label={`Real footage in ${world.name}`} />
-                    )}
-                  </div>
-                  <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
-                    {real.text}
-                    {real.by && real.href && (
-                      <>
-                        {' '}
-                        <a href={real.href} target="_blank" rel="noopener noreferrer" className="font-medium text-[#c2410c] hover:underline">
-                          Footage: {real.by}
-                        </a>
-                      </>
-                    )}
-                  </p>
-                </div>
-                {spec && <SpecPanel spec={spec} beside />}
-              </div>
+      {hasWorld || input?.real ? (
+        <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            {hasWorld ? (
+              <World key={world.id} id={world.id} name={world.name} />
             ) : (
-              spec && <SpecPanel spec={spec} />
+              <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
             )}
-
+          </div>
+          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean(WALKS[world.id] || input?.real)} />}
+        </div>
+      ) : (
+        spec && <SpecPanel spec={spec} />
+      )}
     </div>
   );
   const rest = (
     <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-2">
-            {input && !envCalls[world.id]?.length && (
+            {input && (spec?.agent || !envCalls[world.id]?.length) && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
                 <p
@@ -751,13 +769,8 @@ const RlEnv = () => {
               </div>
             )}
 
-            <SavedCalls key={`calls-${world.id}`} envId={world.id} />
+            {!spec?.agent && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              {world.id === 'cottagebowl3d' && (
-                <Link to={`/env/${world.id}/replay`} className={step}>
-                  Step through every request
-                </Link>
-              )}
               <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
                 {world.href ? 'Source' : 'View code'}
               </a>

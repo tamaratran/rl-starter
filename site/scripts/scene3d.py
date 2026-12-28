@@ -2,6 +2,10 @@
 
     python site/scripts/scene3d.py
 
+Walk.tsx loads a static model from details/<name>.glb over each of these scenes.
+The model replaces shapes marked standIn. Keep it aligned when changing the
+layout, particularly the tracked dancers and the holes on the seed 0 board.
+
 The environment's tracer draws one wall at a time from boxes, rods, eggs and cans. This
 records the same solids as the benchmark at the start of seed 5 and puts every solid
 in one frame: x to the right of the cook facing the stove, y down from the eye, z ahead.
@@ -17,8 +21,8 @@ ends of the camera's slider; the six dancers stand as they do five seconds into 
 Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
 inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
 
-Spacewalk's station is its own boxes and panel plates, with its stars, and its painted Earth
-saved as one picture looking straight down. The page circles the station from the sunlit side.
+Spacewalk's station is its own boxes and panel plates, with its stars, and a NASA Blue Marble
+composite projected onto the sky below. The page circles the station from the sunlit side.
 
 Labyrinth's board is the picture the environment paints of it from straight above, laid on a
 slab, with its walls standing on it as blocks and the marble as a ball. The board lies level.
@@ -235,7 +239,7 @@ def office():
             radii = [(x1.shift - x0.shift) / 2, (y1.shift - y0.shift) / 2, (x1.shift - x0.shift) / 2]
             if ends[0] < at[0] < ends[1]:
                 at = at - (middle, 0, 0)
-                found.append({"kind": "egg", "middle": at.round(1).tolist(), "radii": [round(r, 1) for r in radii], "color": fill, "skin": "paint"})
+                found.append({"kind": "egg", "middle": at.round(1).tolist(), "radii": [round(r, 1) for r in radii], "color": fill, "skin": "paint", "standIn": True})
 
     kept = film.ImageDraw
     film.ImageDraw = type("Draw", (), {"Draw": staticmethod(lambda image: Brush())})
@@ -251,9 +255,9 @@ def office():
         for a, b, radius, color in parts:
             a, b = np.asarray(a, float) + step, np.asarray(b, float) + step
             if np.allclose(a, b):
-                found.append({"kind": "egg", "middle": a.round(1).tolist(), "radii": [round(float(radius), 1)] * 3, "color": color, "skin": "paint"})
+                found.append({"kind": "egg", "middle": a.round(1).tolist(), "radii": [round(float(radius), 1)] * 3, "color": color, "skin": "paint", "standIn": True})
             else:
-                found.append({"kind": "rod", "a": a.round(1).tolist(), "b": b.round(1).tolist(), "radius": round(float(radius), 1), "color": color, "skin": "paint"})
+                found.append({"kind": "rod", "a": a.round(1).tolist(), "b": b.round(1).tolist(), "radius": round(float(radius), 1), "color": color, "skin": "paint", "standIn": True})
     added = []
 
     def box(low, high, skin, color):
@@ -279,7 +283,8 @@ def office():
     for solid_ in added:
         if solid_["skin"] is None:
             del solid_["skin"]
-    told = {"floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
+    # Fit the two outside dancers without moving the eye behind the camera rail.
+    told = {"fov": 69, "floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
     write("cameraman", told)
 
 
@@ -300,14 +305,14 @@ def cube():
     chrome, plastic = paint(shot.CHROME * 255), "#141416"
     found = [{"kind": "box", "low": [-900.0, floor, -900.0], "high": [900.0, floor + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
     for low, high in zip(lows, highs):
-        found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint"})
+        found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint", "bevel": 2})
         for axis in range(3):
             for side in (0, 1):
                 a, b = low + rim, high - rim
                 if (b <= a).any():
                     continue
                 a[axis], b[axis] = (low[axis] - proud, low[axis]) if side == 0 else (high[axis], high[axis] + proud)
-                found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror"})
+                found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror", "bevel": 0.2})
     middle = [0.0, round(float(lows[:, 1].min() + floor) / 2, 1), 0.0]
     far = float(np.linalg.norm(shot.CAMERA)) * unit
     told = {"floor": floor, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
@@ -316,8 +321,6 @@ def cube():
 
 def station():
     """Seed 0 of Spacewalk at the start of the walk: the station, its panels, the tether, the sky."""
-    from PIL import Image
-
     from worlds.spacewalk3d import Spacewalk3D
     from worlds.spacewalk3d import scene as space
 
@@ -352,21 +355,9 @@ def station():
     # the environment draws from inside the helmet and has no astronaut to show; the page adds one
     found.append({"kind": "egg", "middle": world(at - 0.35 * up), "radii": [7.0, 7.0, 11.0], "color": "#f1f0ec", "skin": "paint", "added": True})
     found.append({"kind": "egg", "middle": world(at + 0.2 * up), "radii": [5.0, 5.0, 5.0], "color": "#c9a24a", "skin": "steel", "added": True})
-    spots, glints = space.stars()
+    spots, _ = space.stars()
     stars = [round(float(v), 3) for spot in spots if -spot[2] < space.EARTH for v in (spot[0], spot[2], -spot[1])]
-    # the Earth as `sky` paints it, for every direction below the station, seen from straight above
-    size = 768
-    grid = (np.arange(size) + 0.5) / size * 2 - 1
-    x, y = np.meshgrid(grid, -grid)
-    down = np.sqrt(np.clip(1 - x * x - y * y, 0, 1))
-    cloud = np.sin(x * 9 + np.sin(y * 7) * 2) * np.sin(y * 11)
-    land = np.sin(x * 3.1 + 1) * np.sin(y * 2.3 + 2) > 0.45
-    ground = np.where(land[..., None], (58, 98, 62), (24, 70, 140)).astype(float)
-    ground += np.clip(cloud, 0, 1)[..., None] * 150
-    ground *= np.clip((down - space.EARTH) * 6 + 0.55, 0.3, 1)[..., None]
-    glow = np.clip(1 - np.abs(down - space.EARTH) * 28, 0, 1)[..., None] * np.array((90, 150, 255))
-    image = np.where((down > space.EARTH)[..., None], ground, 4.0) + glow
-    Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)).save(OUT / "spacewalk3d-earth.jpg", quality=86)
+    # The static Blue Marble texture fits the 66 degree horizon used for the stars.
     sun = space.LIGHT / np.linalg.norm(space.LIGHT)
     told = {
         "floor": 0.0, "wall": 0.0, "half": 0.0, "pace": 0.0,
@@ -396,7 +387,7 @@ def labyrinth():
 
     found = [
         block(-15, -15, cols + 15, rows + 15, -0.6, -0.5, "#6b4a2e", "wood", added=True),  # a table to stand on
-        block(-edge, -edge, cols + edge, rows + edge, -0.5, 0, "#5a3a22", "paint", picture="/rl/scenes/labyrinth-board.jpg"),
+        block(-edge, -edge, cols + edge, rows + edge, -0.5, 0, "#5a3a22", "paint", picture="/rl/scenes/labyrinth-board.jpg", standIn=True),
     ]
     found += [block(*bar, 0, look.TALL, "#a8743f", "wood") for bar in state["bars"]]
     x, y = state["ball"]
