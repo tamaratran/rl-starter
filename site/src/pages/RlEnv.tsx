@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, variants, worldForRoute, worldPath, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
@@ -106,61 +106,12 @@ const envInputs = envInputsData as Record<string, EnvInput>;
 interface EnvSpec {
   category: 'interactive' | 'predictive' | 'digital';
   agent?: boolean;
-  replay?: string;
-  kind: 'world' | 'virtual' | 'oneshot';
   objective: string;
-  given: string[];
-  actions: { name: string; detail: string }[];
-  turns: string;
 }
 
 const envSpecs = envSpecsData as Record<string, EnvSpec>;
 
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
-
-const DetailRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-1 gap-1 border-b border-[#e6e6e6] py-3 sm:grid-cols-[minmax(110px,190px)_1fr] sm:gap-6">
-    <dt className="text-[#666]">{label}</dt>
-    <dd className="font-medium text-[#282828] sm:text-right">{children}</dd>
-  </div>
-);
-
-const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
-  <section className="mx-auto mb-10 max-w-[640px] text-[15px] leading-[1.5]">
-    <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
-    <dl className="border-t border-[#e6e6e6]">
-      <DetailRow label="What the AI is given">
-        {spec.given.map((item) => (
-          <span key={item} className="block">
-            {item}
-          </span>
-        ))}
-      </DetailRow>
-      {spec.agent && (
-        <DetailRow label="Agent">Offline Linux VM with shell and image viewer</DetailRow>
-      )}
-      <DetailRow label="Actions">
-        <span className="flex flex-wrap gap-1.5 sm:justify-end">
-          {spec.actions.map((action) => (
-            <code
-              key={action.name}
-              title={action.detail}
-              className="rounded bg-[#efefef] px-1.5 py-0.5 font-mono text-[13px] font-normal text-[#111]"
-            >
-              {action.name}
-            </code>
-          ))}
-        </span>
-        {spec.actions.length === 1 && (
-          <span className="mt-1.5 block text-[13px] font-normal text-[#666]">{spec.actions[0].detail}</span>
-        )}
-      </DetailRow>
-      <DetailRow label="Turns">{spec.turns}</DetailRow>
-      {spec.agent && <DetailRow label="VM limits">400 tool calls, 50 minutes</DetailRow>}
-      {spec.replay && <DetailRow label="Replay">{spec.replay}</DetailRow>}
-    </dl>
-  </section>
-);
 
 interface SavedCall {
   prompt: string;
@@ -654,18 +605,15 @@ const RlEnv = () => {
 
     </>
   );
-  const about = (
-    <div className="mx-auto max-w-[1160px] px-5 pt-6">
-      {world.id === 'geoguesser' && <GeoguesserGallery />}
-      {spec?.category === 'interactive' ? (
-        envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
-      ) : input?.real ? (
-        <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />
-      ) : (
-        spec && <SpecPanel spec={spec} />
-      )}
-    </div>
-  );
+  let preview = null;
+  if (world.id === 'geoguesser') {
+    preview = <GeoguesserGallery />;
+  } else if (spec?.category === 'interactive' && envAround[world.id]) {
+    preview = <World key={world.id} id={world.id} name={world.name} />;
+  } else if (input?.real) {
+    preview = <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />;
+  }
+
   const rest = (
     <div className="mx-auto max-w-[1160px] px-5 pt-2">
             {input && (spec?.agent || !envCalls[world.id]?.length) && (
@@ -714,7 +662,7 @@ const RlEnv = () => {
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
-          {world.id !== 'maze' && about}
+          {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
           {results}
           {rest}
         </>
