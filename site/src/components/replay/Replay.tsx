@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { keyboard, sudoku, vinyl, alarm } from './objects';
-import { chess } from './chess';
+import { keyboard, sudoku, alarm } from './objects';
 import { maze } from './maze';
 import { dispose, type Replay } from './stage';
 import './replay.css';
@@ -16,8 +15,6 @@ type Model = { slug: string; name: string };
 
 export default function ReplayView({ id, input, models }: { id: string; input: Input; models: Model[] }) {
   const holder = useRef<HTMLDivElement>(null);
-  const audio = useRef<AudioContext>();
-  const [sound, setSound] = useState(false);
   const play = useRef(false);
   const seconds = useRef(0);
   const dirty = useRef(true);
@@ -33,14 +30,7 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
   const slug = models[selected]?.slug;
   const answer = input.answers?.[slug];
   const correct = input.correct?.text ?? '';
-  useEffect(
-    () => () => {
-      void audio.current?.close();
-    },
-    [],
-  );
-
-  const text = answer?.text ?? input.correct?.text?.split(' (')[0] ?? '';
+  const text = answer?.text ?? correct;
   useEffect(() => {
     const box = holder.current;
     if (!box || failed) return;
@@ -48,22 +38,6 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
     setDuration(0);
     setStatus('');
     replay.current = undefined;
-    let oscillator: OscillatorNode | undefined;
-    let gain: GainNode | undefined;
-    function tone(frequency: number) {
-      const context = audio.current;
-      if (!context) return;
-      if (!oscillator) {
-        oscillator = context.createOscillator();
-        gain = context.createGain();
-        gain.gain.value = 0;
-        oscillator.connect(gain).connect(context.destination);
-        oscillator.start();
-      }
-      oscillator.frequency.value = frequency;
-      gain!.gain.setTargetAtTime(frequency ? 0.09 : 0, context.currentTime, 0.012);
-    }
-
     let renderer: T.WebGLRenderer;
     try {
       renderer = new T.WebGLRenderer({ antialias: true });
@@ -105,13 +79,10 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
       switch (id) {
         case 'maze':
           return maze(stage, input.prompt, walk);
-        case 'keysound':
         case 'longword':
-          return keyboard(stage, text, id === 'longword', correct);
+          return keyboard(stage, text);
         case 'sudoku1000':
           return sudoku(stage, text, correct);
-        case 'vinyl':
-          return vinyl(stage, text);
         case 'alarm': {
           const res = await fetch('/rl/calls/alarm/' + slug + '.json', { signal: abort.signal });
           const data = await res.json();
@@ -121,7 +92,7 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
           });
         }
         default:
-          return chess(stage, text);
+          throw Error('Unsupported replay');
       }
     }
     build()
@@ -156,7 +127,6 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
             }
           }
           last = now;
-          if (current.note) tone(play.current ? current.note(seconds.current) : 0);
           setStatus(current.draw(seconds.current));
           renderer.render(scene, camera);
         }
@@ -167,8 +137,6 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
       });
     return () => {
       abort.abort();
-      oscillator?.stop();
-      gain?.disconnect();
       cancelAnimationFrame(frame);
       observer.disconnect();
       controls?.dispose();
@@ -252,25 +220,6 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
                 />
               </>
             )}
-        {id === 'vinyl' && typeof AudioContext !== 'undefined' && (
-          <button
-            aria-pressed={sound}
-            onClick={() => {
-              if (sound) {
-                void audio.current?.suspend();
-              } else {
-                audio.current ??= new AudioContext();
-                void audio.current.resume();
-                if (seconds.current >= duration) seconds.current = 0;
-                play.current = true;
-                setPlaying(true);
-              }
-              setSound(!sound);
-            }}
-          >
-            {sound ? 'Mute' : 'Sound on'}
-          </button>
-        )}
         <span>{status}</span>
       </div>
       <p>

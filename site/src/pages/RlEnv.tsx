@@ -8,7 +8,7 @@ import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
 const ReplayView = lazy(() => import('../components/replay/Replay'));
-const replayIds = new Set(['retro', 'maze', 'keysound', 'longword', 'sudoku1000', 'vinyl', 'alarm']);
+const replayIds = new Set(['maze', 'longword', 'sudoku1000', 'alarm']);
 const Walk = lazy(() => import('../components/Walk'));
 
 const envAround = envAroundData as Record<string, AroundData>;
@@ -788,7 +788,7 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {input && replayIds.has(world.id) && (
+      {input && !input.real && replayIds.has(world.id) && (
         <Suspense fallback={null}>
           <div className="px-5">
             <ReplayView key={world.id} id={world.id} input={input} models={models} />

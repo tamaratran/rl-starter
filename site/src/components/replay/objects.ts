@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { block, disc, label, solid, tabletop, type Stage } from './stage';
+import { block, label, tabletop, type Stage } from './stage';
 
-export function keyboard(stage: Stage, word: string, leftOnly: boolean, correct: string) {
+export function keyboard(stage: Stage, word: string) {
   const { scene } = stage;
   tabletop(stage, 1.4, 9.7, 11);
   block(scene, '#232935', 0, -0.16, 0, 11.4, 0.58, 4.9, 0.19);
@@ -13,7 +13,7 @@ export function keyboard(stage: Stage, word: string, leftOnly: boolean, correct:
   for (const [row, letters] of ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].entries()) {
     for (const [i, letter] of letters.split('').entries()) {
       const cap = new T.Group();
-      const color = leftOnly && i < 5 ? '#9acfc5' : '#efe4d0';
+      const color = i < 5 ? '#9acfc5' : '#efe4d0';
       cap.position.set(i - 4.5 + row * 0.42, 0, row - 1.52);
       const body = block(cap, color, 0, 0.34, 0, 0.93, 0.34, 0.93, 0.09);
       label(cap, letter.toUpperCase(), 0, 0.516, 0, 0.52);
@@ -33,11 +33,9 @@ export function keyboard(stage: Stage, word: string, leftOnly: boolean, correct:
       for (const [letter, key] of keys) {
         const active = letter === word[index];
         key.cap.position.y = active ? -0.13 : 0;
-        key.body.material.color.set(
-          active ? (leftOnly || correct[index] === letter ? '#13bc93' : '#fb6845') : key.color,
-        );
+        key.body.material.color.set(active ? '#13bc93' : key.color);
       }
-      return word.slice(0, index + 1) + (leftOnly ? '' : '  ·  target ' + correct.slice(0, index + 1));
+      return word.slice(0, index + 1);
     },
   };
 }
@@ -75,52 +73,6 @@ export function sudoku(stage: Stage, answer: string, correct: string) {
         tile.position.y = 1 - T.MathUtils.smoothstep(t - i * interval, 0, interval);
       });
       return count + ' / ' + expected.length + ' cells filled';
-    },
-  };
-}
-
-export function vinyl(stage: Stage, answer: string) {
-  const { scene } = stage;
-  tabletop(stage, 1.4, 9.6, 6.5);
-  block(scene, '#974b2d', 0, -0.07, 0, 8.3, 0.76, 6.02, 0.15);
-  block(scene, '#e4c99e', 0, 0.32, 0, 8.18, 0.05, 5.9, 0.025);
-  const record = new T.Group();
-  record.position.x = -0.95;
-  scene.add(record);
-  disc(record, '#595d65', 0, 0.43, 0, 2.78, 0.18);
-  disc(record, '#101322', 0, 0.55, 0, 2.68, 0.08);
-  for (let i = 0; i < 38; i++) {
-    const ring = solid(record, new T.TorusGeometry(1 + i * 0.043, 0.008, 4, 100), '#323444', 0, 0.59, 0);
-    ring.rotation.x = Math.PI / 2;
-  }
-  disc(record, '#eb5336', 0, 0.61, 0, 0.9, 0.04);
-  disc(record, '#efbc54', 0, 0.64, 0, 0.57, 0.025);
-  disc(record, '#bfcad2', 0, 0.74, 0, 0.085, 0.22);
-  label(record, '45', 0, 0.66, 0.31, 0.29);
-  disc(scene, '#36343d', 3, 0.57, -1.87, 0.51, 0.42);
-  const arm = new T.Group();
-  arm.position.set(3, 0.91, -1.87);
-  scene.add(arm);
-  disc(arm, '#bfcad2', 0, 0, 0, 0.31, 0.38);
-  block(arm, '#55596a', 0, 0, -0.53, 0.44, 0.42, 0.63, 0.07);
-  block(arm, '#aab8c0', 0, 0, 1.41, 0.15, 0.16, 2.86, 0.07);
-  block(arm, '#242c37', 0, -0.05, 2.82, 0.42, 0.27, 0.6, 0.06);
-  block(arm, '#ff5938', 0, -0.21, 3, 0.35, 0.08, 0.22);
-  for (let i = 0; i < 2; i++) disc(scene, '#282638', 3, 0.45, 1.16 + i * 0.95, 0.34, 0.23);
-  const notes = answer.split(' ');
-  const period = 60 / 45;
-  const index = (t: number) => Math.min(notes.length - 1, Math.floor(t / period));
-  return {
-    duration: notes.length * period,
-    draw(t: number) {
-      record.rotation.y = (-2 * Math.PI * t) / period;
-      arm.rotation.y = -0.61 - t * 0.032;
-      return notes.map((n, i) => (index(t) === i ? '[' + n + ']' : n)).join('  ');
-    },
-    note(t: number) {
-      const [pitch, octave] = notes[index(t)];
-      const offset = [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(pitch)] + 12 * (Number(octave) - 4) - 9;
-      return 440 * 2 ** (offset / 12);
     },
   };
 }

@@ -29,7 +29,9 @@
   flex-wrap: wrap;
   margin: 10px 0;
 }
-.replay-tabs strong { margin-right: 6px; }
+.replay-tabs strong {
+  margin-right: 6px;
+}
 .replay-controls input {
   min-width: 70px;
   flex: 1;

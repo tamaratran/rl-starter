@@ -5,7 +5,6 @@ export interface Replay {
   duration: number;
   draw: (seconds: number) => string;
   walk?: (command: string) => void;
-  note?: (seconds: number) => number;
 }
 
 export type Stage = { scene: T.Scene; camera: T.PerspectiveCamera };
