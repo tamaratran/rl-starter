@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Dance } from '../observations/cameraman';
 import { addDeck, type Board } from './labyrinth';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -42,6 +43,7 @@ export type Scene = {
     pardon: number;
   };
   cracks?: [number, number, number, number, number, number][][]; // rows of x, y, end x, end y, depth, radius
+  dance?: Dance;
   board?: Board;
   marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
   solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
@@ -414,6 +416,8 @@ export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
 
 export function attachDetails(built: ReturnType<typeof build>, details: THREE.Group) {
   details.traverse((part) => {
+    // A skinned mesh's cached first-frame bounds don't follow its bones.
+    if (part instanceof THREE.SkinnedMesh && part.skeleton.bones[0]?.name.startsWith('figure')) part.frustumCulled = false;
     if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
   });
   built.room.traverse((part) => {
