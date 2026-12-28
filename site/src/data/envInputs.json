@@ -47,6 +47,7 @@
    "video": "/rl/runs/keysound.mp4",
    "aspect": 1.6,
    "sound": true,
+   "caption": "A separate take: me typing a note on the same laptop, with its sound. The round below is a different 16-key recording, sent to the model as spectrograms only.",
    "text": "A note typed on a MacBook and recorded on a phone, with the recording as the clip's sound. The model is sent spectrograms of typing, never the sound or this clip."
   }
  },
