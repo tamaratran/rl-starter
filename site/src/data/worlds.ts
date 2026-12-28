@@ -13,6 +13,7 @@ export interface ModelEnvRun {
   score?: number;
   wins?: number;
   attempts?: number;
+  seconds?: number[];
   video?: string;
   won?: boolean;
   variant?: string;

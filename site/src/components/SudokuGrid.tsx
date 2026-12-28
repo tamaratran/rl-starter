@@ -1,58 +1,66 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import boardUrl from '../data/sudoku1000.bin?url';
 
 const size = 1000;
 const height = 25;
 const width = 40;
 
-// Render the two boxes straight from the model's text. The remaining boxes are
-// viewer-only and need the full board exported by scripts/sudoku_grid.py.
-function promptBoxes(prompt: string) {
-  const boxes: { top: number; left: number; cells: string[][] }[] = [];
-  for (const section of prompt.trim().split(/\n\n+/)) {
-    const [title, ...rows] = section.split('\n');
-    const match = title.match(/^The box of rows (\d+)-\d+, columns (\d+)-/);
-    if (!match) continue;
-    const cells = rows.map(row => row.trim().split(/\s+/));
-    if (cells.length !== height || cells.some(row => row.length !== width)) return [];
-    boxes.push({ top: Number(match[1]) - 1, left: Number(match[2]) - 1, cells });
+type Point = { row: number; col: number };
+
+function puzzleAreas(prompt: string) {
+  const letters = new Map<number, string>();
+  const rows = new Set<number>();
+  const columns = new Set<number>();
+  const boxes = new Map<number, Point>();
+  for (const [, name, r, c] of prompt.matchAll(/^Cell ([A-Z]+) is at row (\d+), column (\d+),/gm)) {
+    const row = Number(r) - 1;
+    const col = Number(c) - 1;
+    letters.set(row * size + col, name);
+    rows.add(row);
+    columns.add(col);
+    const top = row - row % height;
+    const left = col - col % width;
+    boxes.set(top * size + left, { row: top, col: left });
   }
-  return boxes.sort((a, b) => a.left - b.left);
+  return { letters, rows, columns, boxes };
 }
 
-const RangeSelect = ({ label, step, value, onChange }: {
-  label: string;
-  step: number;
-  value: number;
-  onChange: (start: number) => void;
-}) => (
-  <label className="flex items-center gap-1">
-    {label}
-    <select
-      className="rounded-md border border-[#ddd] bg-white px-1 py-1.5 tabular-nums"
-      value={value}
-      onChange={event => onChange(Number(event.target.value))}
-    >
-      {Array.from({ length: size / step }, (_, i) => (
-        <option key={i} value={i * step}>{i * step + 1}–{(i + 1) * step}</option>
-      ))}
-    </select>
-  </label>
-);
+// Draw one pixel per cell of the masked board, independently of the magnifier.
+function drawBoard(ctx: CanvasRenderingContext2D, board: DataView, areas: ReturnType<typeof puzzleAreas>) {
+  const image = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const value = board.getUint16(i * 2, true);
+    const shade = value ? 32 + value * 0.08 : 0;
+    image.data[i * 4] = shade;
+    image.data[i * 4 + 1] = shade + 9;
+    image.data[i * 4 + 2] = shade + 20;
+    image.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  ctx.fillStyle = '#152031';
+  for (let x = width; x < size; x += width) ctx.fillRect(x - 1, 0, 2, size);
+  for (let y = height; y < size; y += height) ctx.fillRect(0, y - 1, size, 2);
+  ctx.fillStyle = '#fbbf60';
+  for (const row of areas.rows) ctx.fillRect(0, row, size, 1);
+  for (const col of areas.columns) ctx.fillRect(col, 0, 1, size);
+  for (const { row, col } of areas.boxes.values()) ctx.fillRect(col, row, width, height);
+}
+
+const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
+const percent = (cells: number) => `${cells * 100 / size}%`;
+const zoomButton = 'h-8 w-8 rounded-full bg-[#eee] text-lg disabled:opacity-40 enabled:hover:bg-[#ddd]';
 
 const SudokuGrid = ({ prompt }: { prompt: string }) => {
-  const boxes = useMemo(() => promptBoxes(prompt), [prompt]);
-  const [top, setTop] = useState(boxes[0]?.top ?? 0);
-  const [left, setLeft] = useState(boxes[0]?.left ?? 0);
-  const current = boxes.find(box => box.top === top && box.left === left);
+  const areas = useMemo(() => puzzleAreas(prompt), [prompt]);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [board, setBoard] = useState<DataView | null>(null);
   const [failed, setFailed] = useState(false);
-  const viewport = useRef<HTMLDivElement>(null);
+  const [center, setCenter] = useState<Point | null>(null);
+  const [capacity, setCapacity] = useState(20);
+  const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
-    if (!boxes.length || current || board) return;
     const controller = new AbortController();
-    setFailed(false);
     fetch(boardUrl, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Could not fetch Sudoku board');
@@ -66,79 +74,141 @@ const SudokuGrid = ({ prompt }: { prompt: string }) => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [board, boxes, current]);
+  }, []);
 
   useEffect(() => {
-    const container = viewport.current;
-    if (!container) return;
-    const first = container.querySelector<HTMLTableCellElement>('td[data-target]');
-    container.scrollLeft = first ? first.offsetLeft - container.clientWidth / 2 : 0;
-  }, [top, left]);
+    const ctx = canvas.current?.getContext('2d');
+    if (ctx && board) drawBoard(ctx, board, areas);
+  }, [board, areas]);
 
-  if (!boxes.length) return <pre className="max-h-96 overflow-auto text-xs">{prompt}</pre>;
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      // Reserve space for four digits in each cell and a row header.
+      setCapacity(Math.max(6, Math.min(20, Math.floor(entry.contentRect.width / 26) - 1)));
+    });
+    observer.observe(canvas.current);
+    return () => observer.disconnect();
+  }, []);
 
+  const count = Math.floor(capacity / zoom);
+  const half = Math.floor(count / 2);
+  const first = areas.letters.keys().next().value ?? 0;
+  const focus = center ?? { row: Math.floor(first / size), col: first % size };
+  const top = clamp(focus.row - half, size - count);
+  const left = clamp(focus.col - half, size - count);
+
+  function locate(event: PointerEvent<HTMLCanvasElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCenter({
+      row: clamp(Math.floor((event.clientY - rect.top) * size / rect.height), size - 1),
+      col: clamp(Math.floor((event.clientX - rect.left) * size / rect.width), size - 1),
+    });
+  }
+
+  function pan(event: KeyboardEvent<HTMLCanvasElement>) {
+    const step = event.shiftKey ? count : 1;
+    const next = { row: top + half, col: left + half };
+    switch (event.key) {
+      case 'ArrowUp': next.row -= step; break;
+      case 'ArrowDown': next.row += step; break;
+      case 'ArrowLeft': next.col -= step; break;
+      case 'ArrowRight': next.col += step; break;
+      default: return;
+    }
+    event.preventDefault();
+    setCenter({ row: clamp(next.row, size - 1), col: clamp(next.col, size - 1) });
+  }
+
+  const indices = Array.from({ length: count }, (_, i) => i);
   return (
-    <section className="mb-5" aria-label="Sudoku 1000 grid">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-[13px]">
-        <div className="flex gap-2">
-          {boxes.map((box, index) => (
-            <button
-              type="button"
-              key={box.left}
-              className="rounded-full bg-[#f0f0f0] px-4 py-1.5 font-medium aria-pressed:bg-[#363636] aria-pressed:text-white"
-              aria-pressed={current === box}
-              onClick={() => {
-                setTop(box.top);
-                setLeft(box.left);
+    <section aria-label="Sudoku 1000 grid" className="mb-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <div className="mb-2 flex h-8 items-center justify-between gap-2 text-[13px]">
+            <strong>1,000 × 1,000</strong>
+            <span>Tap or drag to magnify</span>
+          </div>
+          <div className="relative">
+            <canvas
+              ref={canvas}
+              width={size}
+              height={size}
+              tabIndex={0}
+              aria-label="Full Sudoku grid. Use arrow keys to move the magnifier."
+              className="block aspect-square w-full cursor-crosshair touch-none rounded-lg bg-slate-700"
+              onKeyDown={pan}
+              onPointerDown={event => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                locate(event);
               }}
-            >
-              Puzzle box {index + 1}
-            </button>
-          ))}
+              onPointerMove={event => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) locate(event);
+              }}
+            />
+            {board && (
+              <div
+                className="pointer-events-none absolute shadow-[0_0_0_2px_white,0_0_0_4px_#111]"
+                style={{ top: percent(top), left: percent(left), width: percent(count), height: percent(count) }}
+              />
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <RangeSelect label="Rows" step={height} value={top} onChange={setTop} />
-          <RangeSelect label="Columns" step={width} value={left} onChange={setLeft} />
+        <div>
+          <div className="mb-2 flex h-8 items-center justify-between gap-1 text-[12px] tabular-nums sm:text-[13px]">
+            <span>Rows {top + 1}–{top + count} · Columns {left + 1}–{left + count}</span>
+            <div className="flex gap-1">
+              <button type="button" className={zoomButton} aria-label="Zoom out" disabled={zoom === 1} onClick={() => setZoom(zoom / 2)}>−</button>
+              <button type="button" className={zoomButton} aria-label="Zoom in" disabled={zoom === 4} onClick={() => setZoom(zoom * 2)}>+</button>
+            </div>
+          </div>
+          <div className="aspect-square overflow-hidden rounded-lg border border-[#ddd]">
+            {board ? (
+              <table
+                className="h-full w-full table-fixed border-separate border-spacing-0 text-center tabular-nums leading-none"
+                style={{ fontSize: zoom === 1 ? 11 : zoom === 2 ? 16 : 24 }}
+              >
+                <caption className="sr-only">Magnified Sudoku cells</caption>
+                <thead className="bg-[#f4f4f4] text-[#555]" style={{ height: `${100 / (count + 1)}%` }}>
+                  <tr>
+                    <th />
+                    {indices.map(x => <th key={x} scope="col">{left + x + 1}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {indices.map(y => (
+                    <tr key={y}>
+                      <th scope="row" className="bg-[#f4f4f4] text-[#555]">{top + y + 1}</th>
+                      {indices.map(x => {
+                        const row = top + y;
+                        const col = left + x;
+                        const offset = row * size + col;
+                        const letter = areas.letters.get(offset);
+                        const value = letter ?? (board.getUint16(offset * 2, true) || '');
+                        return (
+                          <td
+                            key={x}
+                            className={`border-b border-r border-[#e6e6e6] ${letter ? 'bg-[#fbbf60] font-bold text-[#592500]' : ''}`}
+                            style={{
+                              borderBottomColor: (row + 1) % height === 0 ? '#555' : undefined,
+                              borderRightColor: (col + 1) % width === 0 ? '#555' : undefined,
+                            }}
+                          >
+                            {value}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p role="status" className="grid h-full place-items-center">{failed ? 'Could not load the grid.' : 'Loading grid…'}</p>
+            )}
+          </div>
         </div>
-      </div>
-      <div ref={viewport} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-[#ccc] bg-white">
-        {current || board ? (
-          <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-center text-[11px] tabular-nums leading-[22px]">
-            <caption className="sr-only">Rows {top + 1}–{top + height}, columns {left + 1}–{left + width}</caption>
-            <thead className="bg-[#363636] text-white">
-              <tr>
-                <th className="sticky left-0 w-9 bg-[#363636]" />
-                {Array.from({ length: width }, (_, x) => <th key={x} scope="col">{left + x + 1}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: height }, (_, y) => (
-                <tr key={y} className="hover:bg-[#f6f6f6]">
-                  <th scope="row" className="sticky left-0 bg-[#363636] text-white">{top + y + 1}</th>
-                  {Array.from({ length: width }, (_, x) => {
-                    const offset = (top + y) * size + left + x;
-                    const value = current ? current.cells[y][x] : String(board.getUint16(offset * 2, true) || '_');
-                    const target = /^[A-Z]+$/.test(value);
-                    return (
-                      <td
-                        key={x}
-                        data-target={target || undefined}
-                        className={`border-b border-r border-[#e6e6e6] ${target ? 'bg-[#ffdb9b] text-[14px] font-bold text-[#792d00]' : ''}`}
-                      >
-                        {value === '_' ? '' : value}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p role="status" className="py-20 text-center">{failed ? 'Could not load this box. Select a puzzle box to return.' : 'Loading grid…'}</p>
-        )}
       </div>
       <p className="mt-2 text-[13px] text-[#666]">
-        The models received both puzzle boxes as text, plus the rows and columns through each letter.
+        <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#fbbf60]" /> The models received the highlighted boxes, rows and columns as text.
       </p>
     </section>
   );
