@@ -23,7 +23,7 @@ picture, reward, done, _, info = env.step(env.unwrapped.MOVES.index("thrust forw
 - **Oxygen:** 200 moves.
 - **Verdict:** `back inside`, `hit the station` or `ran out of oxygen`.
 
-**Larger station:** `gym.make("Whim/Spacewalk3D-v0", **worlds.spacewalk3d.LARGE)` doubles the truss to 64 m and adds two modules, four arrays and two radiators: sixteen panels, three of them failed. All three must be repaired before the latch counts, on 500 moves of oxygen and a 45 m tether; the helmet shows how many faults are left. The benchmark runs it as the `16 panels, 3 faults` variant with 80 calls; saved walks carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same station. No model has been run on it yet.
+**Larger station:** `gym.make("Whim/Spacewalk3D-v0", **worlds.spacewalk3d.LARGE)` doubles the truss to 64 m and adds two modules, four arrays and two radiators: sixteen panels, three of them failed. All three must be repaired before the latch counts, on 500 moves of oxygen and a 45 m tether; the helmet shows how many faults are left. The benchmark runs it as the `16 panels, 3 faults` variant with 80 calls; saved walks carry `size`, so `replay(seed, actions, **size)` and the film rebuild the same station. [Larger benchmark results](../../evals/larger/README.md)
 
 `worlds.spacewalk3d.replay(seed, actions)` regrades any saved walk. `solve(env)` is the reference astronaut, who knows where the panel is.
 
