@@ -59,7 +59,7 @@ scores 0. {LIMITS} Finish by writing the file and \
 replying with one line."""
 
 
-def view(frame, camera):
+def view(frame, camera, *, replay=False):
     from worlds import walkthrough
 
     from .scene import FINE, FLOOR, HEIGHT, STAGE, WIDTH
@@ -72,8 +72,11 @@ def view(frame, camera):
     # Keep the lens above the floor. Shift its principal point for lower aims
     # and compensate for each dancer's distance in the shared pose renderer.
     eye = min(tilt * HEIGHT, FLOOR - 80)
-    # Leave room to ground the cast in front of the desks, even in wide shots.
-    shift = (tilt * HEIGHT - eye) / STAGE + 0.09
+    shift = (tilt * HEIGHT - eye) / STAGE
+    # Only the VM's ray-fitted poses need extra room to ground the cast.
+    # In the site films, the feet already rest on the walkthrough floor.
+    if not replay:
+        shift += 0.09
     return walkthrough.render(
         "cameraman",
         width=WIDTH * FINE,
@@ -82,7 +85,7 @@ def view(frame, camera):
         position=[(pan - middle) * WIDTH, -eye, 0],
         middle=[WIDTH * FINE / 2, (HEIGHT / 2 - shift * zoom * STAGE) * FINE],
         near=10,  # the slider rail extends six units in front of the lens
-        state={"frame": frame, "tilt": tilt * HEIGHT, "shift": shift},
+        state={"frame": frame, "tilt": tilt * HEIGHT, "shift": shift, "replay": replay},
     )
 
 

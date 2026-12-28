@@ -35,8 +35,8 @@ def camera(frames, saved, path):
     from worlds.cameraman import agent
 
     check(agent.score(frames)[0], saved)
-    images = (agent.view(i, settings) for i, settings in enumerate(frames))
-    size = agent.view(0, frames[0]).size
+    images = (agent.view(i, settings, replay=True) for i, settings in enumerate(frames))
+    size = agent.view(0, frames[0], replay=True).size
     encode((image.tobytes() for image in images), path, size, agent.FPS)
 
 
