@@ -16,46 +16,46 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: "Seed 0, before the shaking. Rebuilt for this page from the environment's own shapes. The environment draws each wall as a room of its own; here the four close one square room, with one wooden floor. The rug, door, lamps and cornice are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+    note: "Seed 0, before the shaking. This walk joins the four wall views into one room and adds furnishings. See “As the model sees it” for the packing task.",
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Five seconds into the dance. Rebuilt for this page from the environment's own shapes: the office it paints behind the dancers, and the six dancers as the round limbs it draws from the real video's tracked joints. The environment has no end walls and nothing behind the camera; those walls, the door, the camera on its rail and the ceiling are added for the page, as are the photographed materials and lighting (Poly Haven, CC0). The model is not sent this view: it gets the plainer pictures under \"As the model sees it\".",
+    note: "Five seconds into the dance. The six figures approximate the tracked poses. See “As the model sees it” for the camera’s view.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
     tab: 'Live 3D',
     title: 'Turn the cube',
-    note: "Seed 0, scrambled by 6 turns. Rebuilt for this page from the environment's own blocks, with a mirrored plate on each face inside a rim of black plastic, as its ray tracer shades them. The table's wood, the lighting and the room reflected in the mirrors are photographs added for the page (Poly Haven, CC0). The underside stays hidden here; the model is not sent this view: it gets the two photographs under \"As the model sees it\", the second with the cube turned over.",
+    note: "Seed 0 after six turns. Rotate the cube to inspect its mirrored faces. “As the model sees it” includes the underside.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
     tab: 'Live 3D',
     title: 'Fly round the station',
-    note: "Seed 0, at the start of the walk. Rebuilt for this page from the environment's own shapes: the station's boxes, the airlock (green), the panels and the faulty one (amber), the tether, the stars and its painted Earth. The astronaut at the end of the tether and the cast shadows are added for the page; the environment only draws from inside the helmet. The model is not sent this view: it gets the helmet pictures under \"As the model sees it\".",
+    note: "Seed 0, above NASA’s Blue Marble. The faulty panel is amber and the airlock is green. Switch to “As the model sees it” for the view from inside the helmet.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
     tab: 'Live 3D',
     title: 'Go round the board',
-    note: "Seed 0, marble at the start, board level. Rebuilt for this page from the environment's own shapes: the board is the picture the environment paints of it from above (wood, line and holes), with its walls and marble standing on it. The holes are painted, not cut, the board does not tilt here, and the table, lighting and shadows are added for the page (Poly Haven, CC0). The model is not sent this view: it gets the pictures under \"As the model sees it\", where the board tilts.",
+    note: "Seed 0 with the board level and the marble at the start. The model sees the board tilt as it plays.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
     tab: 'Live 3D',
     title: 'Go round the truck',
-    note: "Seed 0, before the first move. Rebuilt for this page from the environment's own painted surfaces: the yard, its lines, fences, lamps, warehouse fronts, the bay, the parked trailer, the truck's trailer and the sky. The environment only ever looks out of the cab, so it has no cab body, wheels, trailer roof or roofs behind the warehouse fronts; those plain shapes are added for the page. The model is not sent this view: it gets the cab pictures under \"As the model sees it\".",
+    note: "Seed 0, before the first move. This view adds the truck exterior and surroundings. Switch to “As the model sees it” for the windshield and mirrors.",
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0, at the first moment. The environment paints the hall and its people flat, so this is rebuilt for the page: the walls, stage, screens, bar and fittings are the shapes the environment paints, given a little thickness, and each of the 330 people and the four players is a modelled figure standing where the environment puts them, with the height, build, colours, hair, hat, hood and pose it deals them. Their faces, glasses and beards, and the cut of their clothes (sleeves, jackets, stripes, shorts, skirts) are dealt by the page, since the environment paints none. The figures, the lighting and the shadows are added for the page, nobody moves, and you can walk through people here. The model is not sent this view: it gets the pictures under \"As the model sees it\".",
+    note: "Seed 0 at the start of the show. You can walk through this frozen crowd. The figures follow the crowd’s positions, outfits and poses, with extra detail on the stage. See “As the model sees it” for the original views.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5 at the start of the shift. The models see this kitchen from nine positions, turning in quarter turns. The cupboards, fridge, window and door are scenery. Materials and lighting by Poly Haven (CC0).",
+    note: "Seed 5 at the start of the shift. The models move between nine positions and turn in quarter turns. This walk adds decorative props and lighting.",
   },
 };
 
