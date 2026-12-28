@@ -69,8 +69,8 @@ def concert3d():
     return write("concert3d", raw(walk(row)), (WIDTH, HEIGHT), CONCERT_FPS)
 
 
-def labyrinth():
-    from worlds.labyrinth import Labyrinth, agent, film
+def labyrinth_actions():
+    from worlds.labyrinth import agent
 
     # Terra's seed-0 VM win (gpt-6.1-terra-20261226-220155). Keep this answer
     # reproducible when newer model runs replace the selected site replays.
@@ -91,6 +91,13 @@ def labyrinth():
     ]
     if len(actions) > agent.TILTS:
         raise ValueError("Labyrinth answer exceeds the VM tilt budget")
+    return actions
+
+
+def labyrinth():
+    from worlds.labyrinth import Labyrinth, film
+
+    actions = labyrinth_actions()
     env = Labyrinth()
     env.render = lambda: None
     _, info = env.reset(seed=0)

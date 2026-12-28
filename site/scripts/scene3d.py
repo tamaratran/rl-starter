@@ -277,7 +277,8 @@ def station():
 
 def labyrinth():
     """The VM's first board in the same frame and on the same desk as the live game."""
-    from worlds.labyrinth import Labyrinth, solve
+    from winning import labyrinth_actions
+    from worlds.labyrinth import Labyrinth
     from worlds.labyrinth.walk import board_texture, geometry, marble, slopes
 
     env = Labyrinth()
@@ -287,9 +288,15 @@ def labyrinth():
     (OUT / "labyrinth-board.jpg").write_bytes(board_texture(state))
     told = geometry(state, "/rl/scenes/labyrinth-board.jpg")
     path = [marble(state) + slopes(env.tilt)]
-    for action in solve(env, hold=0.1)[:50]:
-        env.step(action)
-        path.append(marble(env.state()) + slopes(env.tilt))
+    # Sample the same 13 commands as the Answer film at ten frames per second.
+    for right, toward, seconds in labyrinth_actions():
+        for _ in range(round(seconds * 10)):
+            env.step((right, toward, 0.1))
+            path.append(marble(env.state()) + slopes(env.tilt))
+            if env.reason != "rolling":
+                break
+    if not env.info()["success"]:
+        raise ValueError("The displayed marble path did not reach the goal")
     told["marblePath"] = path
     write("labyrinth", told)
 

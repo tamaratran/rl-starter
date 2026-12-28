@@ -36,7 +36,7 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
     title: 'Go round the board',
-    note: "The marble follows the first five seconds of the reference run.",
+    note: "The marble follows the 13 tilts in the Answer clip.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
