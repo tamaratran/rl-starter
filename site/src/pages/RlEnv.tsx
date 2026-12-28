@@ -6,6 +6,7 @@ import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
+import GeoguesserGallery from '../components/GeoguesserGallery';
 import PuzzlePage from '../components/PuzzlePage';
 
 const Walk = lazy(() => import('../components/Walk'));
@@ -650,6 +651,7 @@ const RlEnv = () => {
   );
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
+      {world.id === 'geoguesser' && <GeoguesserGallery />}
       {spec?.category === 'interactive' ? (
         envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
       ) : input?.real ? (
