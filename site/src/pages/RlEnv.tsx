@@ -427,7 +427,7 @@ const RlEnv = () => {
   // The maze is drawn above the results, so its Input panel would only repeat it.
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
-  // An interactive world's walkthrough already offers the model's view, so its Input panel is left out too.
+  // An interactive world opens with its walkthrough and has no Input panel.
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]);
 
   // The footage at the top carries the round buttons; without it they sit above the results.
