@@ -304,8 +304,9 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
         // leaves room above the floor. A foot pointing steeply down has no clear heading, so
         // lean on the way the hips face and keep the turnout within what an ankle allows.
         const toes = points[13 + offset].clone().sub(tracked.ankle);
+        const steep = (toes.y / toes.length()) ** 2;
         const heading = toes.clone().setY(0).divideScalar(toes.length())
-          .add(new THREE.Vector3(Math.sin(ahead), 0, Math.cos(ahead)).multiplyScalar(0.6));
+          .add(new THREE.Vector3(Math.sin(ahead), 0, Math.cos(ahead)).multiplyScalar(steep));
         const turnout = Math.atan2(Math.sin(Math.atan2(heading.x, heading.z) - ahead), Math.cos(Math.atan2(heading.x, heading.z) - ahead));
         const room = Math.asin(Math.min(1, Math.max(0, tracked.ankle.y) / (1.6 * scale)));
         const tip = THREE.MathUtils.clamp(slope(points, offset) - flat, -Math.min(room, 0.9), 0.5);
