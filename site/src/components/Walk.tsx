@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { walkMotion } from './walkMotion';
 import { at, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
 const disposeMeshes = (root: THREE.Object3D) => {
@@ -10,6 +11,7 @@ const disposeMeshes = (root: THREE.Object3D) => {
   const textures = new Set<THREE.Texture>();
   root.traverse((part) => {
     if (!(part instanceof THREE.Mesh || part instanceof THREE.Points)) return;
+    if (part instanceof THREE.SkinnedMesh) part.skeleton.dispose();
     part.geometry.dispose();
     for (const material of [part.material].flat()) materials.add(material);
   });
@@ -32,6 +34,11 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
   const holder = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
   const [turning, setTurning] = useState(false);
+  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const playing = useRef(!paused);
+  useEffect(() => {
+    playing.current = !paused;
+  }, [paused]);
   const steps = useRef({ ahead: 0, right: 0 });
   const failed = useRef(onFail);
   failed.current = onFail;
@@ -41,6 +48,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
     if (!box) return;
     let stopped = false;
     let frame = 0;
+    let mixer: THREE.AnimationMixer | undefined;
     const renderer = (() => {
       try {
         return new THREE.WebGLRenderer({ antialias: true });
@@ -102,12 +110,12 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         const built = build(data, look3);
         if (data.night) scene.environmentIntensity = 0.06;
         scene.add(built.room);
-        // Each walk has a static detail layer in the same coordinates. Keep the
-        // simpler scene visible and navigable throughout loading or on failure.
+        const animate = walkMotion(data, built);
+        // Keep the simpler scene navigable throughout loading or on failure.
         const model = src.replace(/([^/]+)\.json$/, 'details/$1.glb');
         new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
           model,
-          ({ scene: details }) => {
+          ({ scene: details, animations }) => {
             if (stopped) return disposeMeshes(details);
             details.traverse((part) => {
               if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
@@ -115,7 +123,17 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             built.room.traverse((part) => {
               if (part.userData.standIn) part.visible = false;
             });
+            // The detailed cab and suit travel with their underlying solids.
+            for (const [name, group] of built.movers) {
+              const part = details.getObjectByName(name);
+              if (part) group.add(part);
+            }
             scene.add(details);
+            if (animations.length) {
+              mixer = new THREE.AnimationMixer(details);
+              for (const clip of animations) mixer.clipAction(clip).play();
+              mixer.update(0);
+            }
           },
           undefined,
           () => console.warn('Using basic walk-through geometry for', src),
@@ -150,9 +168,17 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         }
         size();
         let last = performance.now();
+        let elapsed = 0;
         const tick = (now: number) => {
-          const passed = Math.min((now - last) / 1000, 0.05);
+          const delta = Math.max(0, (now - last) / 1000);
+          const passed = Math.min(delta, 0.05);
           last = now;
+          if (playing.current) {
+            const advance = Math.min(delta, 0.25);
+            elapsed += advance;
+            animate(elapsed);
+            mixer?.update(advance);
+          }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
           const right = steps.current.right + (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
           if (turn) {
@@ -232,6 +258,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
       box.removeEventListener('keydown', press);
       box.removeEventListener('keyup', release);
       box.removeEventListener('blur', blur);
+      mixer?.stopAllAction();
       disposeMeshes(scene);
       scene.environment?.dispose();
       film.dispose();
@@ -269,6 +296,14 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
         style={{ aspectRatio: 16 / 9 }}
       >
+        <button
+          type="button"
+          className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-black/85"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => setPaused((current) => !current)}
+        >
+          {paused ? 'Play motion' : 'Pause motion'}
+        </button>
         {!touched && (
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white">
             {turning ? 'Drag to turn, W S to come closer' : 'Drag to look, W A S D to walk'}
