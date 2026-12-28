@@ -1,6 +1,6 @@
 """Copy one saved attempt per model and environment into the site, call by call.
 
-    python site/scripts/calls.py
+    uv run --frozen --extra bench python site/scripts/calls.py
 
 For each tools-off environment page this writes `site/public/rl/calls/<env>/<model>.json`: the attempt's
 score and, for every request in order, the text sent, the pictures sent and the model's reply.
@@ -16,6 +16,8 @@ import shutil
 from pathlib import Path
 
 from PIL import Image
+
+from worlds.alarm import LastAlarm, play
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site/public/rl/calls"
@@ -86,12 +88,7 @@ def attempts():
 
 def alarm(saved):
     """Rebuild each screen before applying the corresponding saved command."""
-    import gymnasium as gym
-
-    import worlds  # noqa: F401
-    from worlds.alarm import play
-
-    env = gym.make("Whim/LastAlarm-v1").unwrapped
+    env = LastAlarm()
     _, info = env.reset(seed=saved["seed"])
     steps = saved["story"][1:]
     calls = []
