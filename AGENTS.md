@@ -15,7 +15,7 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 
 ## Agent tasks (`worlds/agent`)
 
-Interactive environments can also be run as agent tasks: Codex, on the ChatGPT subscription, gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. Agent-task scores are not on the site yet.
+The ten tasks below use VM agent results on the site. Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. The site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -50,16 +50,15 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
 - GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`.
-- Cameraman scores on the site are `evals/cameraman-v2/`: the camera paths saved in `evals/cameraman-v1/`, graded again by `Whim/Cameraman-v2` (`python -m worlds.cameraman.regrade`), not new model runs.
+- Cameraman grades one camera setting per frame. Astra's score averages two saved takes. Each model clip shows its first take.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
-## Per-Model Replay Clip Coverage (17 Simulation Environments)
+## Per-Model Replay Clip Coverage
 
-Goal: all 17 simulation environments have rendered `.mp4` replay clips for all 3 canonical models.
-
-- **Complete (10/17 — all 3 models):** `alarm`, `cameraman`, `concert3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `spacewalk3d`, `sudoku1000`, `timedreply`. `cottagebowl3d` also has all three. Each GPT-6.1 Terra clip is its first saved attempt, except `cottagebowl3d`, which uses seed 5 to match the ticket in the page input.
+- **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
+- **All three models, tools off:** `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
-- **Single-replay environments (7 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `mirror`, `poker`
+- **Single-replay environments (6 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `poker`
 
 When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
 
@@ -68,7 +67,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 Every environment page shows an "Answer" panel between the input and the model results.
 
 - Text answers come from `site/scripts/correct.py`.
-- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip is the real camera's path (about 94%), not a win; where `correct.score` is below 1 the page shows every score as a share of it, so that panel reads 100%; Timed Reply's shows a 25.0 s reply that no model made.
+- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
 - Rerun the script when an environment's shown round, grading or film changes.
 
 ## Environment specs (`site/src/data/envSpecs.json`)
@@ -78,7 +77,7 @@ Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one e
 - `kind`: `world` (the model is put in a 3D or physical world, acts, and gets a new picture), `virtual` (the model works a screen the same way), or `oneshot` (the model is shown the input once and gives one answer).
 - `objective`: what counts as a win, in one sentence.
 - `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
-- `actions`: every action the environment accepts, with its limits, taken from the environment's code. These are the environment's own commands; evaluated models have no tool access.
+- `actions`: every action the environment accepts, with its limits, taken from the environment's code. For VM tasks, list the world tools here. The page shows the shared shell, image viewer and VM limits separately.
 - `turns`: how many actions per look and in total.
 - `accepted` (optional): for a task scored against a fixed answer set, the answers that score in each round (`title`, `columns`, `rounds`). Longword's come from `worlds.longword.longest(rule, keys)` for the 24 rounds in `worlds/bench/extra.py`.
 

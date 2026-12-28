@@ -22,28 +22,25 @@
   "environments": {
     "alarm": {
       "gpt-6.3-astra": {
-        "score": 0.4,
-        "wins": 0,
+        "score": 0.72,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.3-astra.mp4",
         "won": false,
-        "variant": ""
+        "wins": 0
       },
       "claude-fable-5-2": {
-        "score": 0.6,
-        "wins": 0,
+        "score": 0.56,
         "attempts": 5,
         "video": "/rl/models/alarm/claude-fable-5-2.mp4",
         "won": false,
-        "variant": ""
+        "wins": 0
       },
       "gpt-6.1-terra": {
-        "score": 0.4,
-        "wins": 0,
+        "score": 0.52,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": ""
+        "wins": 0
       }
     },
     "backwards": {
@@ -82,46 +79,42 @@
     },
     "cameraman": {
       "gpt-6.3-astra": {
-        "score": 0.6412,
-        "attempts": 6,
-        "video": "/rl/models/cameraman/gpt-6.3-astra.mp4",
-        "variant": "studio"
+        "score": 0.7952,
+        "attempts": 2,
+        "video": "/rl/models/cameraman/gpt-6.3-astra.mp4"
       },
       "claude-fable-5-2": {
-        "score": 0.4813,
-        "attempts": 6,
-        "video": "/rl/models/cameraman/claude-fable-5-2.mp4",
-        "variant": "studio"
+        "score": 0.1933,
+        "attempts": 1,
+        "video": "/rl/models/cameraman/claude-fable-5-2.mp4"
       },
       "gpt-6.1-terra": {
-        "score": 0.0452,
-        "attempts": 6
+        "score": 0.2366,
+        "attempts": 1,
+        "video": "/rl/models/cameraman/gpt-6.1-terra.mp4"
       }
     },
     "concert3d": {
       "gpt-6.3-astra": {
-        "score": 0.5,
-        "wins": 3,
+        "score": 0.8333,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.3-astra.mp4",
-        "won": false,
-        "variant": "330 people"
+        "won": true,
+        "wins": 5
       },
       "claude-fable-5-2": {
-        "score": 0.3333,
-        "wins": 2,
+        "score": 0.8333,
         "attempts": 6,
         "video": "/rl/models/concert3d/claude-fable-5-2.mp4",
-        "won": false,
-        "variant": "330 people"
+        "won": true,
+        "wins": 5
       },
       "gpt-6.1-terra": {
-        "score": 0.1667,
-        "wins": 1,
+        "score": 0.5,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": "330 people"
+        "wins": 3
       }
     },
     "cups": {
@@ -143,28 +136,25 @@
     },
     "dockyard3d": {
       "gpt-6.3-astra": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.3333,
         "attempts": 9,
         "video": "/rl/models/dockyard3d/gpt-6.3-astra.mp4",
         "won": false,
-        "variant": "straight"
+        "wins": 3
       },
       "claude-fable-5-2": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.2222,
         "attempts": 9,
         "video": "/rl/models/dockyard3d/claude-fable-5-2.mp4",
-        "won": false,
-        "variant": "straight"
+        "won": true,
+        "wins": 2
       },
       "gpt-6.1-terra": {
         "score": 0.0,
-        "wins": 0,
         "attempts": 9,
         "video": "/rl/models/dockyard3d/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": "straight"
+        "wins": 0
       }
     },
     "eyeread": {
@@ -215,54 +205,48 @@
     },
     "grocery3d": {
       "gpt-6.3-astra": {
-        "score": 0.3333,
-        "wins": 2,
+        "score": 1,
         "attempts": 6,
         "video": "/rl/models/grocery3d/gpt-6.3-astra.mp4",
         "won": true,
-        "variant": "8 lanes"
+        "wins": 6
       },
       "claude-fable-5-2": {
-        "score": 0.6667,
-        "wins": 4,
+        "score": 1,
         "attempts": 6,
         "video": "/rl/models/grocery3d/claude-fable-5-2.mp4",
         "won": true,
-        "variant": "8 lanes"
+        "wins": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.5,
-        "wins": 3,
+        "score": 1,
         "attempts": 6,
         "video": "/rl/models/grocery3d/gpt-6.1-terra.mp4",
-        "won": false,
-        "variant": "8 lanes"
+        "won": true,
+        "wins": 6
       }
     },
     "hotelquake": {
       "gpt-6.3-astra": {
-        "score": 0.3333,
-        "wins": 3,
+        "score": 0.5,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.3-astra.mp4",
         "won": false,
-        "variant": "shaking"
+        "wins": 4
       },
       "claude-fable-5-2": {
-        "score": 0.3333,
-        "wins": 3,
+        "score": 0.8333,
         "attempts": 9,
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
         "won": false,
-        "variant": "shaking"
+        "wins": 6
       },
       "gpt-6.1-terra": {
         "score": 0.3333,
-        "wins": 3,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": "shaking"
+        "wins": 3
       }
     },
     "hotelreal": {
@@ -301,28 +285,25 @@
     },
     "labyrinth": {
       "gpt-6.3-astra": {
-        "score": 1.0,
-        "wins": 6,
+        "score": 0.8333,
         "attempts": 6,
         "video": "/rl/models/labyrinth/gpt-6.3-astra.mp4",
         "won": true,
-        "variant": "8x6 board"
+        "wins": 5
       },
       "claude-fable-5-2": {
-        "score": 0.6667,
-        "wins": 4,
+        "score": 1.0,
         "attempts": 6,
         "video": "/rl/models/labyrinth/claude-fable-5-2.mp4",
         "won": true,
-        "variant": "8x6 board"
+        "wins": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.3333,
         "attempts": 6,
         "video": "/rl/models/labyrinth/gpt-6.1-terra.mp4",
-        "won": false,
-        "variant": "8x6 board"
+        "won": true,
+        "wins": 2
       }
     },
     "lipread": {
@@ -384,19 +365,25 @@
     },
     "mirror": {
       "gpt-6.3-astra": {
-        "score": 0.4444,
-        "wins": 4,
-        "attempts": 9
+        "score": 1,
+        "attempts": 3,
+        "video": "/rl/models/mirror/gpt-6.3-astra.mp4",
+        "won": true,
+        "wins": 3
       },
       "claude-fable-5-2": {
         "score": 0.3333,
-        "wins": 3,
-        "attempts": 9
+        "attempts": 3,
+        "video": "/rl/models/mirror/claude-fable-5-2.mp4",
+        "won": false,
+        "wins": 1
       },
       "gpt-6.1-terra": {
-        "score": 0.1111,
-        "wins": 1,
-        "attempts": 9
+        "score": 0.3333,
+        "attempts": 3,
+        "video": "/rl/models/mirror/gpt-6.1-terra.mp4",
+        "won": false,
+        "wins": 1
       }
     },
     "poker": {
@@ -435,28 +422,25 @@
     },
     "spacewalk3d": {
       "gpt-6.3-astra": {
-        "score": 0.5,
-        "wins": 3,
+        "score": 1.0,
         "attempts": 6,
         "video": "/rl/models/spacewalk3d/gpt-6.3-astra.mp4",
         "won": true,
-        "variant": "8 panels"
+        "wins": 6
       },
       "claude-fable-5-2": {
-        "score": 0.1667,
-        "wins": 1,
+        "score": 0.8333,
         "attempts": 6,
         "video": "/rl/models/spacewalk3d/claude-fable-5-2.mp4",
-        "won": false,
-        "variant": "8 panels"
+        "won": true,
+        "wins": 5
       },
       "gpt-6.1-terra": {
         "score": 0.0,
-        "wins": 0,
         "attempts": 6,
         "video": "/rl/models/spacewalk3d/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": "8 panels"
+        "wins": 0
       }
     },
     "sudoku1000": {
@@ -536,28 +520,25 @@
     },
     "cottagebowl3d": {
       "gpt-6.3-astra": {
-        "score": 0.5,
-        "wins": 3,
+        "score": 1.0,
         "attempts": 6,
         "video": "/rl/models/cottagebowl3d/gpt-6.3-astra.mp4",
         "won": true,
-        "variant": "2 bowls"
+        "wins": 6
       },
       "claude-fable-5-2": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 1.0,
         "attempts": 6,
         "video": "/rl/models/cottagebowl3d/claude-fable-5-2.mp4",
-        "won": false,
-        "variant": "2 bowls"
+        "won": true,
+        "wins": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
+        "score": 0.3333,
         "attempts": 6,
         "video": "/rl/models/cottagebowl3d/gpt-6.1-terra.mp4",
         "won": false,
-        "variant": "2 bowls"
+        "wins": 2
       }
     },
     "penread": {
