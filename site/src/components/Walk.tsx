@@ -131,7 +131,6 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           look.pitch = 0.05;
         } else {
           if (data.cracks) {
-            look.pitch = -0.04;
             scene.environmentIntensity = 0.29;
           }
           film = compose(renderer, scene, camera);
@@ -163,7 +162,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
         if (data.fov) camera.fov = data.fov;
         if (data.lens) {
-          // Keep the cook's off-center projection above the hand strip.
+          // Match the task projection above the inventory strip.
           const { width, height, focal, middle: [cx, cy] } = data.lens;
           camera.far = 9000;
           camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / (2 * focal)));
@@ -244,7 +243,7 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             }
           } else {
             camera.position.x = THREE.MathUtils.clamp(camera.position.x + dx, -wide, wide);
-            camera.position.z = THREE.MathUtils.clamp(camera.position.z + dz, middle - reach, middle + reach);
+            camera.position.z = THREE.MathUtils.clamp(camera.position.z + dz, middle - reach, middle + Math.max(reach, data.start?.[1] ?? 0));
             film!.render();
           }
           frame = requestAnimationFrame(tick);

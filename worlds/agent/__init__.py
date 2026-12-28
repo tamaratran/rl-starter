@@ -251,7 +251,6 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
     os.environ["AGENT_ROUND"] = str(number)
 
     task = importlib.import_module(name)
-    walkthrough.enabled = not blind
     auth = Path.home() / ".codex" / "auth.json"
     if agent == "codex" and (
         not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY")
@@ -263,7 +262,9 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
     # No internet: this repository is public, and it holds the answers.
     vm = Sandbox.create(TEMPLATE, timeout=MINUTES * 60, allow_internet_access=False)
     started = time.time()
+    previous = walkthrough.enabled
     try:
+        walkthrough.enabled = not blind
         for file, data in task.files().items():
             if blind and file.lower().endswith((".png", ".jpg", ".jpeg", ".mp4", ".webp")):
                 continue
@@ -301,8 +302,8 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         except Exception:
             answer = None
     finally:
+        walkthrough.enabled = previous
         vm.kill()
-    walkthrough.enabled = False
     if answer:
         (folder / task.ANSWER).write_text(answer)
         verdict = task.grade(answer)
@@ -322,7 +323,7 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         # anything here voids the attempt
         "other_tools": (claude_strays if agent == "claude" else strays)(done.stdout),
     } | verdict
-    if not blind and name.split(".")[1] in {
+    if not blind and name.removeprefix("worlds.").removesuffix(".agent") in {
         "cameraman", "concert3d", "cottagebowl3d", "dockyard3d",
         "hotelroom", "labyrinth", "mirror", "spacewalk3d",
     }:

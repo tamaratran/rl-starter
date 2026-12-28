@@ -110,7 +110,7 @@ def geometry(state, *, visible_wall=None):
                 segments.append([round(x, 1), round(y, 1), round(branch, 1), round(y + 16, 1), depth, 0.68])
             x, y = nx, ny
     told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top,
-            "cracks": cracks, "start": [0, 145], "fov": 46, "solids": found + added}
+            "cracks": cracks, "solids": found + added}
     return told
 
 

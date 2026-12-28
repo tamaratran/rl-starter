@@ -77,7 +77,18 @@ def hotel():
     state = env.state()
     from worlds.hotelroom.walk import geometry
 
-    write("hotelquake", geometry(state))
+    from worlds.hotelroom import scene
+
+    room = geometry(state)
+    room["start"] = [0, scene.WALL - room["half"]]
+    room["look"] = [0, 0]
+    room["lens"] = {
+        "width": scene.WIDTH,
+        "height": scene.ROOM,
+        "focal": scene.FOCAL,
+        "middle": scene.MIDDLE,
+    }
+    write("hotelquake", room)
 
 
 class Spot:
