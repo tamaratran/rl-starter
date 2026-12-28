@@ -120,7 +120,7 @@ function median(values: number[]) {
   return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
 }
 
-function dancer(details: THREE.Group, index: number, { frames, start }: Dance['tracks'][number], floor: number) {
+function dancer(details: THREE.Group, index: number, { frames, start }: Dance['tracks'][number], floor: number, seamless: boolean) {
   const bones = figure(details, index);
   const raw = frames.map(frame => frame.map(point => new THREE.Vector3(...point)));
   const depth = median(raw.map(points => points[0].z));
@@ -139,9 +139,10 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
       middle(before.x, point.x, after.x), middle(before.y, point.y, after.y), middle(before.z, point.z, after.z),
     );
   }));
-  // The track ends in a different pose from its start. Fade the start in from the frames
-  // that follow the end, so the loop has no jump.
-  const fade = 6;
+  // The track ends in a different pose from its start. The walkthrough fades the start in
+  // from the frames that follow the end, so the loop has no jump. Replays keep every frame
+  // in place for the recorded camera.
+  const fade = seamless ? 6 : 0;
   const samples = clean.slice(0, clean.length - fade).map((points, i) => {
     const mix = THREE.MathUtils.smootherstep(i / fade, 0, 1);
     return mix < 1 ? points.map((point, j) => clean[clean.length - fade + i][j].clone().lerp(point, mix)) : points;
@@ -215,8 +216,8 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
   };
 }
 
-export function playback(details: THREE.Group, dance: Dance, floor: number) {
-  const dancers = dance.tracks.map((track, index) => dancer(details, index, track, floor));
+export function playback(details: THREE.Group, dance: Dance, floor: number, seamless = false) {
+  const dancers = dance.tracks.map((track, index) => dancer(details, index, track, floor, seamless));
   return (seconds: number) => {
     for (const update of dancers) update(seconds * dance.fps);
   };

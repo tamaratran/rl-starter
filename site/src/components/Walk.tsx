@@ -147,7 +147,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
                 attachDetails(built, details);
                 dirty = true;
                 if (data.dance) {
-                  dance = playback(details, data.dance, data.floor);
+                  dance = playback(details, data.dance, data.floor, true);
                   elapsed = 0;
                   dance(0);
                 } else if (animations.length) {

@@ -141,13 +141,13 @@ export function batchFans(model: THREE.Group, actors: THREE.Object3D[]) {
       const x = Math.sin(actor.userData.castIndex * 127.1 + salt * 311.7) * 43758.5453;
       return x - Math.floor(x);
     };
-    const keen = chance(1) ** 1.6; // most fans groove on the spot, a few go all out
+    const keen = chance(1) ** 1.3; // most fans groove on the spot, a few go all out
     return {
       late: 0.07 * (chance(2) - 0.5), // seconds off the beat
       side: chance(3) < 0.5 ? 1 : -1,
-      sway: 0.02 + 0.045 * chance(4),
-      dip: 0.012 + 0.03 * keen,
-      hop: keen > 0.45 ? 0.05 + 0.12 * (keen - 0.45) : 0,
+      sway: 0.03 + 0.06 * chance(4),
+      dip: 0.02 + 0.035 * keen,
+      hop: keen > 0.35 ? 0.06 + 0.14 * (keen - 0.35) : 0,
       twist: 0.03 + 0.07 * chance(5),
       nod: 0.015 + 0.03 * chance(6),
       mood: [0.19 + 0.2 * chance(7), 6.3 * chance(8)],
@@ -174,7 +174,7 @@ export function batchFans(model: THREE.Group, actors: THREE.Object3D[]) {
         const lively = 0.55 + 0.45 * Math.sin(mood[0] * elapsed + mood[1]);
         const step = side * Math.sin(cycle * beat / 2); // weight on one foot per beat
         const down = 0.5 - 0.5 * Math.cos(cycle * beat); // knees give between beats
-        const jump = hop * THREE.MathUtils.smoothstep(lively, 0.6, 0.9) * Math.abs(Math.sin(cycle * beat / 2));
+        const jump = hop * THREE.MathUtils.smoothstep(lively, 0.45, 0.8) * Math.abs(Math.sin(cycle * beat / 2));
         turn.set(nod * lively * down, twist * lively * Math.sin(cycle * beat / 4), -0.5 * sway * lively * step);
         groove.makeRotationFromEuler(turn);
         // The origin of each actor is at their feet: the hips shift over the standing foot.
