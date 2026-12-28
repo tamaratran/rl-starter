@@ -13,9 +13,35 @@ Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalb
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
 - Gemini Helium Medium left the lineup when its Google AI subscription quota ran out; its saved runs stay in `evals/bench/antigravity-gemini-helium-medium.jsonl` and `evals/antigravity/` but are not shown on the site.
 
+## Environment categories
+
+Classify the **specific variant the model plays** by its input and actions. A site replay, walkthrough or reference clip can show more than the model saw. Set `category` in [envSpecs.json](site/src/data/envSpecs.json) for every site ID and update this inventory when adding or changing a task.
+
+| Category | Site IDs | Input and replay rules |
+|---|---|---|
+| Interactive 3D (`interactive`) | `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d` | Actions change a physical simulation and return new views. Replay the actual moves. Cameraman uses real dance footage as a target while the model controls a simulated camera. |
+| Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source and the actual input, keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
+| Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. A 3D visualization is for visitors only. Maze receives the full text grid and submits one walk. |
+
+The site uses the real variants of Cups, Keysound, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound receives spectrograms of recorded typing and Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
+
+Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitting `Whim/` and the default `-v0` suffix:
+
+| Category | Additional environments |
+|---|---|
+| Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, PocketCube, Rubik |
+| Predictive media | CottageBowlReal, Keysound, LipReadNASA, VoiceLieReal |
+| Digital | Codetalk, CottageBowl, Cups, Dockyard, GroceryCheckout, HotelCheckout, LipRead, Marble, OneHand, Pandemic, ProofGame, Retro, Shop, Spacewalk, Store, Sudoku, VoiceLie |
+
+The digital row includes older 2D simulations and generated puzzles. For example, `Whim/Cups-v0` plays a rendered shuffle, while the site uses `Whim/CupsReal-v0`. Larger sizes inherit the category of their base task.
+
+**Use the tools-off harness for digital puzzles and predictions, and for standard benchmark runs in all categories.** Keep shell, code execution, browsing, MCP and external tools disabled. The harness collects structured answers (including `submit_plan`) and applies allowed actions in the simulator. For Last Alarm, [play.py](worlds/alarm/play.py) passes the JSON action to the hub and returns its next screen. Use this path for tools-off digital evaluations. The site also reports separate VM runs as documented below.
+
 ## Agent tasks (`worlds/agent`)
 
-The tasks below support VM agents. Grocery displays tools-off runs from `evals/grocery3d/` on the site. The other nine display VM results. Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
+The site reports VM agent results for eight interactive 3D worlds and a separate Last Alarm VM experiment. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
+
+Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -55,6 +81,8 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 ## Per-Model Replay Clip Coverage
 
+Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
+
 - **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
 - **All three models, tools off:** `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
@@ -74,7 +102,8 @@ Every environment page shows an "Answer" panel between the input and the model r
 
 Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next; `/` opens the first one); it shows this entry above the results.
 
-- `kind`: `world` (the model is put in a 3D or physical world, acts, and gets a new picture), `virtual` (the model works a screen the same way), or `oneshot` (the model is shown the input once and gives one answer).
+- `category`: `interactive`, `predictive` or `digital` per [Environment categories](#environment-categories).
+- `kind`: the turn format. Use `world` for new views after actions, `virtual` for screen interaction and `oneshot` for one answer per input. Both predictive and digital tasks can be one-shot.
 - `objective`: what counts as a win, in one sentence.
 - `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
 - `actions`: every action the environment accepts, with its limits, taken from the environment's code. For VM tasks, list the world tools here. The page shows the shared shell, image viewer and VM limits separately.

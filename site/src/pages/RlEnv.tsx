@@ -7,6 +7,8 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
+const ReplayView = lazy(() => import('../components/replay/Replay'));
+const replayIds = new Set(['maze', 'longword', 'sudoku1000', 'alarm']);
 const Walk = lazy(() => import('../components/Walk'));
 
 const envAround = envAroundData as Record<string, AroundData>;
@@ -16,46 +18,46 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: "Seed 0, before the shaking. This walk joins the four wall views into one room and adds furnishings. See “As the model sees it” for the packing task.",
+    note: "Seed 0. The swinging lamp and pictures illustrate the earthquake. See “As the model sees it” for the packing task.",
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Five seconds into the dance. The six figures approximate the tracked poses. See “As the model sees it” for the camera’s view.",
+    note: "Six dancers loop through poses based on the tracked dance. The footwork and depth are approximate. See “As the model sees it” for the camera’s view.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
     tab: 'Live 3D',
     title: 'Turn the cube',
-    note: "Seed 0 after six turns. Rotate the cube to inspect its mirrored faces. “As the model sees it” includes the underside.",
+    note: "Seed 0 after six turns. The top layer turns and returns to the original scramble. “As the model sees it” includes the underside.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
     tab: 'Live 3D',
     title: 'Fly round the station',
-    note: "Seed 0, above NASA’s Blue Marble. The faulty panel is amber and the airlock is green. Switch to “As the model sees it” for the view from inside the helmet.",
+    note: "Seed 0. The astronaut drifts on the tether above NASA’s Blue Marble. The faulty panel is amber and the airlock is green.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
     tab: 'Live 3D',
     title: 'Go round the board',
-    note: "Seed 0 with the board level and the marble at the start. The model sees the board tilt as it plays.",
+    note: "Seed 0. The marble retraces the first five seconds of the reference player’s path on a level board. The model sees the board tilt as it plays.",
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
     tab: 'Live 3D',
     title: 'Go round the truck',
-    note: "Seed 0, before the first move. This view adds the truck exterior and surroundings. Switch to “As the model sees it” for the windshield and mirrors.",
+    note: "Seed 0. The truck backs into the bay and pulls forward in this preview. See “As the model sees it” for the windshield and mirrors.",
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Seed 0 at the start of the show. You can walk through this frozen crowd. The figures follow the crowd’s positions, outfits and poses, with extra detail on the stage. See “As the model sees it” for the original views.",
+    note: 'Walk into a fan to see them react. Each bump costs 1.5 seconds and they move 40 cm if there’s room. This page recreates the seed 0 crowd using Blender and MakeHuman (CC0). The swaying, expressions and lighting are for the page. See “As the model sees it” for the original pictures.',
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
     title: 'Walk around the kitchen',
-    note: "Seed 5 at the start of the shift. The models move between nine positions and turn in quarter turns. This walk adds decorative props and lighting.",
+    note: "Seed 5. The hanging pans and lamps move in this preview. The models walk between nine positions and turn in quarter turns.",
   },
 };
 
@@ -82,22 +84,40 @@ const ViewSwitch = ({
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
-  const [live, setLive] = useState(true);
+  const [view, setView] = useState<'walk' | 'stage' | 'crowd' | 'model'>('walk');
   const [drawn, setDrawn] = useState(true); // false once the browser turns out to have no WebGL
-  if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
+  const concert = id === 'concert3d';
+  if (!walk || (!drawn && !concert)) return <Around data={envAround[id]} name={name} />;
   return (
     <>
-      <ViewSwitch
-        label={walk.tab ?? 'Walk-through'}
-        secondaryLabel={id === 'cottagebowl3d' ? 'Kitchen views' : undefined}
-        primary={live}
-        onChange={setLive}
-      />
-      {live ? (
+      <div className="mb-3 flex flex-wrap gap-2">
+        {drawn && (
+          <button type="button" aria-pressed={view === 'walk'} onClick={() => setView('walk')} className={pill(view === 'walk')}>
+            {walk.tab ?? 'Walk-through'}
+          </button>
+        )}
+        {concert && (['stage', 'crowd'] as const).map(angle => (
+          <button key={angle} type="button" aria-pressed={view === angle} onClick={() => setView(angle)} className={pill(view === angle)}>
+            {angle === 'stage' ? 'Stage' : 'Crowd'}
+          </button>
+        ))}
+        <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')} className={pill(view === 'model')}>
+          {id === 'cottagebowl3d' ? 'Kitchen views' : 'As the model sees it'}
+        </button>
+      </div>
+      {view === 'stage' || view === 'crowd' ? (
+        <figure className="mb-10">
+          <img className="aspect-video w-full rounded-[14px]" src={`/rl/scenes/concert3d/${view}.webp`}
+            alt={view === 'stage' ? 'The band seen over raised phones' : 'Fans cheering as seen from the stage'} />
+          <figcaption className="mt-2 text-[12px] leading-[1.4] text-[#777]">
+            Seed 0, rendered for the page in Blender with MakeHuman characters (CC0). The model gets the original pictures under “As the model sees it”.
+          </figcaption>
+        </figure>
+      ) : view === 'walk' ? (
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
           <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-            <Walk src={walk.src} name={name} note={walk.note} onFail={() => setDrawn(false)} />
+            <Walk src={walk.src} name={name} note={walk.note} onFail={() => { setDrawn(false); setView('model'); }} />
           </Suspense>
         </div>
       ) : (
@@ -130,6 +150,7 @@ interface EnvInput {
 const envInputs = envInputsData as Record<string, EnvInput>;
 
 interface EnvSpec {
+  category: 'interactive' | 'predictive' | 'digital';
   agent?: boolean;
   replay?: string;
   kind: 'world' | 'virtual' | 'oneshot';
@@ -799,6 +820,13 @@ const RlEnv = () => {
         </div>
       </div>
 
+      {input && spec?.category === 'digital' && replayIds.has(world.id) && (
+        <Suspense fallback={null}>
+          <div className="px-5">
+            <ReplayView key={world.id} id={world.id} input={input} models={models} />
+          </div>
+        </Suspense>
+      )}
       {about}
       {results}
       {rest}

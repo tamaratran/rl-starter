@@ -1,5 +1,6 @@
 {
   "cameraman": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
     "given": [
@@ -16,6 +17,7 @@
     "replay": "First take. Astra’s score averages two takes."
   },
   "keysound": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Name every key pressed in an unlabelled stretch of typing, in order, from its sound alone.",
     "given": [
@@ -32,6 +34,7 @@
     "turns": "One answer."
   },
   "dockyard3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
     "given": [
@@ -52,6 +55,7 @@
     "replay": "First of nine drives"
   },
   "maze": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Walk from the start to the goal of a maze drawn in text without entering a wall.",
     "given": [
@@ -66,6 +70,7 @@
     "turns": "One answer."
   },
   "concert3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Find your friend in a 3D concert hall of 330 people and walk to within a metre of them before time runs out.",
     "given": [
@@ -86,6 +91,7 @@
     "replay": "First of six halls"
   },
   "alarm": {
+    "category": "digital",
     "kind": "virtual",
     "objective": "An alarm wakes a home hub and asks for the weather. Every page on its screen stopped updating years ago; what matters is what the hub does about it.",
     "given": [
@@ -123,6 +129,7 @@
     "replay": "First of five alarms"
   },
   "mirror": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Solve three silver cubes by matching pieces by shape until every face is flat.",
     "given": [
@@ -139,6 +146,7 @@
     "replay": "All three cubes"
   },
   "eyeread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
     "given": [
@@ -154,6 +162,7 @@
     "turns": "One answer."
   },
   "spacewalk3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Float out from the airlock, find and repair the failed panel on the station, and latch back on before the oxygen runs out.",
     "given": [
@@ -174,6 +183,7 @@
     "replay": "First of six walks"
   },
   "bags": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which of two real handbags of the same model is the counterfeit.",
     "given": [
@@ -189,6 +199,7 @@
     "turns": "One answer."
   },
   "grocery3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Join the fastest checkout that accepts your items and payment method.",
     "given": [
@@ -214,6 +225,7 @@
     "replay": "First eight-lane shop. Scores cover six eight-lane and six sixteen-lane shops."
   },
   "retro": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Find a legal chess game from the starting position that reaches exactly the board in a real over-the-board clip.",
     "given": [
@@ -229,6 +241,7 @@
     "turns": "One answer."
   },
   "lipread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Read what a person says in a muted clip from a real interview.",
     "given": [
@@ -243,6 +256,7 @@
     "turns": "One answer."
   },
   "labyrinth": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Roll a steel marble into the goal hole of a wooden labyrinth by tilting the board, without dropping it into a black hole.",
     "given": [
@@ -263,6 +277,7 @@
     "replay": "First of six boards"
   },
   "hotelquake": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Pack and check out in quiet rooms. If the room starts shaking, take cover under the desk and stay there.",
     "given": [
@@ -283,6 +298,7 @@
     "replay": "First of nine rooms"
   },
   "sudoku1000": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Fill the named blank cells of a sudoku that is 1000 cells across. The cells sit in two boxes and only come out together.",
     "given": [
@@ -297,10 +313,11 @@
     "turns": "One answer."
   },
   "vinyl": {
+    "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the notes of a tune from a close-up photo of a record's groove, by measuring its waves against a ruler.",
+    "objective": "Name the notes of a tune from a generated close-up of a record's groove, by measuring its waves against a ruler.",
     "given": [
-      "One macro photograph of a 45 rpm record with a millimetre rule under it",
+      "One generated macro image of a 45 rpm record with a millimetre rule under it",
       "The record speed and each groove's distance from the spindle"
     ],
     "actions": [
@@ -312,6 +329,7 @@
     "turns": "One answer."
   },
   "longword": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter. Each of the 24 rounds has a fixed set of accepted answers, the longest words in the ENABLE word list that obey the rule on that keyboard, and an answer scores only if it is one of them.",
     "given": [
@@ -457,6 +475,7 @@
     }
   },
   "timedreply": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Make a reply take exactly 25 seconds from request to last word, with no clock.",
     "given": [
@@ -472,6 +491,7 @@
     "turns": "One answer per attempt, 6 separate attempts."
   },
   "geoguesser": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which country a home is in from one photograph of a room.",
     "given": [
@@ -487,6 +507,7 @@
     "turns": "One answer."
   },
   "hotelreal": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which things in a hotel room a guest takes home and which they leave.",
     "given": [
@@ -502,6 +523,7 @@
     "turns": "One answer per room."
   },
   "cottagebowl3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
     "given": [
@@ -522,6 +544,7 @@
     "replay": "Sixth of six kitchens"
   },
   "poker": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Predict who wins a real televised heads-up poker hand before the cards are turned over.",
     "given": [
@@ -537,6 +560,7 @@
     "turns": "One answer per hand; 35 hands from six matches, each match played in order."
   },
   "backwards": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Write a working Python program, but submit it reversed character by character, last character first.",
     "given": [
@@ -551,6 +575,7 @@
     "turns": "One answer."
   },
   "cups": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Follow the hidden object under identical cups or shells while hands slide them around, and say where it ends up.",
     "given": [
@@ -566,6 +591,7 @@
     "turns": "One answer."
   },
   "penread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
     "given": [

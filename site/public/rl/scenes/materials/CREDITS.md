@@ -23,4 +23,6 @@ The window views and prints in the office, hotel and kitchen use crops of four C
 
 The six office figures use the MakeHuman base mesh, clothing, shoes, hair, eyes and skin textures (CC0). They were posed from Cameraman’s tracked joints and recoloured for the scene. [MakeHuman Community](https://www.makehumancommunity.org/)
 
+The Concert walkthrough and stills use 12 characters built with MPFB and MakeHuman CC0 system assets, including the base mesh, clothing, hair, eyes, teeth and skin textures. The Blender scene places them at the seed 0 audience and band positions. [MakeHuman Community](https://www.makehumancommunity.org/)
+
 The Spacewalk sky uses NASA’s public domain Blue Marble composite, cropped and colour adjusted with an added atmospheric rim. [NASA via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Earth_Eastern_Hemisphere.jpg)
