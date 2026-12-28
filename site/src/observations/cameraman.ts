@@ -7,7 +7,7 @@ export type Dance = {
   tracks: { start: number; frames: number[][][] }[];
 };
 
-type Shot = { frame: number; tilt: number; shift: number };
+type Shot = { frame: number; tilt: number; shift: number; replay?: boolean };
 
 function figure(details: THREE.Group, index: number) {
   return Array.from({ length: 13 }, (_, i) => details.getObjectByName('figure' + index + '_' + i)!);
@@ -124,7 +124,10 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
   const raw = frames.map(frame => frame.map(point => new THREE.Vector3(...point)));
   const depth = median(raw.map(points => points[0].z));
   const scale = median(raw.map(points => torso(points).scale));
-  for (const bone of bones) bone.scale.setScalar(scale);
+  for (const bone of bones) {
+    bone.matrixAutoUpdate = true;
+    bone.scale.setScalar(scale);
+  }
 
   // Filter one-frame tracking spikes before interpolating between poses.
   const samples = raw.map((points, i) => points.map((point, j) => point.clone().multiplyScalar(0.5)
@@ -202,9 +205,25 @@ export function playback(details: THREE.Group, dance: Dance, floor: number) {
   };
 }
 
+// The offscreen renderer reuses the same office for consecutive requests.
+const replays = new WeakMap<THREE.Group, ReturnType<typeof playback>>();
+
 export default function dance({ details, data, camera }: View, { state }: Frame) {
   const shot = state as Shot;
-  data.dance!.tracks.forEach(({ start, frames }, index) => {
+  const track = data.dance!;
+  if (shot.replay) {
+    let animate = replays.get(details!);
+    if (!animate) {
+      animate = playback(details!, track, data.floor);
+      replays.set(details!, animate);
+    }
+    animate(shot.frame / track.fps);
+    return;
+  }
+  // VM observations write the bone matrices directly. Reinitialize the
+  // rigid transforms if the next request is another site replay.
+  replays.delete(details!);
+  track.tracks.forEach(({ start, frames }, index) => {
     const sample = THREE.MathUtils.euclideanModulo(shot.frame - start, frames.length);
     pose(details!, index, stage(frames[sample], data.floor, camera.position, shot), camera.position);
   });

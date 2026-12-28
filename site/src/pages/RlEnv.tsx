@@ -600,6 +600,11 @@ const RlEnv = () => {
             );
           })}
         </div>
+        {world.id === 'cameraman' && (
+          <p className="mt-3 text-[14px] text-[#666]">
+            The replays show each saved camera path with the walkthrough’s dancers. Scores use the original tracked poses.
+          </p>
+        )}
         </div>
       </div>
 
