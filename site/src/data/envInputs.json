@@ -1156,6 +1156,13 @@
   ],
   "total": 1,
   "aspect": 0.8889,
+  "real": {
+   "video": "/rl/inputs/poker/hsd2-r1-01_masked.mp4",
+   "aspect": 1.7777777777777777,
+   "by": "PokerGO · High Stakes Duel II, Round 1",
+   "href": "https://www.youtube.com/watch?v=Aj0DINo2qB4&t=3204s",
+   "text": "Phil Hellmuth and Daniel Negreanu play up to the showdown. The models saw eight frames from this clip with the hole cards and win odds hidden."
+  },
   "correct": {
    "label": "The correct answer",
    "text": "Winner 0: Phil Hellmuth"
