@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -7,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
-  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string } // `picture` is painted on its top
+  | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string; bevel?: number } // `picture` is painted on its top
   | { kind: 'sheet'; origin: number[]; across: number[]; down: number[]; picture: string; flip: boolean; clear: boolean; soft: boolean } // a flat painted surface
   | { kind: 'rod'; a: number[]; b: number[]; radius: number; color: Paint; skin?: string }
   | { kind: 'egg'; middle: number[]; radii: number[]; color: Paint; skin?: string }
@@ -19,6 +20,7 @@ export type Scene = {
   across?: number; // half its width, where it is not square
   pace: number; // how far from the middle a visitor may walk, front to back
   ceiling?: number;
+  fov?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
   // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
   // the sun's direction, the stars' directions and a picture of the Earth below (three.js axes).
@@ -26,7 +28,7 @@ export type Scene = {
   // `open` is out of doors: no photographed room behind, only this colour where nothing is painted
   // a dark hall: no ceiling lamps, only these coloured lights (from, to, colour) and one white light from the stage
   night?: { lamps: [number[], number[], string][]; stage: number[] };
-  solids: (Solid & { seared?: boolean })[];
+  solids: (Solid & { seared?: boolean; standIn?: boolean })[];
 };
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
@@ -77,7 +79,7 @@ export const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
       skin === 'glow'
         ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
         : skin === 'mirror'
-        ? new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: 0.22, envMapIntensity: 3.2 })
+        ? new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: 0.11, envMapIntensity: 2.5 })
         : skin === 'lamp'
         ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6 })
         : skin === 'pane'
@@ -147,7 +149,9 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       const sorted = [...size].sort((a, b) => a - b);
       const area = sorted[1] * sorted[2];
       const level = size[1] === sorted[0];
-      const geometry = new THREE.BoxGeometry(size[0], size[1], size[2]);
+      const geometry = each.bevel
+        ? new RoundedBoxGeometry(size[0], size[1], size[2], 2, each.bevel)
+        : new THREE.BoxGeometry(size[0], size[1], size[2]);
       let kind: keyof typeof PHOTOS | null = null;
       let tint = '#fff';
       let worktop = each.skin === 'stone';
@@ -200,6 +204,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       mesh = new THREE.Mesh(new THREE.CylinderGeometry(each.narrow, each.wide, tall, 48), look.flat(each.color as string));
       mesh.position.set(each.x, -(each.foot + each.top) / 2, -each.z);
     }
+    if (each.standIn) mesh.userData.standIn = true;
     if (each.seared) {
       const { position, uv } = mesh.geometry.attributes;
       for (let i = 0; i < uv.count; i++) uv.setX(i, (position.getX(i) - position.getZ(i)) / 18);
