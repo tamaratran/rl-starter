@@ -7,6 +7,9 @@ export type Dance = {
   tracks: { start: number; frames: number[][][] }[];
 };
 
+// Full-body dance clips for the walkthrough: clips[dancer][frame][joint] in bind units.
+export type Moves = { fps: number; clips: number[][][][] };
+
 type Shot = { frame: number; tilt: number; shift: number; replay?: boolean };
 
 function figure(details: THREE.Group, index: number) {
@@ -17,6 +20,7 @@ function figure(details: THREE.Group, index: number) {
 const pelvis = new THREE.Vector3();
 const collar = new THREE.Vector3(0, 5.3, 0);
 const face = new THREE.Vector3(0, 7, 1.6);
+const forward = new THREE.Vector3(0, 0, 1);
 const limbs = [1, -1].map((side, offset) => ({
   offset,
   arm: 3 + 5 * offset,
@@ -119,7 +123,39 @@ function median(values: number[]) {
   return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
 }
 
-function dancer(details: THREE.Group, index: number, { frames, start }: Dance['tracks'][number], floor: number) {
+// The skin uses independent transforms. Rotate a rigid segment around its
+// bind pivot and return its tip as the next segment's pivot. With a `parent`
+// rotation the segment swings from there, so it turns with the body and only
+// flips when it folds straight back, which a joint cannot do.
+function linker(bones: THREE.Object3D[], scale: number) {
+  return (id: number, pivot: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3, parent?: THREE.Quaternion) => {
+    const bone = bones[id];
+    const origin = from.clone();
+    const axis = to.clone().sub(origin);
+    const rest = axis.clone().normalize();
+    if (parent) rest.applyQuaternion(parent);
+    bone.quaternion.setFromUnitVectors(rest, direction.normalize());
+    if (parent) bone.quaternion.multiply(parent);
+    bone.position.copy(pivot).addScaledVector(origin.applyQuaternion(bone.quaternion), -scale);
+    return pivot.clone().addScaledVector(axis.applyQuaternion(bone.quaternion), scale);
+  };
+}
+
+// A looping Catmull-Rom spline passes through every pose, so the moves keep their snap.
+function between(samples: THREE.Vector3[][], frame: number) {
+  const time = THREE.MathUtils.euclideanModulo(frame, samples.length);
+  const i = Math.floor(time);
+  const t = time - i;
+  const at = (step: number) => samples[(i + step + samples.length) % samples.length];
+  const [before, after, later] = [at(-1), at(1), at(2)];
+  return samples[i].map((point, j) => point.clone()
+    .multiplyScalar(1 - 2.5 * t * t + 1.5 * t ** 3)
+    .addScaledVector(before[j], -0.5 * t + t * t - 0.5 * t ** 3)
+    .addScaledVector(after[j], 0.5 * t + 2 * t * t - 1.5 * t ** 3)
+    .addScaledVector(later[j], -0.5 * t * t + 0.5 * t ** 3));
+}
+
+function dancer(details: THREE.Group, index: number, { frames, start }: Dance['tracks'][number], floor: number, seamless: boolean) {
   const bones = figure(details, index);
   const raw = frames.map(frame => frame.map(point => new THREE.Vector3(...point)));
   const depth = median(raw.map(points => points[0].z));
@@ -129,38 +165,36 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
     bone.scale.setScalar(scale);
   }
 
-  // Filter one-frame tracking spikes before interpolating between poses.
-  const samples = raw.map((points, i) => points.map((point, j) => point.clone().multiplyScalar(0.5)
-    .addScaledVector(raw[(i + raw.length - 1) % raw.length][j], 0.25)
-    .addScaledVector(raw[(i + 1) % raw.length][j], 0.25)));
+  // Drop one-frame tracking spikes with a median of three, which leaves fast moves at full size.
+  const middle = (a: number, b: number, c: number) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+  const clean = raw.map((points, i) => points.map((point, j) => {
+    const before = raw[Math.max(i - 1, 0)][j];
+    const after = raw[Math.min(i + 1, raw.length - 1)][j];
+    return new THREE.Vector3(
+      middle(before.x, point.x, after.x), middle(before.y, point.y, after.y), middle(before.z, point.z, after.z),
+    );
+  }));
+  // The track ends in a different pose from its start. The walkthrough fades the start in
+  // from the frames that follow the end, so the loop has no jump. Replays keep every frame
+  // in place for the recorded camera.
+  const fade = seamless ? 6 : 0;
+  const samples = clean.slice(0, clean.length - fade).map((points, i) => {
+    const mix = THREE.MathUtils.smootherstep(i / fade, 0, 1);
+    return mix < 1 ? points.map((point, j) => clean[clean.length - fade + i][j].clone().lerp(point, mix)) : points;
+  });
 
-  // The skin uses independent transforms. Rotate a rigid segment around its
-  // bind pivot and return its tip as the next segment's pivot.
-  function link(id: number, pivot: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3) {
-    const bone = bones[id];
-    const origin = from.clone();
-    const axis = to.clone().sub(origin);
-    bone.quaternion.setFromUnitVectors(axis.clone().normalize(), direction.normalize());
-    bone.position.copy(pivot).addScaledVector(origin.applyQuaternion(bone.quaternion), -scale);
-    return pivot.clone().addScaledVector(axis.applyQuaternion(bone.quaternion), scale);
-  }
+  const link = linker(bones, scale);
 
   return (frame: number) => {
-    // Quadratic spline across each cut boundary. Loop the individual tracks
-    // continuously, even when the original camera would cut to another lead.
-    const time = THREE.MathUtils.euclideanModulo(frame - start, samples.length);
-    const i = Math.floor(time);
-    const t = time - i;
-    const before = samples[(i + samples.length - 1) % samples.length];
-    const after = samples[(i + 1) % samples.length];
-    const points = samples[i].map((point, j) => point.clone()
-      .multiplyScalar(0.5 + t - t * t)
-      .addScaledVector(before[j], 0.5 * (1 - t) ** 2)
-      .addScaledVector(after[j], 0.5 * t * t));
+    // Loop the individual tracks even when the original camera would cut away.
+    const points = between(samples, frame - start);
     const { hips, neck: shoulders } = torso(points);
     const root = new THREE.Vector3(hips.x, 0, depth);
     bones[0].position.copy(root);
-    bones[0].quaternion.identity();
+    // Tip the pelvis with the tracked hip line.
+    const hipLine = points[7].clone().sub(points[8]);
+    const tip = Math.sign(hipLine.x || 1) * Math.atan2(hipLine.y, Math.abs(hipLine.x));
+    bones[0].quaternion.setFromAxisAngle(forward, THREE.MathUtils.clamp(tip, -0.35, 0.35));
     const neck = link(1, root, pelvis, collar, shoulders.clone().sub(hips));
     const gaze = points[0].clone().sub(shoulders);
     gaze.z = face.z * scale;
@@ -185,7 +219,7 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
       const shin = tracked.ankle.clone().sub(tracked.knee);
       thigh.z = Math.min(tracked.ankle.y - lowerAnkle, 2 * scale);
       shin.z = -thigh.z;
-      const hipPivot = root.clone().addScaledVector(hip, scale);
+      const hipPivot = root.clone().addScaledVector(hip.clone().applyQuaternion(bones[0].quaternion), scale);
       const kneePivot = link(arm + 2, hipPivot, hip, knee, thigh);
       const anklePivot = link(arm + 3, kneePivot, knee, ankle, shin);
       const shoe = bones[arm + 4];
@@ -198,10 +232,79 @@ function dancer(details: THREE.Group, index: number, { frames, start }: Dance['t
   };
 }
 
-export function playback(details: THREE.Group, dance: Dance, floor: number) {
-  const dancers = dance.tracks.map((track, index) => dancer(details, index, track, floor));
+export function playback(details: THREE.Group, dance: Dance, floor: number, seamless = false) {
+  const dancers = dance.tracks.map((track, index) => dancer(details, index, track, floor, seamless));
   return (seconds: number) => {
     for (const update of dancers) update(seconds * dance.fps);
+  };
+}
+
+const up = new THREE.Vector3(0, 1, 0);
+const basis = new THREE.Matrix4();
+
+// Turn a segment so its bind x axis follows `across` and its y axis stays close to `along`.
+function facing(across: THREE.Vector3, along: THREE.Vector3) {
+  const y = along.clone().normalize();
+  const x = across.clone().addScaledVector(y, -across.dot(y)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(basis.makeBasis(x, y, x.clone().cross(y)));
+}
+
+// The walkthrough is a free look around the office, so each dancer keeps their spot from
+// the real video and loops a full-body motion-capture clip there.
+export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: number) {
+  const dancers = dance.tracks.map(({ frames }, index) => {
+    const bones = figure(details, index);
+    const raw = frames.map(frame => frame.map(point => new THREE.Vector3(...point)));
+    const scale = median(raw.map(points => torso(points).scale));
+    const spot = new THREE.Vector3(median(raw.map(points => torso(points).hips.x)), 0, median(raw.map(points => points[0].z)));
+    for (const bone of bones) {
+      bone.matrixAutoUpdate = true;
+      bone.scale.setScalar(scale);
+    }
+    const clip = moves.clips[index % moves.clips.length]
+      .map(frame => frame.map(point => new THREE.Vector3(...point).multiplyScalar(scale)));
+    const link = linker(bones, scale);
+
+    return (seconds: number) => {
+      const points = between(clip, seconds * moves.fps);
+      const { hips, neck: shoulders } = torso(points);
+      const root = hips.clone().add(spot);
+      const hipLine = points[7].clone().sub(points[8]);
+      const spine = shoulders.clone().sub(hips);
+      bones[0].position.copy(root);
+      bones[0].quaternion.copy(facing(hipLine, spine.clone().normalize().lerp(up, 0.5)));
+      bones[1].position.copy(root);
+      bones[1].quaternion.copy(facing(points[1].clone().sub(points[2]), spine));
+      const neck = root.clone().addScaledVector(collar.clone().applyQuaternion(bones[1].quaternion), scale);
+      link(2, neck, collar, face, points[0].clone().sub(shoulders), bones[1].quaternion);
+      const step = new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(-hipLine.z, hipLine.x));
+      // An arm hanging at rest would flip when raised overhead. Start it from pointing out to the side.
+      const out = [1, -1].map(side => bones[1].quaternion.clone().multiply(
+        new THREE.Quaternion().setFromAxisAngle(forward, side * 0.9)));
+
+      let low = Infinity;
+      for (const { arm, offset, shoulder, elbow, wrist, hip, knee, ankle } of limbs) {
+        const tracked = trackedLimb(points, offset);
+        const shoulderPivot = shoulder.clone().sub(collar).applyQuaternion(bones[1].quaternion)
+          .multiplyScalar(scale).add(neck);
+        const elbowPivot = link(arm, shoulderPivot, shoulder, elbow, tracked.elbow.clone().sub(tracked.shoulder), out[offset]);
+        link(arm + 1, elbowPivot, elbow, wrist, tracked.wrist.clone().sub(tracked.elbow), bones[arm].quaternion);
+        const hipPivot = root.clone().addScaledVector(hip.clone().applyQuaternion(bones[0].quaternion), scale);
+        const kneePivot = link(arm + 2, hipPivot, hip, knee, tracked.knee.clone().sub(tracked.hip), bones[0].quaternion);
+        const anklePivot = link(arm + 3, kneePivot, knee, ankle, tracked.ankle.clone().sub(tracked.knee), bones[arm + 2].quaternion);
+        const shoe = bones[arm + 4];
+        shoe.quaternion.copy(step);
+        shoe.position.copy(anklePivot).addScaledVector(ankle.clone().applyQuaternion(step), -scale);
+        low = Math.min(low, anklePivot.y - 0.98 * scale);
+      }
+      // The skin's legs differ in length from the captured dancer's. Put the lower sole
+      // at the captured height, so steps and hops leave the floor and nothing sinks.
+      const lift = Math.max(0, Math.min(points[11].y, points[12].y));
+      for (const bone of bones) bone.position.y -= floor + low - lift;
+    };
+  });
+  return (seconds: number) => {
+    for (const update of dancers) update(seconds);
   };
 }
 
