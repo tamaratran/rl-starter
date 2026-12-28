@@ -36,7 +36,8 @@ export type Scene = {
     stride: number;
     pardon: number;
   };
-  solids: (Solid & { seared?: boolean; standIn?: boolean })[];
+  marblePath?: number[][]; // opening positions every 100 ms on the level board
+  solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
 };
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
@@ -124,12 +125,50 @@ const spread = (geometry: THREE.BoxGeometry, size: number[], metres: number) => 
   }
 };
 
+const batch = (room: THREE.Group) => {
+  // Batch each moving section separately. Emissive signs and phone screens don't cast shadows.
+  const same = new Map<THREE.Material, THREE.Mesh[]>();
+  for (const child of room.children) {
+    if (!(child instanceof THREE.Mesh) || Array.isArray(child.material) || !child.castShadow) continue;
+    const meshes = same.get(child.material);
+    if (meshes) meshes.push(child);
+    else same.set(child.material, [child]);
+  }
+  for (const [material, meshes] of same) {
+    if (meshes.length < 2) continue;
+    const parts = meshes.map((mesh) => {
+      mesh.updateMatrix();
+      const part = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+      part.applyMatrix4(mesh.matrix);
+      if (part !== mesh.geometry) mesh.geometry.dispose();
+      room.remove(mesh);
+      return part;
+    });
+    const all = new THREE.Mesh(mergeGeometries(parts), material);
+    parts.forEach((part) => part.dispose());
+    all.castShadow = all.receiveShadow = true;
+    room.add(all);
+  }
+};
+
 export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const CEILING = data.ceiling ?? HIGH;
   const room = new THREE.Group();
   const painted = new Map<string, THREE.Texture>();
   const crowd = data.solids.length > 600;
+  const movers = new Map<string, THREE.Group>();
   for (const each of data.solids) {
+    let parent = room;
+    if (each.motion) {
+      let group = movers.get(each.motion);
+      if (!group) {
+        group = new THREE.Group();
+        group.name = each.motion;
+        movers.set(each.motion, group);
+        room.add(group);
+      }
+      parent = group;
+    }
     let mesh: THREE.Mesh;
     if (each.kind === 'sheet') {
       const [o, a, d] = [each.origin, each.across, each.down].map(at);
@@ -147,7 +186,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       const paint = new THREE.MeshBasicMaterial({ map: painted.get(each.picture), side: THREE.DoubleSide, toneMapped: false });
       if (each.soft) Object.assign(paint, { transparent: true, depthWrite: false });
       else if (each.clear) paint.alphaTest = 0.5;
-      room.add(new THREE.Mesh(flat, paint));
+      parent.add(new THREE.Mesh(flat, paint));
       continue;
     }
     if (each.kind === 'box') {
@@ -191,7 +230,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       }
       if (each.skin === 'glow' || each.skin === 'lamp' || each.skin === 'pane') {
         mesh.castShadow = false;
-        room.add(mesh);
+        parent.add(mesh);
         continue;
       }
     } else if (each.kind === 'rod') {
@@ -219,28 +258,11 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       mesh.material = look.seared();
     }
     mesh.castShadow = mesh.receiveShadow = true;
-    room.add(mesh);
+    parent.add(mesh);
   }
   if (crowd) {
-    // a crowd: everything that shares a material becomes one mesh, so a few hundred people cost a few dozen draws
-    const same = new Map<THREE.Material, THREE.Mesh[]>();
-    for (const child of [...room.children])
-      if (child instanceof THREE.Mesh && !Array.isArray(child.material) && child.castShadow) same.set(child.material, [...(same.get(child.material) ?? []), child]);
-    for (const [material, meshes] of same) {
-      if (meshes.length < 2) continue;
-      const parts = meshes.map((mesh) => {
-        mesh.updateMatrix();
-        const part = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-        part.applyMatrix4(mesh.matrix);
-        if (part !== mesh.geometry) mesh.geometry.dispose();
-        room.remove(mesh);
-        return part;
-      });
-      const all = new THREE.Mesh(mergeGeometries(parts), material);
-      parts.forEach((part) => part.dispose());
-      all.castShadow = all.receiveShadow = true;
-      room.add(all);
-    }
+    batch(room);
+    movers.forEach(batch);
   }
   const middle = -(data.wall - data.half);
   if (data.night) {
@@ -251,6 +273,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     room.add(front, front.target);
     for (const [from, to, color] of data.night.lamps) {
       const beam = new THREE.SpotLight(color, 5, 0, 0.5, 0.7, 0);
+      beam.name = 'beam';
       beam.position.copy(at(from));
       beam.target.position.copy(at(to));
       room.add(beam, beam.target);
@@ -260,7 +283,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     const side = new THREE.DirectionalLight('#75bfff', 1.7);
     side.position.set(-1, 0.7, 0.2);
     room.add(rim, side, new THREE.HemisphereLight('#cabdfc', '#694973', 1.35));
-    return { room, middle };
+    return { room, middle, movers };
   }
   if (data.turn?.sky) {
     const { earth, stars, sun } = data.turn.sky;
@@ -287,8 +310,9 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     dots.setAttribute('position', new THREE.Float32BufferAttribute(stars.map((v) => v * away * 0.98), 3));
     const night = new THREE.Points(dots, new THREE.PointsMaterial({ color: '#dfe6ff', size: 1.6, sizeAttenuation: false, toneMapped: false }));
     night.position.copy(about);
+    ground.name = 'earth';
     room.add(ground, night);
-    return { room, middle };
+    return { room, middle, movers };
   }
   if (data.turn) {
     // a thing on a table, not a room: one lamp above and to the side, and the photographed room all round
@@ -302,7 +326,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     lamp.shadow.radius = 6;
     Object.assign(lamp.shadow.camera, { left: -420, right: 420, top: 420, bottom: -420, near: 50, far: 1400 });
     room.add(lamp, lamp.target, new THREE.HemisphereLight('#fff8ee', '#b99870', 0.4));
-    return { room, middle };
+    return { room, middle, movers };
   }
   const across = data.across ?? data.half;
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(across * 2, data.half * 2), look.photo('plaster', '#f6f3ec').clone());
@@ -350,7 +374,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const fill = new THREE.PointLight('#fff3e2', 1.5, 0, 0); // the lamps point down; this lights the walls above them
   fill.position.set(0, -CEILING - 120, middle);
   room.add(fill);
-  return { room, middle };
+  return { room, middle, movers };
 };
 
 export const configure = (renderer: THREE.WebGLRenderer) => {

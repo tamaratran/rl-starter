@@ -2,9 +2,11 @@
 
     python site/scripts/scene3d.py
 
-Walk.tsx loads a model from details/<name>.glb over each scene. Concert uses it for the whole hall.
+Walk.tsx loads a model with optional animation clips from details/<name>.glb over each of these scenes.
 The model replaces shapes marked standIn. Keep it aligned when changing the
 layout, particularly the tracked dancers and the holes on the seed 0 board.
+A motion tag groups parts that move together. The truck and astronaut groups
+include the matching named node in their GLB, in the same world coordinates.
 
 The environment's tracer draws one wall at a time from boxes, rods, eggs and cans. This
 records the same solids as the benchmark at the start of seed 5 and puts every solid
@@ -303,6 +305,7 @@ def cube():
     chrome, plastic = paint(shot.CHROME * 255), "#141416"
     found = [{"kind": "box", "low": [-900.0, floor, -900.0], "high": [900.0, floor + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
     for low, high in zip(lows, highs):
+        first = len(found)
         found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint", "bevel": 2})
         for axis in range(3):
             for side in (0, 1):
@@ -311,6 +314,9 @@ def cube():
                     continue
                 a[axis], b[axis] = (low[axis] - proud, low[axis]) if side == 0 else (high[axis], high[axis] + proud)
                 found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror", "bevel": 0.2})
+        if high[1] < 0:  # turn all nine top pieces with their six plates
+            for piece in found[first:]:
+                piece["motion"] = "top"
     middle = [0.0, round(float(lows[:, 1].min() + floor) / 2, 1), 0.0]
     far = float(np.linalg.norm(shot.CAMERA)) * unit
     told = {"floor": floor, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
@@ -349,10 +355,10 @@ def station():
     at = np.asarray(state["at"], float)
     ahead, right, up = space.axes(state["yaw"], state["pitch"])
     hip = at - 0.45 * up + 0.25 * ahead + 0.2 * right
-    found.append({"kind": "rod", "a": world(hip), "b": world(space.AIRLOCK[0]), "radius": 0.8, "color": "#ece2be", "skin": "paint"})
+    found.append({"kind": "rod", "motion": "tether", "a": world(hip), "b": world(space.AIRLOCK[0]), "radius": 0.8, "color": "#ece2be", "skin": "paint"})
     # the environment draws from inside the helmet and has no astronaut to show; the page adds one
-    found.append({"kind": "egg", "middle": world(at - 0.35 * up), "radii": [7.0, 7.0, 11.0], "color": "#f1f0ec", "skin": "paint", "added": True})
-    found.append({"kind": "egg", "middle": world(at + 0.2 * up), "radii": [5.0, 5.0, 5.0], "color": "#c9a24a", "skin": "steel", "added": True})
+    found.append({"kind": "egg", "motion": "astronaut", "middle": world(at - 0.35 * up), "radii": [7.0, 7.0, 11.0], "color": "#f1f0ec", "skin": "paint", "added": True})
+    found.append({"kind": "egg", "motion": "astronaut", "middle": world(at + 0.2 * up), "radii": [5.0, 5.0, 5.0], "color": "#c9a24a", "skin": "steel", "added": True})
     spots, _ = space.stars()
     stars = [round(float(v), 3) for spot in spots if -spot[2] < space.EARTH for v in (spot[0], spot[2], -spot[1])]
     # The static Blue Marble texture fits the 66 degree horizon used for the stars.
@@ -368,7 +374,7 @@ def station():
 def labyrinth():
     """Seed 0 of the line labyrinth, marble at the start, board level."""
     from worlds.labyrinth import look
-    from worlds.labyrinth.line import LabyrinthLine
+    from worlds.labyrinth.line import LabyrinthLine, solve, ticks
 
     env = LabyrinthLine()
     env.reset(seed=0)
@@ -389,8 +395,15 @@ def labyrinth():
     ]
     found += [block(*bar, 0, look.TALL, "#a8743f", "wood") for bar in state["bars"]]
     x, y = state["ball"]
-    found.append({"kind": "egg", "middle": [round((x - cols / 2) * unit, 1), -look.BALL * unit, round((rows / 2 - y) * unit, 1)], "radii": [look.BALL * unit] * 3, "color": "#dfe4ea", "skin": "steel"})
+    found.append({"kind": "egg", "motion": "marble", "middle": [round((x - cols / 2) * unit, 1), -look.BALL * unit, round((rows / 2 - y) * unit, 1)], "radii": [look.BALL * unit] * 3, "color": "#dfe4ea", "skin": "steel"})
     told = {"floor": 0.5 * unit, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": [0.0, 0.0, 0.0], "far": 900.0, "look": [0.0, -0.95]}, "solids": found}
+    # Sample the opening of the reference drive at 10 Hz, in board coordinates.
+    path = [found[-1]["middle"]]
+    for right, forward, hold in solve(env, hold=0.1)[:50]:
+        env.roll((right, forward), ticks(hold))
+        x, y = env.ball
+        path.append([round((x - cols / 2) * unit, 2), -look.BALL * unit, round((rows / 2 - y) * unit, 2)])
+    told["marblePath"] = path
     write("labyrinth", told)
 
 
@@ -448,6 +461,8 @@ def dockyard():
             "kind": "sheet", "origin": world(a), "across": world(b - a), "down": world(c - a),
             "picture": f"/rl/scenes/dockyard3d/{each.texture}.webp", "flip": each.flip, "clear": clear and each.texture != "paving", "soft": each.texture == "shadow",
         })
+        if each.frame in ("cab", "trailer"):
+            found[-1]["motion"] = "truck"
     # beyond its paving the environment paints one flat colour
     found.append(block((-150, -150, -1), (150, 150, -0.03), "#83796a"))
     # added for the page: roofs behind the painted fronts, the trailer's roof and back, a cab, wheels
@@ -467,6 +482,7 @@ def dockyard():
         if name.startswith("parked trailer"):
             x0, y0, x1, y1 = parked.bounds
             found.append(block((x0 + 0.03, y0 + 0.03, 1.15), (x1 - 0.03, y1 - 0.03, 3.88), "#d9d7d0", added=True))
+    truck = len(found)
     found.append(block((physics.REAR + 0.02, -1.23, 1.15), (0.83, 1.23, 3.93), "#d9d7d0", "trailer", added=True))
     found.append(block((-1.2, -1.14, 0.75), (3.75, 1.14, 1.3), "#2a2c30", "cab", added=True))  # chassis
     found.append(block((1.0, -1.14, 1.05), (3.75, 1.14, 3.1), "#b3261e", "cab", added=True))  # cab body
@@ -474,6 +490,8 @@ def dockyard():
     for x in (3.0, 0.0, -1.0):  # the trailer's own wheels are in its painted sides
         for y in (-1.02, 1.02):
             found.append({"kind": "egg", "middle": world(placed((x, y, 0.52), "cab")), "radii": [0.52 * unit, 0.52 * unit, 0.13 * unit], "color": "#17181a", "skin": "paint", "added": True})
+    for part in found[truck:]:
+        part["motion"] = "truck"
     about = placed((physics.REAR / 2 + 1.5, 0, 1.8), "trailer")
     # the eye stops half a metre short of each building's front; three.js has z towards the south
     keep = [(west - 9.5) * unit, (physics.ENTRANCE - 0.5) * unit, -42.5 * unit, 8.5 * unit]

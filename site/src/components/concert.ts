@@ -126,18 +126,29 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
   model.add(shadows);
   const bounds = new THREE.Sphere(new THREE.Vector3(), 1.35);
   const matrix = new THREE.Matrix4();
-  return (camera: THREE.Camera) => {
+  const sway = Array.from({ length: 3 }, () => new THREE.Matrix4());
+  return (camera: THREE.Camera, elapsed: number) => {
+    // Stagger the beat across three groups. The origin of each actor is at their feet.
+    const cycle = 2 * Math.PI;
+    sway.forEach((transform, index) => {
+      const offset = index * cycle / sway.length;
+      const lean = 0.058 * Math.sin(cycle * elapsed + offset);
+      const bob = 0.024 * (1 - Math.cos(2 * cycle * elapsed + offset * 0.3));
+      transform.makeShear(0, 0, lean, 0, 0, 0);
+      transform.elements[5] = 1 + bob;
+    });
     camera.updateMatrixWorld();
     model.updateWorldMatrix(true, false);
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(model.matrixWorld);
     frustum.setFromProjectionMatrix(matrix);
     shadows.count = 0;
-    for (const { actor } of fans) {
+    for (const [index, { actor }] of fans.entries()) {
       bounds.center.copy(actor.position);
       bounds.center.y = 1.05;
       actor.visible = frustum.intersectsSphere(bounds);
       if (actor.visible) {
         actor.updateMatrix();
+        actor.matrix.multiply(sway[index % sway.length]);
         shadows.setMatrixAt(shadows.count++, matrix.makeTranslation(actor.position.x, 0.006, actor.position.z));
       }
     }
