@@ -57,28 +57,11 @@ export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof buil
   }
 
   if (data.night) {
-    // Sway from the floor in staggered batches, keeping feet planted and phones in hands.
-    for (const [name, group] of movers) {
-      if (!name.startsWith('crowd')) continue;
-      const offset = Number(name.slice('crowd'.length)) * cycle / 3;
-      group.matrixAutoUpdate = false;
-      updates.push((t) => {
-        const lean = 0.058 * Math.sin(cycle * t + offset);
-        const bob = 0.024 * (1 - Math.cos(2 * cycle * t + offset * 0.3));
-        group.matrix.set(
-          1, lean, 0, lean * data.floor,
-          0, 1 + bob, 0, bob * data.floor,
-          0, 0, 1, 0,
-          0, 0, 0, 1,
-        );
-        group.matrixWorldNeedsUpdate = true;
-      });
-    }
+    const radius = 3 * data.night.unit;
     // Same sweep as concert3d.scene.lamps, relative to the exported first frame.
     room.children.filter((child) => child.name === 'beam').forEach((beam, i) => {
       if (!(beam instanceof THREE.SpotLight)) return;
       const start = beam.target.position.clone();
-      const radius = 3 * 119;
       updates.push((t) => {
         beam.target.position.x = start.x + radius * (Math.sin(0.5 * t + i * 1.3) - Math.sin(i * 1.3));
         beam.target.position.z = start.z - radius * (Math.sin(0.37 * t + i * 2.1) - Math.sin(i * 2.1));
