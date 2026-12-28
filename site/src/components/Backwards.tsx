@@ -149,10 +149,10 @@ export default function Backwards({ previous, next, codeHref }: Props) {
             View original prompt image ↗
           </a>
         </details>
+        <Program name="Reference answer" text={input.correct.text} />
         <Scores />
         <section>
           <h2 className="border-b pb-3 text-2xl font-semibold tracking-tight">Stack machine example</h2>
-          <Program name="Reference answer" text={input.correct.text} />
           {ranked.map(({ slug, name }) => {
             const answer = input.answers[slug];
             return answer && <Program key={slug} name={name} {...answer} />;
