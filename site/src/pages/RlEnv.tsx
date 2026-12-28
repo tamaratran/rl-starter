@@ -64,7 +64,7 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
 };
 
 const pill = (on: boolean) =>
-  `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
+  `rounded-full px-3 py-2 text-[12px] font-medium sm:py-1 ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
@@ -362,7 +362,7 @@ const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
   `max-h-[150px] overflow-auto break-words font-mono leading-[1.35] ${
-    text.includes('\n') ? 'whitespace-pre text-[11px]' : text.length > 40 ? 'text-[14px]' : 'text-[20px]'
+    text.includes('\n') ? 'whitespace-pre-wrap text-[11px]' : text.length > 40 ? 'text-[14px]' : 'text-[20px]'
   }`;
 
 const RlEnv = () => {

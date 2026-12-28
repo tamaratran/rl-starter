@@ -371,8 +371,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
         role="application"
         tabIndex={0}
         aria-label={turning ? `${name}: drag to go round it, W A S D or the arrows to come closer and slide sideways` : `${name}: drag to look, W A S D or the arrows to walk`}
-        className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
-        style={{ aspectRatio: 16 / 9 }}
+        className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing aspect-[4/3] sm:aspect-video"
       >
         <button
           type="button"
