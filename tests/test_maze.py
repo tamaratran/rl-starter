@@ -6,6 +6,7 @@ import pytest
 
 import worlds  # noqa: F401
 from worlds.maze import GOAL, MOVES, START, WALL
+from worlds.maze.first_person import ACTIONS, Maze3D, view
 from worlds.maze.solver import solve
 
 BACK = {"U": "D", "D": "U", "L": "R", "R": "L"}
@@ -108,3 +109,51 @@ def test_the_drawing_shows_the_walk_and_overlong_walks_are_refused():
 def test_a_drawing_with_no_route_has_no_walk():
     assert solve("#####\n#S#G#\n#####\n") is None
     assert solve("#####\n#S G#\n#####\n") == "RR"
+
+
+def test_first_person_turns_backtracking_and_reset():
+    env = Maze3D()
+    start, _ = env.reset(seed=0)
+    here, heading = env.position, env.facing
+    with pytest.raises(ValueError):
+        env.step(len(ACTIONS))
+    env.step(ACTIONS.index("forward"))
+    assert env.position != here
+    returned, *_ = env.step(ACTIONS.index("back"))
+    assert (env.position, env.facing) == (here, heading)
+    assert not np.array_equal(start, returned)  # the visited tile now has a dot
+    env.step(ACTIONS.index("left"))
+    assert env.facing == (heading - 1) % 4
+    assert np.array_equal(env.step(ACTIONS.index("right"))[0], returned)
+    assert np.array_equal(env.reset(seed=0)[0], start)
+
+
+def test_first_person_bump_costs_a_move_and_timeout_is_a_loss():
+    env = Maze3D(limit=2)
+    start, _ = env.reset(seed=0)
+    for last in (False, True):
+        frame, reward, won, late, info = env.step(ACTIONS.index("back"))
+        assert np.array_equal(frame, start)
+        assert (reward, won, late, info["blocked"]) == (0, False, last, True)
+    assert not info["success"] and info["moves_left"] == 0
+
+
+def test_wall_hides_exit_and_trail():
+    grid = np.array([list(line) for line in ("#####", "#S#G#", "#####")])
+    hidden = view(grid, (1, 1), 1, {(1, 3)})
+    grid[1, 3] = " "
+    assert np.array_equal(hidden, view(grid, (1, 1), 1, set()))
+    grid[1, 2] = " "
+    empty = view(grid, (1, 1), 1, set())
+    grid[1, 3] = GOAL
+    assert not np.array_equal(empty, view(grid, (1, 1), 1, set()))
+
+
+def test_reaching_the_exit_on_the_last_move_wins():
+    env = Maze3D(limit=2)
+    env.reset(seed=0)
+    env.grid[env.goal] = " "
+    env.goal = (env.position[0] - 2, env.position[1])
+    env.grid[env.goal] = GOAL
+    assert env.step(ACTIONS.index("forward"))[1:4] == (0, False, False)
+    assert env.step(ACTIONS.index("forward"))[1:4] == (1, True, False)
