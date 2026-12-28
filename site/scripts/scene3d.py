@@ -26,8 +26,7 @@ inside a rim of black plastic, as the tracer shades them. The page turns it; nob
 Spacewalk's station is its own boxes and panel plates, with its stars, and a NASA Blue Marble
 composite projected onto the sky below. The page circles the station from the sunlit side.
 
-Labyrinth's board is the picture the environment paints of it from straight above, laid on a
-slab, with its walls standing on it as blocks and the marble as a ball. The board lies level.
+Labyrinth uses the first VM board, with the reference tilts and marble sampled at 10 Hz.
 
 Dockyard's yard is the environment's own list of painted flat surfaces (`scene.SURFACES`), each
 written as a sheet with its picture. The environment only ever looks out of the cab, so it has no
@@ -242,10 +241,9 @@ def station():
 
 
 def labyrinth():
-    """The VM's first board. The line variant's static GLB has different holes."""
+    """The VM's first board in the same frame and on the same desk as the live game."""
     from worlds.labyrinth import Labyrinth, solve
-    from worlds.labyrinth.scene import BALL, COLS, ROWS
-    from worlds.labyrinth.walk import board_texture, geometry
+    from worlds.labyrinth.walk import board_texture, geometry, marble, slopes
 
     env = Labyrinth()
     env.render = lambda: None
@@ -253,11 +251,10 @@ def labyrinth():
     state = env.state()
     (OUT / "labyrinth-board.jpg").write_bytes(board_texture(state))
     told = geometry(state, "/rl/scenes/labyrinth-board.jpg")
-    path = [told["solids"][-1]["middle"]]
+    path = [marble(state) + slopes(env.tilt)]
     for action in solve(env, hold=0.1)[:50]:
         env.step(action)
-        x, y = env.ball
-        path.append([round((x - COLS / 2) * 60, 2), -BALL * 60, round((ROWS / 2 - y) * 60, 2)])
+        path.append(marble(env.state()) + slopes(env.tilt))
     told["marblePath"] = path
     write("labyrinth", told)
 

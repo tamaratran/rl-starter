@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .scene import COLS, ROWS
+from .scene import HOLE as MAZE_HOLE
 
 WIDTH, HEIGHT = 960, 640
 BALL, HOLE, TALL = 0.2, 0.27, 0.26
@@ -64,7 +65,8 @@ def disc(d, xy, r, **style):
 
 def board(state):
     """The board from straight above, before the camera: wood, line, holes and shadows."""
-    rng = np.random.default_rng(int(np.abs(state["line"]).sum() * 1e6) % 2**32)
+    seed = state["start"] if "start" in state else state["line"]
+    rng = np.random.default_rng(int(np.abs(seed).sum() * 1e6) % 2**32)
     size = (round((ROWS + 2 * EDGE) * INCH), round((COLS + 2 * EDGE) * INCH))
     top = wood(rng, size, BIRCH)
     frame = wood(rng, size, WALNUT)
@@ -92,13 +94,21 @@ def board(state):
         image,
         shade.point(lambda v: v * 0.55),
     )
+    if "start" in state:
+        # The 3D maze cuts real holes. Only the start and goal rings are painted.
+        d = ImageDraw.Draw(image)
+        disc(d, state["start"], 0.36, outline="#3f6fb5", width=round(0.04 * INCH))
+        disc(d, state["goal"], MAZE_HOLE + 0.13, fill="#229747")
+        return image
     paint = Image.new("RGBA", image.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(paint)
     ink = (34, 30, 28, 235)
-    if "start" in state:
-        disc(d, state["start"], 0.36, outline="#3f6fb5", width=round(0.03 * INCH))
-    else:
-        d.line([spot(p) for p in state["line"]], fill=ink, width=round(0.075 * INCH), joint="curve")
+    d.line(
+        [spot(p) for p in state["line"]],
+        fill=ink,
+        width=round(0.075 * INCH),
+        joint="curve",
+    )
     disc(d, state["line"][0], 0.3, outline=ink, width=round(0.05 * INCH))
     disc(d, state["line"][0], 0.09, fill=ink)
     disc(d, state["goal"], HOLE + 0.13, fill=(46, 150, 82, 255))

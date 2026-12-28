@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addDeck, type Board } from './labyrinth';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -37,7 +38,8 @@ export type Scene = {
     stride: number;
     pardon: number;
   };
-  marblePath?: number[][]; // opening positions every 100 ms on the level board
+  board?: Board;
+  marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
   solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
 };
 
@@ -260,6 +262,11 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     }
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
+  }
+  if (data.board) {
+    const board = movers.get('board')!;
+    addDeck(board, data.board);
+    board.add(movers.get('marble')!);
   }
   if (crowd) {
     batch(room);
