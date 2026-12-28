@@ -6,8 +6,7 @@ import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
-import SudokuGrid from '../components/SudokuGrid';
-import Backwards from '../components/Backwards';
+import PuzzlePage from '../components/PuzzlePage';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -149,8 +148,6 @@ interface EnvSpec {
   given: string[];
   actions: { name: string; detail: string }[];
   turns: string;
-  // For tasks scored against a fixed answer set: the answers that score, round by round.
-  accepted?: { title: string; columns: string[]; rounds: string[][] };
 }
 
 const envSpecs = envSpecsData as Record<string, EnvSpec>;
@@ -198,38 +195,6 @@ const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
       {spec.agent && <DetailRow label="VM limits">400 tool calls, 50 minutes</DetailRow>}
       {spec.replay && <DetailRow label="Replay">{spec.replay}</DetailRow>}
     </dl>
-    {spec.accepted && (
-      <div className="mt-7">
-        <h2 className={specTitle}>{spec.accepted.title}</h2>
-        <div
-          className="overflow-x-auto bg-[#0a0b12] px-4 py-3"
-          role="region"
-          aria-label={spec.accepted.title}
-          tabIndex={0}
-        >
-          <table className="w-full border-collapse text-left font-mono text-[12.5px] leading-[1.5] text-[#d8dae3]">
-            <thead>
-              <tr>
-                {spec.accepted.columns.map((column) => (
-                  <th key={column} className="pb-1.5 pr-5 font-normal text-[#7d8194]">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {spec.accepted.rounds.map((round) => (
-                <tr key={round.join('|')} className="border-t border-[#1d1f2b] align-top">
-                  <td className="whitespace-nowrap py-1 pr-5">{round[0]}</td>
-                  <td className="whitespace-nowrap py-1 pr-5 text-[#7d8194]">{round[1]}</td>
-                  <td className="whitespace-nowrap py-1 text-[#8bdb91] lg:whitespace-normal">{round[2]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    )}
   </section>
 );
 
@@ -588,16 +553,11 @@ const RlEnv = () => {
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
-  if (world.id === 'backwards') {
-    return <Backwards previous={prevWorld} next={nextWorld} codeHref={codeHref} />;
-  }
-
   const correct = input?.correct;
   // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
-  const sudoku = world.id === 'sudoku1000' && input;
-  const wide = !sudoku && aspect >= 1.2;
+  const wide = aspect >= 1.2;
 
   const results = (
     <>
@@ -632,23 +592,21 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct && !sudoku ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
           style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          {!sudoku && (
-            <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
-              <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
-              <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
-                {input ? (
-                  <Stage input={input} name={world.name} aspect={aspect} />
-                ) : world.video ? (
-                  <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
-                ) : (
-                  <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
-                )}
-              </div>
+          <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+            <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
+            <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
+              {input ? (
+                <Stage input={input} name={world.name} aspect={aspect} />
+              ) : world.video ? (
+                <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+              ) : (
+                <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+              )}
             </div>
-          )}
+          </div>
           {correct && (
             <div className={`${panel} border-[#363636] ${wide ? 'lg:col-span-3' : ''}`}>
               <h2 className={`${panelTitle} bg-[#363636]`} title={correct.label}>Answer</h2>
@@ -729,9 +687,7 @@ const RlEnv = () => {
   );
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
-      {sudoku ? (
-        <SudokuGrid prompt={sudoku.prompt} />
-      ) : spec?.category === 'interactive' ? (
+      {spec?.category === 'interactive' ? (
         envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
       ) : input?.real ? (
         <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />
@@ -741,7 +697,7 @@ const RlEnv = () => {
     </div>
   );
   const rest = (
-    <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-2">
+    <div className="mx-auto max-w-[1160px] px-5 pt-2">
             {input && (spec?.agent || !envCalls[world.id]?.length) && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
@@ -760,11 +716,6 @@ const RlEnv = () => {
             {(!spec?.agent || world.id === 'alarm') && (
               <SavedCalls key={`calls-${world.id}`} envId={world.id} />
             )}
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
-                {world.href ? 'Source' : 'View code'}
-              </a>
-            </div>
     </div>
   );
 
@@ -789,9 +740,20 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {world.id !== 'maze' && about}
-      {results}
-      {rest}
+      {world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
+        <PuzzlePage key={world.id} id={world.id} />
+      ) : (
+        <>
+          {world.id !== 'maze' && about}
+          {results}
+          {rest}
+        </>
+      )}
+      <div className="flex justify-center pb-16 pt-10">
+        <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
+          {world.href ? 'Source' : 'View code'}
+        </a>
+      </div>
     </div>
   );
 };

@@ -48,7 +48,8 @@ def main():
             clip = page.get("outputs", {}).get(slug) or runs["environments"].get(
                 name, {}
             ).get(slug, {}).get("video")
-            if clip or slug in page.get("answers", {}):
+            # Timed Reply shows the first reply alongside the six-attempt clip.
+            if name != "timedreply" and (clip or slug in page.get("answers", {})):
                 continue
             sent = [words(call["answer"]) for call in run["calls"]]
             page.setdefault("answers", {})[slug] = {
