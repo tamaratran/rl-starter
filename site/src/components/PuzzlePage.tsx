@@ -4,15 +4,23 @@ import specs from '../data/envSpecs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
+import { resultColors } from './resultColors';
 import VerdictBox from './VerdictBox';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
-function Fold({ label, run, children }: { label: ReactNode; run?: ModelEnvRun; children: ReactNode }) {
+function Fold({ label, run, passed, children }: {
+  label: ReactNode;
+  run?: ModelEnvRun;
+  passed?: boolean;
+  children: ReactNode;
+}) {
+  const border = passed === undefined ? 'border-b' : `mt-1.5 border-[3px] px-2.5 ${resultColors(passed).edge}`;
   return (
-    <details className="group border-b">
+    <details className={`group ${border}`}>
       <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3.5 text-[15px] hover:text-black [&::-webkit-details-marker]:hidden">
-        <span className="flex-1">{label}</span>
+        <span className="min-w-0 flex-1">{label}</span>
+        {passed !== undefined && <span className="sr-only">{passed ? 'Passed' : 'Failed'}</span>}
         {run?.wins != null && run.attempts != null && (
           <span className="whitespace-nowrap text-[13px] tabular-nums text-[#666]">
             {run.wins} / {run.attempts}
@@ -135,7 +143,7 @@ function Results({ id }: { id: Puzzle }) {
   });
   if (timed) rows.sort((a, b) => distance(a.closest ?? Infinity) - distance(b.closest ?? Infinity));
   return (
-    <section className={timed ? 'mb-4 mt-4 [&>details:last-child]:border-b-0' : 'mt-7'}>
+    <section className={timed ? 'my-4' : 'mt-7'}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
         <h2 className="text-[21px] font-medium tracking-tight text-[#282828]">{timed ? 'Closest replies' : 'Results'}</h2>
         {timed && <span className="text-[13px] text-[#666]">Target {target} s</span>}
@@ -146,7 +154,7 @@ function Results({ id }: { id: Puzzle }) {
         const timing = timed && closest != null;
         const label = timing ? <ReplySummary name={name} run={run} closest={closest} /> : name;
         return (
-          <Fold key={slug} label={label} run={timing ? undefined : run}>
+          <Fold key={slug} label={label} run={timing ? undefined : run} passed={timing ? distance(closest) <= 1 : answer?.won}>
             {run?.seconds && (
               <ol className="mb-4 grid grid-cols-3 gap-2 tabular-nums sm:grid-cols-6">
                 {run.seconds.map((seconds, index) => (
