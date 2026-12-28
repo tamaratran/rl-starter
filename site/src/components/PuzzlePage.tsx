@@ -4,15 +4,14 @@ import specs from '../data/envSpecs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
-import ReplyTimes from './ReplyTimes';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
-function Fold({ label, run, children }: { label: string; run?: ModelEnvRun; children: ReactNode }) {
+function Fold({ label, run, children }: { label: ReactNode; run?: ModelEnvRun; children: ReactNode }) {
   return (
     <details className="group border-b">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3.5 text-[15px] hover:text-black [&::-webkit-details-marker]:hidden">
-        <span className="mr-auto">{label}</span>
+        <span className="flex-1">{label}</span>
         {run?.wins != null && run.attempts != null && (
           <span className="whitespace-nowrap text-[13px] tabular-nums text-[#666]">
             {run.wins} / {run.attempts}
@@ -85,9 +84,85 @@ const exampleNames = {
   timedreply: 'First reply',
 };
 
+const target = 25;
+const distance = (seconds: number) => Math.abs(seconds - target);
+
+function closestReply(times: number[] = []) {
+  if (!times.length) return undefined;
+  return times.reduce((best, time) => distance(time) < distance(best) ? time : best);
+}
+
+function ReplySummary({ name, run, closest }: { name: string; run: ModelEnvRun; closest: number }) {
+  const difference = closest === target
+    ? 'Exact target'
+    : `${distance(closest).toFixed(2)} s ${closest < target ? 'early' : 'late'}`;
+  return (
+    <span className="flex items-center justify-between gap-2 tabular-nums">
+      <span>
+        {name}
+        {run?.wins != null && run.attempts != null && (
+          <span className="block text-[13px] text-[#666]">{run.wins} of {run.attempts} on time</span>
+        )}
+      </span>
+      <span className="whitespace-nowrap text-right">
+        <span className="font-['Google_Sans',sans-serif] text-[21px] font-medium text-[#222]">{closest.toFixed(2)} s</span>
+        <span className="block text-[13px] text-[#666]">{difference}</span>
+      </span>
+    </span>
+  );
+}
+
+function Results({ id }: { id: Puzzle }) {
+  const timed = id === 'timedreply';
+  const rows = models.map(({ slug, name }) => {
+    const run = envRuns[id][slug];
+    return { slug, name, run, closest: closestReply(run?.seconds) };
+  });
+  if (timed) rows.sort((a, b) => distance(a.closest ?? Infinity) - distance(b.closest ?? Infinity));
+  return (
+    <section className={timed ? 'mb-4 mt-4 [&>details:last-child]:border-b-0' : 'mt-7'}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
+        <h2 className="text-[21px] font-medium tracking-tight text-[#282828]">{timed ? 'Closest replies' : 'Results'}</h2>
+        {timed && <span className="text-[13px] text-[#666]">Target {target} s</span>}
+        {id === 'sudoku1000' && <span className="text-xs text-[#666]">Rounds solved · Cell accuracy</span>}
+      </div>
+      {rows.map(({ slug, name, run, closest }) => {
+        const answer = inputs[id].answers[slug];
+        const timing = timed && closest != null;
+        const label = timing ? <ReplySummary name={name} run={run} closest={closest} /> : name;
+        return (
+          <Fold key={slug} label={label} run={timing ? undefined : run}>
+            {run?.seconds && (
+              <ol className="mb-4 grid grid-cols-3 gap-y-2 tabular-nums sm:grid-cols-6">
+                {run.seconds.map((seconds, index) => (
+                  <li key={index}>
+                    <span className="block text-xs text-[#666]">Reply {index + 1}</span>
+                    {seconds.toFixed(2)} s
+                  </li>
+                ))}
+              </ol>
+            )}
+            {answer ? (
+              <>
+                <p className="mb-2 text-sm">
+                  {exampleNames[id]} · <span className={answer.won ? 'text-teal-700' : 'text-red-700'}>{answer.won ? 'Passed' : 'Failed'}</span>
+                  {answer.reason && <span className="text-[#666]"> · {answer.reason}</span>}
+                </p>
+                <TextAnswer id={id} name={name} text={answer.text} />
+              </>
+            ) : <p>No saved answer</p>}
+            {timed && run?.video && (
+              <video controls playsInline preload="none" className="mt-4 w-full" src={run.video} aria-label={`${name} reply times`} />
+            )}
+          </Fold>
+        );
+      })}
+    </section>
+  );
+}
+
 export default function PuzzlePage({ id }: { id: Puzzle }) {
   const input = inputs[id];
-  const runs = envRuns[id];
   return (
     <main className="px-5">
       {id === 'sudoku1000' && (
@@ -97,7 +172,7 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
       )}
       <div className="mx-auto max-w-[632px]">
         {id === 'backwards' && <Example />}
-        {id === 'timedreply' && <ReplyTimes />}
+        {id === 'timedreply' && <Results id={id} />}
         {id === 'longword' && (
           <a href={input.images[0]} target="_blank" rel="noopener noreferrer" className="mb-6 block">
             <img src={input.images[0]} className="w-full rounded-lg" alt="QWERTY keyboard. Use only the shaded left-hand keys QWERT, ASDFG and ZXCVB." />
@@ -121,42 +196,7 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
           </Fold>
           {id === 'longword' && <AcceptedWords />}
         </div>
-        <section>
-          <div className="mt-7 flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
-            <h2 className="text-[21px] font-medium tracking-tight text-[#282828]">Results</h2>
-            {id === 'sudoku1000' && <span className="text-xs text-[#666]">Rounds solved · Cell accuracy</span>}
-          </div>
-          {models.map(({ slug, name }) => {
-            const answer = input.answers[slug];
-            const run = runs[slug];
-            return (
-              <Fold key={slug} label={name} run={run}>
-                {run?.seconds && (
-                  <ol className="mb-4 grid grid-cols-3 gap-y-2 tabular-nums sm:grid-cols-6">
-                    {run.seconds.map((seconds, index) => (
-                      <li key={index}>
-                        <span className="block text-xs text-[#666]">Reply {index + 1}</span>
-                        {seconds.toFixed(2)} s
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {answer ? (
-                  <>
-                    <p className="mb-2 text-sm">
-                      {exampleNames[id]} · <span className={answer.won ? 'text-teal-700' : 'text-red-700'}>{answer.won ? 'Passed' : 'Failed'}</span>
-                      {answer.reason && <span className="text-[#666]"> · {answer.reason}</span>}
-                    </p>
-                    <TextAnswer id={id} name={name} text={answer.text} />
-                  </>
-                ) : <p>No saved answer</p>}
-                {id === 'timedreply' && run?.video && (
-                  <video controls playsInline preload="none" className="mt-4 w-full" src={run.video} aria-label={`${name} reply times`} />
-                )}
-              </Fold>
-            );
-          })}
-        </section>
+        {id !== 'timedreply' && <Results id={id} />}
       </div>
     </main>
   );
