@@ -77,7 +77,10 @@ export default function GeoguesserGallery() {
           <span className={playing ? 'h-3.5 w-2.5 border-x-[3px]' : 'ml-1 border-y-[7px] border-l-[11px] border-y-transparent border-l-white'} />
         </button>
         <button type="button" aria-label="Next photo" className={arrow} onClick={() => move(1)}>→</button>
-        <span className="ml-1 text-sm tabular-nums">{index + 1} / {photos.length}</span>
+        <span className="ml-1 text-sm tabular-nums" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+          {index + 1} / {photos.length}
+          <span className="sr-only">, {photo.room} in {photo.country}</span>
+        </span>
       </div>
       <p className="text-xs text-[#777]">
         Photos from <a className="underline" href="https://www.gapminder.org/dollar-street">Dollar Street by Gapminder</a>
