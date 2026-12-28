@@ -785,9 +785,8 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {showDetails && about}
+      {showDetails && world.id !== 'maze' && about}
       {results}
-      {sudoku && spec && <div className="px-5 pt-6"><SpecPanel spec={spec} /></div>}
       {rest}
     </div>
   );
