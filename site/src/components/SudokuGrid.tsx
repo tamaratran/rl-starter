@@ -161,14 +161,14 @@ const SudokuGrid = ({ prompt }: { prompt: string }) => {
               <button type="button" className={zoomButton} aria-label="Zoom in" disabled={zoom === 4} onClick={() => setZoom(zoom * 2)}>+</button>
             </div>
           </div>
-          <div className="aspect-square overflow-hidden rounded-lg border border-[#ccc]">
+          <div className="aspect-square overflow-hidden rounded-lg border border-[#ddd]">
             {board ? (
               <table
                 className="h-full w-full table-fixed border-separate border-spacing-0 text-center tabular-nums leading-none"
                 style={{ fontSize: zoom === 1 ? 11 : zoom === 2 ? 16 : 24 }}
               >
                 <caption className="sr-only">Magnified Sudoku cells</caption>
-                <thead className="bg-[#363636] text-white" style={{ height: `${100 / (count + 1)}%` }}>
+                <thead className="bg-[#f4f4f4] text-[#555]" style={{ height: `${100 / (count + 1)}%` }}>
                   <tr>
                     <th />
                     {indices.map(x => <th key={x} scope="col">{left + x + 1}</th>)}
@@ -177,7 +177,7 @@ const SudokuGrid = ({ prompt }: { prompt: string }) => {
                 <tbody>
                   {indices.map(y => (
                     <tr key={y}>
-                      <th scope="row" className="bg-[#363636] text-white">{top + y + 1}</th>
+                      <th scope="row" className="bg-[#f4f4f4] text-[#555]">{top + y + 1}</th>
                       {indices.map(x => {
                         const row = top + y;
                         const col = left + x;

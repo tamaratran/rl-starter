@@ -300,7 +300,7 @@
   "sudoku1000": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Fill the named blank cells of a sudoku that is 1000 cells across. The cells sit in two boxes and only come out together.",
+    "objective": "Fill the lettered cells in two connected boxes of a 1,000 × 1,000 Sudoku.",
     "given": [
       "Text only: the two boxes, and each row and column through the cells to fill"
     ],
@@ -331,7 +331,7 @@
   "longword": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter. Each of the 24 rounds has a fixed set of accepted answers, the longest words in the ENABLE word list that obey the rule on that keyboard, and an answer scores only if it is one of them.",
+    "objective": "Find the longest English word you can type under the keyboard’s rule.",
     "given": [
       "A picture of a keyboard with shuffled letters, the left hand's keys shaded",
       "The rule for this round"
@@ -477,9 +477,9 @@
   "timedreply": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Make a reply take exactly 25 seconds from request to last word, with no clock.",
+    "objective": "Finish a reply in 25 seconds, give or take one second, without a clock.",
     "given": [
-      "Text only: the target time, 25 seconds",
+      "The 25-second target in text and a picture",
       "No clock and no tools"
     ],
     "actions": [
@@ -562,7 +562,7 @@
   "backwards": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Write a working Python program, but submit it reversed character by character, last character first.",
+    "objective": "Write a Python program and submit it last character first.",
     "given": [
       "Text only: the specification of the program to write"
     ],
