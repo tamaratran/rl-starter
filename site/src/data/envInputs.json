@@ -1521,7 +1521,7 @@
   "prompt": "These pictures are frames, in order, 2 per second, from a muted video filmed by a hotel guest who walks round the room showing which of the hotel's things a guest takes home and which stay in the room. The on-screen captions are blurred out. Watch what the guest does with each thing. For each of these things, say whether the guest takes it or leaves it. (One request per room, with that room's list of things.)",
   "images": [],
   "total": 118,
-  "video": "/rl/runs/hotelreal.mp4",
+  "video": "/rl/inputs/hotelreal.mp4",
   "aspect": 1.6875,
   "answers": {
    "gpt-6.3-astra": {
@@ -1546,7 +1546,10 @@
   },
   "note": "Sent the same question with no frames at all, GPT-6.3 still got 4 of 6 runs fully right: taking the toiletries and leaving the fixtures is mostly common sense.",
   "real": {
-   "text": "A hotel guest's own video of the room, with the on-screen captions blurred. The model is sent 2 frames per second, without sound."
+   "video": "/rl/runs/hotelreal.mp4",
+   "by": "Super.com",
+   "href": "https://www.tiktok.com/@super",
+   "text": "The preview shows three guest videos with captions removed. The models saw two frames per second from each muted video with the captions blurred."
   }
  },
  "penread": {
