@@ -142,19 +142,17 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
   </div>
 );
 
-const SpecPanel = ({ spec, besidePrediction }: { spec: EnvSpec; besidePrediction?: boolean }) => (
-  <section className={`mb-10 text-[15px] leading-[1.5] ${besidePrediction ? 'w-full lg:w-[380px] lg:shrink-0' : 'mx-auto max-w-[640px]'}`}>
+const SpecPanel = ({ spec }: { spec: EnvSpec }) => (
+  <section className="mx-auto mb-10 max-w-[640px] text-[15px] leading-[1.5]">
     <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
     <dl className="border-t border-[#e6e6e6]">
-      {!besidePrediction && (
-        <DetailRow label="What the AI is given">
-          {spec.given.map((item) => (
-            <span key={item} className="block">
-              {item}
-            </span>
-          ))}
-        </DetailRow>
-      )}
+      <DetailRow label="What the AI is given">
+        {spec.given.map((item) => (
+          <span key={item} className="block">
+            {item}
+          </span>
+        ))}
+      </DetailRow>
       {spec.agent && (
         <DetailRow label="Agent">Offline Linux VM with shell and image viewer</DetailRow>
       )}
@@ -385,7 +383,7 @@ const Prediction = ({ input, name, spec, round, onRound }: {
   if (!real || !footage) return null;
   const shape = real.aspect ?? input.aspect ?? 16 / 9;
   return (
-    <div className="mb-10">
+    <div className="mb-10 flex flex-col items-center">
       <ViewSwitch label="Video" primary={playingClip} onChange={setPlayingClip} />
       <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
         {playingClip ? 'Real footage' : 'Model input'}
@@ -418,7 +416,7 @@ const Prediction = ({ input, name, spec, round, onRound }: {
               <Stage input={input} name={name} aspect={input.aspect ?? 16 / 9} />
             </div>
           )}
-          <p className="mt-3 max-h-[360px] overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#f6f6f7] px-4 py-3 text-[14px]">
+          <p className="mt-3 max-h-[360px] w-full overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#f6f6f7] px-4 py-3 text-[14px]">
             {input.prompt}
           </p>
         </>
@@ -733,12 +731,7 @@ const RlEnv = () => {
       {spec?.category === 'interactive' ? (
         envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
       ) : input?.real ? (
-        <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
-          <div className="min-w-0 flex-1">
-            <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
-          </div>
-          {spec && <SpecPanel spec={spec} besidePrediction />}
-        </div>
+        <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
       ) : (
         spec && <SpecPanel spec={spec} />
       )}
