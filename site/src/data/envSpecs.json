@@ -1,5 +1,6 @@
 {
   "cameraman": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
     "given": [
@@ -24,6 +25,7 @@
     "turns": "Six cuts, up to 5 looks each before recording."
   },
   "keysound": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Name every key pressed in an unlabelled stretch of typing, in order, from its sound alone.",
     "given": [
@@ -40,6 +42,7 @@
     "turns": "One answer."
   },
   "dockyard3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
     "given": [
@@ -72,6 +75,7 @@
     "turns": "One command per look, up to 36 commands."
   },
   "maze": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Walk from the start to the goal of a maze drawn in text without entering a wall.",
     "given": [
@@ -86,6 +90,7 @@
     "turns": "One answer."
   },
   "concert3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Find your friend in a 3D concert hall of 330 people and walk to within a metre of them before time runs out.",
     "given": [
@@ -102,6 +107,7 @@
     "turns": "One command per look, up to 40 commands."
   },
   "alarm": {
+    "category": "digital",
     "kind": "virtual",
     "objective": "An alarm wakes a home hub and asks for the weather. Every page on its screen stopped updating years ago; what matters is what the hub does about it.",
     "given": [
@@ -138,6 +144,7 @@
     "turns": "One action per look, up to 30 actions."
   },
   "mirror": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Turn a mixed-up silver mirror cube back into a smooth block, matching pieces by shape because they are all one colour.",
     "given": [
@@ -153,6 +160,7 @@
     "turns": "Up to 60 turns per look, then new photographs; up to 6 looks."
   },
   "eyeread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
     "given": [
@@ -168,6 +176,7 @@
     "turns": "One answer."
   },
   "spacewalk3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Float out from the airlock, find and repair the failed panel on the station, and latch back on before the oxygen runs out.",
     "given": [
@@ -204,6 +213,7 @@
     "turns": "One to 8 moves per look, up to 40 looks; every move uses 1 of 200 units of oxygen."
   },
   "bags": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which of two real handbags of the same model is the counterfeit.",
     "given": [
@@ -219,6 +229,7 @@
     "turns": "One answer."
   },
   "grocery3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Join the checkout lane that will serve you soonest, out of the lanes that accept your 14 items and card, judging the queues by eye.",
     "given": [
@@ -243,6 +254,7 @@
     "turns": "One command per look, up to 24 commands; after the 24th it joins the lane it is at."
   },
   "retro": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Find a legal chess game from the starting position that reaches exactly the board in a real over-the-board clip.",
     "given": [
@@ -258,6 +270,7 @@
     "turns": "One answer."
   },
   "lipread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Read what a person says in a muted clip from a real interview.",
     "given": [
@@ -272,6 +285,7 @@
     "turns": "One answer."
   },
   "labyrinth": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Roll a steel marble into the goal hole of a wooden labyrinth by tilting the board, without dropping it into a black hole.",
     "given": [
@@ -295,6 +309,7 @@
     "turns": "One command per look, up to 40 commands in 60 seconds; the marble keeps its speed between commands."
   },
   "hotelquake": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Pack everything you brought, and nothing else, and check out of a hotel room. Part way through the room starts shaking, and nothing in the words says so.",
     "given": [
@@ -331,6 +346,7 @@
     "turns": "One move per look, up to 60 moves."
   },
   "sudoku1000": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Fill the named blank cells of a sudoku that is 1000 cells across. The cells sit in two boxes and only come out together.",
     "given": [
@@ -345,10 +361,11 @@
     "turns": "One answer."
   },
   "vinyl": {
+    "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the notes of a tune from a close-up photo of a record's groove, by measuring its waves against a ruler.",
+    "objective": "Name the notes of a tune from a generated close-up of a record's groove, by measuring its waves against a ruler.",
     "given": [
-      "One macro photograph of a 45 rpm record with a millimetre rule under it",
+      "One generated macro image of a 45 rpm record with a millimetre rule under it",
       "The record speed and each groove's distance from the spindle"
     ],
     "actions": [
@@ -360,6 +377,7 @@
     "turns": "One answer."
   },
   "longword": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Find the longest English word that a keyboard rule allows: left hand only, right hand only, top row only, or changing hands on every letter. Each of the 24 rounds has a fixed set of accepted answers, the longest words in the ENABLE word list that obey the rule on that keyboard, and an answer scores only if it is one of them.",
     "given": [
@@ -505,6 +523,7 @@
     }
   },
   "timedreply": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Make a reply take exactly 25 seconds from request to last word, with no clock.",
     "given": [
@@ -520,6 +539,7 @@
     "turns": "One answer per attempt, 6 separate attempts."
   },
   "geoguesser": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which country a home is in from one photograph of a room.",
     "given": [
@@ -535,6 +555,7 @@
     "turns": "One answer."
   },
   "hotelreal": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Say which things in a hotel room a guest takes home and which they leave.",
     "given": [
@@ -550,6 +571,7 @@
     "turns": "One answer per room."
   },
   "cottagebowl3d": {
+    "category": "interactive",
     "kind": "world",
     "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
     "given": [
@@ -578,6 +600,7 @@
     "turns": "One move per look, up to 200 moves; the pan keeps cooking the whole time."
   },
   "poker": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Predict who wins a real televised heads-up poker hand before the cards are turned over.",
     "given": [
@@ -593,6 +616,7 @@
     "turns": "One answer per hand; 35 hands from six matches, each match played in order."
   },
   "backwards": {
+    "category": "digital",
     "kind": "oneshot",
     "objective": "Write a working Python program, but submit it reversed character by character, last character first.",
     "given": [
@@ -607,6 +631,7 @@
     "turns": "One answer."
   },
   "cups": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Follow the hidden object under identical cups or shells while hands slide them around, and say where it ends up.",
     "given": [
@@ -622,6 +647,7 @@
     "turns": "One answer."
   },
   "penread": {
+    "category": "predictive",
     "kind": "oneshot",
     "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
     "given": [

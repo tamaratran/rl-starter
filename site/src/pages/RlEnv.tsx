@@ -116,6 +116,7 @@ interface EnvInput {
 const envInputs = envInputsData as Record<string, EnvInput>;
 
 interface EnvSpec {
+  category: 'interactive' | 'predictive' | 'digital';
   kind: 'world' | 'virtual' | 'oneshot';
   objective: string;
   given: string[];
@@ -788,7 +789,7 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {input && !input.real && replayIds.has(world.id) && (
+      {input && spec?.category === 'digital' && replayIds.has(world.id) && (
         <Suspense fallback={null}>
           <div className="px-5">
             <ReplayView key={world.id} id={world.id} input={input} models={models} />
