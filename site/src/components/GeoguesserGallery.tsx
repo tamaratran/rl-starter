@@ -1,17 +1,12 @@
 import { useRef, useState } from 'react';
+import inputs from '../data/envInputs.json';
+import { envRuns, models } from '../data/worlds';
+import VerdictBox from './VerdictBox';
 
-// Dollar Street photo IDs and answers from worlds/geoguesser/book.json.
-const photos = [
-  { id: '5d4bde21cf0b3a0f3f335a13', room: 'Living room', country: 'Italy' },
-  { id: '5d4bde91cf0b3a0f3f336463', room: 'Kitchen', country: 'Netherlands' },
-  { id: '5d4bdf9fcf0b3a0f3f337f2f', room: 'Bedroom', country: 'Switzerland' },
-  { id: '5d4bde6fcf0b3a0f3f336139', room: 'Living room', country: 'Serbia' },
-  { id: '5d4bea09cf0b3a0f3f349ade', room: 'Kitchen', country: 'Jordan' },
-  { id: '5d4be045cf0b3a0f3f338ece', room: 'Bedroom', country: 'Kenya' },
-  { id: '5d4bdfbfcf0b3a0f3f3381e9', room: 'Living room', country: 'Colombia' },
-  { id: '5d4bdf61cf0b3a0f3f3378e5', room: 'Kitchen', country: 'Canada' },
-  { id: '5d4be173cf0b3a0f3f33b1b1', room: 'Bedroom', country: 'Brazil' },
-].map(photo => ({ ...photo, src: `/rl/inputs/geoguesser/${photo.id}.jpg` }));
+const photos = inputs.geoguesser.photos.map(photo => ({
+  ...photo,
+  src: `/rl/inputs/geoguesser/${photo.id}.jpg`,
+}));
 
 const arrow = 'size-10 rounded-full bg-[#f1f1f1] text-xl hover:bg-[#ddd]';
 
@@ -24,7 +19,7 @@ export default function GeoguesserGallery() {
 
   return (
     <section
-      aria-label="Example rooms"
+      aria-label="Geoguesser photos and guesses"
       aria-roledescription="carousel"
       className="mx-auto mb-10 max-w-[720px] text-center"
       onKeyDown={event => {
@@ -33,14 +28,16 @@ export default function GeoguesserGallery() {
       }}
     >
       <figure
-        className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[14px] bg-[#eee] sm:aspect-[8/5]"
+        className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[14px] bg-[#191919] sm:aspect-[8/5]"
         onTouchStart={event => { startX.current = event.touches[0].clientX; }}
         onTouchEnd={event => {
           const distance = event.changedTouches[0].clientX - startX.current;
           if (Math.abs(distance) > 45) move(distance > 0 ? -1 : 1);
         }}
       >
-        <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-cover" />
+        <a href={photo.src} target="_blank" rel="noopener noreferrer" className="block size-full cursor-zoom-in" aria-label={`Open full photo of the ${photo.room.toLowerCase()}`}>
+          <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-contain" />
+        </a>
         <figcaption className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm sm:text-base">
           <span className="size-3 -rotate-45 rounded-full rounded-bl-none border-2 border-white" />
           {photo.country}
@@ -52,6 +49,27 @@ export default function GeoguesserGallery() {
           onAnimationEnd={() => move(1)}
         />
       </figure>
+      <ul className="my-3 grid gap-2 sm:grid-cols-3" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+        {models.map(({ name, slug }) => {
+          const answer = photo.answers[slug];
+          const run = envRuns.geoguesser[slug];
+          return (
+            <li key={slug}>
+              <VerdictBox passed={answer.won} className="gap-2.5 px-3 py-2 text-left sm:items-start sm:py-3">
+                <span className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-2 sm:grid-cols-1">
+                  <span className="text-[13px] font-medium">{name}</span>
+                  <span className="row-span-2 text-right font-['Google_Sans',sans-serif] text-base font-semibold sm:row-span-1 sm:text-left sm:text-xl">
+                    {answer.text}
+                  </span>
+                  <span className="text-xs tabular-nums text-[#565656]">
+                    {run.wins}/{run.attempts} overall · {Math.round(run.score * 100)}%
+                  </span>
+                </span>
+              </VerdictBox>
+            </li>
+          );
+        })}
+      </ul>
       <div className="mt-3 grid grid-cols-9 gap-1 sm:gap-2">
         {photos.map((item, i) => (
           <button
@@ -85,7 +103,7 @@ export default function GeoguesserGallery() {
       <p className="text-xs text-[#777]">
         Photos from <a className="underline" href="https://www.gapminder.org/dollar-street">Dollar Street by Gapminder</a>
         {' · '}<a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-        {' · '}Cropped for display
+        {' · '}Thumbnails cropped for display
       </p>
     </section>
   );

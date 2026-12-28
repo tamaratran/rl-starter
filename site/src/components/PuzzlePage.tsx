@@ -4,6 +4,7 @@ import specs from '../data/envSpecs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
+import VerdictBox from './VerdictBox';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
@@ -87,15 +88,32 @@ const exampleNames = {
 const target = 25;
 const distance = (seconds: number) => Math.abs(seconds - target);
 
+function ReplyTime({ seconds, attempt }: { seconds: number; attempt?: number }) {
+  const difference = seconds === target
+    ? 'Exact target'
+    : `${distance(seconds).toFixed(2)} s ${seconds < target ? 'early' : 'late'}`;
+  return (
+    <VerdictBox
+      passed={distance(seconds) <= 1}
+      className={attempt ? 'flex-col gap-1 py-2 text-center' : 'w-[126px] justify-center gap-2 py-1.5 text-right'}
+    >
+      <span className="whitespace-nowrap">
+        {attempt && <span className="block text-xs">Reply {attempt}</span>}
+        <span className={`font-['Google_Sans',sans-serif] font-medium ${attempt ? 'text-base' : 'text-xl'}`}>
+          {seconds.toFixed(2)} s
+        </span>
+        {!attempt && <span className="block text-xs">{difference}</span>}
+      </span>
+    </VerdictBox>
+  );
+}
+
 function closestReply(times: number[] = []) {
   if (!times.length) return undefined;
   return times.reduce((best, time) => distance(time) < distance(best) ? time : best);
 }
 
 function ReplySummary({ name, run, closest }: { name: string; run: ModelEnvRun; closest: number }) {
-  const difference = closest === target
-    ? 'Exact target'
-    : `${distance(closest).toFixed(2)} s ${closest < target ? 'early' : 'late'}`;
   return (
     <span className="flex items-center justify-between gap-2 tabular-nums">
       <span>
@@ -104,10 +122,7 @@ function ReplySummary({ name, run, closest }: { name: string; run: ModelEnvRun; 
           <span className="block text-[13px] text-[#666]">{run.wins} of {run.attempts} on time</span>
         )}
       </span>
-      <span className="whitespace-nowrap text-right">
-        <span className="font-['Google_Sans',sans-serif] text-[21px] font-medium text-[#222]">{closest.toFixed(2)} s</span>
-        <span className="block text-[13px] text-[#666]">{difference}</span>
-      </span>
+      <ReplyTime seconds={closest} />
     </span>
   );
 }
@@ -133,11 +148,10 @@ function Results({ id }: { id: Puzzle }) {
         return (
           <Fold key={slug} label={label} run={timing ? undefined : run}>
             {run?.seconds && (
-              <ol className="mb-4 grid grid-cols-3 gap-y-2 tabular-nums sm:grid-cols-6">
+              <ol className="mb-4 grid grid-cols-3 gap-2 tabular-nums sm:grid-cols-6">
                 {run.seconds.map((seconds, index) => (
                   <li key={index}>
-                    <span className="block text-xs text-[#666]">Reply {index + 1}</span>
-                    {seconds.toFixed(2)} s
+                    <ReplyTime seconds={seconds} attempt={index + 1} />
                   </li>
                 ))}
               </ol>
