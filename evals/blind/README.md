@@ -33,3 +33,26 @@ Rows are in `gpt-6.3-astra.jsonl`; Bags, which has its own runner (`worlds/bench
 environments, the other 3D ones, Sudoku 1000 (text only), Alarm, Keysound, Timed Reply.
 
 Poker caveat: only 4 of its 16 hands (0, 5, 10, 15) are stills from real footage. The other 12 are drawn tables of invented hands, and the drawing itself shows the board, the pot, the betting and a commentary line, so cutting the prompt did not take those words away from the model. On the 4 real hands Astra got 4 and Terra 3; on the 12 drawn ones both got 8.
+
+## VM agents
+
+GPT-6.3 Astra played one selected round per task through Codex on the original worlds
+(`4fed4558`). The VM received no PNGs or reference video. Image tools returned
+`[picture withheld]` and saved no pictures inside the VM. The host kept its own
+render log. Each attempt exited successfully and used only VM tools.
+
+The comparison uses the same round with pictures, including the first take on
+Cameraman. Round numbers start at zero. These checks cover one example per task.
+
+| Task | Round | With pictures | Without pictures |
+|---|---:|---:|---:|
+| Last Alarm | 1 | 80.0% | 0.0% |
+| Cameraman | 0 | 80.6% | 11.3% |
+| Concert | 0 | 100.0% | 0.0% |
+| Cottage Bowl 3D | 5 | 100.0% | 0.0% |
+| Dockyard | 4 | 100.0% | 0.0% |
+| Grocery | 0 | 100.0% | 16.7% |
+| Hotel Room Earthquake | 4 | 100.0% | 0.0% |
+| Labyrinth | 0 | 100.0% | 0.0% |
+| Mirror | 0 | 100.0% | 33.3% |
+| Spacewalk | 0 | 100.0% | 0.0% |

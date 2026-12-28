@@ -228,7 +228,7 @@ export default function ReplayView({ id, input, models }: { id: string; input: I
             ? 'Use the buttons or focus the view and use arrow keys. Follow the green pillar to the exit.'
             : 'The simulator’s solution. No model submitted a walk on this round.'
           : id === 'alarm'
-            ? 'Drag to rotate. Each screen precedes the indicated command.'
+            ? 'Earlier runs without VM access. Each screen precedes the indicated command. Scores below use separate VM runs.'
             : 'Drag to rotate. ' +
               (answer
                 ? (answer.won ? 'Correct' : 'Incorrect') + ' — ' + answer.reason + '.'

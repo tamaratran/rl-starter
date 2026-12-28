@@ -35,11 +35,13 @@ Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitti
 
 The digital row includes older 2D simulations and generated puzzles. For example, `Whim/Cups-v0` plays a rendered shuffle, while the site uses `Whim/CupsReal-v0`. Larger sizes inherit the category of their base task.
 
-**Benchmark runs use no model tools in any category.** Keep shell, code execution, browsing, MCP and external tools disabled. The harness collects structured answers (including `submit_plan`) and applies allowed actions in the simulator. For Last Alarm, [play.py](worlds/alarm/play.py) passes the JSON action to the hub and returns its next screen. Use this path for the benchmark.
+**Use the tools-off harness for digital puzzles and predictions, and for standard benchmark runs in all categories.** Keep shell, code execution, browsing, MCP and external tools disabled. The harness collects structured answers (including `submit_plan`) and applies allowed actions in the simulator. For Last Alarm, [play.py](worlds/alarm/play.py) passes the JSON action to the hub and returns its next screen. Use this path for tools-off digital evaluations. The site also reports separate VM runs as documented below.
 
 ## Agent tasks (`worlds/agent`)
 
-Only use this separate tool-enabled mode for interactive 3D experiments. Codex on the ChatGPT subscription gets a shell in a fresh offline E2B VM plus the world's own tools. The runner downloads an answer file and grades it outside the VM (`python -m worlds.agent run <task module> <model> --round N`). Keep these attempts in `evals/<task name>/` and out of benchmark and site scores. The existing `worlds/alarm/agent.py` experiment exposes a shell and hub tools. Exclude it from digital evaluations.
+The site reports VM agent results for the nine interactive 3D worlds and a separate Last Alarm VM experiment. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
+
+Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. The site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -52,6 +54,7 @@ Only use this separate tool-enabled mode for interactive 3D experiments. Codex o
 | `worlds/labyrinth/agent.py` | One board | 0 to 5 | `board.json`, sealed |
 | `worlds/hotelroom/agent.py` | One room (six shaking, three quiet) | 0 to 8 | `stay.json`, sealed |
 | `worlds/cottagebowl3d/agent.py` | One shift of 200 moves in one kitchen | 0 to 5 | `shift.json`, sealed |
+| `worlds/alarm/agent.py` | One hub | 0 to 4 | `hub.json`, sealed |
 
 A sealed file is written by the world's tool as the agent acts and signed with a key kept on the machine running the attempt (`~/.whimsical-bench/`), so the agent cannot practise in the live world and hand in a different list; such an attempt can only be graded on that machine.
 
@@ -73,21 +76,26 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
 - GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`.
-- Cameraman scores on the site are `evals/cameraman-v2/`: the camera paths saved in `evals/cameraman-v1/`, graded again by `Whim/Cameraman-v2` (`python -m worlds.cameraman.regrade`), not new model runs.
+- Cameraman grades one camera setting per frame. Astra's score averages two saved takes. Each model clip shows its first take.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
-## Per-model replay clips
+## Per-Model Replay Clip Coverage
 
-Check `site/src/data/envRuns.json` for current clip coverage across the three models. Follow the category rules above. A predictive result clip can show the source and the model's prediction. Keep every submitted answer visible, including empty and failed attempts. For Terra's `cottagebowl3d` clip use seed 5 to match the ticket in the page input.
+Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
-When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4` and add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`.
+- **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `grocery3d`, `hotelquake`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
+- **All three models, tools off:** `sudoku1000`, `timedreply`.
+- **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
+- **Single-replay environments (6 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `poker`
+
+When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/rl/models/<env>/<model-slug>.mp4`, add its `score`, `wins`, `attempts`, `video`, and `won` fields in `site/src/data/envRuns.json`, and update the checklist above.
 
 ## Answer panel (`correct` in `site/src/data/envInputs.json`)
 
 Every environment page shows an "Answer" panel between the input and the model results.
 
 - Text answers come from `site/scripts/correct.py`.
-- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip is the real camera's path (about 94%), not a win; where `correct.score` is below 1 the page shows every score as a share of it, so that panel reads 100%; Timed Reply's shows a 25.0 s reply that no model made.
+- Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
 - Rerun the script when an environment's shown round, grading or film changes.
 
 ## Environment specs (`site/src/data/envSpecs.json`)
@@ -98,7 +106,7 @@ Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one e
 - `kind`: the turn format. Use `world` for new views after actions, `virtual` for screen interaction and `oneshot` for one answer per input. Both predictive and digital tasks can be one-shot.
 - `objective`: what counts as a win, in one sentence.
 - `given`: what the model receives each look. Only list what the prompt and pictures in `envInputs.json` really contain; never viewer-only overlays such as a top-down map.
-- `actions`: every action the environment accepts, with its limits, taken from the environment's code. These are the environment's own commands; evaluated models have no tool access.
+- `actions`: every action the environment accepts, with its limits, taken from the environment's code. For VM tasks, list the world tools here. The page shows the shared shell, image viewer and VM limits separately.
 - `turns`: how many actions per look and in total.
 - `accepted` (optional): for a task scored against a fixed answer set, the answers that score in each round (`title`, `columns`, `rounds`). Longword's come from `worlds.longword.longest(rule, keys)` for the 24 rounds in `worlds/bench/extra.py`.
 
