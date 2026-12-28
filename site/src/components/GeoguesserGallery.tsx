@@ -28,14 +28,16 @@ export default function GeoguesserGallery() {
       }}
     >
       <figure
-        className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[14px] bg-[#eee] sm:aspect-[8/5]"
+        className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[14px] bg-[#191919] sm:aspect-[8/5]"
         onTouchStart={event => { startX.current = event.touches[0].clientX; }}
         onTouchEnd={event => {
           const distance = event.changedTouches[0].clientX - startX.current;
           if (Math.abs(distance) > 45) move(distance > 0 ? -1 : 1);
         }}
       >
-        <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-cover" />
+        <a href={photo.src} target="_blank" rel="noopener noreferrer" className="block size-full cursor-zoom-in" aria-label={`Open full photo of the ${photo.room.toLowerCase()}`}>
+          <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-contain" />
+        </a>
         <figcaption className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm sm:text-base">
           <span className="size-3 -rotate-45 rounded-full rounded-bl-none border-2 border-white" />
           {photo.country}
@@ -101,7 +103,7 @@ export default function GeoguesserGallery() {
       <p className="text-xs text-[#777]">
         Photos from <a className="underline" href="https://www.gapminder.org/dollar-street">Dollar Street by Gapminder</a>
         {' · '}<a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-        {' · '}Cropped for display
+        {' · '}Thumbnails cropped for display
       </p>
     </section>
   );
