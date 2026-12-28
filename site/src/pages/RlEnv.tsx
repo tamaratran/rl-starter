@@ -28,7 +28,7 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Six dancers loop through poses based on the tracked dance. The footwork and depth are approximate. See “As the model sees it” for the camera’s view.",
+    note: 'The six dancers wear outfits recreated from the reference video. This walkthrough loops six seconds of tracked poses with approximate footwork and depth. See “As the model sees it” for the simulated camera’s view.',
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
