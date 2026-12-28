@@ -5,22 +5,28 @@ import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
 import { resultColors } from './resultColors';
-import VerdictBox from './VerdictBox';
+import VerdictBox, { VerdictMark } from './VerdictBox';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
-function Fold({ label, run, passed, children }: {
+function Fold({ label, run, passed, reference, children }: {
   label: ReactNode;
   run?: ModelEnvRun;
   passed?: boolean;
+  reference?: boolean;
   children: ReactNode;
 }) {
-  const border = passed === undefined ? 'border-b' : `mt-1.5 border-[3px] px-2.5 ${resultColors(passed).edge}`;
+  const positive = reference || passed;
+  const { edge, fill } = resultColors(positive);
+  const border = positive === undefined ? 'border-b' : `mt-1.5 border-[3px] px-2.5 ${edge} ${fill}`;
   return (
     <details className={`group ${border}`}>
       <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3.5 text-[15px] hover:text-black [&::-webkit-details-marker]:hidden">
+        {/* The custom reply-time label includes its own verdict. */}
+        {positive !== undefined && typeof label === 'string' && (
+          <VerdictMark passed={positive} label={reference ? 'Reference answer' : undefined} />
+        )}
         <span className="min-w-0 flex-1">{label}</span>
-        {passed !== undefined && <span className="sr-only">{passed ? 'Passed' : 'Failed'}</span>}
         {run?.wins != null && run.attempts != null && (
           <span className="whitespace-nowrap text-[13px] tabular-nums text-[#666]">
             {run.wins} / {run.attempts}
@@ -165,13 +171,13 @@ function Results({ id }: { id: Puzzle }) {
               </ol>
             )}
             {answer ? (
-              <>
+              <div className={timed ? `rounded-xl p-3 ${resultColors(answer.won).fill}` : undefined}>
                 <p className="mb-2 text-sm">
-                  {exampleNames[id]} · <span className={answer.won ? 'text-teal-700' : 'text-red-700'}>{answer.won ? 'Passed' : 'Failed'}</span>
+                  {exampleNames[id]} · {answer.won ? 'Passed' : 'Failed'}
                   {answer.reason && <span className="text-[#666]"> · {answer.reason}</span>}
                 </p>
                 <TextAnswer id={id} name={name} text={answer.text} />
-              </>
+              </div>
             ) : <p>No saved answer</p>}
             {timed && run?.video && (
               <video controls playsInline preload="none" className="mt-4 w-full" src={run.video} aria-label={`${name} reply times`} />
@@ -209,7 +215,7 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
               </a>
             )}
           </Fold>
-          <Fold label={id === 'timedreply' ? 'On-time example' : 'Reference answer'}>
+          <Fold reference label={id === 'timedreply' ? 'On-time example' : 'Reference answer'}>
             {'video' in input.correct ? (
               <video controls playsInline preload="none" className="w-full" src={input.correct.video} aria-label={input.correct.label} />
             ) : (

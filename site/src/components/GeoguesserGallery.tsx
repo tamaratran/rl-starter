@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import inputs from '../data/envInputs.json';
 import { envRuns, models } from '../data/worlds';
-import VerdictBox from './VerdictBox';
+import VerdictBox, { VerdictMark } from './VerdictBox';
+import { resultColors } from './resultColors';
 
 const photos = inputs.geoguesser.photos.map(photo => ({
   ...photo,
@@ -38,8 +39,8 @@ export default function GeoguesserGallery() {
         <a href={photo.src} target="_blank" rel="noopener noreferrer" className="block size-full cursor-zoom-in" aria-label={`Open full photo of the ${photo.room.toLowerCase()}`}>
           <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-contain" />
         </a>
-        <figcaption className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm sm:text-base">
-          <span className="size-3 -rotate-45 rounded-full rounded-bl-none border-2 border-white" />
+        <figcaption className={`absolute bottom-3 right-3 flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white sm:text-base ${resultColors(true).bar}`}>
+          <VerdictMark passed label="Reference answer" />
           {photo.country}
         </figcaption>
         <div
