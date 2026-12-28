@@ -130,17 +130,19 @@ const MazeView = ({ prompt, name }: { prompt: string; name: string }) => {
         else if (letter !== ' ') marks.push([letter, x, y]);
       });
     });
-    pen.font = `700 ${size * 5}px sans-serif`;
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
+    // A see-through ring finds the square without hiding the passages round it.
     marks.forEach(([letter, x, y]) => {
-      const [cx, cy] = [(x + 0.5) * size, (y + 0.5) * size];
-      pen.fillStyle = letter === 'S' ? '#16a34a' : '#ff5a36';
+      const colour = letter === 'S' ? '#16a34a' : '#ff5a36';
+      pen.fillStyle = colour;
+      pen.fillRect(x * size, y * size, size, size);
+      pen.globalAlpha = 0.3;
       pen.beginPath();
-      pen.arc(cx, cy, size * 4.5, 0, Math.PI * 2);
+      pen.arc((x + 0.5) * size, (y + 0.5) * size, size * 4.5, 0, Math.PI * 2);
       pen.fill();
-      pen.fillStyle = '#fff';
-      pen.fillText(letter, cx, cy + 1);
+      pen.globalAlpha = 1;
+      pen.strokeStyle = colour;
+      pen.lineWidth = 2;
+      pen.stroke();
     });
   }, [prompt]); // eslint-disable-line react-hooks/exhaustive-deps
 
