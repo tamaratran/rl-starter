@@ -1023,7 +1023,6 @@ EXTRA_NAMES = {
     "keysound_real": "Keysound (Real Audio)",
     "lipread_real": "LipRead (Real Video)",
     "maze": "Maze",
-    "maze3d": "Maze 3D",
     "pandemic": "Pandemic",
     "poker": "Poker",
     "proofgame": "Proof Game",

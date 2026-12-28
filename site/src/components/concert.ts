@@ -4,7 +4,7 @@ import type { Scene } from './walkScene';
 
 type Hall = NonNullable<Scene['night']>;
 type Fan = { actor: THREE.Object3D; spot: THREE.Vector3; facing: THREE.Quaternion };
-type Contact = { fan: Fan; from: THREE.Vector3; turn: number; elapsed: number };
+type Contact = { fan: Fan; from: THREE.Vector3; turn: number; elapsed: number; animate: boolean };
 
 // Coordinates here are metres in the glTF. The environment's +y points towards the stage (Three's -z).
 function stepAside(fan: Fan, fans: Fan[], visitor: THREE.Vector3, width: number, front: number, body: number) {
@@ -27,10 +27,12 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
   const center = new THREE.Vector3(width / 2, 0, -data.half / unit);
   let contact: Contact | null = null;
 
-  function react(dt: number) {
+  function react(dt: number, playing: boolean) {
     const hit = contact!;
     hit.elapsed += dt;
-    const t = Math.min(hit.elapsed / pardon, 1);
+    // Finish the pose immediately on pause. Resuming must not rewind a completed step.
+    hit.animate &&= playing;
+    const t = hit.animate ? Math.min(hit.elapsed / pardon, 1) : 1;
     const { actor, spot, facing } = hit.fan;
     const step = THREE.MathUtils.smootherstep(t, 0, 0.34);
     const glance = THREE.MathUtils.smoothstep(t, 0.04, 0.35) - THREE.MathUtils.smoothstep(t, 0.66, 1);
@@ -39,15 +41,15 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
     actor.quaternion.copy(facing);
     actor.rotateY(hit.turn * glance);
     actor.rotateX(-0.11 * Math.sin(Math.PI * step));
-    if (t === 1) {
+    if (hit.elapsed >= pardon) {
       contact = null;
       onBump('');
     }
   }
 
-  return (eye: THREE.Vector3, dx: number, dz: number, dt: number) => {
+  return (eye: THREE.Vector3, dx: number, dz: number, dt: number, playing: boolean) => {
     if (contact) {
-      react(dt);
+      react(dt, playing);
       return true;
     }
     const length = Math.hypot(dx, dz);
@@ -73,7 +75,8 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
         const from = hit.spot.clone();
         const moved = stepAside(hit, fans, visitor, width, front, body);
         const local = visitor.clone().sub(hit.spot).applyQuaternion(hit.facing.clone().invert());
-        contact = { fan: hit, from, turn: Math.atan2(local.x, local.z), elapsed: 0 };
+        contact = { fan: hit, from, turn: Math.atan2(local.x, local.z), elapsed: 0, animate: playing };
+        if (!playing) hit.actor.position.copy(hit.spot);
         onBump(`${moved ? 'Stepped aside' : 'No room to move'} · ${pardon} s lost`);
         break;
       }
@@ -87,7 +90,7 @@ export function concertMotion(data: Scene, fans: Fan[], onBump: (message: string
 // Keep a transform for every fan but share the geometry and draw calls by pose and outfit.
 function batchFans(model: THREE.Group, fans: Fan[]) {
   type Part = { actor: THREE.Object3D; local: THREE.Matrix4; color: THREE.Color };
-  const batches = new Map<THREE.BufferGeometry, { material: THREE.Material; parts: Part[] }>();
+  const batches = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; parts: Part[] }>();
   for (const { actor } of fans) {
     actor.removeFromParent();
     actor.updateMatrixWorld(true);
@@ -95,14 +98,16 @@ function batchFans(model: THREE.Group, fans: Fan[]) {
     actor.traverse(mesh => {
       if (!(mesh instanceof THREE.Mesh)) return;
       const { geometry, material } = mesh;
-      if (!batches.has(geometry)) batches.set(geometry, { material, parts: [] });
+      // The loader shares geometry across materials, including the phone body and its lit screen.
+      const key = `${geometry.id}:${material.id}`;
+      if (!batches.has(key)) batches.set(key, { geometry, material, parts: [] });
       const local = inverse.clone().multiply(mesh.matrixWorld);
       const color = new THREE.Color(mesh.parent?.userData.tint ?? '#ffffff');
-      batches.get(geometry)!.parts.push({ actor, local, color });
+      batches.get(key)!.parts.push({ actor, local, color });
     });
     actor.clear();
   }
-  const draws = Array.from(batches, ([geometry, { material, parts }]) => {
+  const draws = Array.from(batches.values(), ({ geometry, material, parts }) => {
     const mesh = new THREE.InstancedMesh(geometry, material, parts.length);
     mesh.frustumCulled = false; // cull by person below
     model.add(mesh);

@@ -5,6 +5,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { hotelLights } from './hotelMotion';
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Solid =
@@ -37,6 +38,7 @@ export type Scene = {
     stride: number;
     pardon: number;
   };
+  cracks?: [number, number, number, number, number, number][][]; // rows of x, y, end x, end y, depth, radius
   marblePath?: number[][]; // opening positions every 100 ms on the level board
   solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
 };
@@ -336,6 +338,10 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
+  if (data.cracks) {
+    hotelLights(room);
+    return { room, middle, movers };
+  }
   const spread2 = data.half * 0.38;
   const spread3 = across * 0.38;
   for (const [x, z] of [[-spread3, -spread2], [spread3, -spread2], [-spread3, spread2], [spread3, spread2]]) {

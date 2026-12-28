@@ -1,20 +1,23 @@
 """Copy one saved attempt per model and environment into the site, call by call.
 
-    python site/scripts/calls.py
+    uv run --frozen --extra bench python site/scripts/calls.py
 
 For each tools-off environment page this writes `site/public/rl/calls/<env>/<model>.json`: the attempt's
 score and, for every request in order, the text sent, the pictures sent and the model's reply.
 The pictures are the saved files re-encoded as WebP, the same size in pixels, in
 `site/public/rl/calls/pictures/`; the files as sent stay under `evals/<run>/replies/inputs/`.
-
+For Last Alarm, replay the earlier screen-only actions to reconstruct each request.
 """
 
+import hashlib
 import json
 import re
 import shutil
 from pathlib import Path
 
 from PIL import Image
+
+from worlds.alarm import LastAlarm, play
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site/public/rl/calls"
@@ -83,6 +86,29 @@ def attempts():
     return found
 
 
+def alarm(saved):
+    """Rebuild each screen before applying the corresponding saved command."""
+    env = LastAlarm()
+    _, info = env.reset(seed=saved["seed"])
+    steps = saved["story"][1:]
+    calls = []
+    for n, step in enumerate(steps):
+        image = env.shown.convert("RGB")
+        name = f"{hashlib.sha256(image.tobytes()).hexdigest()[:16]}.webp"
+        image.save(OUT / "pictures" / name, quality=80)
+        calls.append(
+            {
+                "prompt": play.prompt(info["statement"], steps[:n]),
+                "pictures": [name],
+                "answer": step,
+            }
+        )
+        env.step(json.dumps(step["call"]))
+    score = env.verdict()["score"]
+    assert score == saved["verdict"]["score"]
+    return {"seed": saved["seed"], "score": score, "rebuilt": True, "calls": calls}
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "pictures").mkdir(parents=True)
@@ -122,6 +148,13 @@ def main():
         (OUT / name).mkdir(exist_ok=True)
         (OUT / name / f"{slug}.json").write_text(json.dumps(run) + "\n")
         index.setdefault(name, []).append(slug)
+    for slug in sorted(MODELS.values()):
+        path = ROOT / "evals/alarm" / f"{slug}-0.json"
+        if path.exists():
+            run = alarm(json.loads(path.read_text()))
+            (OUT / "alarm").mkdir(exist_ok=True)
+            (OUT / "alarm" / f"{slug}.json").write_text(json.dumps(run) + "\n")
+            index.setdefault("alarm", []).append(slug)
     (ROOT / "site/src/data/envCalls.json").write_text(
         json.dumps(dict(sorted(index.items())), indent=1) + "\n"
     )
