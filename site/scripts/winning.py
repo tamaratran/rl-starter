@@ -59,14 +59,14 @@ def spacewalk3d():
 
 
 def concert3d():
-    from agent_replays import walk
+    from agent_replays import CONCERT_FPS, walk
     from worlds.concert3d import HEIGHT, WIDTH, Concert3D
     from worlds.concert3d.solver import solve
 
     env = Concert3D()
     env.reset(seed=0)
     row = {"seed": 0, "actions": solve(env), "score": 1}
-    return write("concert3d", raw(walk(row)), (WIDTH, HEIGHT), 15)
+    return write("concert3d", raw(walk(row)), (WIDTH, HEIGHT), CONCERT_FPS)
 
 
 def labyrinth():

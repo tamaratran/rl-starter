@@ -24,6 +24,7 @@ from worlds.dockyard3d.film import encode
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "site/public/rl"
 RUNS = ROOT / "site/src/data/envRuns.json"
+CONCERT_FPS = 15
 
 
 def check(actual, expected):
@@ -67,11 +68,19 @@ def walk(row):
     hall = Concert3D()
     frame, info = hall.reset(seed=row["seed"])
     yield from [Image.fromarray(frame)] * 10
+    rendered = 0
     for command in row["actions"]:
         trace = []
         frame, _, _, _, info = hall.step(command, trace)
+        # The trace contains only turns and strides. A collision can consume
+        # an entire command, moving someone aside without a single stride.
+        trace.append(hall.state())
         for state in trace:
-            yield draw(state)
+            end = round(state["clock"] * CONCERT_FPS)
+            while rendered < end:
+                rendered += 1
+                clock = rendered / CONCERT_FPS
+                yield draw(dict(state, clock=clock, left=max(hall.remaining - clock, 0)))
     check(info["success"], row["score"])
     yield from [Image.fromarray(frame)] * 15
 
@@ -110,7 +119,7 @@ def film_run(row, name, path):
         encode(film.frames(row, name), path, film.SIZE, film.FPS)
         return
     if env == "concert3d":
-        encode((p.tobytes() for p in walk(row)), path, (film.WIDTH, film.HEIGHT), 15)
+        encode((p.tobytes() for p in walk(row)), path, (film.WIDTH, film.HEIGHT), CONCERT_FPS)
         return
     if env == "alarm":
         row["story"] = [{"call": call} for call in answer["calls"]]
