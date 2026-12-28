@@ -1,24 +1,30 @@
 import type { ReactNode } from 'react';
+import { resultColors } from './resultColors';
+
+export function VerdictMark({ passed, label }: { passed: boolean; label?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={label ?? (passed ? 'Passed' : 'Failed')}
+      className={`grid size-[18px] shrink-0 place-items-center rounded-full border border-current font-sans text-[13px] font-bold leading-none text-white ${resultColors(passed).bar}`}
+    >
+      {passed ? '✓' : '×'}
+    </span>
+  );
+}
 
 type Props = {
   passed: boolean;
+  label?: string;
   children: ReactNode;
   className?: string;
 };
 
-export default function VerdictBox({ passed, children, className = '' }: Props) {
-  const colors = passed
-    ? 'border-[#a9dfbf] bg-[#e7f8ed] text-[#11613a]'
-    : 'border-[#f5bdbb] bg-[#fff0ef] text-[#a12b27]';
+export default function VerdictBox({ passed, label, children, className = '' }: Props) {
+  const border = passed ? 'border-[#a9dfbf]' : 'border-[#f5bdbb]';
   return (
-    <span className={`flex items-center rounded-xl border ${colors} ${className}`}>
-      <span className="sr-only">{passed ? 'Passed' : 'Failed'}: </span>
-      <span
-        aria-hidden="true"
-        className={`grid size-[18px] shrink-0 place-items-center rounded-full font-sans text-[13px] font-bold leading-none text-white ${passed ? 'bg-[#198451]' : 'bg-[#d6403a]'}`}
-      >
-        {passed ? '✓' : '×'}
-      </span>
+    <span className={`flex items-center rounded-xl border ${border} ${resultColors(passed).fill} ${className}`}>
+      <VerdictMark passed={passed} label={label} />
       {children}
     </span>
   );

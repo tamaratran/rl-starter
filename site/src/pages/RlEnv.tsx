@@ -9,6 +9,7 @@ import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import PuzzlePage from '../components/PuzzlePage';
 import { resultColors } from '../components/resultColors';
+import VerdictBox, { VerdictMark } from '../components/VerdictBox';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -161,6 +162,9 @@ const SavedCalls = ({ envId }: { envId: string }) => {
 
   if (!slug) return null;
   const call = run?.calls[Math.min(step, run.calls.length - 1)];
+  // The saved grade applies to the whole attempt, not to individual steps.
+  const singleAnswer = run?.calls.length === 1;
+  const replyColors = singleAnswer ? resultColors(run.score === 1).fill : 'bg-[#f4f4f5] text-[#222]';
 
   return (
     <section className="mt-12">
@@ -186,10 +190,16 @@ const SavedCalls = ({ envId }: { envId: string }) => {
           </button>
         ))}
         {run && (
-          <span className="ml-auto text-[14px] tabular-nums text-[#777]">
-            {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
-            {run.reason ? `: ${run.reason}` : ''}
-          </span>
+          <VerdictBox
+            passed={run.score === 1}
+            label={run.score === 1 ? 'Full credit' : 'Below full credit'}
+            className="ml-auto gap-2 px-3 py-2 text-[14px] tabular-nums"
+          >
+            <span>
+              {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
+              {run.reason ? `: ${run.reason}` : ''}
+            </span>
+          </VerdictBox>
         )}
       </div>
 
@@ -255,7 +265,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
               </div>
               <div>
                 <h3 className={specTitle}>Model answered</h3>
-                <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] bg-[#f4f4f5] p-3 text-[12.5px] leading-[1.5] text-[#222]">
+                <pre className={`max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] p-3 text-[12.5px] leading-[1.5] ${replyColors}`}>
                   {JSON.stringify(call.answer, null, 1)}
                 </pre>
               </div>
@@ -420,12 +430,13 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
 const arrow = 'rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]';
 const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
-const panel = 'flex min-w-0 flex-col border-[3px] bg-white';
-const panelTitle = 'flex items-baseline justify-between gap-3 px-2.5 py-1.5 font-mono text-[14px] font-semibold text-white';
+const panel = 'flex min-w-0 flex-col border-[3px]';
+const panelTitle = 'flex items-center justify-between gap-2 px-2.5 py-1.5 font-mono text-[14px] font-semibold text-white';
+const reference = resultColors(true);
 const step =
   'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
 const answerText = (text: string) =>
-  `max-h-[150px] overflow-auto break-words font-mono leading-[1.35] text-[#111] ${
+  `max-h-[150px] overflow-auto break-words font-mono leading-[1.35] ${
     text.includes('\n') ? 'whitespace-pre text-[11px]' : text.length > 40 ? 'text-[14px]' : 'text-[20px]'
   }`;
 
@@ -520,7 +531,7 @@ const RlEnv = () => {
           className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
           style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+          <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
             <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
             <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
               {input ? (
@@ -533,8 +544,10 @@ const RlEnv = () => {
             </div>
           </div>
           {correct && (
-            <div className={`${panel} border-[#363636] ${wide ? 'lg:col-span-3' : ''}`}>
-              <h2 className={`${panelTitle} bg-[#363636]`} title={correct.label}>Answer</h2>
+            <div className={`${panel} ${reference.edge} ${reference.fill} ${wide ? 'lg:col-span-3' : ''}`}>
+              <h2 className={`${panelTitle} ${reference.bar}`} title={correct.label}>
+                Answer <VerdictMark passed label="Reference answer" />
+              </h2>
               {correct.video ? (
                 <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
                   <ModelVideo src={correct.video} label={`${correct.label} on ${world.name}`} aspect={aspect} />
@@ -542,7 +555,7 @@ const RlEnv = () => {
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
-              <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
+              <p className="mt-auto border-t border-black/10 px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6]">
                 score 100%
                 {top < 1 && <span className="text-[#888]"> scores are a share of this</span>}
               </p>
@@ -561,15 +574,18 @@ const RlEnv = () => {
             const score = run?.score;
             const pct = score !== undefined ? Math.min(100, Math.round((score / top) * 100)) : null;
             const topTake = bestTake !== undefined && score !== undefined ? score === bestTake : undefined;
-            const { edge, bar } = resultColors(topTake ?? won);
+            const positive = topTake ?? won;
+            const { edge, bar, fill } = resultColors(positive);
+            const rank = topTake === undefined ? undefined : topTake ? 'Top score' : 'Lower score';
 
             return (
-              <div key={model.slug} className={`${panel} ${edge} ${wide ? 'lg:col-span-2' : ''}`}>
-                <h2 className={`${panelTitle} ${bar}`} title={spec?.agent || won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
+              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide ? 'lg:col-span-2' : ''}`}>
+                <h2 className={`${panelTitle} ${bar}`}>
                   <span className="min-w-0">
                     {name}
                     {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
                   </span>
+                  {positive !== undefined && <VerdictMark passed={positive} label={rank} />}
                 </h2>
                 {answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
@@ -585,17 +601,17 @@ const RlEnv = () => {
                   </p>
                 )}
                 {pct !== null && (
-                  <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
+                  <p className="mt-auto border-t border-black/10 px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6]">
                     score {pct}%
                     {topTake && <span className="ml-2 font-semibold">Top score</span>}
                     {run?.wins !== undefined && run?.attempts !== undefined && (
-                      <span className="text-[#888]">
+                      <span className="text-[#555]">
                         {' '}
                         {run.wins} of {run.attempts}
                         {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
-                    {!answer && video && run?.variant && <span className="text-[#888]"> · {run.variant}</span>}
+                    {!answer && video && run?.variant && <span className="text-[#555]"> · {run.variant}</span>}
                   </p>
                 )}
               </div>
