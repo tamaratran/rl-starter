@@ -231,25 +231,25 @@
     },
     "hotelquake": {
       "gpt-6.3-astra": {
-        "score": 0.4444,
+        "score": 0.3889,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.3-astra.mp4",
         "won": false,
         "wins": 3
       },
       "claude-fable-5-2": {
-        "score": 0.4444,
+        "score": 0.5556,
         "attempts": 9,
         "video": "/rl/models/hotelquake/claude-fable-5-2.mp4",
         "won": false,
         "wins": 3
       },
       "gpt-6.1-terra": {
-        "score": 0.2222,
+        "score": 0.3889,
         "attempts": 9,
         "video": "/rl/models/hotelquake/gpt-6.1-terra.mp4",
         "won": false,
-        "wins": 2
+        "wins": 3
       }
     },
     "hotelreal": {
