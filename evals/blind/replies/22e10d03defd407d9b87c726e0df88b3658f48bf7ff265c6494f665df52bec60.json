@@ -1,0 +1,1 @@
+{"request_hash": "22e10d03defd407d9b87c726e0df88b3658f48bf7ff265c6494f665df52bec60", "model": "command:python -m worlds.bench.blind python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"move": "left"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.81}
