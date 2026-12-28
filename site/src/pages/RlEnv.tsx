@@ -91,7 +91,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
 interface EnvInput {
   note?: string;
   // Real footage behind the task, shown at the top: its own clip, else the round's input clip.
-  real?: { video?: string; aspect?: number; sound?: boolean; by?: string; href?: string; text: string };
+  real?: { video?: string; aspect?: number; sound?: boolean; caption?: string; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -364,6 +364,7 @@ const RealFootage = ({ input, name, round, onRound }: {
       >
         <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} sound={real.sound} className="absolute inset-0 h-full w-full object-contain" />
       </div>
+      {real.caption && <p className="mt-2 max-w-[640px] text-center text-[14px] text-[#666]">{real.caption}</p>}
       {real.by && real.href && (
         <a href={real.href} target="_blank" rel="noopener noreferrer" className="mt-2 text-[12px] font-medium text-[#c2410c] hover:underline">
           Footage: {real.by}
