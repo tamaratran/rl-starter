@@ -429,10 +429,12 @@ const RlEnv = () => {
   const above = world.id === 'maze' || world.id === 'keysound';
   // An interactive world opens with its walkthrough and has no Input panel.
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]);
-
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
     && world.id !== 'geoguesser' && world.id !== 'maze' && !walked;
+  // Footage at the top already shows what a predictive task's model was given. Vinyl and Poker
+  // keep the panel: their models get a drawn groove and a sheet of frames, not the clip.
+  const bare = walked || (footage && spec?.category === 'predictive' && world.id !== 'vinyl' && world.id !== 'poker');
 
   const results = (
     <>
@@ -467,10 +469,10 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${walked ? 'lg:grid-cols-4' : wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
-          style={walked ? (wide ? undefined : { maxWidth: 928 }) : wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${bare ? 'lg:grid-cols-4' : wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          style={bare ? (wide ? undefined : { maxWidth: 928 }) : wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          {!above && !walked && (
+          {!above && !bare && (
             <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
               <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
               <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
@@ -485,7 +487,7 @@ const RlEnv = () => {
             </div>
           )}
           {correct && (
-            <div className={`${panel} ${reference.edge} ${reference.fill} ${walked ? '' : above ? 'lg:col-span-6' : wide ? 'lg:col-span-3' : ''}`}>
+            <div className={`${panel} ${reference.edge} ${reference.fill} ${bare ? '' : above ? 'lg:col-span-6' : wide ? 'lg:col-span-3' : ''}`}>
               <h2 className={`${panelTitle} ${reference.bar}`} title={correct.label}>
                 Answer <VerdictMark passed label="Reference answer" />
               </h2>
@@ -520,7 +522,7 @@ const RlEnv = () => {
             const rank = topTake === undefined ? undefined : topTake ? 'Top score' : 'Lower score';
 
             return (
-              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide && !walked ? 'lg:col-span-2' : ''}`}>
+              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide && !bare ? 'lg:col-span-2' : ''}`}>
                 <h2 className={`${panelTitle} ${bar}`}>
                   <span className="min-w-0">
                     {name}
