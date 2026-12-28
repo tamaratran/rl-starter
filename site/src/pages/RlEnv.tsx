@@ -178,168 +178,10 @@ const envSpecs = envSpecsData as Record<string, EnvSpec>;
 
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
 
-interface SavedCall {
-  prompt: string;
-  pictures: string[];
-  answer: unknown;
-}
-
-interface SavedRun {
-  variant?: string;
-  seed?: number;
-  score: number;
-  reason?: string;
-  rebuilt?: boolean;
-  calls: SavedCall[];
-}
-
 const envCalls = envCallsData as Record<string, string[]>;
 
 // Prompts that draw a grid in characters need fixed-width columns.
 const DRAWN = /^#{8,}$/m;
-const callPill = (on: boolean) =>
-  `rounded-full px-3.5 py-1 text-[14px] ${
-    on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
-  }`;
-
-// One saved attempt per model, call by call: what was sent and what came back.
-const SavedCalls = ({ envId }: { envId: string }) => {
-  const available = models.filter((m) => envCalls[envId]?.includes(m.slug));
-  const [slug, setSlug] = useState(available[0]?.slug);
-  const [run, setRun] = useState<SavedRun>();
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    setRun(undefined);
-    setStep(0);
-    if (!slug) return;
-    let current = true;
-    fetch(`/rl/calls/${envId}/${slug}.json`)
-      .then((r) => r.json())
-      .then((saved: SavedRun) => current && setRun(saved))
-      .catch(() => {});
-    return () => {
-      current = false;
-    };
-  }, [envId, slug]);
-
-  if (!slug) return null;
-  const call = run?.calls[Math.min(step, run.calls.length - 1)];
-  // The saved grade applies to the whole attempt, not to individual steps.
-  const singleAnswer = run?.calls.length === 1;
-  const replyColors = singleAnswer ? resultColors(run.score === 1).fill : 'bg-[#f4f4f5] text-[#222]';
-
-  return (
-    <section className="mt-12">
-      <h2 className="font-['Google_Sans','Noto_Sans',sans-serif] text-[24px] font-medium text-[#111]">
-        {envId === 'alarm' ? 'Earlier screen-only attempt, call by call' : 'One attempt, call by call'}
-      </h2>
-      {envId === 'alarm' && (
-        <p className="mt-1 text-[15px] text-[#666]">
-          These runs used the hub screen. The scores above come from separate VM runs.
-        </p>
-      )}
-      {run?.rebuilt && (
-        <p className="mt-1 max-w-[820px] text-[15px] text-[#666]">
-          This run saved the model's notes and actions, not the requests. The pictures and text here are drawn again by
-          replaying those actions, and the replay ends on the saved score.
-        </p>
-      )}
-
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        {available.map((m) => (
-          <button key={m.slug} onClick={() => setSlug(m.slug)} className={callPill(m.slug === slug)}>
-            {m.name}
-          </button>
-        ))}
-        {run && (
-          <VerdictBox
-            passed={run.score === 1}
-            label={run.score === 1 ? 'Full credit' : 'Below full credit'}
-            className="ml-auto gap-2 px-3 py-2 text-[14px] tabular-nums"
-          >
-            <span>
-              {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
-              {run.reason ? `: ${run.reason}` : ''}
-            </span>
-          </VerdictBox>
-        )}
-      </div>
-
-      {run && call && (
-        <div className="mt-4 overflow-hidden rounded-[20px] border border-[#eaeaea] bg-white">
-          <div className="flex items-center gap-2 overflow-x-auto border-b border-[#f1f1f1] px-4 py-3" role="tablist" aria-label="Calls">
-            {run.calls.map((each, i) => (
-              <button
-                key={i}
-                role="tab"
-                aria-selected={i === step}
-                aria-label={`Call ${i + 1} of ${run.calls.length}`}
-                onClick={() => setStep(i)}
-                className={`relative h-[46px] w-[64px] shrink-0 overflow-hidden rounded-[8px] border-2 bg-[#f1f1f3] text-[13px] tabular-nums text-[#555] ${
-                  i === step ? 'border-[#ff5a36]' : 'border-transparent opacity-60 hover:opacity-100'
-                }`}
-              >
-                {each.pictures[0] ? (
-                  <img src={`/rl/calls/pictures/${each.pictures[0]}`} alt="" loading="lazy" className="h-full w-full object-cover" />
-                ) : (
-                  i + 1
-                )}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            <div className="space-y-3 bg-[#f7f7f7] p-4">
-              <h3 className={specTitle}>
-                {call.pictures.length === 0
-                  ? 'No picture sent'
-                  : call.pictures.length === 1
-                    ? 'Picture sent'
-                    : `${call.pictures.length} pictures sent`}
-              </h3>
-              <div
-                className={
-                  call.pictures.length > 4 ? 'grid max-h-[640px] grid-cols-3 gap-2 overflow-y-auto' : 'space-y-3'
-                }
-              >
-                {call.pictures.map((picture, i) => (
-                  <img
-                    key={`${picture}-${i}`}
-                    src={`/rl/calls/pictures/${picture}`}
-                    alt={`Picture ${i + 1} sent to the model`}
-                    loading="lazy"
-                    className="mx-auto block max-h-[560px] max-w-full rounded-[10px] border border-[#e5e5e5]"
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="min-w-0 space-y-5 p-4">
-              <div>
-                <h3 className={specTitle}>Text sent</h3>
-                <p
-                  className={`max-h-[180px] overflow-auto leading-[1.55] text-[#333] ${
-                    DRAWN.test(call.prompt)
-                      ? 'whitespace-pre font-mono text-[12px]'
-                      : 'whitespace-pre-wrap break-words text-[14px]'
-                  }`}
-                >
-                  {call.prompt}
-                </p>
-              </div>
-              <div>
-                <h3 className={specTitle}>Model answered</h3>
-                <pre className={`max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] p-3 text-[12.5px] leading-[1.5] ${replyColors}`}>
-                  {JSON.stringify(call.answer, null, 1)}
-                </pre>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-};
-
 // Fill the panel when the shapes are close; otherwise show the whole picture.
 const fitClass = (own: number | null, panel: number) =>
   `absolute inset-0 h-full w-full ${
@@ -745,10 +587,6 @@ const RlEnv = () => {
                   {input.prompt}
                 </p>
               </div>
-            )}
-
-            {(!spec?.agent || world.id === 'alarm') && world.id !== 'keysound' && (
-              <SavedCalls key={`calls-${world.id}`} envId={world.id} />
             )}
     </div>
   );
