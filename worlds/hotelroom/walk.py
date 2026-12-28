@@ -5,9 +5,10 @@ import random
 import numpy as np
 from PIL import Image
 
-from worlds.walkthrough import render
 from worlds.cottagebowl3d import scene
 from worlds.cottagebowl3d.walk import paint
+from worlds.walkthrough import render
+
 from . import scene as room
 
 
@@ -18,7 +19,9 @@ def geometry(state, *, visible_wall=None):
 
     def tools(facing):
         def world(point):
-            x, z = scene.turned(float(point[0]), float(point[2]) - room.WALL + half, facing)
+            x, z = scene.turned(
+                float(point[0]), float(point[2]) - room.WALL + half, facing
+            )
             return [round(x, 1), round(float(point[1]), 1), round(z, 1)]
 
         def sizes(radii):
@@ -26,25 +29,70 @@ def geometry(state, *, visible_wall=None):
             return radii[::-1] if facing % 2 else radii
 
         def box(c, z, low, high, color):
-            low, high = np.minimum(low, high).astype(float), np.maximum(low, high).astype(float)
+            low, high = (
+                np.minimum(low, high).astype(float),
+                np.maximum(low, high).astype(float),
+            )
             if low[2] <= 1:
                 return  # the side walls, floor and ceiling of this wall's own room
             if high[0] - low[0] >= 2 * room.SIDE:
-                low[0], high[0] = -half, half  # the wall and its skirting run on to the corners
+                low[0], high[0] = (
+                    -half,
+                    half,
+                )  # the wall and its skirting run on to the corners
             a, b = world(low), world(high)
-            found.append({"kind": "box", "low": np.minimum(a, b).tolist(), "high": np.maximum(a, b).tolist(), "color": paint(color)})
+            found.append(
+                {
+                    "kind": "box",
+                    "low": np.minimum(a, b).tolist(),
+                    "high": np.maximum(a, b).tolist(),
+                    "color": paint(color),
+                }
+            )
 
         def rod(c, z, a, b, radius, color):
-            found.append({"kind": "rod", "a": world(a), "b": world(b), "radius": float(radius), "color": paint(color)})
+            found.append(
+                {
+                    "kind": "rod",
+                    "a": world(a),
+                    "b": world(b),
+                    "radius": float(radius),
+                    "color": paint(color),
+                }
+            )
 
         def egg(c, z, middle, radii, color):
-            found.append({"kind": "egg", "middle": world(middle), "radii": sizes(radii), "color": paint(color)})
+            found.append(
+                {
+                    "kind": "egg",
+                    "middle": world(middle),
+                    "radii": sizes(radii),
+                    "color": paint(color),
+                }
+            )
 
         def can(c, z, x, deep, foot, top, wide, narrow, color):
             x, _, deep = world((x, 0.0, deep))
-            found.append({"kind": "can", "x": x, "z": deep, "foot": float(foot), "top": float(top), "wide": float(wide), "narrow": float(narrow), "color": paint(color)})
+            found.append(
+                {
+                    "kind": "can",
+                    "x": x,
+                    "z": deep,
+                    "foot": float(foot),
+                    "top": float(top),
+                    "wide": float(wide),
+                    "narrow": float(narrow),
+                    "color": paint(color),
+                }
+            )
 
-        return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}, world
+        return {
+            "box": box,
+            "rod": rod,
+            "egg": egg,
+            "can": can,
+            "shadow": lambda *a, **k: None,
+        }, world
 
     try:
         for facing, view in enumerate(room.VIEWS):
@@ -55,16 +103,20 @@ def geometry(state, *, visible_wall=None):
             room.ROOMS[view](None, None)
             if view in ("desk", "bed"):
                 # Preserve the walls and skirting. The GLB replaces the furniture in front.
-                for part in found[first + 2:]:
+                for part in found[first + 2 :]:
                     part["standIn"] = True
             # A take only tests items belonging to the wall the guest is facing.
             if visible_wall is not None and view != visible_wall:
                 continue
             for item in state["items"]:
                 if item["view"] == view and not item["packed"]:
-                    at = room.stand(view, item["x"], item["y"], room.KINDS[item["kind"]][2])
+                    at = room.stand(
+                        view, item["x"], item["y"], room.KINDS[item["kind"]][2]
+                    )
                     first = len(found)
-                    for trace, *rest in room.parts(item["kind"], room.COLORS[item["color"]], item["striped"], at):
+                    for trace, *rest in room.parts(
+                        item["kind"], room.COLORS[item["color"]], item["striped"], at
+                    ):
                         trace(None, None, *rest)
                     # Keep each pickable object out of the static furniture mesh.
                     for part in found[first:]:
@@ -76,11 +128,31 @@ def geometry(state, *, visible_wall=None):
     added = []
 
     def box(low, high, skin, color):
-        low, high = [min(a, b) for a, b in zip(low, high)], [max(a, b) for a, b in zip(low, high)]
-        added.append({"kind": "box", "low": list(map(float, low)), "high": list(map(float, high)), "color": color, "skin": skin, "added": True})
+        low, high = (
+            [min(a, b) for a, b in zip(low, high)],
+            [max(a, b) for a, b in zip(low, high)],
+        )
+        added.append(
+            {
+                "kind": "box",
+                "low": list(map(float, low)),
+                "high": list(map(float, high)),
+                "color": color,
+                "skin": skin,
+                "added": True,
+            }
+        )
 
     floor, top = room.FLOOR, room.CEILING
-    found.insert(0, {"kind": "box", "low": [-half, floor, -half], "high": [half, floor + 10, half], "color": {"pattern": "planks", "color": "#b98f63", "size": 70}})
+    found.insert(
+        0,
+        {
+            "kind": "box",
+            "low": [-half, floor, -half],
+            "high": [half, floor + 10, half],
+            "color": {"pattern": "planks", "color": "#b98f63", "size": 70},
+        },
+    )
     # a rug in the middle, and the door to the corridor in the corner past the wardrobe
     box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
     added[-1]["standIn"] = True  # the detailed room supplies a patterned rug
@@ -100,17 +172,42 @@ def geometry(state, *, visible_wall=None):
     rng = random.Random(31)
     cracks = [[] for _ in range(18)]
     for start in (-310, 34, 297, 565):
-        x, y = start, -260
+        x, y = float(start), -260.0
         depth = 632 if start == 34 else 639
         for i, segments in enumerate(cracks):
             nx, ny = x + rng.uniform(-19, 19), y + rng.uniform(6, 18)
-            segments.append([round(x, 1), round(y, 1), round(nx, 1), round(ny, 1), depth, round(1.5 - 0.06 * i, 2)])
+            segments.append(
+                [
+                    round(x, 1),
+                    round(y, 1),
+                    round(nx, 1),
+                    round(ny, 1),
+                    depth,
+                    round(1.5 - 0.06 * i, 2),
+                ]
+            )
             if i % 4 == 2:
                 branch = x + rng.uniform(-40, 40)
-                segments.append([round(x, 1), round(y, 1), round(branch, 1), round(y + 16, 1), depth, 0.68])
+                segments.append(
+                    [
+                        round(x, 1),
+                        round(y, 1),
+                        round(branch, 1),
+                        round(y + 16, 1),
+                        depth,
+                        0.68,
+                    ]
+                )
             x, y = nx, ny
-    told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top,
-            "cracks": cracks, "solids": found + added}
+    told = {
+        "floor": floor,
+        "wall": half,
+        "half": half,
+        "pace": 360.0,
+        "ceiling": top,
+        "cracks": cracks,
+        "solids": found + added,
+    }
     return told
 
 
@@ -118,8 +215,17 @@ def draw(state):
     turns = room.VIEWS.index(state["view"])
     layout = geometry(state, visible_wall=state["view"])
     x, z = scene.turned(0, layout["half"] - room.WALL, turns)
-    frame = render("hotelquake", room=layout, position=[x, 0, -z], turns=turns, time=state.get("quake_time", 0),
-                   width=room.WIDTH, height=room.ROOM, focal=room.FOCAL, middle=room.MIDDLE)
+    frame = render(
+        "hotelquake",
+        room=layout,
+        position=[x, 0, -z],
+        turns=turns,
+        time=state.get("quake_time", 0),
+        width=room.WIDTH,
+        height=room.ROOM,
+        focal=room.FOCAL,
+        middle=room.MIDDLE,
+    )
     image = Image.new("RGB", (room.WIDTH, room.HEIGHT))
     image.paste(frame)
     return room.suitcase(image, state)

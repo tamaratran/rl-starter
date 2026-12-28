@@ -11,7 +11,6 @@ from pathlib import Path
 
 from PIL import Image
 
-
 # VM runs and their replays opt in before loading a task. Historical runs and
 # direct simulator callers can still reproduce the original Python views.
 enabled = False
@@ -29,7 +28,12 @@ class Renderer:
     def close(self):
         if self.process is not None:
             self.process.stdin.close()
-            self.process.wait()
+            try:
+                self.process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                # Chrome may already be closed while Vite still holds the event loop.
+                self.process.kill()
+                self.process.wait()
             self.process.stdout.close()
             self.process = None
 

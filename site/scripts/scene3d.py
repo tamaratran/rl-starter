@@ -70,14 +70,13 @@ def kitchen():
 
 def hotel():
     """Seed 0 of the earthquake room before the shaking, its four walls closed into one room."""
+    from worlds.hotelroom import scene
     from worlds.hotelroom.quake import HotelRoomQuake
+    from worlds.hotelroom.walk import geometry
 
     env = HotelRoomQuake(quake=True)
     env.reset(seed=0)
     state = env.state()
-    from worlds.hotelroom.walk import geometry
-
-    from worlds.hotelroom import scene
 
     room = geometry(state)
     room["start"] = [0, scene.WALL - room["half"]]
@@ -278,6 +277,7 @@ def station():
 def labyrinth():
     """The VM's first board in the same frame and on the same desk as the live game."""
     from winning import labyrinth_actions
+
     from worlds.labyrinth import Labyrinth
     from worlds.labyrinth.walk import board_texture, geometry, marble, slopes
 
