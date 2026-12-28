@@ -1,9 +1,4 @@
 {
- "alarm": [
-  "gpt-6.3-astra",
-  "claude-fable-5-2",
-  "gpt-6.1-terra"
- ],
  "backwards": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
@@ -14,27 +9,7 @@
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
- "cameraman": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "concert3d": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "cottagebowl3d": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
  "cups": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "dockyard3d": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"
@@ -49,27 +24,12 @@
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
- "grocery3d": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "hotelquake": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
  "hotelreal": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
  "keysound": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "labyrinth": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"
@@ -88,11 +48,6 @@
   "gpt-6.1-terra",
   "gpt-6.3-astra"
  ],
- "mirror": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
  "penread": [
   "claude-fable-5-2",
   "gpt-6.3-astra"
@@ -103,11 +58,6 @@
   "gpt-6.3-astra"
  ],
  "retro": [
-  "claude-fable-5-2",
-  "gpt-6.1-terra",
-  "gpt-6.3-astra"
- ],
- "spacewalk3d": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
   "gpt-6.3-astra"

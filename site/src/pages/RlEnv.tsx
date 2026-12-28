@@ -62,13 +62,20 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
 const pill = (on: boolean) =>
   `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
-const ViewSwitch = ({ label, primary, onChange }: { label: string; primary: boolean; onChange: (value: boolean) => void }) => (
+const ViewSwitch = ({
+  label, secondaryLabel = 'As the model sees it', primary, onChange,
+}: {
+  label: string;
+  secondaryLabel?: string;
+  primary: boolean;
+  onChange: (value: boolean) => void;
+}) => (
   <div className="mb-3 flex flex-wrap gap-2">
     <button type="button" aria-pressed={primary} onClick={() => onChange(true)} className={pill(primary)}>
       {label}
     </button>
     <button type="button" aria-pressed={!primary} onClick={() => onChange(false)} className={pill(!primary)}>
-      As the model sees it
+      {secondaryLabel}
     </button>
   </div>
 );
@@ -80,7 +87,12 @@ const World = ({ id, name }: { id: string; name: string }) => {
   if (!walk || !drawn) return <Around data={envAround[id]} name={name} />;
   return (
     <>
-      <ViewSwitch label={walk.tab ?? 'Walk-through'} primary={live} onChange={setLive} />
+      <ViewSwitch
+        label={walk.tab ?? 'Walk-through'}
+        secondaryLabel={id === 'cottagebowl3d' ? 'Kitchen views' : undefined}
+        primary={live}
+        onChange={setLive}
+      />
       {live ? (
         <div className="mb-10">
           <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
@@ -118,6 +130,8 @@ interface EnvInput {
 const envInputs = envInputsData as Record<string, EnvInput>;
 
 interface EnvSpec {
+  agent?: boolean;
+  replay?: string;
   kind: 'world' | 'virtual' | 'oneshot';
   objective: string;
   given: string[];
@@ -151,6 +165,9 @@ const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolea
           ))}
         </DetailRow>
       )}
+      {spec.agent && (
+        <DetailRow label="Agent">Offline Linux VM with shell and image viewer</DetailRow>
+      )}
       <DetailRow label="Actions">
         <span className="flex flex-wrap gap-1.5 sm:justify-end">
           {spec.actions.map((action) => (
@@ -168,6 +185,8 @@ const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolea
         )}
       </DetailRow>
       <DetailRow label="Turns">{spec.turns}</DetailRow>
+      {spec.agent && <DetailRow label="VM limits">400 tool calls, 50 minutes</DetailRow>}
+      {spec.replay && <DetailRow label="Replay">{spec.replay}</DetailRow>}
     </dl>
     {spec.accepted && (
       <div className="mt-7">
@@ -673,7 +692,7 @@ const RlEnv = () => {
 
             return (
               <div key={model.slug} className={`${panel} ${edge} ${wide ? 'lg:col-span-2' : ''}`}>
-                <h2 className={`${panelTitle} ${bar}`} title={won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
+                <h2 className={`${panelTitle} ${bar}`} title={spec?.agent || won === undefined ? undefined : won ? 'Passed' : 'Failed'}>
                   <span className="min-w-0">
                     {name}
                     {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
@@ -699,6 +718,7 @@ const RlEnv = () => {
                       <span className="text-[#888]">
                         {' '}
                         {run.wins} of {run.attempts}
+                        {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
                     {!answer && video && run?.variant && <span className="text-[#888]"> · {run.variant}</span>}
@@ -734,7 +754,7 @@ const RlEnv = () => {
   );
   const rest = (
     <div className="mx-auto max-w-[1160px] px-5 pb-16 pt-2">
-            {input && !envCalls[world.id]?.length && (
+            {input && (spec?.agent || !envCalls[world.id]?.length) && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
                 <p
@@ -749,13 +769,8 @@ const RlEnv = () => {
               </div>
             )}
 
-            <SavedCalls key={`calls-${world.id}`} envId={world.id} />
+            {!spec?.agent && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              {world.id === 'cottagebowl3d' && (
-                <Link to={`/env/${world.id}/replay`} className={step}>
-                  Step through every request
-                </Link>
-              )}
               <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
                 {world.href ? 'Source' : 'View code'}
               </a>

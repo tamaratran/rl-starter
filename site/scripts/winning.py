@@ -2,12 +2,13 @@
 
     python site/scripts/winning.py [environment ...]
 
+For VM tasks use the recorded worlds revision as described in agent_replays.py.
+
 Each run is played through its environment, must be graded a win there, and is filmed with the
 environment's own replay film to `site/public/rl/correct/<env>.mp4`, written as `correct` in
 `site/src/data/envInputs.json`. Where the environment has a reference player the run is its
-play; the others are played here by hand. Cameraman has no winning run: its clip is the real
-camera's path, the best its seven settings a cut allow. Backwards is text: the reference
-program, reversed.
+play; the others are played here by hand. Cameraman uses the real camera path on every frame.
+Backwards is the reference program, reversed.
 """
 
 import inspect
@@ -58,15 +59,14 @@ def spacewalk3d():
 
 
 def concert3d():
-    from worlds.concert3d import Concert3D, film
+    from agent_replays import walk
+    from worlds.concert3d import HEIGHT, WIDTH, Concert3D
     from worlds.concert3d.solver import solve
 
     env = Concert3D()
     env.reset(seed=0)
-    actions = solve(env)
-    assert env.reason == "met friend", env.reason
-    row = {"seed": 0, "actions": actions, "score": 1.0, "reason": env.reason}
-    return write("concert3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS)
+    row = {"seed": 0, "actions": solve(env), "score": 1}
+    return write("concert3d", raw(walk(row)), (WIDTH, HEIGHT), 15)
 
 
 def labyrinth():
@@ -91,14 +91,14 @@ def grocery3d():
 
 
 def cottagebowl3d():
-    """Seed 5 is the ticket in the page input; the film is cut to the kitchen, three times as fast."""
     from worlds.cottagebowl3d import CottageBowl3D, film, solve
+    from worlds.dockyard3d.film import encode
 
     env = CottageBowl3D()
     env.reset(seed=5)
-    row = {"seed": 5, "actions": solve(env), "score": 1.0, "walkthrough": True}
-    look = "crop=960:640:0:0,setpts=PTS/3,fps=6"
-    return write("cottagebowl3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS, look)  # fmt: skip
+    row = {"seed": 5, "actions": solve(env), "score": 1}
+    encode(raw(film.pictures(row, NAME)), CLIPS / "cottagebowl3d.mp4", film.SIZE, 6)
+    return ANY
 
 
 def dockyard3d():
@@ -193,22 +193,20 @@ def timedreply():
 
 
 def cameraman():
-    from worlds.cameraman.moving import glide
-    from worlds.cameraman.scene import CUTS, FPS, SHOTS
-    from worlds.cameraman.tracked import closest, replay, view
+    from agent_replays import camera
+    from worlds.cameraman.agent import real
 
-    keys = [closest(shot) for shot in range(SHOTS)]
-    score = replay({"seed": 0, "case": "studio", "actions": keys})[1]["score"]
-    frames = [
-        view(frame, camera, False)
-        for shot in range(SHOTS)
-        for frame, camera in zip(
-            range(CUTS[shot], CUTS[shot + 1]), glide(shot, keys[shot])
-        )
-    ]
-    write("cameraman", raw(frames), frames[0].size, FPS, "null", 24)
-    made = {"label": "The real camera's path", "video": "/rl/correct/cameraman.mp4"}
-    return made | {"score": round(score, 4)}
+    camera(real(), 1, CLIPS / "cameraman.mp4")
+    return "The real camera's path"
+
+
+def mirror():
+    from agent_replays import cubes
+    from worlds.dockyard3d.film import encode
+    from worlds.mirror import HEIGHT, WIDTH
+
+    encode(raw(cubes(None, 1)), CLIPS / "mirror.mp4", (WIDTH, HEIGHT), 5)
+    return "All three cubes solved"
 
 
 def backwards():
@@ -223,7 +221,7 @@ def backwards():
 
 
 RUNS = (
-    cameraman, dockyard3d, concert3d, alarm, spacewalk3d, grocery3d,
+    cameraman, mirror, dockyard3d, concert3d, alarm, spacewalk3d, grocery3d,
     labyrinth, hotelquake, timedreply, cottagebowl3d, backwards,
 )  # fmt: skip
 

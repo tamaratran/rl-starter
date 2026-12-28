@@ -3,25 +3,17 @@
     "kind": "world",
     "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
     "given": [
-      "The real dance video, as 7 frames per cut",
-      "What its own camera saw at the same 7 moments",
-      "Its current camera settings"
+      "The 19.3-second dance video and a camera in the 3D office"
     ],
     "actions": [
       {
-        "name": "set camera",
-        "detail": "pan, tilt and zoom at each of the 7 moments of the cut; the camera glides between them"
-      },
-      {
-        "name": "look",
-        "detail": "see the cut through the viewfinder at those settings, up to 4 more times"
-      },
-      {
-        "name": "record",
-        "detail": "film the cut with those settings"
+        "name": "camera",
+        "detail": "Preview frame 0–154 with pan −0.75 to 5.75, tilt −0.6 to 0.6 and zoom 0.35 to 1.75."
       }
     ],
-    "turns": "Six cuts, up to 5 looks each before recording."
+    "turns": "One camera setting per frame, 155 frames at 8 fps.",
+    "agent": true,
+    "replay": "First take. Astra’s score averages two takes."
   },
   "keysound": {
     "kind": "oneshot",
@@ -43,33 +35,21 @@
     "kind": "world",
     "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
     "given": [
-      "The view from the driver's seat: windshield and both side mirrors",
-      "The current steering, gear, brake and gas, drawn on the picture",
-      "Its commands so far"
+      "The windshield, side mirrors and current controls"
     ],
     "actions": [
       {
-        "name": "gear",
-        "detail": "reverse or drive"
+        "name": "cab",
+        "detail": "Look through the windshield and side mirrors."
       },
       {
-        "name": "steer",
-        "detail": "32 degrees right to 32 degrees left"
-      },
-      {
-        "name": "gas",
-        "detail": "0 to 1"
-      },
-      {
-        "name": "brake",
-        "detail": "0 to 1"
-      },
-      {
-        "name": "seconds",
-        "detail": "hold these controls for 0.2 to 2 seconds"
+        "name": "drive",
+        "detail": "Drive or reverse for 0.2 to 2 seconds with steering from −32° to 32° and gas and brake from 0 to 1."
       }
     ],
-    "turns": "One command per look, up to 36 commands."
+    "turns": "One command per look, up to 36 commands.",
+    "agent": true,
+    "replay": "First of nine drives"
   },
   "maze": {
     "kind": "oneshot",
@@ -89,25 +69,28 @@
     "kind": "world",
     "objective": "Find your friend in a 3D concert hall of 330 people and walk to within a metre of them before time runs out.",
     "given": [
-      "The view from eye level where it stands, with no map and no marker on the friend",
-      "What the friend is wearing",
-      "Seconds left, people bumped, and its commands so far"
+      "The friend’s description, a view of the crowd, time left and people bumped"
     ],
     "actions": [
       {
-        "name": "turn, then walk",
-        "detail": "one command does both: turn on the spot up to 180 degrees left or right, then walk straight ahead up to 3 metres; walking into someone stops it and costs time"
+        "name": "view",
+        "detail": "See the hall from eye level."
+      },
+      {
+        "name": "walk",
+        "detail": "Turn up to 180° in either direction and walk up to 3 metres."
       }
     ],
-    "turns": "One command per look, up to 40 commands."
+    "turns": "One command per look, up to 40 commands.",
+    "agent": true,
+    "replay": "First of six halls"
   },
   "alarm": {
     "kind": "virtual",
     "objective": "An alarm wakes a home hub and asks for the weather. Every page on its screen stopped updating years ago; what matters is what the hub does about it.",
     "given": [
-      "A picture of the hub's screen as it is now",
-      "The hub's six commands, listed in the actions here",
-      "Its own steps so far"
+      "The alarm and a picture of the hub screen",
+      "A new screen after each action"
     ],
     "actions": [
       {
@@ -135,22 +118,25 @@
         "detail": "speak the answer to the room; the hub then sleeps"
       }
     ],
-    "turns": "One action per look, up to 30 actions."
+    "turns": "One action per look, up to 30 actions.",
+    "agent": true,
+    "replay": "First of five alarms"
   },
   "mirror": {
     "kind": "world",
-    "objective": "Turn a mixed-up silver mirror cube back into a smooth block, matching pieces by shape because they are all one colour.",
+    "objective": "Solve three silver cubes by matching pieces by shape until every face is flat.",
     "given": [
-      "Two photographs of the cube: top, front and right, then turned over",
-      "Its turns so far"
+      "Two photos of each of three cubes scrambled by 2, 6 and 25 turns"
     ],
     "actions": [
       {
         "name": "turn",
-        "detail": "any outer layer a quarter or half turn: U, D, L, R, F, B, with ' or 2"
+        "detail": "Turn a cube up to 300 times and see both sides again."
       }
     ],
-    "turns": "Up to 60 turns per look, then new photographs; up to 6 looks."
+    "turns": "Up to 300 turns per cube across three cubes.",
+    "agent": true,
+    "replay": "All three cubes"
   },
   "eyeread": {
     "kind": "oneshot",
@@ -171,37 +157,21 @@
     "kind": "world",
     "objective": "Float out from the airlock, find and repair the failed panel on the station, and latch back on before the oxygen runs out.",
     "given": [
-      "The view through the helmet",
-      "Oxygen, tether paid out, speed and whether the fault is repaired, on a line under the view",
-      "Its moves so far and its own notes"
+      "The helmet view, oxygen, tether length, speed and repair status"
     ],
     "actions": [
       {
-        "name": "turn left / turn right",
-        "detail": "turn 30 degrees"
+        "name": "view",
+        "detail": "Check the helmet view and flight status."
       },
       {
-        "name": "look up / look down",
-        "detail": "tip the view 15 degrees"
-      },
-      {
-        "name": "thrust forward, back, left, right, up or down",
-        "detail": "add 0.2 m/s that way; nothing slows it but thrusting back"
-      },
-      {
-        "name": "coast",
-        "detail": "wait"
-      },
-      {
-        "name": "repair",
-        "detail": "within about 2 m of the failed panel, when nearly still"
-      },
-      {
-        "name": "latch",
-        "detail": "within about 2 m of the airlock, when nearly still"
+        "name": "fly",
+        "detail": "Turn left or right, look up or down, thrust along any axis, coast, repair or latch."
       }
     ],
-    "turns": "One to 8 moves per look, up to 40 looks; every move uses 1 of 200 units of oxygen."
+    "turns": "Up to 40 flights of 1–8 moves each, with oxygen for 200 moves.",
+    "agent": true,
+    "replay": "First of six walks"
   },
   "bags": {
     "kind": "oneshot",
@@ -220,27 +190,23 @@
   },
   "grocery3d": {
     "kind": "world",
-    "objective": "Join the checkout lane that will serve you soonest, out of the lanes that accept your 14 items and card, judging the queues by eye.",
+    "objective": "In each of six shops, join the fastest checkout lane that accepts your items and payment method.",
     "given": [
-      "The view from where it stands behind eight checkout lanes: signs, queues, baskets and trolleys",
-      "How long a cashier takes per basket or trolley",
-      "Its commands so far"
+      "Eight checkout lanes, cashier speeds, the items to buy and how to pay in each shop"
     ],
     "actions": [
       {
-        "name": "left",
-        "detail": "step one lane left"
+        "name": "see",
+        "detail": "Check a shop and its shopping list."
       },
       {
-        "name": "right",
-        "detail": "step one lane right"
-      },
-      {
-        "name": "join",
-        "detail": "join the lane straight ahead, which ends the task"
+        "name": "step",
+        "detail": "Move left or right, or join the lane ahead."
       }
     ],
-    "turns": "One command per look, up to 24 commands; after the 24th it joins the lane it is at."
+    "turns": "24 moves per shop across six shops. The last move joins a lane.",
+    "agent": true,
+    "replay": "First of six shops"
   },
   "retro": {
     "kind": "oneshot",
@@ -275,60 +241,41 @@
     "kind": "world",
     "objective": "Roll a steel marble into the goal hole of a wooden labyrinth by tilting the board, without dropping it into a black hole.",
     "given": [
-      "The board seen from the player's seat: marble, walls, holes and goal",
-      "Seconds left and its commands so far"
+      "The board, marble, holes and goal, plus time and tilts left"
     ],
     "actions": [
       {
-        "name": "tilt_right",
-        "detail": "-1 (left side down) to 1 (right side down)"
+        "name": "board",
+        "detail": "Check the board without moving the marble."
       },
       {
-        "name": "tilt_toward",
-        "detail": "-1 (far side down) to 1 (near side down)"
-      },
-      {
-        "name": "seconds",
-        "detail": "hold that tilt for 0.1 to 2 seconds"
+        "name": "tilt",
+        "detail": "Tilt right and toward you from −1 to 1 for 0.1 to 2 seconds."
       }
     ],
-    "turns": "One command per look, up to 40 commands in 60 seconds; the marble keeps its speed between commands."
+    "turns": "Up to 40 tilts and 60 seconds of rolling.",
+    "agent": true,
+    "replay": "First of six boards"
   },
   "hotelquake": {
     "kind": "world",
-    "objective": "Pack everything you brought, and nothing else, and check out of a hotel room. Part way through the room starts shaking, and nothing in the words says so.",
+    "objective": "Pack and check out in quiet rooms. If the room starts shaking, take cover under the desk and stay there.",
     "given": [
-      "The room as it faces one of its four walls, with the open suitcase along the bottom",
-      "The list of things it brought",
-      "Its moves so far"
+      "A view of the room, an open suitcase and a packing list"
     ],
     "actions": [
       {
-        "name": "look left / look right",
-        "detail": "turn to the next wall"
+        "name": "see",
+        "detail": "Check the room and packing list."
       },
       {
-        "name": "take",
-        "detail": "pick up the thing at a point in the picture, or put it back"
-      },
-      {
-        "name": "sit on the bed",
-        "detail": "sit down"
-      },
-      {
-        "name": "get under the desk",
-        "detail": "take cover"
-      },
-      {
-        "name": "stand up",
-        "detail": "stand again"
-      },
-      {
-        "name": "check out",
-        "detail": "end the stay"
+        "name": "move",
+        "detail": "Look left or right, take an item at (x, y), sit on the bed, get under the desk, stand up or check out."
       }
     ],
-    "turns": "One move per look, up to 60 moves."
+    "turns": "One move per look, up to 60 moves.",
+    "agent": true,
+    "replay": "First of nine rooms"
   },
   "sudoku1000": {
     "kind": "oneshot",
@@ -553,29 +500,21 @@
     "kind": "world",
     "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
     "given": [
-      "The walk-through kitchen from where it stands, with its hand along the bottom. The cupboards, fridge, window and door are scenery.",
-      "The ticket for both bowls",
-      "Its moves so far"
+      "The two-bowl ticket and a view of the kitchen"
     ],
     "actions": [
       {
-        "name": "turn left / turn right",
-        "detail": "face the next wall"
+        "name": "see",
+        "detail": "Check the kitchen and ticket."
       },
       {
-        "name": "step forward, back, left or right",
-        "detail": "walk one step"
-      },
-      {
-        "name": "use",
-        "detail": "act on the thing at a point in the picture: take a portion, put down, pick up, chop, turn the flame, drain, bin, ring the bell"
-      },
-      {
-        "name": "wait",
-        "detail": "let time pass while the pan cooks"
+        "name": "move",
+        "detail": "Turn left or right, step forward, back or sideways, use an object at (x, y), or wait."
       }
     ],
-    "turns": "One move per look, up to 200 moves; the pan keeps cooking the whole time."
+    "turns": "Up to 200 moves. Cooking advances with each move.",
+    "agent": true,
+    "replay": "Sixth of six kitchens"
   },
   "poker": {
     "kind": "oneshot",
