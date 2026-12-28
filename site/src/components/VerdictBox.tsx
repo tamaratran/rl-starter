@@ -3,12 +3,8 @@ import { resultColors } from './resultColors';
 
 export function VerdictMark({ passed, label }: { passed: boolean; label?: string }) {
   return (
-    <span
-      role="img"
-      aria-label={label ?? (passed ? 'Passed' : 'Failed')}
-      className={`grid size-[18px] shrink-0 place-items-center rounded-full border border-current font-sans text-[13px] font-bold leading-none text-white ${resultColors(passed).bar}`}
-    >
-      {passed ? '✓' : '×'}
+    <span className="sr-only forced-colors:not-sr-only forced-colors:text-xs">
+      {label ?? (passed ? 'Passed' : 'Failed')}
     </span>
   );
 }
