@@ -27,6 +27,7 @@ export type Scene = {
   ceiling?: number;
   fov?: number;
   start?: number[]; // x and z, from the middle, where the visitor first stands
+  aisle?: { halfWidth: number; front: number }; // limits in the scene's x-right, z-ahead coordinates
   look?: [number, number]; // starting yaw and pitch in radians
   lens?: { width: number; height: number; focal: number; middle: [number, number] };
   // no room to walk: the visitor circles this point from this far. `sky` puts it in space, with
@@ -190,6 +191,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       flat.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap((p) => p.toArray()), 3));
       flat.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0].map((v, k) => (each.flip && k % 2 === 0 ? 1 - v : v)), 2));
       flat.setIndex([0, 2, 1, 1, 2, 3]);
+      flat.computeVertexNormals(); // The ambient occlusion pass also draws unlit signs.
       if (!painted.has(each.picture)) {
         const picture = new THREE.TextureLoader().load(each.picture);
         picture.colorSpace = THREE.SRGBColorSpace;

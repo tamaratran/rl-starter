@@ -62,9 +62,64 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
 const pill = (on: boolean) =>
   `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
+const Grocery = () => {
+  const shop = envAround.grocery3d;
+  const [lane, setLane] = useState<number | null>(null);
+  const [available, setAvailable] = useState(true);
+  return (
+    <div className="mb-10">
+      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
+        14 items · Paying by card
+      </h2>
+      {lane === null ? (
+        <Suspense fallback={<div className="aspect-video rounded-[14px] bg-[#111]" />}>
+          <Walk
+            src="/rl/scenes/grocery3d.json"
+            name="Grocery"
+            note="Explore the layout, then select a lane to see the exact shoppers and staff the model saw."
+            motion={false}
+            onFail={() => {
+              setAvailable(false);
+              setLane(4);
+            }}
+          />
+        </Suspense>
+      ) : (
+        <img
+          className="aspect-video w-full rounded-[14px]"
+          src={`${shop.views[0].folder}/${lane}.webp`}
+          alt={`Lane ${lane + 1} from the model’s first shop`}
+        />
+      )}
+      <div role="group" aria-label="Checkout views" className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+        {available && (
+          <button type="button" className={pill(lane === null)} aria-pressed={lane === null} onClick={() => setLane(null)}>
+            3D walkthrough
+          </button>
+        )}
+        <div className="flex gap-1">
+          {Array.from({ length: shop.columns }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-label={`Lane ${index + 1}`}
+              aria-pressed={lane === index}
+              className={`h-8 w-8 ${pill(lane === index)}`}
+              onClick={() => setLane(index)}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [drawn, setDrawn] = useState(true);
+  if (id === 'grocery3d') return <Grocery />;
   if (!walk) return <Around data={envAround[id]} name={name} />;
   if (!drawn) {
     return (
