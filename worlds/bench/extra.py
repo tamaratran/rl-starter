@@ -39,6 +39,7 @@ from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
+from worlds.maze.first_person import ACTIONS as MAZE_MOVES
 from worlds.onehand.tasks import TASKS as ONEHAND_TASKS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
@@ -65,6 +66,7 @@ TRICKS = (
     {"clip": "cat-r3"},
 )
 MAZES = ((100, 150), (250, 400))  # cells; the last is the default
+FIRST_PERSON_MAZES = ((4, 5), (5, 6))
 PAGE, LABEL = (
     8.0,
     28,
@@ -897,6 +899,49 @@ def maze(model, cache, cells, seed):
     *_, verdict = env.step(walk[: env.action_space.max_length])
     extra = {"steps": verdict["steps"], "shortest": verdict["shortest"]}
     return float(verdict["success"]), verdict["reason"], reply, extra
+
+
+def maze3d(model, cache, cells, seed):
+    """Send only the current eye-level picture, move history and collision feedback."""
+    size = {"rows": cells[0], "cols": cells[1]}
+    env = gym.make("Whim/Maze3D-v0", **size).unwrapped
+    frame, _ = env.reset(seed=seed)
+    schema = field("move", "string", enum=list(MAZE_MOVES))
+    actions, replies, blocked = [], [], []
+    record = {"size": size, "actions": actions, "replies": replies, "blocked": blocked}
+    used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
+    summary = {"request_hash": None}
+    while True:
+        prompt = (
+            "Find the green pillar and step onto its tile. This is your current view. "
+            "Teal dots mark tiles you have visited. Forward and back move one tile "
+            "without turning. Left and right turn 90 degrees in place. Bumping a wall "
+            "costs a move and leaves you in place. "
+            f"Move {len(actions) + 1} of {env.limit}. Moves so far: {json.dumps(actions)}. "
+            f"Move numbers blocked by walls: {blocked}. "
+            'Answer with one move in "move": forward, back, left or right.'
+        )
+        try:
+            reply = ask(model, prompt, Image.fromarray(frame), schema, cache)
+        except FAILED_CALL as error:
+            reason = f"no reply: {type(error).__name__}: {str(error)[:200]}"
+            return 0.0, reason, summary | used, record | {"error": True}
+        summary["request_hash"] = reply["request_hash"]
+        used = {k: round(v + (reply[k] or 0), 6) for k, v in used.items()}
+        plan = reply["proposal"]
+        replies.append(plan)
+        if (
+            not isinstance(plan, dict)
+            or len(plan) != 1
+            or plan.get("move") not in MAZE_MOVES
+        ):
+            return 0.0, "sent no valid move", summary | used, record
+        actions.append(plan["move"])
+        frame, reward, won, late, info = env.step(MAZE_MOVES.index(plan["move"]))
+        if info["blocked"]:
+            blocked.append(len(actions))
+        if won or late:
+            return reward, info["reason"], summary | used, record
 
 
 def cups(model, cache, trick, seed):
@@ -1861,6 +1906,14 @@ def jobs(take):
                 f"{cells[0]}x{cells[1]}",
                 seed,
                 partial(maze, cells=cells, seed=seed),
+            )
+    for cells in FIRST_PERSON_MAZES:
+        for seed in range(3):
+            yield (
+                "maze3d",
+                f"{cells[0]}x{cells[1]}",
+                seed,
+                partial(maze3d, cells=cells, seed=seed),
             )
     for trick in TRICKS:
         if "clip" in trick:

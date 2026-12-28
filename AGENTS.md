@@ -29,7 +29,7 @@ Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitti
 
 | Category | Additional environments |
 |---|---|
-| Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, PocketCube, Rubik |
+| Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, Maze3D, PocketCube, Rubik |
 | Predictive media | CottageBowlReal, Keysound, LipReadNASA, VoiceLieReal |
 | Digital | Codetalk, CottageBowl, Cups, Dockyard, GroceryCheckout, HotelCheckout, LipRead, Marble, OneHand, Pandemic, ProofGame, Retro, Shop, Spacewalk, Store, Sudoku, VoiceLie |
 

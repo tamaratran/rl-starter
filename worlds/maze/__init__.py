@@ -79,6 +79,17 @@ def text(grid):
     return "\n".join("".join(row) for row in grid) + "\n"
 
 
+def layout(rng, rows, cols):
+    """Both views start on the same tile and put the exit at the farthest tile."""
+    grid = carve(rng, rows, cols)
+    start = (2 * int(rng.integers(rows)) + 1, 2 * int(rng.integers(cols)) + 1)
+    far = distances(grid, start)
+    row, col = np.unravel_index(int(far.argmax()), far.shape)
+    goal = (int(row), int(col))
+    grid[start], grid[goal] = START, GOAL
+    return grid, start, goal, int(far[goal])
+
+
 class Maze(gym.Env):
     """One submitted walk per episode, checked step by step against the walls."""
 
@@ -100,16 +111,9 @@ class Maze(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        grid = carve(self.np_random, self.rows, self.cols)
-        start = (
-            2 * int(self.np_random.integers(self.rows)) + 1,
-            2 * int(self.np_random.integers(self.cols)) + 1,
+        grid, self.start, self.goal, self.shortest = layout(
+            self.np_random, self.rows, self.cols
         )
-        far = distances(grid, start)
-        goal = np.unravel_index(int(far.argmax()), far.shape)
-        self.start, self.goal = start, (int(goal[0]), int(goal[1]))
-        self.shortest = int(far[goal])
-        grid[self.start], grid[self.goal] = START, GOAL
         self.grid, self.maze = grid, text(grid)
         self.walked, self.verdict = [self.start], None
         info = {
