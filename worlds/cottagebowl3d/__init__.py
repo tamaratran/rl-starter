@@ -85,9 +85,16 @@ class CottageBowl3D(gym.Env):
     MOVES = MOVES
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
-    def __init__(self, render_mode=None, floor=3, bowls=2, pans=1, limit=LIMIT):
+    def __init__(
+        self, render_mode=None, floor=3, bowls=2, pans=1, limit=LIMIT, walkthrough=False
+    ):
         super().__init__()
         self.render_mode = render_mode
+        if walkthrough and (floor, bowls, pans) != (3, 2, 1):
+            raise ValueError(
+                "The walk-through uses the three-step kitchen with two bowls and one pan"
+            )
+        self.walkthrough = walkthrough
         self.floor, self.bowls, self.limit = floor, bowls, limit
         self.far = (floor - 1) // 2  # steps from the middle of the floor to a wall
         self.spots = fixed(floor)
@@ -343,6 +350,10 @@ class CottageBowl3D(gym.Env):
         return "; ".join(faults) or self.won
 
     def render(self):
+        if self.walkthrough:
+            from . import walk
+
+            return np.asarray(walk.draw(self.state()))
         return np.asarray(draw(self.state()).convert("RGB"))
 
 

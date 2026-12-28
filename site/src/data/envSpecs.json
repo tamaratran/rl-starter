@@ -553,7 +553,7 @@
     "kind": "world",
     "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
     "given": [
-      "The kitchen as seen from where it stands, facing one wall, with what is in its hand along the bottom",
+      "The walk-through kitchen from where it stands, with its hand along the bottom. The cupboards, fridge, window and door are scenery.",
       "The ticket for both bowls",
       "Its moves so far"
     ],

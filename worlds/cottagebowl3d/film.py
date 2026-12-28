@@ -17,7 +17,6 @@ from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
 
 from . import HEIGHT, MOVES, WIDTH, CottageBowl3D, solve
-from .scene import draw
 
 FPS = 2
 BAR = 96
@@ -26,12 +25,14 @@ SIZE = (WIDTH, HEIGHT + BAR)
 
 def pictures(row, name):
     """Each picture the cook saw, with the ticket and their last move under it."""
-    env = CottageBowl3D(**row.get("size", {}))
-    _, info = env.reset(seed=row["seed"])
+    env = CottageBowl3D(
+        walkthrough=row.get("walkthrough", False), **row.get("size", {})
+    )
+    frame, info = env.reset(seed=row["seed"])
 
     def shot(note, color=INK, spot=None):
         image = Image.new("RGB", SIZE, "#171819")
-        image.paste(draw(env.state()).convert("RGB"), (0, 0))
+        image.paste(Image.fromarray(frame), (0, 0))
         d = ImageDraw.Draw(image)
         if spot:
             x, y = spot
@@ -65,7 +66,7 @@ def pictures(row, name):
         move = MOVES.index(move) if isinstance(move, str) else move
         if MOVES[move] == "use":
             frames.append(shot(f"move {k + 1}: use", spot=(x, y)))
-        _, _, _, _, info = env.step((move, x, y))
+        frame, _, _, _, info = env.step((move, x, y))
         frames.append(shot(f"move {k + 1}: {MOVES[move]}"))
     won = info["success"]
     if "score" in row and float(won) != row["score"]:

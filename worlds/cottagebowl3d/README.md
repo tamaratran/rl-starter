@@ -1,16 +1,18 @@
 # Cottage Bowl 3D
 
-Cook a ticket of two hot-and-cold cottage cheese bowls in a kitchen you walk round. The kitchen is a square 3D room, three steps across each way, and the cook stands at one of its nine places facing one of its four walls: a stove with one pan, a heat knob, a sink and a waste bin; a counter with two bowls on mats and a chopping board; open shelves holding all fifteen ingredients; and the pass with a bell. Every picture is ray-traced as solids from where the cook stands, with the walls to either side in it when they are in sight. [Cottage Bowl](../cottagebowl/) was a flat drawing with a menu of fifteen named moves; here there is no menu, only where you walk, where you look and what you click.
+Cook a ticket of two hot-and-cold cottage cheese bowls in a kitchen you walk round. The kitchen is a square 3D room, three steps across each way, and the cook stands at one of its nine places facing one of its four walls: a stove with one pan, a heat knob, a sink and a waste bin; a counter with two bowls on mats and a chopping board; open shelves holding all fifteen ingredients; and the pass with a bell. The two-bowl benchmark draws the room with the same Three.js renderer, lighting and materials as the website walk-through. The cupboards, fridge, window and door are scenery. [Cottage Bowl](../cottagebowl/) was a flat drawing with a menu of fifteen named moves; here there is no menu, only where you walk, where you look and what you click.
 
 ![The reference cook making both bowls](preview.gif)
 
 ## Use with Gymnasium
 
+For the benchmark pictures, install Node.js and Google Chrome and run `npm ci --prefix site` from the repository root. The first observation starts a headless browser using local assets and software rendering. Omit `walkthrough=True` for the original Python renderer used by historical runs and the larger kitchen.
+
 ```python
 import gymnasium as gym
 import worlds
 
-env = gym.make("Whim/CottageBowl3D-v0")
+env = gym.make("Whim/CottageBowl3D-v0", walkthrough=True)
 picture, info = env.reset(
     seed=0
 )  # info["brief"]: "Bowl 1: lean cottage cheese, then bacon cooked brown, ..."
@@ -34,12 +36,18 @@ picture, reward, done, _, info = env.step((6, 480, 300))  # (move, x, y)
 ## Film a model's attempt
 
 ```sh
-uv run --frozen --all-extras python -m worlds.cottagebowl3d.film evals/codex/openai-gpt-6.3-astra.jsonl out/ --name "GPT-6.3 Astra"
+uv run --frozen --all-extras python -m worlds.cottagebowl3d.film evals/cottagebowl3d/command-codex-gpt-6.3-astra.jsonl out/ --name "GPT-6.3 Astra"
 ```
 
 ## Benchmark
 
 `python -m worlds.bench <model> --env cottagebowl3d` plays six two-bowl and six four-bowl kitchens. The model gets the rules, the ticket, its own moves so far and the current picture, has no tools, and answers one move per call.
+
+Run this command to rebuild the two-bowl replays and the three seed 5 clips from the saved inputs.
+
+```sh
+python -m worlds.cottagebowl3d.replay site/public/rl/replays/cottagebowl3d evals/cottagebowl3d --model-clips site/public/rl/models/cottagebowl3d
+```
 
 ## Agent task
 

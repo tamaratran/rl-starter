@@ -11,6 +11,7 @@ interface IndexEntry {
 interface Step {
   tail: string;
   reply: Record<string, unknown> | null;
+  action?: [string, number, number];
   outcome: string;
 }
 
@@ -21,6 +22,7 @@ interface Run {
   reason: string;
   ticket: string;
   goal: string;
+  schema?: Record<string, unknown>;
   steps: Step[];
   video: string;
   fps: number;
@@ -60,10 +62,17 @@ const RunReplay = ({ env }: { env: string }) => {
     setStep(0);
     setPlaying(false);
     if (!picked) return;
-    fetch(`${base}/${picked.run}`)
-      .then((r) => r.json())
+    const controller = new AbortController();
+    fetch(`${base}/${picked.run}`, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to fetch replay");
+        return r.json();
+      })
       .then(setRun)
-      .catch(() => setFailed(true));
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
   }, [base, picked]);
 
   // Frame k of the film is the picture sent with request k.
@@ -91,6 +100,12 @@ const RunReplay = ({ env }: { env: string }) => {
     );
   const modelNames = [...new Set(index.map((r) => r.model))];
   const current = run?.steps[step];
+  const action = current?.action;
+  const click = action?.[0] === "use"
+    ? [action[1], action[2]]
+    : !action && current?.reply?.move === "use"
+      ? [Number(current.reply.x), Number(current.reply.y)]
+      : undefined;
 
   return (
     <section className="mt-14" data-testid="run-replay">
@@ -145,13 +160,13 @@ const RunReplay = ({ env }: { env: string }) => {
                 aria-label="The picture sent with this request"
                 className="block w-full rounded-[14px] border border-[#ececec] bg-[#f4f4f5]"
               />
-              {current.reply?.move === "use" && (
+              {click && (
                 <span
                   aria-label="Where the model pointed"
                   className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#ff3b6b]"
                   style={{
-                    left: `${(Number(current.reply.x) / (run.size?.[0] ?? 960)) * 100}%`,
-                    top: `${(Number(current.reply.y) / (run.size?.[1] ?? 640)) * 100}%`,
+                    left: `${(click[0] / (run.size?.[0] ?? 960)) * 100}%`,
+                    top: `${(click[1] / (run.size?.[1] ?? 640)) * 100}%`,
                   }}
                 />
               )}
@@ -212,6 +227,11 @@ const RunReplay = ({ env }: { env: string }) => {
                 What happened
               </div>
               <p className="rounded-[12px] bg-[#f6f6f7] p-3">
+                {action && (
+                  <strong>
+                    {action[0]}{click && ` (${click[0]}, ${click[1]})`} ·{" "}
+                  </strong>
+                )}
                 {current.outcome}
               </p>
             </div>
@@ -223,6 +243,16 @@ const RunReplay = ({ env }: { env: string }) => {
                 {run.goal + current.tail}
               </pre>
             </div>
+            {run.schema && (
+              <details>
+                <summary className="cursor-pointer font-semibold text-[#111]">
+                  Required reply format
+                </summary>
+                <pre className="mt-1 overflow-x-auto rounded-[12px] bg-[#f6f6f7] p-3 font-mono text-[12px]">
+                  {JSON.stringify(run.schema, null, 2)}
+                </pre>
+              </details>
+            )}
           </div>
         </div>
       )}

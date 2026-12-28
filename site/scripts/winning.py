@@ -96,7 +96,7 @@ def cottagebowl3d():
 
     env = CottageBowl3D()
     env.reset(seed=5)
-    row = {"seed": 5, "actions": solve(env), "score": 1.0}
+    row = {"seed": 5, "actions": solve(env), "score": 1.0, "walkthrough": True}
     look = "crop=960:640:0:0,setpts=PTS/3,fps=6"
     return write("cottagebowl3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS, look)  # fmt: skip
 

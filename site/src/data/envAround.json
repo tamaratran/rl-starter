@@ -126,7 +126,7 @@
   "cottagebowl3d": {
     "title": "Walk around the kitchen",
     "hint": "Drag to step sideways, or up and down to step closer",
-    "note": "Seed 5, at the start of the shift. Traced by the environment's own renderer from 39 places per wall.",
+    "note": "Seed 5, at the start of the shift. The nine positions the model can stand in, facing each of the four walls.",
     "views": [
       {
         "name": "stove",
@@ -145,10 +145,10 @@
         "folder": "/rl/around/cottagebowl3d/pass"
       }
     ],
-    "columns": 13,
+    "columns": 3,
     "rows": 3,
     "width": 960,
-    "height": 540,
+    "height": 640,
     "wrap": false
   },
   "mirror": {
