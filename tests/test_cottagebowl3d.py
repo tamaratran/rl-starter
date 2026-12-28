@@ -209,7 +209,8 @@ def test_walkthrough_camera_tracks_clicks_and_keeps_cooking(monkeypatch):
 
     from PIL import Image
 
-    from worlds.cottagebowl3d import some, walk
+    from worlds import walkthrough
+    from worlds.cottagebowl3d import some
 
     frames = []
     buffer = BytesIO()
@@ -219,7 +220,7 @@ def test_walkthrough_camera_tracks_clicks_and_keeps_cooking(monkeypatch):
         frames.append(json.loads(request))
         return buffer.getvalue()
 
-    monkeypatch.setattr(walk.renderer, "picture", picture)
+    monkeypatch.setattr(walkthrough.renderer, "picture", picture)
     env = CottageBowl3D(walkthrough=True)
     env.reset(seed=5)
     for facing, wall in enumerate(VIEWS):

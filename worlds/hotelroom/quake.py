@@ -10,6 +10,7 @@ import numpy as np
 from gymnasium import spaces
 from PIL import Image, ImageDraw, ImageFilter
 
+from worlds import walkthrough
 from worlds.fonts import sans
 
 from . import MOVES as PACKING
@@ -205,9 +206,12 @@ class HotelRoomQuake(HotelRoom):
             room = self.view // 4  # the bed and the desk of the room you are in
             across = FACING[self.pose] + (f" {room + 1}" if room else "")
             state = state | {"view": across}
-        image = draw(state)
         if self.shaking:
             grown = min(self.moves - self.onset, 4)
+            # The detailed room starts shaking 1.6 seconds into its animation.
+            state = state | {"quake_time": 2.4 + 0.8 * grown}
+        image = draw(state)
+        if self.shaking and not walkthrough.enabled:
             cracked(image, self.seed, self.views.index(state["view"]), grown)
         if self.pose != "standing":
             image = (sheltered if self.pose == "desk" else seated)(image)

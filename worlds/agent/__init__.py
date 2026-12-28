@@ -322,6 +322,11 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         # anything here voids the attempt
         "other_tools": (claude_strays if agent == "claude" else strays)(done.stdout),
     } | verdict
+    if not blind and name.split(".")[1] in {
+        "cameraman", "concert3d", "cottagebowl3d", "dockyard3d",
+        "hotelroom", "labyrinth", "mirror", "spacewalk3d",
+    }:
+        row["renderer"] = "walkthrough"
     (folder / "result.json").write_text(json.dumps(row, indent=1))
     print(json.dumps({k: v for k, v in row.items() if k != "prompt"}))
     if done.returncode:

@@ -149,7 +149,7 @@ def picture(index, at, width, height, rotation, glow=0):
     obj.data.materials.append(surface("#ffffff", f"picture-{index}", glow))
 
 
-def furnish():
+def furnish(*, live=False):
     wood = {"#9a6b43", "#7d5535", "#8a5f3b", "#a87a4e", "#5a4630", "#8a6a44", "#8f6c48"}
     dryers = set()
     for part in ROOM["solids"]:
@@ -157,6 +157,8 @@ def furnish():
         if shell:
             initial = set(bpy.context.scene.objects)
         item = part.get("item")
+        if live and item:
+            continue
         if item == "hair dryer":
             anchor = tuple(part["anchor"])
             if anchor not in dryers:
@@ -184,7 +186,7 @@ def furnish():
                 "remote": 0.51,
                 "mug": 0.5,
                 "charger": 0.64,
-            }[item]
+            }.get(item, 1)
             origin = Vector(part["anchor"])
             part = part.copy()
             for field in ("low", "high", "middle", "a", "b"):
@@ -539,7 +541,7 @@ def project_texture(obj):
 
 def export_web():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    furnish()
+    furnish(live=True)
     textiles()
     scene = bpy.context.scene
     # glTF converts Blender Z-up to Y-up. The viewer puts the origin at eye level.
