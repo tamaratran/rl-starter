@@ -108,6 +108,8 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
       film?.setPixelRatio(renderer.getPixelRatio());
       film?.setSize(box.clientWidth, box.clientHeight);
       camera.aspect = box.clientWidth / box.clientHeight;
+      // A taller box keeps the 16:9 width of the view and adds to its height.
+      camera.zoom = Math.min(1, camera.aspect / (16 / 9));
       camera.updateProjectionMatrix();
     };
     const watch = new ResizeObserver(size);
