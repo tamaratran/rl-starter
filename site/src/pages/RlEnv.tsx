@@ -8,6 +8,7 @@ import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import PuzzlePage from '../components/PuzzlePage';
+import { resultColors } from '../components/resultColors';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -465,6 +466,10 @@ const RlEnv = () => {
 
   const index = worlds.indexOf(world);
   const runs = envRuns[world.id] ?? {};
+  // Cameraman grades similarity continuously, so compare the displayed takes.
+  const bestTake = world.id === 'cameraman'
+    ? Math.max(...models.map(model => runs[model.slug]?.score ?? -Infinity))
+    : undefined;
   const whole = envInputs[world.id];
   const rounds = whole?.rounds;
   const input = rounds ? { ...whole, ...rounds[Math.min(round, rounds.length - 1)] } : whole;
@@ -555,12 +560,8 @@ const RlEnv = () => {
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.min(100, Math.round((score / top) * 100)) : null;
-            const [edge, bar] =
-              won === undefined
-                ? ['border-[#363636]', 'bg-[#363636]']
-                : won
-                  ? ['border-[#2fae45]', 'bg-[#2fae45]']
-                  : ['border-[#d9463f]', 'bg-[#d9463f]'];
+            const topTake = bestTake !== undefined && score !== undefined ? score === bestTake : undefined;
+            const { edge, bar } = resultColors(topTake ?? won);
 
             return (
               <div key={model.slug} className={`${panel} ${edge} ${wide ? 'lg:col-span-2' : ''}`}>
@@ -586,6 +587,7 @@ const RlEnv = () => {
                 {pct !== null && (
                   <p className="mt-auto border-t border-[#eee] px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6] text-[#222]">
                     score {pct}%
+                    {topTake && <span className="ml-2 font-semibold">Top score</span>}
                     {run?.wins !== undefined && run?.attempts !== undefined && (
                       <span className="text-[#888]">
                         {' '}
