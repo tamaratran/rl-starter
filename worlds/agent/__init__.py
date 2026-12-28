@@ -20,6 +20,9 @@ A task is a module with:
 A task with several rounds (seeds) plays one per attempt: `--round N` reaches the task's tools and
 `grade` as the environment variable `AGENT_ROUND`, and never enters the VM.
 
+`--agent claude` runs Claude Code, signed in to a Claude subscription, the same way: its own
+tools off, only the VM's tools on. Its attempts are saved in `evals/<NAME>/claude/`.
+
 `worlds/cameraman/agent.py` is the first one.
 """
 
@@ -186,16 +189,65 @@ def line(name, model, out):
     return [*words, "-o", str(out), "-"]
 
 
-def run(name, model, folder=None, number=0):
+def claude_line(name, model):
+    """The Claude Code command for one attempt: its own tools off, the VM's tools on."""
+    here = Path(__file__).resolve().parents[2]
+    vm = {
+        "command": sys.executable,
+        "args": ["-m", "worlds.agent", "serve", name],
+        "cwd": str(here),
+        # The stdio server inherits the run's environment. Keep keys out of argv.
+        "env": {"PYTHONPATH": str(here)},
+    }
+    words = ["claude", "--print", "--model", model, "--output-format", "stream-json"]
+    words += ["--verbose", "--tools", "", "--strict-mcp-config"]
+    words += ["--mcp-config", json.dumps({"mcpServers": {"vm": vm}})]
+    words += ["--allowedTools", "mcp__vm", "--disable-slash-commands"]
+    return [*words, "--setting-sources", "", "--no-session-persistence", "--no-chrome"]
+
+
+def claude_strays(text):
+    """Tool calls in Claude Code's events that did not go to the VM's tools."""
+    found = set()
+    for row in text.splitlines():
+        try:
+            content = json.loads(row)["message"]["content"]
+        except (json.JSONDecodeError, KeyError, TypeError):
+            continue
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type", "").endswith("tool_use"):
+                name = part.get("name") or "unknown"
+                if not name.startswith("mcp__vm__"):
+                    found.add(name)
+    return sorted(found)
+
+
+def claude_reply(text):
+    """The last thing Claude Code said."""
+    for row in reversed(text.splitlines()):
+        try:
+            event = json.loads(row)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            return str(event.get("result", ""))
+    return ""
+
+
+def run(name, model, folder=None, number=0, agent="codex"):
     from e2b import Sandbox
 
     os.environ["AGENT_ROUND"] = str(number)
 
     task = importlib.import_module(name)
     auth = Path.home() / ".codex" / "auth.json"
-    if not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY"):
+    if agent == "codex" and (
+        not auth.exists() or json.loads(auth.read_text()).get("OPENAI_API_KEY")
+    ):
         sys.exit("Codex is not signed in to a ChatGPT plan alone")
-    folder = Path(folder or f"evals/{task.NAME}/codex").resolve()
+    folder = Path(folder or f"evals/{task.NAME}/{agent}").resolve()
     folder = folder / f"{model}-{time.strftime('%Y%m%d-%H%M%S')}"
     folder.mkdir(parents=True)
     # No internet: this repository is public, and it holds the answers.
@@ -204,12 +256,22 @@ def run(name, model, folder=None, number=0):
     try:
         for file, data in task.files().items():
             vm.files.write(f"{HOME}/{file}", data)
-        keys = ("OPENAI_API_KEY", "CODEX_API_KEY")  # the subscription, not a key
+        # the subscription, not a key
+        keys = (
+            "OPENAI_API_KEY",
+            "CODEX_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_AUTH_TOKEN",
+        )
         env = {k: v for k, v in os.environ.items() if k not in keys}
         env |= {"AGENT_VM": vm.sandbox_id, "AGENT_LOG": str(folder / "calls.jsonl")}
+        if agent == "claude":
+            words = claude_line(name, model)
+        else:
+            words = line(name, model, folder / "reply.txt")
         with tempfile.TemporaryDirectory() as empty:
             done = subprocess.run(
-                line(name, model, folder / "reply.txt"),
+                words,
                 input=task.PROMPT,
                 capture_output=True,
                 text=True,
@@ -219,6 +281,8 @@ def run(name, model, folder=None, number=0):
                 check=False,
             )
         (folder / "events.jsonl").write_text(slim(done.stdout))
+        if agent == "claude":
+            (folder / "reply.txt").write_text(claude_reply(done.stdout))
         try:
             answer = vm.files.read(f"{HOME}/{task.ANSWER}")
         except Exception:
@@ -233,14 +297,15 @@ def run(name, model, folder=None, number=0):
     log = folder / "calls.jsonl"
     row = {
         "environment": task.NAME,
-        "agent": "codex",
+        "agent": agent,
         "model": model,
         "round": number,
         "prompt": task.PROMPT,
         "calls": len(log.read_text().splitlines()) if log.exists() else 0,
         "seconds": round(time.time() - started),
-        "codex_exit": done.returncode,
-        "other_tools": strays(done.stdout),  # anything here voids the attempt
+        f"{agent}_exit": done.returncode,
+        # anything here voids the attempt
+        "other_tools": (claude_strays if agent == "claude" else strays)(done.stdout),
     } | verdict
     (folder / "result.json").write_text(json.dumps(row, indent=1))
     print(json.dumps({k: v for k, v in row.items() if k != "prompt"}))
@@ -255,6 +320,7 @@ def main():
     parser.add_argument("model", nargs="?", help="the model to run, or the file to grade")
     parser.add_argument("--out")
     parser.add_argument("--round", type=int, default=0, help="which round of the task to play")
+    parser.add_argument("--agent", choices=["codex", "claude"], default="codex")
     args = parser.parse_args()
     if args.what == "serve":
         serve(importlib.import_module(args.task))
@@ -262,4 +328,4 @@ def main():
         os.environ["AGENT_ROUND"] = str(args.round)
         print(json.dumps(importlib.import_module(args.task).grade(Path(args.model).read_text())))
     else:
-        run(args.task, args.model, args.out, args.round)
+        run(args.task, args.model, args.out, args.round, args.agent)
