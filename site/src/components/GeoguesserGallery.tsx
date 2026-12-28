@@ -1,17 +1,11 @@
 import { useRef, useState } from 'react';
+import inputs from '../data/envInputs.json';
+import { envRuns, models } from '../data/worlds';
 
-// Dollar Street photo IDs and answers from worlds/geoguesser/book.json.
-const photos = [
-  { id: '5d4bde21cf0b3a0f3f335a13', room: 'Living room', country: 'Italy' },
-  { id: '5d4bde91cf0b3a0f3f336463', room: 'Kitchen', country: 'Netherlands' },
-  { id: '5d4bdf9fcf0b3a0f3f337f2f', room: 'Bedroom', country: 'Switzerland' },
-  { id: '5d4bde6fcf0b3a0f3f336139', room: 'Living room', country: 'Serbia' },
-  { id: '5d4bea09cf0b3a0f3f349ade', room: 'Kitchen', country: 'Jordan' },
-  { id: '5d4be045cf0b3a0f3f338ece', room: 'Bedroom', country: 'Kenya' },
-  { id: '5d4bdfbfcf0b3a0f3f3381e9', room: 'Living room', country: 'Colombia' },
-  { id: '5d4bdf61cf0b3a0f3f3378e5', room: 'Kitchen', country: 'Canada' },
-  { id: '5d4be173cf0b3a0f3f33b1b1', room: 'Bedroom', country: 'Brazil' },
-].map(photo => ({ ...photo, src: `/rl/inputs/geoguesser/${photo.id}.jpg` }));
+const photos = inputs.geoguesser.photos.map(photo => ({
+  ...photo,
+  src: `/rl/inputs/geoguesser/${photo.id}.jpg`,
+}));
 
 const arrow = 'size-10 rounded-full bg-[#f1f1f1] text-xl hover:bg-[#ddd]';
 
@@ -24,7 +18,7 @@ export default function GeoguesserGallery() {
 
   return (
     <section
-      aria-label="Example rooms"
+      aria-label="Geoguesser photos and guesses"
       aria-roledescription="carousel"
       className="mx-auto mb-10 max-w-[720px] text-center"
       onKeyDown={event => {
@@ -52,6 +46,35 @@ export default function GeoguesserGallery() {
           onAnimationEnd={() => move(1)}
         />
       </figure>
+      <table className="mt-3 w-full table-fixed text-left text-[13px] sm:text-[15px]">
+        <thead className="text-xs text-[#666]">
+          <tr>
+            <th scope="col" className="w-[43%] pb-1 font-normal sm:w-2/5">Model</th>
+            <th scope="col" className="pb-1 font-normal">Guess</th>
+            <th scope="col" className="w-12 pb-1 text-right font-normal sm:w-32">Overall</th>
+          </tr>
+        </thead>
+        <tbody aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+          {models.map(({ name, slug }) => {
+            const answer = photo.answers[slug];
+            const run = envRuns.geoguesser[slug];
+            return (
+              <tr key={slug} className="border-t">
+                <th scope="row" className="py-1.5 pr-2 font-normal">{name}</th>
+                <td className={`pr-2 font-medium ${answer.won ? 'text-green-700' : 'text-red-700'}`}>
+                  <span className="sr-only">{answer.won ? 'Correct' : 'Incorrect'}: </span>
+                  <span aria-hidden="true">{answer.won ? '✓' : '×'} </span>
+                  {answer.text}
+                </td>
+                <td className="whitespace-nowrap text-right tabular-nums">
+                  <span className="mr-2 hidden text-sm text-[#666] sm:inline">{run.wins} / {run.attempts}</span>
+                  {Math.round(run.score * 100)}%
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
       <div className="mt-3 grid grid-cols-9 gap-1 sm:gap-2">
         {photos.map((item, i) => (
           <button

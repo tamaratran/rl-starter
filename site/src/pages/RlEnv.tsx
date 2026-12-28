@@ -663,7 +663,7 @@ const RlEnv = () => {
       ) : (
         <>
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {results}
+          {world.id !== 'geoguesser' && results}
           {rest}
         </>
       )}

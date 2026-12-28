@@ -87,6 +87,16 @@ const exampleNames = {
 const target = 25;
 const distance = (seconds: number) => Math.abs(seconds - target);
 
+function ReplyTime({ seconds }: { seconds: number }) {
+  const onTime = distance(seconds) <= 1;
+  return (
+    <span className={onTime ? 'text-green-700' : 'text-red-700'}>
+      {seconds.toFixed(2)} s
+      <span className="sr-only">{onTime ? ' on time' : ' outside the window'}</span>
+    </span>
+  );
+}
+
 function closestReply(times: number[] = []) {
   if (!times.length) return undefined;
   return times.reduce((best, time) => distance(time) < distance(best) ? time : best);
@@ -105,7 +115,7 @@ function ReplySummary({ name, run, closest }: { name: string; run: ModelEnvRun; 
         )}
       </span>
       <span className="whitespace-nowrap text-right">
-        <span className="font-['Google_Sans',sans-serif] text-[21px] font-medium text-[#222]">{closest.toFixed(2)} s</span>
+        <span className="font-['Google_Sans',sans-serif] text-[21px] font-medium"><ReplyTime seconds={closest} /></span>
         <span className="block text-[13px] text-[#666]">{difference}</span>
       </span>
     </span>
@@ -137,7 +147,7 @@ function Results({ id }: { id: Puzzle }) {
                 {run.seconds.map((seconds, index) => (
                   <li key={index}>
                     <span className="block text-xs text-[#666]">Reply {index + 1}</span>
-                    {seconds.toFixed(2)} s
+                    <ReplyTime seconds={seconds} />
                   </li>
                 ))}
               </ol>

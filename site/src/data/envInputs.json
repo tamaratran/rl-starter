@@ -803,7 +803,351 @@
     "won": true,
     "reason": "right country"
    }
-  }
+  },
+  "photos": [
+   {
+    "id": "5d4bde21cf0b3a0f3f335a13",
+    "room": "Living room",
+    "country": "Italy",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Italy",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Italy",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Italy",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bde91cf0b3a0f3f336463",
+    "room": "Kitchen",
+    "country": "Netherlands",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Netherlands",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Netherlands",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Netherlands",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bdf9fcf0b3a0f3f337f2f",
+    "room": "Bedroom",
+    "country": "Switzerland",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Switzerland",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Switzerland",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Switzerland",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bf3d5cf0b3a0f3f35a9f2",
+    "room": "Living room",
+    "country": "Burkina Faso",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Nigeria",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Cote d'Ivoire",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Liberia",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5ec4f739f0611d7ddd740438",
+    "room": "Kitchen",
+    "country": "Colombia",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Colombia",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Colombia",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Colombia",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bf40ecf0b3a0f3f35afc6",
+    "room": "Bedroom",
+    "country": "Mexico",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Mexico",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Mexico",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Mexico",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bdee4cf0b3a0f3f336c3f",
+    "room": "Living room",
+    "country": "Cameroon",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Kenya",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Nigeria",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Nigeria",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5d4be624cf0b3a0f3f343227",
+    "room": "Kitchen",
+    "country": "South Africa",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "South Africa",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Romania",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Romania",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5d4becb2cf0b3a0f3f34e58c",
+    "room": "Bedroom",
+    "country": "Zimbabwe",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Kenya",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Burundi",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Rwanda",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5d4be156cf0b3a0f3f33ae47",
+    "room": "Living room",
+    "country": "Pakistan",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Pakistan",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "India",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Pakistan",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4be150cf0b3a0f3f33ad93",
+    "room": "Kitchen",
+    "country": "Brazil",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Brazil",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Brazil",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Brazil",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4be1f1cf0b3a0f3f33bdd9",
+    "room": "Bedroom",
+    "country": "United States",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "United States",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "United States",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "United States",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bedcacf0b3a0f3f350448",
+    "room": "Living room",
+    "country": "Thailand",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Thailand",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Thailand",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Thailand",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5d4bef05cf0b3a0f3f352794",
+    "room": "Kitchen",
+    "country": "Nigeria",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Vietnam",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Cameroon",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Myanmar",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5d4bf000cf0b3a0f3f35434a",
+    "room": "Bedroom",
+    "country": "Malawi",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Burundi",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Burundi",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Burundi",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5d4bf42acf0b3a0f3f35b288",
+    "room": "Living room",
+    "country": "South Africa",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Philippines",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Philippines",
+      "won": false
+     },
+     "gpt-6.1-terra": {
+      "text": "Nepal",
+      "won": false
+     }
+    }
+   },
+   {
+    "id": "5ec4f7dff0611d7ddd7409e3",
+    "room": "Kitchen",
+    "country": "Nepal",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Nepal",
+      "won": true
+     },
+     "claude-fable-5-2": {
+      "text": "Nepal",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Nepal",
+      "won": true
+     }
+    }
+   },
+   {
+    "id": "5ec4f5d0f4a4fb7dc0387a43",
+    "room": "Bedroom",
+    "country": "Russia",
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Sweden",
+      "won": false
+     },
+     "claude-fable-5-2": {
+      "text": "Russia",
+      "won": true
+     },
+     "gpt-6.1-terra": {
+      "text": "Sweden",
+      "won": false
+     }
+    }
+   }
+  ]
  },
  "poker": {
   "prompt": "You are a high-stakes live poker broadcast analyst watching consecutive hands from the same heads-up match. Hole cards, win probabilities, and outs are redacted until showdown. Use both the betting line / board texture AND the players' faces, eye contact, posture, hand gestures, and body language — plus your running profile of how each player acted in earlier revealed hands — to predict who wins each showdown.\n\nPicture 1: the masked storyboard.\nHand 1 of 2. Player 0 is the left name plate and player 1 the right one.\n\nInspect the masked broadcast storyboard: eight frames of the hand in time order, numbered, two per row (faces, expressions, posture, betting progression). Predict who wins the showdown (0 or 1). Call submit_plan with 0 or 1 in `winner`.",
