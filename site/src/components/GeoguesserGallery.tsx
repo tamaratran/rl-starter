@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import inputs from '../data/envInputs.json';
 import { envRuns, models } from '../data/worlds';
-import VerdictBox, { VerdictMark } from './VerdictBox';
-import { resultColors } from './resultColors';
+import Verdict from './Verdict';
 
 const photos = inputs.geoguesser.photos.map(photo => ({
   ...photo,
@@ -39,9 +38,8 @@ export default function GeoguesserGallery() {
         <a href={photo.src} target="_blank" rel="noopener noreferrer" className="block size-full cursor-zoom-in" aria-label={`Open full photo of the ${photo.room.toLowerCase()}`}>
           <img key={photo.id} src={photo.src} alt={photo.room} className="size-full object-contain" />
         </a>
-        <figcaption className={`absolute bottom-3 right-3 flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white sm:text-base ${resultColors(true).bar}`}>
-          <VerdictMark passed label="Reference answer" />
-          {photo.country}
+        <figcaption className="absolute bottom-3 right-3 bg-white px-3 py-1 text-sm font-medium sm:text-base">
+          <Verdict passed label="Reference answer">{photo.country}</Verdict>
         </figcaption>
         <div
           key={index}
@@ -50,23 +48,21 @@ export default function GeoguesserGallery() {
           onAnimationEnd={() => move(1)}
         />
       </figure>
-      <ul className="my-3 grid gap-2 sm:grid-cols-3" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+      <ul className="my-4 grid sm:grid-cols-3 sm:gap-5" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
         {models.map(({ name, slug }) => {
           const answer = photo.answers[slug];
           const run = envRuns.geoguesser[slug];
           return (
             <li key={slug}>
-              <VerdictBox passed={answer.won} className="gap-2.5 px-3 py-2 text-left sm:items-start sm:py-3">
-                <span className="grid flex-1 grid-cols-[1fr_auto] items-center gap-x-2 sm:grid-cols-1">
-                  <span className="text-[13px] font-medium">{name}</span>
-                  <span className="row-span-2 text-right font-['Google_Sans',sans-serif] text-base font-semibold sm:row-span-1 sm:text-left sm:text-xl">
-                    {answer.text}
-                  </span>
-                  <span className="text-xs tabular-nums text-[#565656]">
-                    {run.wins}/{run.attempts} overall · {Math.round(run.score * 100)}%
-                  </span>
+              <Verdict passed={answer.won} className="grid grid-cols-[1fr_auto] items-center gap-x-2 border-t border-current py-2 text-left sm:grid-cols-1">
+                <span className="text-[14px] font-medium text-[#222]">{name}</span>
+                <span className="row-span-2 text-right font-['Google_Sans',sans-serif] text-base font-semibold sm:row-span-1 sm:text-left sm:text-xl">
+                  {answer.text}
                 </span>
-              </VerdictBox>
+                <span className="text-xs tabular-nums text-[#565656]">
+                  {run.wins}/{run.attempts} overall · {Math.round(run.score * 100)}%
+                </span>
+              </Verdict>
             </li>
           );
         })}

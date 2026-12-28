@@ -8,8 +8,8 @@ import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import PuzzlePage from '../components/PuzzlePage';
-import { resultColors } from '../components/resultColors';
-import VerdictBox, { VerdictMark } from '../components/VerdictBox';
+import { resultColor } from '../components/resultColors';
+import Verdict from '../components/Verdict';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -58,9 +58,6 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
     note: "The cook can stand in nine positions and turn in quarter turns.",
   },
 };
-
-const pill = (on: boolean) =>
-  `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
@@ -134,10 +131,7 @@ const envCalls = envCallsData as Record<string, string[]>;
 
 // Prompts that draw a grid in characters need fixed-width columns.
 const DRAWN = /^#{8,}$/m;
-const callPill = (on: boolean) =>
-  `rounded-full px-3.5 py-1 text-[14px] ${
-    on ? 'bg-[#363636] text-white' : 'border border-[#e5e5e5] text-[#363636] hover:border-[#bbb]'
-  }`;
+const tab = 'border-b-2 border-transparent py-1 text-sm text-[#666] hover:text-black aria-pressed:border-current aria-pressed:text-black';
 
 // One saved attempt per model, call by call: what was sent and what came back.
 const SavedCalls = ({ envId }: { envId: string }) => {
@@ -164,7 +158,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
   const call = run?.calls[Math.min(step, run.calls.length - 1)];
   // The saved grade applies to the whole attempt, not to individual steps.
   const singleAnswer = run?.calls.length === 1;
-  const replyColors = singleAnswer ? resultColors(run.score === 1).fill : 'bg-[#f4f4f5] text-[#222]';
+  const replyColors = singleAnswer ? resultColor(run.score === 1) : 'text-[#222]';
 
   return (
     <section className="mt-12">
@@ -183,28 +177,26 @@ const SavedCalls = ({ envId }: { envId: string }) => {
         </p>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         {available.map((m) => (
-          <button key={m.slug} onClick={() => setSlug(m.slug)} className={callPill(m.slug === slug)}>
+          <button key={m.slug} onClick={() => setSlug(m.slug)} aria-pressed={m.slug === slug} className={tab}>
             {m.name}
           </button>
         ))}
         {run && (
-          <VerdictBox
+          <Verdict
             passed={run.score === 1}
             label={run.score === 1 ? 'Full credit' : 'Below full credit'}
-            className="ml-auto gap-2 px-3 py-2 text-[14px] tabular-nums"
+            className="ml-auto text-sm tabular-nums"
           >
-            <span>
-              {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
-              {run.reason ? `: ${run.reason}` : ''}
-            </span>
-          </VerdictBox>
+            {run.variant ? `${run.variant}, ` : ''}score {Math.round(run.score * 100)}%
+            {run.reason ? `: ${run.reason}` : ''}
+          </Verdict>
         )}
       </div>
 
       {run && call && (
-        <div className="mt-4 overflow-hidden rounded-[20px] border border-[#eaeaea] bg-white">
+        <div className="mt-4 overflow-hidden border-y border-[#ddd]">
           <div className="flex items-center gap-2 overflow-x-auto border-b border-[#f1f1f1] px-4 py-3" role="tablist" aria-label="Calls">
             {run.calls.map((each, i) => (
               <button
@@ -250,7 +242,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
                 ))}
               </div>
             </div>
-            <div className="min-w-0 space-y-5 p-4">
+            <div className="min-w-0 space-y-4 p-4">
               <div>
                 <h3 className={specTitle}>Text sent</h3>
                 <p
@@ -265,7 +257,7 @@ const SavedCalls = ({ envId }: { envId: string }) => {
               </div>
               <div>
                 <h3 className={specTitle}>Model answered</h3>
-                <pre className={`max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-[10px] p-3 text-[12.5px] leading-[1.5] ${replyColors}`}>
+                <pre className={`max-h-[300px] overflow-auto whitespace-pre-wrap break-words border-l-2 border-current pl-3 text-[12.5px] leading-[1.5] ${replyColors}`}>
                   {JSON.stringify(call.answer, null, 1)}
                 </pre>
               </div>
@@ -283,13 +275,8 @@ const fitClass = (own: number | null, panel: number) =>
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
 
-const RealFootage = ({ input, name, round, onRound }: {
-  input: EnvInput;
-  name: string;
-  round: number;
-  onRound: (index: number) => void;
-}) => {
-  const { real, rounds } = input;
+const RealFootage = ({ input, name }: { input: EnvInput; name: string }) => {
+  const { real } = input;
   const footage = real?.video ?? input.video;
   if (!real || !footage) return null;
   const shape = real.aspect ?? input.aspect ?? 16 / 9;
@@ -305,15 +292,6 @@ const RealFootage = ({ input, name, round, onRound }: {
         <a href={real.href} target="_blank" rel="noopener noreferrer" className="mt-2 text-[12px] font-medium text-[#c2410c] hover:underline">
           Footage: {real.by}
         </a>
-      )}
-      {rounds && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {rounds.map((each, number) => (
-            <button key={each.name} type="button" aria-pressed={number === round} onClick={() => onRound(number)} className={pill(number === round)}>
-              {each.name}
-            </button>
-          ))}
-        </div>
       )}
     </div>
   );
@@ -428,17 +406,48 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
   );
 };
 
-const arrow = 'rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]';
-const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
-const panel = 'flex min-w-0 flex-col border-[3px]';
-const panelTitle = 'flex items-center justify-between gap-2 px-2.5 py-1.5 font-mono text-[14px] font-semibold text-white';
-const reference = resultColors(true);
-const step =
-  'inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]';
+const display = "font-['Baskervville',Georgia,serif]";
+const panel = 'min-w-0 border-t-2 border-current';
+const panelTitle = 'py-2 text-[15px] font-medium';
+const textLink = 'py-2 text-[14px] text-[#363636] underline-offset-4 hover:underline';
 const answerText = (text: string) =>
-  `max-h-[150px] overflow-auto break-words font-mono leading-[1.35] ${
-    text.includes('\n') ? 'whitespace-pre text-[11px]' : text.length > 40 ? 'text-[14px]' : 'text-[20px]'
+  `col-span-full max-h-[160px] overflow-auto break-words leading-[1.4] ${
+    text.includes('\n') ? 'whitespace-pre-wrap font-mono text-[13px]' : text.length > 40 ? 'text-[15px]' : 'text-[22px] font-medium'
   }`;
+
+function RoundPicker({ rounds, round, onRound }: {
+  rounds: NonNullable<EnvInput['rounds']>;
+  round: number;
+  onRound: (index: number) => void;
+}) {
+  const options = rounds.map(({ name, answers }) => {
+    const given = Object.values(answers ?? {});
+    const right = given.filter(answer => answer.won).length;
+    return { name, count: `${right}/${given.length}` };
+  });
+  return (
+    <div className="mb-6">
+      <select
+        aria-label="Round"
+        value={round}
+        onChange={event => onRound(Number(event.target.value))}
+        className="w-full border-y bg-white py-3 text-base md:hidden"
+      >
+        {options.map(({ name, count }, index) => (
+          <option key={name} value={index}>{name} · {count} correct</option>
+        ))}
+      </select>
+      <div className="hidden flex-wrap justify-center gap-x-5 gap-y-1 md:flex">
+        {options.map(({ name, count }, index) => (
+          <button key={name} type="button" onClick={() => onRound(index)} aria-pressed={index === round} className={tab}>
+            {name}
+            <span className="ml-1.5 text-xs tabular-nums text-[#737373]">{count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
@@ -492,71 +501,47 @@ const RlEnv = () => {
   const correct = input?.correct;
   // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
   const top = correct?.score ?? 1;
-  // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
+  const textResults = correct?.text !== undefined;
   const wide = aspect >= 1.2;
+  const videoLayout = wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4';
+  const textLayout = wide ? 'md:grid-cols-[1.3fr_1fr]' : 'md:grid-cols-[minmax(0,340px)_1fr] md:max-w-[880px]';
+
+  const layout = textResults ? `gap-x-10 ${textLayout}` : `gap-x-4 sm:grid-cols-2 ${videoLayout}`;
+  const sideBySide = wide && !textResults;
+  const answerPanel = textResults ? `${panel} grid grid-cols-[1fr_auto] items-baseline gap-x-2` : panel;
+  const scoreLine = `text-[13px] tabular-nums text-[#585858] ${textResults ? 'col-start-2 row-start-1' : 'pt-2'}`;
 
   const results = (
-    <>
-      <div className="bg-[#fafafa] px-5 py-5">
-        <div className="mx-auto max-w-[1160px]">
-        {rounds && (
-          <div className="mb-5 flex flex-wrap justify-center gap-2">
-            {rounds.map((each, number) => {
-              const given = Object.values(each.answers ?? {});
-              const right = given.filter((answer) => answer.won).length;
-              const asked = given.length;
-              return (
-                <button
-                  key={each.name}
-                  type="button"
-                  onClick={() => setRound(number)}
-                  aria-pressed={number === round}
-                  className={`rounded-full border px-3 py-1 text-[13px] ${
-                    number === round
-                      ? 'border-[#363636] bg-[#363636] text-white'
-                      : 'border-[#e5e5e5] bg-white text-[#363636] hover:border-[#bbb]'
-                  }`}
-                >
-                  {each.name}
-                  <span className={number === round ? 'ml-1.5 text-[#bbb]' : 'ml-1.5 text-[#888]'}>
-                    {right}/{asked}
-                  </span>
-                </button>
-              );
-            })}
+    <div className="mx-auto max-w-[1200px] px-5 pb-6">
+      {rounds && (
+        <RoundPicker rounds={rounds} round={round} onRound={setRound} />
+      )}
+      <div className={`grid grid-cols-1 gap-y-6 mx-auto ${layout}`}>
+        <div className={`${panel} ${sideBySide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+          <h2 className={panelTitle}>Input</h2>
+          <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
+            {input ? (
+              <Stage input={input} name={world.name} aspect={aspect} />
+            ) : world.video ? (
+              <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+            ) : (
+              <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+            )}
           </div>
-        )}
-
-        <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
-          style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
-        >
-          <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
-            <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
-            <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
-              {input ? (
-                <Stage input={input} name={world.name} aspect={aspect} />
-              ) : world.video ? (
-                <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
-              ) : (
-                <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
-              )}
-            </div>
-          </div>
+        </div>
+        <div className={textResults ? 'min-w-0 space-y-4' : 'contents'}>
           {correct && (
-            <div className={`${panel} ${reference.edge} ${reference.fill} ${wide ? 'lg:col-span-3' : ''}`}>
-              <h2 className={`${panelTitle} ${reference.bar}`} title={correct.label}>
-                Answer <VerdictMark passed label="Reference answer" />
-              </h2>
+            <div className={`${answerPanel} ${resultColor(true)} ${sideBySide ? 'lg:col-span-3' : ''}`}>
+              <h2 className={panelTitle} title={correct.label}>Answer</h2>
               {correct.video ? (
                 <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
                   <ModelVideo src={correct.video} label={`${correct.label} on ${world.name}`} aspect={aspect} />
                 </div>
               ) : (
-                <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
+                <p className={answerText(correct.text ?? '')}>{correct.text}</p>
               )}
-              <p className="mt-auto border-t border-black/10 px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6]">
-                score 100%
+              <p className={scoreLine}>
+                100%
                 {top < 1 && <span className="text-[#888]"> scores are a share of this</span>}
               </p>
             </div>
@@ -575,20 +560,17 @@ const RlEnv = () => {
             const pct = score !== undefined ? Math.min(100, Math.round((score / top) * 100)) : null;
             const topTake = bestTake !== undefined && score !== undefined ? score === bestTake : undefined;
             const positive = topTake ?? won;
-            const { edge, bar, fill } = resultColors(positive);
             const rank = topTake === undefined ? undefined : topTake ? 'Top score' : 'Lower score';
 
             return (
-              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide ? 'lg:col-span-2' : ''}`}>
-                <h2 className={`${panelTitle} ${bar}`}>
-                  <span className="min-w-0">
-                    {name}
-                    {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
-                  </span>
-                  {positive !== undefined && <VerdictMark passed={positive} label={rank} />}
+              <div key={model.slug} className={`${answerPanel} ${resultColor(positive)} ${sideBySide ? 'lg:col-span-2' : ''}`}>
+                <h2 className={panelTitle}>
+                  {name}
+                  {other && <span className="ml-2 text-[12px] font-normal">{other.note}</span>}
+                  {positive !== undefined && <span className="sr-only"> · {rank ?? (positive ? 'Passed' : 'Failed')}</span>}
                 </h2>
                 {answer ? (
-                  <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
+                  <p title={answer.reason} className={answerText(answer.text)}>
                     {answer.text}
                   </p>
                 ) : video ? (
@@ -596,17 +578,17 @@ const RlEnv = () => {
                     <ModelVideo src={video} label={`${name} attempting ${world.name}`} aspect={aspect} />
                   </div>
                 ) : (
-                  <p className="px-2.5 py-2 font-mono text-[13px] text-[#888]">
+                  <p className="col-span-full py-2 text-sm text-[#666]">
                     {pct === null ? 'not run yet' : 'no saved answer'}
                   </p>
                 )}
                 {pct !== null && (
-                  <p className="mt-auto border-t border-black/10 px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6]">
-                    score {pct}%
+                  <p className={scoreLine}>
+                    {pct}%{textResults && ' overall'}
                     {topTake && <span className="ml-2 font-semibold">Top score</span>}
                     {run?.wins !== undefined && run?.attempts !== undefined && (
                       <span className="text-[#555]">
-                        {' '}
+                        {' · '}
                         {run.wins} of {run.attempts}
                         {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
@@ -618,15 +600,13 @@ const RlEnv = () => {
             );
           })}
         </div>
-        {world.id === 'cameraman' && (
-          <p className="mt-3 text-[14px] text-[#666]">
-            The replays show each saved camera path with the walkthrough’s dancers. Scores use the original tracked poses.
-          </p>
-        )}
-        </div>
       </div>
-
-    </>
+      {world.id === 'cameraman' && (
+        <p className="mt-3 text-[14px] text-[#666]">
+          The replays show each saved camera path with the walkthrough’s dancers. Scores use the original tracked poses.
+        </p>
+      )}
+    </div>
   );
   let preview = null;
   if (world.id === 'geoguesser') {
@@ -634,11 +614,11 @@ const RlEnv = () => {
   } else if (spec?.category === 'interactive' && envAround[world.id]) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
   } else if (input?.real) {
-    preview = <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />;
+    preview = <RealFootage key={world.id} input={input} name={world.name} />;
   }
 
   const rest = (
-    <div className="mx-auto max-w-[1160px] px-5 pt-2">
+    <div className="mx-auto max-w-[1200px] px-5 pt-2">
             {input && (spec?.agent || !envCalls[world.id]?.length) && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
@@ -662,30 +642,27 @@ const RlEnv = () => {
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <header className="px-5 pb-2 pt-6 text-center">
-        <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
-          Whimsical Bench
-        </Link>
-      </header>
-
-      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
-        <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
-        <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
-        <div className="mt-4 flex justify-center gap-2.5">
-          <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
-            ← Previous
+      <header className="mx-auto max-w-[1200px] px-5">
+        <div className="flex items-center justify-between gap-3 border-b border-[#252520] py-3">
+          <Link to="/" className={`${display} text-[18px] tracking-tight text-[#181815] sm:text-[24px]`}>
+            <em>Whimsical</em> Bench
           </Link>
-          <Link to={worldPath(nextWorld)} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
-            Next →
-          </Link>
+          <nav className="flex gap-4 sm:gap-7" aria-label="Environments">
+            <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={textLink}>Previous</Link>
+            <Link to={worldPath(nextWorld)} aria-label={`Next: ${nextWorld.name}`} className={textLink}>Next</Link>
+          </nav>
         </div>
-      </div>
+        <div className="py-8 text-center sm:py-10">
+          <h1 className={`${display} text-[40px] leading-[1.1] tracking-[-0.045em] text-[#181815] md:text-[64px]`}>{world.name}</h1>
+          <p className="mx-auto mt-3 max-w-[640px] text-balance text-base leading-[1.5] text-[#555] sm:text-[17px]">{spec?.objective ?? world.text}</p>
+        </div>
+      </header>
 
       {world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
-          {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
+          {preview && <div className="mx-auto max-w-[1200px] px-5">{preview}</div>}
           {world.id !== 'geoguesser' && (
             <>
               {results}
@@ -695,7 +672,7 @@ const RlEnv = () => {
         </>
       )}
       <div className="flex justify-center pb-16 pt-10">
-        <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
+        <a href={codeHref} target="_blank" rel="noopener noreferrer" className={textLink}>
           {world.href ? 'Source' : 'View code'}
         </a>
       </div>

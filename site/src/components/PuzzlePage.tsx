@@ -4,8 +4,8 @@ import specs from '../data/envSpecs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
-import { resultColors } from './resultColors';
-import VerdictBox, { VerdictMark } from './VerdictBox';
+import { resultColor } from './resultColors';
+import Verdict from './Verdict';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
@@ -16,15 +16,11 @@ function Fold({ label, run, passed, reference, children }: {
   reference?: boolean;
   children: ReactNode;
 }) {
-  const positive = reference || passed;
-  const { edge, fill } = resultColors(positive);
-  const border = positive === undefined ? 'border-b' : `mt-1.5 border-[3px] px-2.5 ${edge} ${fill}`;
   return (
-    <details className={`group ${border}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3.5 text-[15px] hover:text-black [&::-webkit-details-marker]:hidden">
-        {/* The custom reply-time label includes its own verdict. */}
-        {positive !== undefined && typeof label === 'string' && (
-          <VerdictMark passed={positive} label={reference ? 'Reference answer' : undefined} />
+    <details className={`group border-b ${resultColor(reference || passed)}`}>
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3.5 text-base hover:underline [&::-webkit-details-marker]:hidden">
+        {passed !== undefined && typeof label === 'string' && (
+          <span className="sr-only">{passed ? 'Passed' : 'Failed'}: </span>
         )}
         <span className="min-w-0 flex-1">{label}</span>
         {run?.wins != null && run.attempts != null && (
@@ -107,9 +103,9 @@ function ReplyTime({ seconds, attempt }: { seconds: number; attempt?: number }) 
     ? 'Exact target'
     : `${distance(seconds).toFixed(2)} s ${seconds < target ? 'early' : 'late'}`;
   return (
-    <VerdictBox
+    <Verdict
       passed={distance(seconds) <= 1}
-      className={attempt ? 'flex-col gap-1 py-2 text-center' : 'w-[126px] justify-center gap-2 py-1.5 text-right'}
+      className={attempt ? 'block border-t border-current py-2 text-center' : 'text-right'}
     >
       <span className="whitespace-nowrap">
         {attempt && <span className="block text-xs">Reply {attempt}</span>}
@@ -118,7 +114,7 @@ function ReplyTime({ seconds, attempt }: { seconds: number; attempt?: number }) 
         </span>
         {!attempt && <span className="block text-xs">{difference}</span>}
       </span>
-    </VerdictBox>
+    </Verdict>
   );
 }
 
@@ -171,7 +167,7 @@ function Results({ id }: { id: Puzzle }) {
               </ol>
             )}
             {answer ? (
-              <div className={timed ? `rounded-xl p-3 ${resultColors(answer.won).fill}` : undefined}>
+              <div className={resultColor(answer.won)}>
                 <p className="mb-2 text-sm">
                   {exampleNames[id]} · {answer.won ? 'Passed' : 'Failed'}
                   {answer.reason && <span className="text-[#666]"> · {answer.reason}</span>}
