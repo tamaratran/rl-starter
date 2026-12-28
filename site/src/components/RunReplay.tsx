@@ -29,7 +29,7 @@ interface Run {
   size?: [number, number];
 }
 
-const pill = "rounded-full border px-3 py-1 text-[13px] tabular-nums";
+const pill = "rounded-full border px-3 py-2 text-[13px] tabular-nums sm:py-1";
 const on = "border-[#363636] bg-[#363636] text-white";
 const off = "border-[#e5e5e5] text-[#363636] hover:border-[#bbb]";
 

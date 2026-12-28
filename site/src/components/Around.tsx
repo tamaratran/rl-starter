@@ -98,7 +98,7 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
             key={v.name}
             type="button"
             onClick={() => setView(k)}
-            className={`rounded-full px-3 py-1 text-[12px] font-medium capitalize ${
+            className={`rounded-full px-3 py-2 text-[12px] sm:py-1 font-medium capitalize ${
               k === view ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'
             }`}
           >
