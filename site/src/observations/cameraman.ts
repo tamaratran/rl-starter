@@ -124,13 +124,18 @@ function median(values: number[]) {
 }
 
 // The skin uses independent transforms. Rotate a rigid segment around its
-// bind pivot and return its tip as the next segment's pivot.
+// bind pivot and return its tip as the next segment's pivot. With a `parent`
+// rotation the segment swings from there, so it turns with the body and only
+// flips when it folds straight back, which a joint cannot do.
 function linker(bones: THREE.Object3D[], scale: number) {
-  return (id: number, pivot: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3) => {
+  return (id: number, pivot: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3, parent?: THREE.Quaternion) => {
     const bone = bones[id];
     const origin = from.clone();
     const axis = to.clone().sub(origin);
-    bone.quaternion.setFromUnitVectors(axis.clone().normalize(), direction.normalize());
+    const rest = axis.clone().normalize();
+    if (parent) rest.applyQuaternion(parent);
+    bone.quaternion.setFromUnitVectors(rest, direction.normalize());
+    if (parent) bone.quaternion.multiply(parent);
     bone.position.copy(pivot).addScaledVector(origin.applyQuaternion(bone.quaternion), -scale);
     return pivot.clone().addScaledVector(axis.applyQuaternion(bone.quaternion), scale);
   };
@@ -271,19 +276,22 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
       bones[1].position.copy(root);
       bones[1].quaternion.copy(facing(points[1].clone().sub(points[2]), spine));
       const neck = root.clone().addScaledVector(collar.clone().applyQuaternion(bones[1].quaternion), scale);
-      link(2, neck, collar, face, points[0].clone().sub(shoulders));
+      link(2, neck, collar, face, points[0].clone().sub(shoulders), bones[1].quaternion);
       const step = new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(-hipLine.z, hipLine.x));
+      // An arm hanging at rest would flip when raised overhead. Start it from pointing out to the side.
+      const out = [1, -1].map(side => bones[1].quaternion.clone().multiply(
+        new THREE.Quaternion().setFromAxisAngle(forward, side * 0.9)));
 
       let low = Infinity;
       for (const { arm, offset, shoulder, elbow, wrist, hip, knee, ankle } of limbs) {
         const tracked = trackedLimb(points, offset);
         const shoulderPivot = shoulder.clone().sub(collar).applyQuaternion(bones[1].quaternion)
           .multiplyScalar(scale).add(neck);
-        const elbowPivot = link(arm, shoulderPivot, shoulder, elbow, tracked.elbow.clone().sub(tracked.shoulder));
-        link(arm + 1, elbowPivot, elbow, wrist, tracked.wrist.clone().sub(tracked.elbow));
+        const elbowPivot = link(arm, shoulderPivot, shoulder, elbow, tracked.elbow.clone().sub(tracked.shoulder), out[offset]);
+        link(arm + 1, elbowPivot, elbow, wrist, tracked.wrist.clone().sub(tracked.elbow), bones[arm].quaternion);
         const hipPivot = root.clone().addScaledVector(hip.clone().applyQuaternion(bones[0].quaternion), scale);
-        const kneePivot = link(arm + 2, hipPivot, hip, knee, tracked.knee.clone().sub(tracked.hip));
-        const anklePivot = link(arm + 3, kneePivot, knee, ankle, tracked.ankle.clone().sub(tracked.knee));
+        const kneePivot = link(arm + 2, hipPivot, hip, knee, tracked.knee.clone().sub(tracked.hip), bones[0].quaternion);
+        const anklePivot = link(arm + 3, kneePivot, knee, ankle, tracked.ankle.clone().sub(tracked.knee), bones[arm + 2].quaternion);
         const shoe = bones[arm + 4];
         shoe.quaternion.copy(step);
         shoe.position.copy(anklePivot).addScaledVector(ankle.clone().applyQuaternion(step), -scale);
