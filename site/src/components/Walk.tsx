@@ -226,11 +226,21 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
             camera.rotation.set(look.pitch, look.yaw, 0);
             // left and right slide the eye sideways; only a drag goes round
             const slide = right * passed * far * 0.5;
+            const before = aside.clone();
             aside.x += Math.cos(look.yaw) * slide;
             aside.z -= Math.sin(look.yaw) * slide;
             aside.clampLength(0, turn.far * 0.45);
-            const from = at(turn.about).add(aside);
             const back = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(-far);
+            if (turn.keep && slide) {
+              // a slide that pushes the eye further into the building would turn the view instead, so it stops there
+              const [x0, x1, z0, z1] = turn.keep;
+              const over = (shift: THREE.Vector3) => {
+                const eye = at(turn.about).add(shift).add(back);
+                return Math.abs(eye.x - THREE.MathUtils.clamp(eye.x, x0, x1)) + Math.abs(eye.z - THREE.MathUtils.clamp(eye.z, z0, z1));
+              };
+              if (over(aside) > over(before)) aside.copy(before);
+            }
+            const from = at(turn.about).add(aside);
             camera.position.copy(from).add(back);
             if (turn.keep) {
               // a building in the way: the eye stops at its front (x and z between these, three.js axes) and climbs it, as far off as before
