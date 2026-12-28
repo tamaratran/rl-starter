@@ -360,11 +360,14 @@ def dockyard():
 
 def concert():
     """Use the same scale as the other rooms, with the origin at eye level in the centre."""
-    from worlds.concert3d import BODY, HALL, HEADCOUNT, PACE, PARDON, STRIDE
+    from worlds.concert3d import BODY, HALL, HEADCOUNT, PACE, PARDON, STRIDE, Concert3D
     from worlds.concert3d import scene as hall
+    from worlds.concert3d.walk import UNIT as unit
 
     wide, deep = HALL
-    unit = 119.0
+    env = Concert3D()
+    env.reset(seed=0)
+    x, y = env.spot
 
     def world(x, y, up):
         return [round((x - wide / 2) * unit, 1), round((hall.EYE - up) * unit, 1), round((y - deep / 2) * unit, 1)]
@@ -377,8 +380,8 @@ def concert():
         "half": deep / 2 * unit,
         "across": wide / 2 * unit,
         "pace": round(PACE * unit, 2),
-        # Frame the first fan with a raised phone for a straight-ahead bump in the page preview.
-        "start": [0.2 * unit, (deep / 2 - 2.5) * unit],
+        "start": [(x - wide / 2) * unit, (deep / 2 - y) * unit],
+        "fov": float(np.degrees(2 * np.arctan(hall.HEIGHT * hall.SS / (2 * hall.FOCAL)))),
         "night": {
             "lamps": lamps, "stage": world(wide / 2, deep - hall.STAGE, 6.3),
             "count": HEADCOUNT,
