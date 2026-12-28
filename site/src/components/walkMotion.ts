@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hotelMotion } from './hotelMotion';
 import { at, type build, type Scene } from './walkScene';
 
 type Update = (seconds: number) => void;
@@ -7,6 +8,7 @@ const cycle = 2 * Math.PI;
 // Page-only motion. Each update uses elapsed playback time, independent of camera controls.
 export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof build>) {
   const updates: Update[] = [];
+  if (data.cracks) updates.push(hotelMotion(room, data, data.cracks));
   const truck = movers.get('truck');
   if (truck) {
     // Reverse into the bay and pull forward, in the yard's 20 units per metre.

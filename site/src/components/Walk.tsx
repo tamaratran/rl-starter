@@ -123,12 +123,17 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
           return;
         }
         const built = build(data, look3);
+        let elapsed = 0;
         if (concert) {
           scene.environmentIntensity = 0.06;
           scene.fog = new THREE.FogExp2('#624674', 0.00027);
           built.room.add(concert.model);
           look.pitch = 0.05;
         } else {
+          if (data.cracks) {
+            look.pitch = -0.04;
+            scene.environmentIntensity = 0.29;
+          }
           film = compose(renderer, scene, camera);
           // Other worlds can be explored while their optional detail layer loads.
           loader.load(
@@ -147,10 +152,11 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
                 if (part) group.add(part);
               }
               scene.add(details);
+              dirty = true;
               if (animations.length) {
                 mixer = new THREE.AnimationMixer(details);
                 for (const clip of animations) mixer.clipAction(clip).play();
-                mixer.update(0);
+                mixer.setTime(elapsed);
               }
             },
             undefined,
@@ -190,7 +196,6 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         size();
         setLoading(false);
         let last = performance.now();
-        let elapsed = 0;
         const tick = (now: number) => {
           const delta = Math.max(0, (now - last) / 1000);
           const passed = Math.min(delta, 0.05);

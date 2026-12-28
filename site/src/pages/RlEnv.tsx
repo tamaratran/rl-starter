@@ -12,11 +12,16 @@ const Walk = lazy(() => import('../components/Walk'));
 const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
-const WALKS: Record<string, { src: string; title: string; note: string; tab?: string }> = {
+type Still = { file: string; label: string; alt: string };
+const WALKS: Record<string, { src: string; title: string; note: string; tab?: string; stills?: Still[] }> = {
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
-    note: "Seed 0. The swinging lamp and pictures illustrate the earthquake. See “As the model sees it” for the packing task.",
+    note: 'This page recreates seed 0 with new furnishings and lighting. Cracks spread and plaster falls on an eight-second loop. See “As the model sees it” for the original room views.',
+    stills: [
+      { file: 'room', label: 'Room', alt: 'Bed and desk before the earthquake' },
+      { file: 'quake', label: 'Earthquake', alt: 'Cracks above the desk and falling plaster during the earthquake' },
+    ],
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
@@ -50,6 +55,10 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
+    stills: [
+      { file: 'stage', label: 'Stage', alt: 'The band seen over raised phones' },
+      { file: 'crowd', label: 'Crowd', alt: 'Fans cheering as seen from the stage' },
+    ],
     note: 'Walk into a fan to see them react. Each bump costs 1.5 seconds and they move 40 cm if there’s room. This page recreates the seed 0 crowd using Blender and MakeHuman (CC0). The swaying, expressions and lighting are for the page. See “As the model sees it” for the original pictures.',
   },
   cottagebowl3d: {
@@ -82,10 +91,10 @@ const ViewSwitch = ({
 
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
-  const [view, setView] = useState<'walk' | 'stage' | 'crowd' | 'model'>('walk');
+  const [view, setView] = useState('walk');
   const [drawn, setDrawn] = useState(true); // false once the browser turns out to have no WebGL
-  const concert = id === 'concert3d';
-  if (!walk || (!drawn && !concert)) return <Around data={envAround[id]} name={name} />;
+  const still = walk?.stills?.find(item => item.file === view);
+  if (!walk || (!drawn && !walk.stills)) return <Around data={envAround[id]} name={name} />;
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -94,21 +103,21 @@ const World = ({ id, name }: { id: string; name: string }) => {
             {walk.tab ?? 'Walk-through'}
           </button>
         )}
-        {concert && (['stage', 'crowd'] as const).map(angle => (
-          <button key={angle} type="button" aria-pressed={view === angle} onClick={() => setView(angle)} className={pill(view === angle)}>
-            {angle === 'stage' ? 'Stage' : 'Crowd'}
+        {walk.stills?.map(({ file, label }) => (
+          <button key={file} type="button" aria-pressed={view === file} onClick={() => setView(file)} className={pill(view === file)}>
+            {label}
           </button>
         ))}
         <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')} className={pill(view === 'model')}>
           {id === 'cottagebowl3d' ? 'Kitchen views' : 'As the model sees it'}
         </button>
       </div>
-      {view === 'stage' || view === 'crowd' ? (
+      {still ? (
         <figure className="mb-10">
-          <img className="aspect-video w-full rounded-[14px]" src={`/rl/scenes/concert3d/${view}.webp`}
-            alt={view === 'stage' ? 'The band seen over raised phones' : 'Fans cheering as seen from the stage'} />
+          <img className="aspect-video w-full rounded-[14px]" src={`/rl/scenes/${id}/${still.file}.webp`}
+            alt={still.alt} />
           <figcaption className="mt-2 text-[12px] leading-[1.4] text-[#777]">
-            Seed 0, rendered for the page in Blender with MakeHuman characters (CC0). The model gets the original pictures under “As the model sees it”.
+            Seed 0, rendered for the page in Blender{id === 'concert3d' ? ' with MakeHuman characters (CC0)' : ''}. The model gets the original pictures under “As the model sees it”.
           </figcaption>
         </figure>
       ) : view === 'walk' ? (
