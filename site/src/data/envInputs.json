@@ -596,7 +596,11 @@
    "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4 (the game played; any legal game reaching the position wins)"
   },
   "real": {
-   "text": "A camera clip of a physical wooden chessboard. The model is sent frames from it."
+   "video": "/rl/inputs/retro/board.mp4",
+   "aspect": 1.7777777777777777,
+   "by": "ChessBase India · Carlsen vs. Vidit",
+   "href": "https://www.youtube.com/watch?v=wofz0k6FCMU&t=39s",
+   "text": "A 30 fps close-up of the position after White’s fourth move. The model saw six frames at 2 fps."
   }
  },
  "lipread": {
