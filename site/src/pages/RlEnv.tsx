@@ -7,6 +7,7 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import SudokuGrid from '../components/SudokuGrid';
+import Backwards from '../components/Backwards';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -22,7 +23,7 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
   cameraman: {
     src: '/rl/scenes/cameraman.json',
     title: 'Walk around the office',
-    note: "Six dancers follow the tracked dance. Footwork and depth are approximate.",
+    note: "The six dancers wear outfits from the reference video. Footwork and depth are approximate.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
@@ -550,12 +551,15 @@ const RlEnv = () => {
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
+  if (world.id === 'backwards') {
+    return <Backwards previous={prevWorld} next={nextWorld} codeHref={codeHref} />;
+  }
+
   const correct = input?.correct;
   // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const sudoku = world.id === 'sudoku1000' && input;
-  const showDetails = world.id !== 'backwards';
   const wide = !sudoku && aspect >= 1.2;
 
   const results = (
@@ -716,7 +720,7 @@ const RlEnv = () => {
               </div>
             )}
 
-            {showDetails && (!spec?.agent || world.id === 'alarm') && (
+            {(!spec?.agent || world.id === 'alarm') && (
               <SavedCalls key={`calls-${world.id}`} envId={world.id} />
             )}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -748,9 +752,8 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {showDetails && about}
+      {world.id !== 'maze' && about}
       {results}
-      {sudoku && spec && <div className="px-5 pt-6"><SpecPanel spec={spec} /></div>}
       {rest}
     </div>
   );

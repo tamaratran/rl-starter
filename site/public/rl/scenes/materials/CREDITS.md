@@ -29,7 +29,7 @@ The window views and prints in the office, hotel and kitchen use crops of four C
 | [Modern Buildings](https://polyhaven.com/a/modern_buildings) | Greg Zaal |
 | [Hotel Rooftop Balcony](https://polyhaven.com/a/hotel_rooftop_balcony) | Dimitrios Savva and Jarod Guest |
 
-The six office figures use the MakeHuman base mesh, clothing, shoes, hair, eyes and skin textures (CC0). They were posed from Cameraman’s tracked joints and recoloured for the scene. [MakeHuman Community](https://www.makehumancommunity.org/)
+The six women in the Cameraman walkthrough use MPFB and MakeHuman CC0 assets for their faces, hands, hair, eyes, brows, teeth and skin textures. Their clothes, shoes and accessories were modelled for the page using the six shots in the reference video. The animation uses the walkthrough’s tracked joint loop. [MakeHuman Community](https://www.makehumancommunity.org/)
 
 The Concert walkthrough and stills use 12 characters built with MPFB and MakeHuman CC0 system assets, including the base mesh, clothing, hair, eyes, teeth and skin textures. The Blender scene places them at the seed 0 audience and band positions. [MakeHuman Community](https://www.makehumancommunity.org/)
 
