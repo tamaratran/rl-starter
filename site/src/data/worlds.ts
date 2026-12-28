@@ -21,6 +21,7 @@ export interface ModelEnvRun {
 
 export interface WorldItem {
   id: string;
+  slug?: string;
   name: string;
   folder?: string;
   href?: string;
@@ -220,7 +221,8 @@ export const worlds: WorldItem[] = [
   },
   {
     id: 'cottagebowl3d',
-    name: 'Cottage Bowl 3D',
+    slug: 'cottagecheesebowl',
+    name: 'Cottage Cheese Bowl',
     folder: 'worlds/cottagebowl3d',
     text: 'Walk a small 3D kitchen and cook a ticket of two cottage cheese bowls, seeing only the picture from where you stand.',
     result: 'Astra scored 100%, Fable 100% and Terra 33%.',
@@ -249,6 +251,12 @@ export const worlds: WorldItem[] = [
     video: true,
   },
 ];
+
+// Public URLs may change while benchmark data and media stay keyed by id.
+export const worldForRoute = (slug: string) =>
+  worlds.find((world) => world.slug === slug || world.id === slug);
+
+export const worldPath = (world: WorldItem) => `/env/${world.slug ?? world.id}`;
 
 export const fallbackSource = (world: WorldItem) =>
   world.video ? `/rl/runs/${world.id}.mp4` : `/rl/${world.id}.gif`;
