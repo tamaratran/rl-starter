@@ -529,7 +529,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
         <ModelVideo
           src={input.video}
           label={`What the model is shown in ${name}`}
-          controls={false}
+          controls={Boolean(input.real)}
           className="absolute inset-0 h-full w-full object-contain"
         />
       ) : (
