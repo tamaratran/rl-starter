@@ -92,7 +92,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Answer panel (`correct` in `site/src/data/envInputs.json`)
 
-Every environment page shows an "Answer" panel between the input and the model results.
+Every environment page shows an "Answer" panel between the input and the model results. Interactive 3D pages with a walkthrough have no Input panel: Answer sits in one row with the three models, below the walkthrough.
 
 - Text answers come from `site/scripts/correct.py`.
 - Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
