@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import inputs from '../data/envInputs.json';
-import { envRuns, models, type WorldItem } from '../data/worlds';
+import { envRuns, models, worldPath, type WorldItem } from '../data/worlds';
 
 const input = inputs.backwards;
 const runs = envRuns.backwards;
@@ -130,10 +130,10 @@ export default function Backwards({ previous, next, codeHref }: Props) {
       <nav className="mx-auto flex max-w-3xl items-center justify-between border-b py-4">
         <Link to="/" className="text-xl font-semibold tracking-tight">Whimsical Bench</Link>
         <div className="flex text-lg font-medium min-[400px]:text-sm">
-          <Link to={`/env/${previous.id}`} aria-label={`Previous: ${previous.name}`} className="p-2 hover:text-teal-700">
+          <Link to={worldPath(previous)} aria-label={`Previous: ${previous.name}`} className="p-2 hover:text-teal-700">
             ←<span className="hidden min-[400px]:inline"> Previous</span>
           </Link>
-          <Link to={`/env/${next.id}`} aria-label={`Next: ${next.name}`} className="p-2 hover:text-teal-700">
+          <Link to={worldPath(next)} aria-label={`Next: ${next.name}`} className="p-2 hover:text-teal-700">
             <span className="hidden min-[400px]:inline">Next </span>→
           </Link>
         </div>

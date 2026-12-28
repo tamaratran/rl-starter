@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { REPO, envRuns, fallbackSource, models, variants, worlds } from '../data/worlds';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { REPO, envRuns, fallbackSource, models, variants, worldForRoute, worldPath, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
@@ -513,8 +513,8 @@ const answerText = (text: string) =>
 
 const RlEnv = () => {
   const { id } = useParams<{ id: string }>();
-  const index = id === undefined ? 0 : worlds.findIndex((w) => w.id === id);
-  const world = index >= 0 ? worlds[index] : undefined;
+  const { search, hash } = useLocation();
+  const world = id === undefined ? worlds[0] : worldForRoute(id);
   const [round, setRound] = useState(0);
 
   useEffect(() => setRound(0), [id]);
@@ -542,6 +542,11 @@ const RlEnv = () => {
     );
   }
 
+  if (id === world.id && world.slug) {
+    return <Navigate to={{ pathname: worldPath(world), search, hash }} replace />;
+  }
+
+  const index = worlds.indexOf(world);
   const runs = envRuns[world.id] ?? {};
   const whole = envInputs[world.id];
   const rounds = whole?.rounds;
@@ -743,10 +748,10 @@ const RlEnv = () => {
         <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
         <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
         <div className="mt-4 flex justify-center gap-2.5">
-          <Link to={`/env/${prevWorld.id}`} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
+          <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
             ← Previous
           </Link>
-          <Link to={`/env/${nextWorld.id}`} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
+          <Link to={worldPath(nextWorld)} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
             Next →
           </Link>
         </div>
