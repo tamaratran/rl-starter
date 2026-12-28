@@ -21,7 +21,7 @@ OUT = Path(__file__).resolve().parents[1] / "public/rl/scenes/cameraman-moves.js
 CLIPS = [
     ("94_10", 1),
     ("94_01", 3),
-    ("93_02", 1.5),
+    ("94_04", 1),
     ("94_12", 5),
     ("94_03", 13),
     ("94_13", 1),
@@ -29,6 +29,7 @@ CLIPS = [
 JOINTS = [
     "Head", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand",
     "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot",
+    "LeftToeBase", "RightToeBase",
 ]  # fmt: skip
 FPS = 15
 FADE = 6  # frames blended across the loop seam

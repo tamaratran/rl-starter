@@ -240,6 +240,7 @@ export function playback(details: THREE.Group, dance: Dance, floor: number, seam
 }
 
 const up = new THREE.Vector3(0, 1, 0);
+const across = new THREE.Vector3(1, 0, 0);
 const basis = new THREE.Matrix4();
 
 // Turn a segment so its bind x axis follows `across` and its y axis stays close to `along`.
@@ -264,6 +265,13 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
     const clip = moves.clips[index % moves.clips.length]
       .map(frame => frame.map(point => new THREE.Vector3(...point).multiplyScalar(scale)));
     const link = linker(bones, scale);
+    // How far a foot points down from ankle to toes while it stands flat on the floor.
+    const slope = (points: THREE.Vector3[], foot: number) => {
+      const toes = points[13 + foot].clone().sub(points[11 + foot]);
+      return Math.atan2(toes.y, Math.hypot(toes.x, toes.z));
+    };
+    const flat = [0, 1].map(foot => median(clip
+      .filter(points => points[11 + foot].y < 0.25 * scale).map(points => slope(points, foot))));
 
     return (seconds: number) => {
       const points = between(clip, seconds * moves.fps);
@@ -277,7 +285,6 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
       bones[1].quaternion.copy(facing(points[1].clone().sub(points[2]), spine));
       const neck = root.clone().addScaledVector(collar.clone().applyQuaternion(bones[1].quaternion), scale);
       link(2, neck, collar, face, points[0].clone().sub(shoulders), bones[1].quaternion);
-      const step = new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(-hipLine.z, hipLine.x));
       // An arm hanging at rest would flip when raised overhead. Start it from pointing out to the side.
       const out = [1, -1].map(side => bones[1].quaternion.clone().multiply(
         new THREE.Quaternion().setFromAxisAngle(forward, side * 0.9)));
@@ -293,8 +300,14 @@ export function groove(details: THREE.Group, dance: Dance, moves: Moves, floor: 
         const kneePivot = link(arm + 2, hipPivot, hip, knee, tracked.knee.clone().sub(tracked.hip), bones[0].quaternion);
         const anklePivot = link(arm + 3, kneePivot, knee, ankle, tracked.ankle.clone().sub(tracked.knee), bones[arm + 2].quaternion);
         const shoe = bones[arm + 4];
-        shoe.quaternion.copy(step);
-        shoe.position.copy(anklePivot).addScaledVector(ankle.clone().applyQuaternion(step), -scale);
+        // Point each shoe along the captured foot. Toes dip only as far as the lifted ankle
+        // leaves room above the floor.
+        const toes = points[13 + offset].clone().sub(tracked.ankle);
+        const room = Math.asin(Math.min(1, Math.max(0, tracked.ankle.y) / (1.6 * scale)));
+        const tip = THREE.MathUtils.clamp(slope(points, offset) - flat[offset], -Math.min(room, 0.9), 0.5);
+        shoe.quaternion.setFromAxisAngle(up, Math.atan2(toes.x, toes.z))
+          .multiply(new THREE.Quaternion().setFromAxisAngle(across, -tip));
+        shoe.position.copy(anklePivot).addScaledVector(ankle.clone().applyQuaternion(shoe.quaternion), -scale);
         low = Math.min(low, anklePivot.y - 0.98 * scale);
       }
       // The skin's legs differ in length from the captured dancer's. Put the lower sole
