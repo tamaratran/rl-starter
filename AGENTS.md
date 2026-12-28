@@ -41,7 +41,7 @@ The digital row includes older 2D simulations and generated puzzles. For example
 
 The site reports VM agent results for eight interactive 3D worlds and a separate Last Alarm VM experiment. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
 
-Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. See `site/scripts/agent_replays.py` for the matching worlds revision.
+Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. For rows with `"renderer":"walkthrough"`, install Chrome and run `npm ci` in `site/` before running the VM task or rebuilding clips with `site/scripts/agent_replays.py`. Use `--blind` on the VM run to withhold images and video.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
 - GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`.
-- Cameraman grades one camera setting per frame. Astra's score averages two saved takes. Each model clip shows its first take.
+- Cameraman grades one camera setting per frame. Each model has one take across all 155 frames.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
 ## Per-Model Replay Clip Coverage
