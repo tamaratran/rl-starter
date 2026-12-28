@@ -171,11 +171,11 @@ const DetailRow = ({ label, children }: { label: string; children: ReactNode }) 
   </div>
 );
 
-const SpecPanel = ({ spec, beside, hideGiven }: { spec: EnvSpec; beside?: boolean; hideGiven?: boolean }) => (
-  <section className={`mb-10 text-[15px] leading-[1.5] ${beside ? 'w-full lg:w-[380px] lg:shrink-0' : 'mx-auto max-w-[640px]'}`}>
+const SpecPanel = ({ spec, besidePrediction }: { spec: EnvSpec; besidePrediction?: boolean }) => (
+  <section className={`mb-10 text-[15px] leading-[1.5] ${besidePrediction ? 'w-full lg:w-[380px] lg:shrink-0' : 'mx-auto max-w-[640px]'}`}>
     <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">Details</h2>
     <dl className="border-t border-[#e6e6e6]">
-      {!hideGiven && (
+      {!besidePrediction && (
         <DetailRow label="What the AI is given">
           {spec.given.map((item) => (
             <span key={item} className="block">
@@ -757,19 +757,16 @@ const RlEnv = () => {
 
     </>
   );
-  const hasWorld = spec?.category === 'interactive' && Boolean(envAround[world.id]);
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
-      {hasWorld || input?.real ? (
+      {spec?.category === 'interactive' ? (
+        envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
+      ) : input?.real ? (
         <div className="flex flex-col gap-x-10 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1">
-            {hasWorld ? (
-              <World key={world.id} id={world.id} name={world.name} />
-            ) : (
-              <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
-            )}
+            <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
           </div>
-          {spec && <SpecPanel spec={spec} beside hideGiven={Boolean((hasWorld && WALKS[world.id]) || input?.real)} />}
+          {spec && <SpecPanel spec={spec} besidePrediction />}
         </div>
       ) : (
         spec && <SpecPanel spec={spec} />
