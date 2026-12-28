@@ -42,6 +42,12 @@
   "correct": {
    "label": "The correct answer",
    "text": "secretsalonclear"
+  },
+  "real": {
+   "video": "/rl/runs/keysound.mp4",
+   "aspect": 1.6,
+   "sound": true,
+   "text": "A note typed on a MacBook and recorded on a phone, with the recording as the clip's sound. The model is sent spectrograms of typing, never the sound or this clip."
   }
  },
  "dockyard3d": {

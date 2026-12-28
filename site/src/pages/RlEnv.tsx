@@ -91,7 +91,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
 interface EnvInput {
   note?: string;
   // Real footage behind the task, shown at the top: its own clip, else the round's input clip.
-  real?: { video?: string; aspect?: number; by?: string; href?: string; text: string };
+  real?: { video?: string; aspect?: number; sound?: boolean; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -304,7 +304,7 @@ const RealFootage = ({ input, name, round, onRound }: {
         className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
         style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
       >
-        <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} className="absolute inset-0 h-full w-full object-contain" />
+        <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} sound={real.sound} className="absolute inset-0 h-full w-full object-contain" />
       </div>
       {real.by && real.href && (
         <a href={real.href} target="_blank" rel="noopener noreferrer" className="mt-2 text-[12px] font-medium text-[#c2410c] hover:underline">
@@ -330,15 +330,18 @@ const ModelVideo = ({
   className,
   aspect,
   controls = true,
+  sound = false,
 }: {
   src: string;
   label: string;
   className?: string;
   aspect?: number;
   controls?: boolean;
+  sound?: boolean;
 }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [own, setOwn] = useState<number | null>(null);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const video = ref.current;
@@ -359,19 +362,38 @@ const ModelVideo = ({
     return () => observer.disconnect();
   }, [src]);
 
-  return (
+  const video = (
     <video
       ref={ref}
       src={src}
       aria-label={label}
       controls={controls}
       loop
-      muted
+      muted={muted}
       playsInline
       preload="metadata"
       onLoadedMetadata={(e) => setOwn(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
+      onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
       className={className ?? fitClass(own, aspect ?? 16 / 9)}
     />
+  );
+  if (!sound) return video;
+  // Browsers only start a clip on their own when it is muted, so the sound is one press away.
+  return (
+    <>
+      {video}
+      <button
+        type="button"
+        aria-pressed={!muted}
+        onClick={() => {
+          setMuted(!muted);
+          ref.current?.play().catch(() => {});
+        }}
+        className="absolute right-3 top-3 rounded-full bg-[#363636] px-4 py-1.5 text-[14px] text-white hover:bg-[#222]"
+      >
+        {muted ? 'Turn sound on' : 'Turn sound off'}
+      </button>
+    </>
   );
 };
 
