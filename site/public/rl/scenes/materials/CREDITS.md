@@ -12,6 +12,14 @@ All from Poly Haven (https://polyhaven.com), licensed CC0. The 1k maps were re-s
 
 ## Walk-through models
 
+The Hotel Room walkthrough and Blender stills use three additional Poly Haven CC0 textures, recoloured for the furniture and bedding. The source maps are in `site/scripts/hotel`.
+
+| Map | Asset | Authors |
+|---|---|---|
+| walnut.jpg | [American Walnut Veneer](https://polyhaven.com/a/american_walnut_veneer) | Jenelle van Heerden |
+| linen.jpg | [Rough Linen](https://polyhaven.com/a/rough_linen) | colormass (photography), Rico Cilliers (processing) |
+| wool.jpg | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass (photography), Rico Cilliers (processing) |
+
 The window views and prints in the office, hotel and kitchen use crops of four CC0 panoramas from Poly Haven.
 
 | Panorama | Authors |

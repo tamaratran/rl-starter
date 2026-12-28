@@ -38,6 +38,7 @@ movement rules and light positions the walk-through uses.
 """
 
 import json
+import random
 import shutil
 from pathlib import Path
 
@@ -96,18 +97,30 @@ def hotel():
             x, _, deep = world((x, 0.0, deep))
             found.append({"kind": "can", "x": x, "z": deep, "foot": float(foot), "top": float(top), "wide": float(wide), "narrow": float(narrow), "color": paint(color)})
 
-        return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}
+        return {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": lambda *a, **k: None}, world
 
     try:
         for facing, view in enumerate(room.VIEWS):
-            for name, tool in tools(facing).items():
+            handlers, world = tools(facing)
+            for name, tool in handlers.items():
                 setattr(room, name, tool)
+            first = len(found)
             room.ROOMS[view](None, None)
+            if view in ("desk", "bed"):
+                # Preserve the walls and skirting. The GLB replaces the furniture in front.
+                for part in found[first + 2:]:
+                    part["standIn"] = True
             for item in state["items"]:
                 if item["view"] == view and not item["packed"]:
                     at = room.stand(view, item["x"], item["y"], room.KINDS[item["kind"]][2])
+                    first = len(found)
                     for trace, *rest in room.parts(item["kind"], room.COLORS[item["color"]], item["striped"], at):
                         trace(None, None, *rest)
+                    if view in ("desk", "bed") or item["kind"] == "hair dryer":
+                        for part in found[first:]:
+                            part["standIn"] = True
+                            part["item"] = item["kind"]
+                            part["anchor"] = world(at)
     finally:
         for name, tool in kept.items():
             setattr(room, name, tool)
@@ -121,6 +134,7 @@ def hotel():
     found.insert(0, {"kind": "box", "low": [-half, floor, -half], "high": [half, floor + 10, half], "color": {"pattern": "planks", "color": "#b98f63", "size": 70}})
     # a rug in the middle, and the door to the corridor in the corner past the wardrobe
     box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
+    added[-1]["standIn"] = True  # the detailed room supplies a patterned rug
     box((-half, -200, 395), (-half + 8, floor, 605), "wood", "#8f6c48")
     box((-half + 8, -20, 410), (-half + 16, -12, 438), "steel", "#c9ced3")
     for z in (381, 605):
@@ -133,7 +147,21 @@ def hotel():
         ((-half, top, -half), (-half + 12, top + 12, half)),
     ):
         box(low, high, "paint", "#f4f2ec")
-    told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top, "solids": found + added}
+    # Cracks start just below the cornice. Keep the desk's central crack on the wood slats.
+    rng = random.Random(31)
+    cracks = [[] for _ in range(18)]
+    for start in (-310, 34, 297, 565):
+        x, y = start, -260
+        depth = 632 if start == 34 else 639
+        for i, segments in enumerate(cracks):
+            nx, ny = x + rng.uniform(-19, 19), y + rng.uniform(6, 18)
+            segments.append([round(x, 1), round(y, 1), round(nx, 1), round(ny, 1), depth, round(1.5 - 0.06 * i, 2)])
+            if i % 4 == 2:
+                branch = x + rng.uniform(-40, 40)
+                segments.append([round(x, 1), round(y, 1), round(branch, 1), round(y + 16, 1), depth, 0.68])
+            x, y = nx, ny
+    told = {"floor": floor, "wall": half, "half": half, "pace": 360.0, "ceiling": top,
+            "cracks": cracks, "start": [0, 145], "fov": 46, "solids": found + added}
     write("hotelquake", told)
 
 
