@@ -555,6 +555,7 @@ const RlEnv = () => {
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const sudoku = world.id === 'sudoku1000' && input;
+  const showDetails = world.id !== 'backwards';
   const wide = !sudoku && aspect >= 1.2;
 
   const results = (
@@ -715,7 +716,9 @@ const RlEnv = () => {
               </div>
             )}
 
-            {(!spec?.agent || world.id === 'alarm') && <SavedCalls key={`calls-${world.id}`} envId={world.id} />}
+            {showDetails && (!spec?.agent || world.id === 'alarm') && (
+              <SavedCalls key={`calls-${world.id}`} envId={world.id} />
+            )}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <a href={codeHref} target="_blank" rel="noopener noreferrer" className={step}>
                 {world.href ? 'Source' : 'View code'}
@@ -745,7 +748,7 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {about}
+      {showDetails && about}
       {results}
       {sudoku && spec && <div className="px-5 pt-6"><SpecPanel spec={spec} /></div>}
       {rest}
