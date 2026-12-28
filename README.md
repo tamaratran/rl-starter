@@ -91,6 +91,8 @@ For agents that act step by step through tools, see [Evaluate an agent through M
 
 ## Browse the environments
 
+See [environment categories and tool rules](AGENTS.md#environment-categories) for the interactive 3D worlds, predictive media tasks and digital puzzles and simulations.
+
 Open an environment folder to see its animated preview and run it independently. [Watch the nine-environment video tour](media/environment-tour.mp4).
 
 | Environment folder | What happens in the preview |

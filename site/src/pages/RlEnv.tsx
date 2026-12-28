@@ -7,6 +7,8 @@ import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 
+const ReplayView = lazy(() => import('../components/replay/Replay'));
+const replayIds = new Set(['maze', 'longword', 'sudoku1000', 'alarm']);
 const Walk = lazy(() => import('../components/Walk'));
 
 const envAround = envAroundData as Record<string, AroundData>;
@@ -130,6 +132,7 @@ interface EnvInput {
 const envInputs = envInputsData as Record<string, EnvInput>;
 
 interface EnvSpec {
+  category: 'interactive' | 'predictive' | 'digital';
   agent?: boolean;
   replay?: string;
   kind: 'world' | 'virtual' | 'oneshot';
@@ -799,6 +802,13 @@ const RlEnv = () => {
         </div>
       </div>
 
+      {input && spec?.category === 'digital' && replayIds.has(world.id) && (
+        <Suspense fallback={null}>
+          <div className="px-5">
+            <ReplayView key={world.id} id={world.id} input={input} models={models} />
+          </div>
+        </Suspense>
+      )}
       {about}
       {results}
       {rest}
