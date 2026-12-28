@@ -163,7 +163,10 @@ def update_scores(runs, rows, environments):
 def main():
     runs = json.loads(RUNS.read_text())
     rows = list(map(json.loads, (ROOT / "evals/agent-site.jsonl").read_text().splitlines()))
-    environments = sys.argv[1:] or sorted({r["env"] for r in rows})
+    specs = json.loads((ROOT / "site/src/data/envSpecs.json").read_text())
+    environments = {name for name, spec in specs.items() if spec.get("agent")}
+    if sys.argv[1:]:
+        environments.intersection_update(sys.argv[1:])
     names = {model["slug"]: model["name"] for model in runs["models"]}
     for row in rows:
         if row["env"] not in environments or "replay" not in row:

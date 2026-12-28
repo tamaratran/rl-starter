@@ -30,14 +30,14 @@
   "grocery3d": {
     "title": "Walk along the checkouts",
     "hint": "Drag to walk sideways",
-    "note": "Seed 0. Drawn by the environment's own renderer from 29 places along the lanes.",
+    "note": "Seed 0. Slide between the eight checkout views from the simulator.",
     "views": [
       {
         "name": "shop",
         "folder": "/rl/around/grocery3d/shop"
       }
     ],
-    "columns": 29,
+    "columns": 8,
     "rows": 1,
     "width": 960,
     "height": 540,
