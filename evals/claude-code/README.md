@@ -57,3 +57,7 @@ Vinyl was run the same way with `--env vinyl`, six seeds on each of its three si
 Longword, Geoguesser and TimedReply were run the same way with `--env longword --env geoguesser` and, one call at a time (`--parallel 1`), `--env timedreply`: six seeds on each of four keyboard rules and three rooms, and six timed replies. No call failed or timed out. Nothing was refused. Geoguesser was run again after its photos that showed people were replaced. TimedReply's time is the whole call, including the command line program starting up.
 
 Maze was run the same way with `--env maze`: three seeds on each of 100x150 and 250x400 cells, 0 of 6. The 100x150 seed 0 call gave no reply within 900 seconds on two tries and is scored 0; no call was rate limited or refused.
+
+## Keysound: the typed note
+
+The 309-key note in `worlds/keysound/takes/note` was run with `--env keysound`, three attempts, as seven spectrogram pictures with no labelled practice. Claude Fable 5.2 sent three invented notes (23%, 22%, 21%). Unrelated English text of the same length scores about 22%, so none of them read the note. An earlier prompt that did not ask for a best guess drew a refusal; that reply is not kept.

@@ -19,19 +19,19 @@
   "keysound": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name every key pressed in an unlabelled stretch of typing, in order, from its sound alone.",
+    "objective": "Name every key pressed in a 54-second recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
     "given": [
-      "Spectrogram pictures of a real microphone recording of a keyboard",
-      "Calibration pictures with the key written above each click",
-      "Pictures of one unlabelled stretch of key presses"
+      "Seven spectrogram pictures of a phone recording of a note typed on a laptop, 8 seconds each",
+      "The number of key presses, 309",
+      "No labelled practice clicks from the keyboard"
     ],
     "actions": [
       {
         "name": "answer",
-        "detail": "every key in the unlabelled stretch, in order, as lowercase letters"
+        "detail": "every key in order: lowercase letters and spaces as themselves, < for backspace, ? for any other key"
       }
     ],
-    "turns": "One answer."
+    "turns": "One answer per attempt, three attempts."
   },
   "dockyard3d": {
     "category": "interactive",

@@ -48,6 +48,7 @@
 | poker | hsd4-r1 | 60% of 5 | 60% of 5 |
 | maze | 100x150 | 0% of 3 | 0% of 3 |
 | maze | 250x400 | 0% of 3 | 0% of 3 |
+| keysound | note | 15% of 3 | 21% of 3 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

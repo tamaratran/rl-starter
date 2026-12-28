@@ -69,4 +69,5 @@
 | penread | print | 0% of 4 |
 | penread | cursive | 25% of 4 |
 | penread | retrace | 0% of 4 |
+| keysound | note | 22% of 3 |
 | cost | all | $0.00 |
