@@ -6,17 +6,24 @@ from worlds.walkthrough import render
 from worlds.cottagebowl3d.walk import paint
 from . import scene as shot
 
+# The props in mirror.glb rest on the tabletop. The mat rises slightly above it.
+TABLE = 98.0
+MAT_TOP = 97.7
+
 
 def geometry(boxes):
     unit = 100.0  # the walk-through's lights and lens are set for rooms hundreds of units across
     ends = boxes * shot.SCALE * unit
     # the tracer has y up and the lens on +z; here y is down and z ahead, the same handedness
     ends = ends * (1, -1, -1)
-    lows, highs = ends.min(axis=1), ends.max(axis=1)
-    floor = float(highs[:, 1].max())
     rim, proud = shot.RIM * shot.SCALE * unit, 0.4
+    # Set the lowest foil plate on the mat after every turn or flip. The
+    # turning plane moves with the cube, independent of its uneven heights.
+    pivot_y = MAT_TOP - proud - ends[:, :, 1].max()
+    ends[:, :, 1] += pivot_y
+    lows, highs = ends.min(axis=1), ends.max(axis=1)
     chrome, plastic = paint(shot.CHROME * 255), "#141416"
-    found = [{"kind": "box", "low": [-900.0, floor, -900.0], "high": [900.0, floor + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
+    found = [{"kind": "box", "low": [-900.0, TABLE, -900.0], "high": [900.0, TABLE + 40, 900.0], "color": "#a8794c", "skin": "wood"}]
     for low, high in zip(lows, highs):
         first = len(found)
         found.append({"kind": "box", "low": low.round(2).tolist(), "high": high.round(2).tolist(), "color": plastic, "skin": "paint", "bevel": 2})
@@ -27,12 +34,12 @@ def geometry(boxes):
                     continue
                 a[axis], b[axis] = (low[axis] - proud, low[axis]) if side == 0 else (high[axis], high[axis] + proud)
                 found.append({"kind": "box", "low": a.round(2).tolist(), "high": b.round(2).tolist(), "color": chrome, "skin": "mirror", "bevel": 0.2})
-        if high[1] < 0:  # turn all nine top pieces with their six plates
+        if high[1] < pivot_y:  # turn all nine top pieces with their six plates
             for piece in found[first:]:
                 piece["motion"] = "top"
-    middle = [0.0, round(float(lows[:, 1].min() + floor) / 2, 1), 0.0]
+    middle = [0.0, round(float(lows[:, 1].min() + highs[:, 1].max()) / 2, 1), 0.0]
     far = float(np.linalg.norm(shot.CAMERA)) * unit
-    told = {"floor": floor, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
+    told = {"floor": TABLE, "wall": 900.0, "half": 900.0, "pace": 0.0, "turn": {"about": middle, "far": round(far * 0.62, 1)}, "solids": found}
     return told
 
 
