@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { REPO, envRuns, fallbackSource, models, variants, worldForRoute, worldPath, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
-import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
@@ -177,8 +176,6 @@ interface EnvSpec {
 const envSpecs = envSpecsData as Record<string, EnvSpec>;
 
 const specTitle = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#888]';
-
-const envCalls = envCallsData as Record<string, string[]>;
 
 // Prompts that draw a grid in characters need fixed-width columns.
 const DRAWN = /^#{8,}$/m;
@@ -572,20 +569,18 @@ const RlEnv = () => {
     preview = <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />;
   }
 
+  // The instructions wrap; a grid drawn in characters keeps its columns.
+  const drawing = input?.prompt.search(DRAWN) ?? -1;
+
   const rest = (
     <div className="mx-auto max-w-[1160px] px-5 pt-2">
-            {input && (spec?.agent || !envCalls[world.id]?.length) && (
+            {input && (
               <div className="max-w-[1100px]">
                 <h2 className={specTitle}>Prompt</h2>
-                <p
-                  className={`max-h-[200px] overflow-auto rounded-[14px] bg-[#f6f6f7] px-4 py-3 leading-[1.55] text-[#333] ${
-                    DRAWN.test(input.prompt)
-                      ? 'whitespace-pre font-mono text-[12px]'
-                      : 'whitespace-pre-wrap break-words text-[14px]'
-                  }`}
-                >
-                  {input.prompt}
-                </p>
+                <div className="max-h-[200px] overflow-auto rounded-[14px] bg-[#f6f6f7] px-4 py-3 leading-[1.55] text-[#333]">
+                  <p className="whitespace-pre-wrap break-words text-[14px]">{drawing < 0 ? input.prompt : input.prompt.slice(0, drawing).trimEnd()}</p>
+                  {drawing >= 0 && <pre className="mt-3 w-max font-mono text-[12px]">{input.prompt.slice(drawing)}</pre>}
+                </div>
               </div>
             )}
     </div>
@@ -617,12 +612,8 @@ const RlEnv = () => {
       ) : (
         <>
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {world.id !== 'geoguesser' && (
-            <>
-              {results}
-              {rest}
-            </>
-          )}
+          {world.id !== 'geoguesser' && results}
+          {rest}
         </>
       )}
       <div className="flex justify-center pb-16 pt-10">
