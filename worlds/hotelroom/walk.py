@@ -118,6 +118,20 @@ def geometry(state, *, visible_wall=None):
                         item["kind"], room.COLORS[item["color"]], item["striped"], at
                     ):
                         trace(None, None, *rest)
+                        # Rotate the fabric with the wall, keeping bands aligned
+                        # across sleeves and the separate folds of a towel.
+                        if hasattr(rest[-1], "stripes"):
+                            axis, gap, start, pale = rest[-1].stripes
+                            direction = [0, 1, 0]
+                            if axis == 0:
+                                dx, dz = scene.turned(1, 0, facing)
+                                direction = [dx, 0, dz]
+                            found[-1]["stripes"] = {
+                                "direction": direction,
+                                "start": float(start),
+                                "gap": gap,
+                                "pale": paint(pale),
+                            }
                     # Keep each pickable object out of the static furniture mesh.
                     for part in found[first:]:
                         part["item"] = item["kind"]

@@ -110,6 +110,7 @@ def striped(color, axis, gap, start=0.0):
         band = np.floor((spot[:, axis] - start) / gap) % 2 == 0
         return np.where(band[:, None], base, pale)
 
+    tint.stripes = (axis, gap, start, pale)
     return tint
 
 

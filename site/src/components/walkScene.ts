@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hotelLights } from './hotelMotion';
 
 type Paint = string | { pattern: string; color: string; size: number };
+type Stripes = { direction: number[]; start: number; gap: number; pale: string };
 type Solid =
   | { kind: 'box'; low: number[]; high: number[]; color: Paint; skin?: string; added?: boolean; picture?: string; bevel?: number } // `picture` is painted on its top
   | { kind: 'sheet'; origin: number[]; across: number[]; down: number[]; picture: string; flip: boolean; clear: boolean; soft: boolean } // a flat painted surface
@@ -46,7 +47,7 @@ export type Scene = {
   dance?: Dance;
   board?: Board;
   marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
-  solids: (Solid & { seared?: boolean; standIn?: boolean; motion?: string })[];
+  solids: (Solid & { seared?: boolean; stripes?: Stripes; standIn?: boolean; motion?: string })[];
 };
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
@@ -110,18 +111,21 @@ export const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
     made.set(key, material);
     return material;
   };
-  // Diagonal sear marks are the visual cue for brown food in the kitchen.
-  const seared = () => {
-    if (!made.has('seared')) {
-      const stripes = new THREE.DataTexture(new Uint8Array([138, 79, 34, 255, 61, 36, 18, 255]), 2, 1);
+  const striped = (base: string, pale: string) => {
+    const key = `stripes ${base} ${pale}`;
+    if (!made.has(key)) {
+      const pixels = [base, pale].flatMap(hex => [
+        parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255,
+      ]);
+      const stripes = new THREE.DataTexture(new Uint8Array(pixels), 2, 1);
       stripes.colorSpace = THREE.SRGBColorSpace;
       stripes.wrapS = THREE.RepeatWrapping;
       stripes.needsUpdate = true;
-      made.set('seared', new THREE.MeshStandardMaterial({ map: stripes }));
+      made.set(key, new THREE.MeshStandardMaterial({ map: stripes }));
     }
-    return made.get('seared')!;
+    return made.get(key)!;
   };
-  return { photo, flat, seared };
+  return { photo, flat, striped };
 };
 
 // Lay a photograph over a box at its real size instead of stretching it once across each face.
@@ -264,7 +268,18 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
     if (each.seared) {
       const { position, uv } = mesh.geometry.attributes;
       for (let i = 0; i < uv.count; i++) uv.setX(i, (position.getX(i) - position.getZ(i)) / 18);
-      mesh.material = look.seared();
+      mesh.material = look.striped('#8a4f22', '#3d2412');
+    } else if (each.stripes && typeof each.color === 'string') {
+      const { direction, start, gap, pale } = each.stripes;
+      const axis = at(direction);
+      const point = new THREE.Vector3();
+      const { position, uv } = mesh.geometry.attributes;
+      mesh.updateMatrix();
+      for (let i = 0; i < uv.count; i++) {
+        point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrix);
+        uv.setX(i, (point.dot(axis) - start) / (2 * gap));
+      }
+      mesh.material = look.striped(each.color, pale);
     }
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
