@@ -9,6 +9,39 @@ export type Dance = {
 
 type Shot = { frame: number; tilt: number; shift: number };
 
+function figure(details: THREE.Group, index: number) {
+  return Array.from({ length: 13 }, (_, i) => details.getObjectByName('figure' + index + '_' + i)!);
+}
+
+// Bind positions in the MakeHuman skin, shared by both camera modes.
+const pelvis = new THREE.Vector3();
+const collar = new THREE.Vector3(0, 5.3, 0);
+const face = new THREE.Vector3(0, 7, 1.6);
+const limbs = [1, -1].map((side, offset) => ({
+  offset,
+  arm: 3 + 5 * offset,
+  shoulder: new THREE.Vector3(1.5 * side, collar.y, 0),
+  elbow: new THREE.Vector3(3 * side, 3.4, 0),
+  wrist: new THREE.Vector3(4.1 * side, 2.4, 1.6),
+  hip: new THREE.Vector3(0.85 * side, 0, 0),
+  knee: new THREE.Vector3(1.65 * side, -3.8, 0),
+  ankle: new THREE.Vector3(2.2 * side, -7.3, 0),
+}));
+
+// The tracker gives the nose, then left/right pairs from shoulders to ankles.
+function torso(points: THREE.Vector3[]) {
+  const hips = points[7].clone().lerp(points[8], 0.5);
+  const neck = points[1].clone().lerp(points[2], 0.5);
+  return { hips, neck, scale: neck.distanceTo(hips) / collar.y };
+}
+
+function trackedLimb(points: THREE.Vector3[], offset: number) {
+  return {
+    shoulder: points[1 + offset], elbow: points[3 + offset], wrist: points[5 + offset],
+    hip: points[7 + offset], knee: points[9 + offset], ankle: points[11 + offset],
+  };
+}
+
 // Fit the tracked plane in front of the furniture and above the carpet.
 // A point can slide along its camera ray without changing its graded pixel.
 function stage(points: number[][], floor: number, eye: THREE.Vector3, shot: Shot) {
@@ -16,27 +49,24 @@ function stage(points: number[][], floor: number, eye: THREE.Vector3, shot: Shot
   const rays = points.map(([x, y]) => new THREE.Vector3(
     (x - eye.x) / away, (y + shot.tilt) / away - shot.shift, -1,
   ));
-  const hips = rays[7].clone().lerp(rays[8], 0.5);
-  const neck = rays[1].clone().lerp(rays[2], 0.5);
+  const { hips, neck } = torso(rays);
   // Shoes extend 1.1 bind units below the tracked ankles.
-  const down = -Math.min(rays[11].y, rays[12].y) + 1.1 * hips.distanceTo(neck) / 5.3;
+  const down = -Math.min(rays[11].y, rays[12].y) + 1.1 * hips.distanceTo(neck) / collar.y;
   const depth = Math.min(650, down > 0 ? (floor + eye.y) / down : Infinity);
   return rays.map(ray => ray.multiplyScalar(depth).add(eye));
 }
 
 function pose(details: THREE.Group, index: number, joints: THREE.Vector3[], eye: THREE.Vector3) {
-  const bones = Array.from({ length: 13 }, (_, i) => details.getObjectByName('figure' + index + '_' + i)!);
-  const [nose, ls, rs, le, re, lw, rw, lh, rh, lk, rk, la, ra] = joints;
-  const hips = lh.clone().lerp(rh, 0.5);
-  const neck = ls.clone().lerp(rs, 0.5);
-  const scale = neck.distanceTo(hips) / 5.3;
+  const bones = figure(details, index);
+  const nose = joints[0];
+  const { hips, neck, scale } = torso(joints);
 
   // Each MakeHuman bone is an independent skin matrix. Keep the cross-section
   // at torso scale and stretch only along the bind axis to hit both pivots.
-  function aim(id: number, start: THREE.Vector3, end: THREE.Vector3, from: number[], to: number[], bend = false) {
+  function aim(id: number, start: THREE.Vector3, end: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, bend = false) {
     const bone = bones[id];
-    const origin = new THREE.Vector3(...from);
-    const axis = new THREE.Vector3(...to).sub(origin);
+    const origin = from.clone();
+    const axis = to.clone().sub(origin);
     const length = axis.length();
     axis.normalize();
     if (bend) {
@@ -65,46 +95,117 @@ function pose(details: THREE.Group, index: number, joints: THREE.Vector3[], eye:
     bone.matrixWorldNeedsUpdate = true;
   }
 
-  aim(0, rh, lh, [-0.85, 0, 0], [0.85, 0, 0]);
-  aim(1, hips, neck, [0, 0, 0], [0, 5.3, 0]);
-  nose.lerp(eye, 1.6 * scale / -nose.z);
-  aim(2, neck, nose, [0, 5.3, 0], [0, 7, 1.6]);
-  for (const [side, arm, shoulder, elbow, wrist, hip, knee, ankle] of [
-    [1, 3, ls, le, lw, lh, lk, la], [-1, 8, rs, re, rw, rh, rk, ra],
-  ] as const) {
-    const bend = [3 * side, 3.4, 0];
-    aim(arm, shoulder, elbow, [1.5 * side, 5.3, 0], bend, true);
-    aim(arm + 1, elbow, wrist, bend, [4.1 * side, 2.4, 1.6], true);
-    const kneePivot = [1.65 * side, -3.8, 0];
-    const foot = [2.2 * side, -7.3, 0];
-    aim(arm + 2, hip, knee, [0.85 * side, 0, 0], kneePivot, true);
-    aim(arm + 3, knee, ankle, kneePivot, foot);
+  aim(0, joints[8], joints[7], limbs[1].hip, limbs[0].hip);
+  aim(1, hips, neck, pelvis, collar);
+  nose.lerp(eye, face.z * scale / -nose.z);
+  aim(2, neck, nose, collar, face);
+  for (const { arm, offset, shoulder, elbow, wrist, hip, knee, ankle } of limbs) {
+    const tracked = trackedLimb(joints, offset);
+    aim(arm, tracked.shoulder, tracked.elbow, shoulder, elbow, true);
+    aim(arm + 1, tracked.elbow, tracked.wrist, elbow, wrist, true);
+    aim(arm + 2, tracked.hip, tracked.knee, hip, knee, true);
+    aim(arm + 3, tracked.knee, tracked.ankle, knee, ankle);
     bones[arm + 4].scale.setScalar(scale);
     bones[arm + 4].quaternion.identity();
-    bones[arm + 4].position.copy(ankle).addScaledVector(new THREE.Vector3(...foot), -scale);
+    bones[arm + 4].position.copy(tracked.ankle).addScaledVector(ankle, -scale);
   }
 }
 
-function applyFrame(details: THREE.Group, dance: Dance, floor: number, shot: Shot, camera?: THREE.Vector3) {
-  dance.tracks.forEach(({ start, frames }, index) => {
-    const sample = (shot.frame - start) % frames.length;
-    const points = frames[(sample + frames.length) % frames.length];
-    // In free walk, stage each dancer around their tracked hips, independent of the visitor.
-    const eye = camera ?? new THREE.Vector3((points[7][0] + points[8][0]) / 2, 0, 0);
-    pose(details, index, stage(points, floor, eye, shot), eye);
-  });
+// The walkthrough has a stationary stage. Use the middle of each track for
+// body size and depth so zoom and noisy ankle estimates cannot resize a rig.
+function median(values: number[]) {
+  values.sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+function dancer(details: THREE.Group, index: number, { frames, start }: Dance['tracks'][number], floor: number) {
+  const bones = figure(details, index);
+  const raw = frames.map(frame => frame.map(point => new THREE.Vector3(...point)));
+  const depth = median(raw.map(points => points[0].z));
+  const scale = median(raw.map(points => torso(points).scale));
+  for (const bone of bones) bone.scale.setScalar(scale);
+
+  // Filter one-frame tracking spikes before interpolating between poses.
+  const samples = raw.map((points, i) => points.map((point, j) => point.clone().multiplyScalar(0.5)
+    .addScaledVector(raw[(i + raw.length - 1) % raw.length][j], 0.25)
+    .addScaledVector(raw[(i + 1) % raw.length][j], 0.25)));
+
+  // The skin uses independent transforms. Rotate a rigid segment around its
+  // bind pivot and return its tip as the next segment's pivot.
+  function link(id: number, pivot: THREE.Vector3, from: THREE.Vector3, to: THREE.Vector3, direction: THREE.Vector3) {
+    const bone = bones[id];
+    const origin = from.clone();
+    const axis = to.clone().sub(origin);
+    bone.quaternion.setFromUnitVectors(axis.clone().normalize(), direction.normalize());
+    bone.position.copy(pivot).addScaledVector(origin.applyQuaternion(bone.quaternion), -scale);
+    return pivot.clone().addScaledVector(axis.applyQuaternion(bone.quaternion), scale);
+  }
+
+  return (frame: number) => {
+    // Quadratic spline across each cut boundary. Loop the individual tracks
+    // continuously, even when the original camera would cut to another lead.
+    const time = THREE.MathUtils.euclideanModulo(frame - start, samples.length);
+    const i = Math.floor(time);
+    const t = time - i;
+    const before = samples[(i + samples.length - 1) % samples.length];
+    const after = samples[(i + 1) % samples.length];
+    const points = samples[i].map((point, j) => point.clone()
+      .multiplyScalar(0.5 + t - t * t)
+      .addScaledVector(before[j], 0.5 * (1 - t) ** 2)
+      .addScaledVector(after[j], 0.5 * t * t));
+    const { hips, neck: shoulders } = torso(points);
+    const root = new THREE.Vector3(hips.x, 0, depth);
+    bones[0].position.copy(root);
+    bones[0].quaternion.identity();
+    const neck = link(1, root, pelvis, collar, shoulders.clone().sub(hips));
+    const gaze = points[0].clone().sub(shoulders);
+    gaze.z = face.z * scale;
+    link(2, neck, collar, face, gaze);
+
+    let low = Infinity;
+    const lowerAnkle = Math.min(points[11].y, points[12].y);
+    for (const { arm, offset, shoulder, elbow, wrist, hip, knee, ankle } of limbs) {
+      // The tracked joints lie in one plane. Bend arms forward and let
+      // the knee of a raised foot come forward as the shin folds back.
+      const tracked = trackedLimb(points, offset);
+      const upper = tracked.elbow.clone().sub(tracked.shoulder);
+      const lower = tracked.wrist.clone().sub(tracked.elbow);
+      upper.z = 0.45 * scale;
+      lower.z = wrist.z * scale;
+      const shoulderPivot = shoulder.clone().sub(collar).applyQuaternion(bones[1].quaternion)
+        .multiplyScalar(scale).add(neck);
+      const elbowPivot = link(arm, shoulderPivot, shoulder, elbow, upper);
+      link(arm + 1, elbowPivot, elbow, wrist, lower);
+
+      const thigh = tracked.knee.clone().sub(tracked.hip);
+      const shin = tracked.ankle.clone().sub(tracked.knee);
+      thigh.z = Math.min(tracked.ankle.y - lowerAnkle, 2 * scale);
+      shin.z = -thigh.z;
+      const hipPivot = root.clone().addScaledVector(hip, scale);
+      const kneePivot = link(arm + 2, hipPivot, hip, knee, thigh);
+      const anklePivot = link(arm + 3, kneePivot, knee, ankle, shin);
+      const shoe = bones[arm + 4];
+      shoe.quaternion.identity();
+      shoe.position.copy(anklePivot).addScaledVector(ankle, -scale);
+      // The flat soles sit 0.98 bind units below the ankle.
+      low = Math.min(low, anklePivot.y - 0.98 * scale);
+    }
+    for (const bone of bones) bone.position.y -= floor + low;
+  };
 }
 
 export function playback(details: THREE.Group, dance: Dance, floor: number) {
-  let previous = -1;
+  const dancers = dance.tracks.map((track, index) => dancer(details, index, track, floor));
   return (seconds: number) => {
-    const frame = Math.floor(seconds * dance.fps) % dance.length;
-    if (previous === frame) return;
-    previous = frame;
-    applyFrame(details, dance, floor, { frame, tilt: 0, shift: 0 });
+    for (const update of dancers) update(seconds * dance.fps);
   };
 }
 
 export default function dance({ details, data, camera }: View, { state }: Frame) {
-  applyFrame(details!, data.dance!, data.floor, state as Shot, camera.position);
+  const shot = state as Shot;
+  data.dance!.tracks.forEach(({ start, frames }, index) => {
+    const sample = THREE.MathUtils.euclideanModulo(shot.frame - start, frames.length);
+    pose(details!, index, stage(frames[sample], data.floor, camera.position, shot), camera.position);
+  });
 }
