@@ -6,7 +6,8 @@ import { envRuns, models, type WorldItem } from '../data/worlds';
 const input = inputs.backwards;
 const runs = envRuns.backwards;
 const ranked = [...models].sort((a, b) => (runs[b.slug]?.score ?? -1) - (runs[a.slug]?.score ?? -1));
-const example = input.correct.text.split('\n')[0].trim();
+// Trailing spaces become Python indentation when the submission is reversed.
+const example = input.correct.text.split('\n')[0];
 const summary = 'flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 font-medium hover:text-teal-800 [&::-webkit-details-marker]:hidden';
 
 function Chevron() {
