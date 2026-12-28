@@ -396,8 +396,11 @@ const Prediction = ({ input, name, spec, round, onRound }: {
       ) : (
         <>
           {spec.given.map((item) => <p key={item} className="mb-2 text-[15px]">{item}</p>)}
-          {input.images.length > 0 && (
-            <div className="relative flex justify-center" style={{ aspectRatio: input.aspect }}>
+          {(input.video || input.images.length > 0) && (
+            <div
+              className="relative flex w-full justify-center overflow-hidden rounded-[14px]"
+              style={{ aspectRatio: input.aspect ?? 16 / 9, maxWidth: (input.aspect ?? 1) < 1 ? 300 : undefined }}
+            >
               <Stage input={input} name={name} aspect={input.aspect ?? 16 / 9} />
             </div>
           )}
