@@ -6,6 +6,7 @@ import envSpecsData from '../data/envSpecs.json';
 import envCallsData from '../data/envCalls.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
+import SudokuGrid from '../components/SudokuGrid';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -590,7 +591,8 @@ const RlEnv = () => {
   // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
-  const wide = aspect >= 1.2;
+  const sudoku = world.id === 'sudoku1000' && input;
+  const wide = !sudoku && aspect >= 1.2;
 
   const results = (
     <>
@@ -625,21 +627,23 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${wide ? 'lg:grid-cols-6' : correct && !sudoku ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
           style={wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
-          <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
-            <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
-            <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
-              {input ? (
-                <Stage input={input} name={world.name} aspect={aspect} />
-              ) : world.video ? (
-                <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
-              ) : (
-                <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
-              )}
+          {!sudoku && (
+            <div className={`${panel} border-[#363636] ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+              <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
+              <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
+                {input ? (
+                  <Stage input={input} name={world.name} aspect={aspect} />
+                ) : world.video ? (
+                  <ModelVideo src={fallbackSource(world)} label={`${world.name} replay`} controls={false} className="h-full max-w-full object-contain" />
+                ) : (
+                  <img src={fallbackSource(world)} alt={`${world.name} replay`} className="h-full max-w-full object-contain" />
+                )}
+              </div>
             </div>
-          </div>
+          )}
           {correct && (
             <div className={`${panel} border-[#363636] ${wide ? 'lg:col-span-3' : ''}`}>
               <h2 className={`${panelTitle} bg-[#363636]`} title={correct.label}>Answer</h2>
@@ -720,7 +724,9 @@ const RlEnv = () => {
   );
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
-      {spec?.category === 'interactive' ? (
+      {sudoku ? (
+        <SudokuGrid prompt={sudoku.prompt} />
+      ) : spec?.category === 'interactive' ? (
         envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
       ) : input?.real ? (
         <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />
@@ -778,6 +784,7 @@ const RlEnv = () => {
 
       {about}
       {results}
+      {sudoku && spec && <div className="px-5 pt-6"><SpecPanel spec={spec} /></div>}
       {rest}
     </div>
   );
