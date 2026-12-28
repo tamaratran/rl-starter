@@ -71,24 +71,6 @@ const WALKS: Record<string, { src: string; title: string; note: string; tab?: st
 const pill = (on: boolean) =>
   `rounded-full px-3 py-1 text-[12px] font-medium ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
-const ViewSwitch = ({
-  label, secondaryLabel = 'As the model sees it', primary, onChange,
-}: {
-  label: string;
-  secondaryLabel?: string;
-  primary: boolean;
-  onChange: (value: boolean) => void;
-}) => (
-  <div className="mb-3 flex flex-wrap gap-2">
-    <button type="button" aria-pressed={primary} onClick={() => onChange(true)} className={pill(primary)}>
-      {label}
-    </button>
-    <button type="button" aria-pressed={!primary} onClick={() => onChange(false)} className={pill(!primary)}>
-      {secondaryLabel}
-    </button>
-  </div>
-);
-
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [view, setView] = useState('walk');
@@ -408,56 +390,28 @@ const fitClass = (own: number | null, panel: number) =>
     own !== null && Math.abs(own / panel - 1) < 0.095 ? 'object-cover' : 'object-contain'
   }`;
 
-const Prediction = ({ input, name, spec, round, onRound }: {
+const RealFootage = ({ input, name, round, onRound }: {
   input: EnvInput;
   name: string;
-  spec: EnvSpec;
   round: number;
   onRound: (index: number) => void;
 }) => {
-  const [playingClip, setPlayingClip] = useState(true);
   const { real, rounds } = input;
   const footage = real?.video ?? input.video;
   if (!real || !footage) return null;
   const shape = real.aspect ?? input.aspect ?? 16 / 9;
   return (
     <div className="mb-10 flex flex-col items-center">
-      <ViewSwitch label="Video" primary={playingClip} onChange={setPlayingClip} />
-      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
-        {playingClip ? 'Real footage' : 'Model input'}
-      </h2>
-      {playingClip ? (
-        <>
-          <div
-            className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
-            style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
-          >
-            <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} className="absolute inset-0 h-full w-full object-contain" />
-          </div>
-          <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
-            {real.text}
-            {real.by && real.href && (
-              <a href={real.href} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-[#c2410c] hover:underline">
-                Footage: {real.by}
-              </a>
-            )}
-          </p>
-        </>
-      ) : (
-        <>
-          {spec.given.map((item) => <p key={item} className="mb-2 text-[15px]">{item}</p>)}
-          {(input.video || input.images.length > 0) && (
-            <div
-              className="relative flex w-full justify-center overflow-hidden rounded-[14px]"
-              style={{ aspectRatio: input.aspect ?? 16 / 9, maxWidth: (input.aspect ?? 1) < 1 ? 300 : undefined }}
-            >
-              <Stage input={input} name={name} aspect={input.aspect ?? 16 / 9} />
-            </div>
-          )}
-          <p className="mt-3 max-h-[360px] w-full overflow-auto whitespace-pre-wrap break-words rounded-[14px] bg-[#f6f6f7] px-4 py-3 text-[14px]">
-            {input.prompt}
-          </p>
-        </>
+      <div
+        className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
+        style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
+      >
+        <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} className="absolute inset-0 h-full w-full object-contain" />
+      </div>
+      {real.by && real.href && (
+        <a href={real.href} target="_blank" rel="noopener noreferrer" className="mt-2 text-[12px] font-medium text-[#c2410c] hover:underline">
+          Footage: {real.by}
+        </a>
       )}
       {rounds && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -769,7 +723,7 @@ const RlEnv = () => {
       {spec?.category === 'interactive' ? (
         envAround[world.id] && <World key={world.id} id={world.id} name={world.name} />
       ) : input?.real ? (
-        <Prediction key={world.id} input={input} name={world.name} spec={spec} round={round} onRound={setRound} />
+        <RealFootage key={world.id} input={input} name={world.name} round={round} onRound={setRound} />
       ) : (
         spec && <SpecPanel spec={spec} />
       )}
