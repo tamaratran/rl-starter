@@ -88,6 +88,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
     let reach = 0;
     let turn: Scene['turn'];
     let far = 0;
+    const aside = new THREE.Vector3();
     // round a turned thing, the photographed room that lights it is also what stands behind it
     const backdrop = () => {
       if (!scene.environment) return;
@@ -218,13 +219,17 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
             mixer?.update(advance);
           }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
-          const right = steps.current.right + (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+          const right = steps.current.right + (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
           if (turn) {
-            look.yaw += (right + (keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * passed * 1.6;
             far = THREE.MathUtils.clamp(far * (1 - ahead * passed * 0.9), turn.far * (turn.span?.[0] ?? 0.55), turn.far * (turn.span?.[1] ?? 1.7));
             look.pitch = THREE.MathUtils.clamp(look.pitch, -1.35, -0.06); // never under the table
             camera.rotation.set(look.pitch, look.yaw, 0);
-            const from = at(turn.about);
+            // left and right slide the eye sideways; only a drag goes round
+            const slide = right * passed * far * 0.5;
+            aside.x += Math.cos(look.yaw) * slide;
+            aside.z -= Math.sin(look.yaw) * slide;
+            aside.clampLength(0, turn.far * 0.45);
+            const from = at(turn.about).add(aside);
             const back = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(-far);
             camera.position.copy(from).add(back);
             if (turn.keep) {
@@ -241,7 +246,6 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
             frame = requestAnimationFrame(tick);
             return;
           }
-          look.yaw += ((keys.has('arrowleft') ? 1 : 0) - (keys.has('arrowright') ? 1 : 0)) * passed * 1.6;
           const speed = (concert ? data.pace : 520) * passed;
           const dx = (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed;
           const dz = (-Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * right) * speed;
@@ -348,7 +352,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
         ref={holder}
         role="application"
         tabIndex={0}
-        aria-label={turning ? `${name}: drag to turn it, W and S or the arrow buttons to come closer` : `${name}: drag to look, W A S D or the arrow buttons to walk`}
+        aria-label={turning ? `${name}: drag to go round it, W A S D or the arrows to come closer and slide sideways` : `${name}: drag to look, W A S D or the arrows to walk`}
         className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing"
         style={{ aspectRatio: 16 / 9 }}
       >
@@ -367,14 +371,14 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
         {!loading && !touched && (
           <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[12px] font-semibold text-white sm:left-1/2 sm:-translate-x-1/2">
             {turning ? 'Drag to turn' : 'Drag to look'}
-            <span className="hidden sm:inline">{turning ? ', W S to come closer' : ', W A S D to walk'}</span>
+            <span className="hidden sm:inline">{turning ? ', W A S D to move' : ', W A S D to walk'}</span>
           </span>
         )}
         <div className="pointer-events-none absolute bottom-3 right-3 h-[84px] w-[124px]">
           {pad(turning ? 'Come closer' : 'Walk forward', 1, 0, 'left-[44px] top-0')}
-          {pad(turning ? 'Go round to the left' : 'Step left', 0, -1, 'bottom-0 left-0')}
+          {pad(turning ? 'Slide left' : 'Step left', 0, -1, 'bottom-0 left-0')}
           {pad(turning ? 'Move away' : 'Walk back', -1, 0, 'bottom-0 left-[44px]')}
-          {pad(turning ? 'Go round to the right' : 'Step right', 0, 1, 'bottom-0 right-0')}
+          {pad(turning ? 'Slide right' : 'Step right', 0, 1, 'bottom-0 right-0')}
         </div>
       </div>
       <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">{note}</p>
