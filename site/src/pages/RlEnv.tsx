@@ -8,6 +8,7 @@ import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import SudokuGrid from '../components/SudokuGrid';
 import Backwards from '../components/Backwards';
+import GeoguesserGallery from '../components/GeoguesserGallery';
 
 const Walk = lazy(() => import('../components/Walk'));
 
@@ -692,6 +693,7 @@ const RlEnv = () => {
   );
   const about = (
     <div className="mx-auto max-w-[1160px] px-5 pt-6">
+      {world.id === 'geoguesser' && <GeoguesserGallery />}
       {sudoku ? (
         <SudokuGrid prompt={sudoku.prompt} />
       ) : spec?.category === 'interactive' ? (
