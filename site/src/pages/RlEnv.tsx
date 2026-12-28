@@ -17,6 +17,11 @@ const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
 const WALKS: Record<string, { src: string; title: string; note: string }> = {
+  grocery3d: {
+    src: '/rl/scenes/grocery3d.json',
+    title: '14 items · Paying by card',
+    note: 'The walkthrough shows a simplified version of the first shop.',
+  },
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
     title: 'Walk around the room',
@@ -65,7 +70,7 @@ const pill = (on: boolean) =>
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [drawn, setDrawn] = useState(true);
-  if (!walk) return <Around data={envAround[id]} name={name} />;
+  if (!walk || (!drawn && id === 'grocery3d')) return <Around data={envAround[id]} name={name} />;
   if (!drawn) {
     return (
       <div className="mb-10 aspect-video overflow-hidden rounded-[14px] bg-[#111]">
@@ -77,7 +82,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
     <div className="mb-10">
       <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
       <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-        <Walk src={walk.src} name={name} note={walk.note} onFail={() => setDrawn(false)} />
+        <Walk src={walk.src} name={name} note={walk.note} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
       </Suspense>
     </div>
   );

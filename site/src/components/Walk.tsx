@@ -32,8 +32,9 @@ const disposeMeshes = (root: THREE.Object3D) => {
 
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
 // `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
-const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: string; onFail?: () => void }) => {
+const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: string; note: string; motion?: boolean; onFail?: () => void }) => {
   const holder = useRef<HTMLDivElement>(null);
+  const resetView = useRef<() => void>(() => {});
   const [touched, setTouched] = useState(false);
   const [turning, setTurning] = useState(false);
   const [bump, setBump] = useState('');
@@ -164,9 +165,13 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         const animate = walkMotion(data, built);
         middle = built.middle;
         reach = data.pace * 1.1;
-        wide = (data.across ?? data.half) - (data.half - reach);
-        camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
-        if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
+        wide = data.aisle?.halfWidth ?? (data.across ?? data.half) - (data.half - reach);
+        resetView.current = () => {
+          camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+          if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
+          setTouched(false);
+        };
+        resetView.current();
         if (data.fov) camera.fov = data.fov;
         if (data.lens) {
           // Match the task projection above the inventory strip.
@@ -251,7 +256,11 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
             }
           } else {
             camera.position.x = THREE.MathUtils.clamp(camera.position.x + dx, -wide, wide);
-            camera.position.z = THREE.MathUtils.clamp(camera.position.z + dz, middle - reach, middle + Math.max(reach, data.start?.[1] ?? 0));
+            camera.position.z = THREE.MathUtils.clamp(
+              camera.position.z + dz,
+              middle - (data.aisle?.front ?? reach),
+              middle + Math.max(reach, data.start?.[1] ?? 0),
+            );
             film!.render();
           }
           frame = requestAnimationFrame(tick);
@@ -346,9 +355,9 @@ const Walk = ({ src, name, note, onFail }: { src: string; name: string; note: st
         <button
           type="button"
           className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-black/85"
-          onClick={() => setPaused((current) => !current)}
+          onClick={() => motion ? setPaused((current) => !current) : resetView.current()}
         >
-          {paused ? 'Play motion' : 'Pause motion'}
+          {motion ? (paused ? 'Play motion' : 'Pause motion') : 'Reset view'}
         </button>
         {(loading || bump) && (
           <span role="status" className="pointer-events-none absolute right-3 top-3 max-w-[calc(100%-150px)] rounded-2xl bg-black/80 px-3 py-1.5 text-[13px] font-semibold text-white">
