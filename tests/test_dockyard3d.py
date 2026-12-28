@@ -92,6 +92,26 @@ def test_failure_verdicts(case, action, reason):
     assert truncated == (reason == "time limit") and terminated != truncated
 
 
+def test_replay_keeps_one_clock_across_commands():
+    from worlds.dockyard3d import film
+
+    # The first command ends between frames. Rounding each command up would
+    # add an extra frame, even though the full drive lasts exactly one second.
+    row = {
+        "seed": 0,
+        "case": "straight",
+        "actions": [[0, -1, 0.21], [0, -1, 0.29], [0, 0, 0.5]],
+        "score": 0,
+        "reason": "stopped before parking",
+    }
+    frames = iter(film.frames(row, "Driver"))
+    for _ in range(film.FPS):
+        next(frames)
+    verdict = list(frames)
+    assert len(verdict) == film.FPS
+    assert all(frame == verdict[0] for frame in verdict)
+
+
 def test_server_endpoints_and_trace():
     client = TestClient(app)
     page = client.get("/")
