@@ -166,6 +166,18 @@ def said(answer):
 
 def main():
     inputs = json.loads(INPUTS.read_text())
+    # Backwards shows the full program, including failed submissions. The seed
+    # is shared by all exercises, so match the displayed prompt as well.
+    backwards = inputs["backwards"]
+    for slug in backwards["answers"]:
+        run = json.loads((CALLS / "backwards" / f"{slug}.json").read_text())
+        (call,) = run["calls"]
+        assert call["prompt"] == backwards["prompt"]
+        backwards["answers"][slug] = {
+            "text": call["answer"]["program"],
+            "won": run["score"] == 1,
+            "reason": run["reason"],
+        }
     for name, find in FOUND.items():
         saved = {
             path.stem: json.loads(path.read_text())
