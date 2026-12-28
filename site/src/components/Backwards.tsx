@@ -6,7 +6,8 @@ import { envRuns, models, type WorldItem } from '../data/worlds';
 const input = inputs.backwards;
 const runs = envRuns.backwards;
 const ranked = [...models].sort((a, b) => (runs[b.slug]?.score ?? -1) - (runs[a.slug]?.score ?? -1));
-const example = input.correct.text.split('\n')[0].trim();
+// Trailing spaces become Python indentation when the submission is reversed.
+const example = input.correct.text.split('\n')[0];
 const summary = 'flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 font-medium hover:text-teal-800 [&::-webkit-details-marker]:hidden';
 
 function Chevron() {
@@ -148,10 +149,10 @@ export default function Backwards({ previous, next, codeHref }: Props) {
             View original prompt image ↗
           </a>
         </details>
+        <Program name="Reference answer" text={input.correct.text} />
         <Scores />
         <section>
           <h2 className="border-b pb-3 text-2xl font-semibold tracking-tight">Stack machine example</h2>
-          <Program name="Reference answer" text={input.correct.text} />
           {ranked.map(({ slug, name }) => {
             const answer = input.answers[slug];
             return answer && <Program key={slug} name={name} {...answer} />;
