@@ -65,9 +65,27 @@ def main():
         if (row["environment"], row["variant"], row["seed"]) == ("keysound", "note", 0):
             inputs["keysound"]["correct"] = {
                 "label": "The correct answer",
-                "text": row["typed"],
+                "text": note(),
+                "detail": "Graded key by key, typos and backspaces included (? is a punctuation mark, "
+                "digit or return, < is a backspace; the laptop autocorrected “typibng” on screen): "
+                + row["typed"],
             }
     INPUTS.write_text(json.dumps(inputs, indent=1, ensure_ascii=False) + "\n")
+
+
+def note():
+    """The Keysound note as it reads on screen in the clip, from the logged keys."""
+    keys = json.loads((SITE.parent / "worlds/keysound/takes/note/keys.json").read_text())
+    text = []
+    for event in keys["events"]:
+        if event["type"] != "keydown":
+            continue
+        if event["key"] == "Backspace":
+            text.pop()
+        else:
+            text.append("\n" if event["key"] == "Enter" else event["key"])
+    # macOS autocorrect fixed this typo on screen without a key press
+    return "".join(text).replace("typibng", "typing")
 
 
 if __name__ == "__main__":
