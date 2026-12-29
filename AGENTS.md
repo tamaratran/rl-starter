@@ -92,7 +92,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Answer panel (`correct` in `site/src/data/envInputs.json`)
 
-Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
+Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. Cameraman is the exception: its input is the real clip the camera has to match, so it keeps an Input panel under the walkthrough. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
 
 - Text answers come from `site/scripts/correct.py`.
 - Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
