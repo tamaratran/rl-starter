@@ -624,8 +624,10 @@ const RlEnv = () => {
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
+          {/* An interactive world's results come first, with its walkthrough under them. */}
+          {spec?.category === 'interactive' && results}
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {world.id !== 'geoguesser' && results}
+          {spec?.category !== 'interactive' && world.id !== 'geoguesser' && results}
           {rest}
         </>
       )}
