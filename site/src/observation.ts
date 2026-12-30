@@ -1,6 +1,7 @@
 // Offscreen camera for the VM tools. Only pixels cross the VM boundary.
 import * as THREE from 'three';
 import { hotelMotion } from './components/hotelMotion';
+import { officeMotion } from './components/officeMotion';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -68,9 +69,11 @@ async function setup(frame: Frame) {
   scene.backgroundBlurriness = indoor ? 0.35 : 0;
   scene.fog = data.night ? new THREE.FogExp2('#624674', 0.00027) : null;
   const quake = data.cracks && hotelMotion(base.room, data, data.cracks);
+  const props = data.poses && officeMotion(data, base.movers);
   if (data.lights === 'hotel') scene.environmentIntensity = 0.29;
+  if (data.lights === 'office') scene.environmentIntensity = 0.4;
   scene.add(layers);
-  return { ...base, layers, details, mixer, quake, data, loader, detailPath, camera };
+  return { ...base, layers, details, mixer, quake, props, data, loader, detailPath, camera };
 }
 
 export type View = Awaited<ReturnType<typeof setup>>;
@@ -129,6 +132,7 @@ export async function draw(frame: Frame) {
     film.setSize(width, height);
   }
   current.quake?.(frame.time ?? 0);
+  current.props?.(frame.time ?? 0);
   current.mixer?.setTime(frame.time ?? 0);
   await adapters['./observations/' + world + '.ts']?.(current, frame);
   if (current.data.night) renderer.render(scene, camera);

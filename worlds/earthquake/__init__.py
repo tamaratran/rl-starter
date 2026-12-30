@@ -191,7 +191,8 @@ class Earthquake(HotelRoom):
             left = True
         elif self.pose == "standing":
             if MOVES[move] == "take":
-                self.click(x, y)
+                if not shook:  # nothing stays where you reach for it while the room shakes
+                    self.click(x, y)
             else:
                 turn = -1 if MOVES[move] == "look left" else 1
                 self.view = (self.view + turn) % len(self.views)
@@ -217,12 +218,37 @@ class Earthquake(HotelRoom):
             return 1.0, "took cover under the desk"
         return LATE, "took cover late"
 
+    def walked(self, state):
+        """The walk-through's picture: the same office in three dimensions, where the shaking
+        moves the room's things and the eye really is on the sofa or under the desk."""
+        state = state | {"pose": self.pose, "seed": self.seed}
+        if self.shaking:
+            since = self.moves - self.onset
+            rng = np.random.default_rng([self.seed, 9973, self.moves])
+            jolt = rng.uniform(-1, 1, 5) * (9, 6, 0.02, 0.025, 0.05)
+            # The walk-through's clock starts shaking 1.6 seconds in.
+            state |= {"quake_time": 2.2 + 0.7 * since, "shake": jolt.tolist()}
+        image = draw(state)
+        if self.shaking:
+            image = blurred(image, rng)
+        d = ImageDraw.Draw(image)
+        d.text(
+            (WIDTH / 2, ROOM + 20),
+            POSES[self.pose],
+            font=sans(13, True),
+            fill="#3b332c",
+            anchor="mm",
+        )
+        return np.asarray(image)
+
     def render(self):
         state = self.state()
         if self.pose != "standing":
             room = self.view // 4  # the sofa and the desk of the room you are in
             across = FACING[self.pose] + (f" {room + 1}" if room else "")
             state = state | {"view": across}
+        if walkthrough.enabled:
+            return self.walked(state)
         if self.shaking:
             grown = min(self.moves - self.onset, 4)
             # The detailed room starts shaking 1.6 seconds into its animation.
@@ -244,6 +270,20 @@ class Earthquake(HotelRoom):
             anchor="mm",
         )
         return np.asarray(image)
+
+
+def blurred(image, rng):
+    """A picture taken by a hand that is being shaken: smeared a little along one line."""
+    room = np.asarray(image.crop((0, 0, WIDTH, ROOM)), np.float32)
+    way = rng.uniform(0, np.pi)
+    reach = rng.uniform(3, 6)
+    steps = np.linspace(-1, 1, 7)
+    blend = np.zeros_like(room)
+    for step in steps:
+        dx, dy = (int(round(step * reach * f)) for f in (np.cos(way), np.sin(way)))
+        blend += np.roll(room, (dy, dx), (0, 1))
+    image.paste(Image.fromarray((blend / len(steps)).astype(np.uint8)), (0, 0))
+    return image
 
 
 def replay(seed, actions, quake=True, **size):
