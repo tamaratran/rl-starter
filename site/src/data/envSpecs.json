@@ -308,7 +308,7 @@
   "sudoku1000": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Fill the lettered cells in two connected boxes of a 1,000 × 1,000 Sudoku.",
+    "objective": "Solve a 1000 by 1000 Sudoku.",
     "given": [
       "Text only: the two boxes, and each row and column through the cells to fill"
     ],
