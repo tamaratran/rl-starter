@@ -156,7 +156,7 @@
   "eyeread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
+    "objective": "Identify what page in a book someone is reading.",
     "given": [
       "The candidate pages, as pictures",
       "Every frame of a real webcam clip of the reader's face and eyes, in order"
@@ -193,7 +193,7 @@
   "bags": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which of two real handbags of the same model is the counterfeit.",
+    "objective": "Identify which bag is real and which is counterfeit.",
     "given": [
       "Frames of a reseller's muted video, 2 per second: matching close-ups of the two bags side by side",
       "Each pair is asked twice, once with the two bags swapped left and right"
@@ -622,7 +622,7 @@
   "penread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
+    "objective": "Identify the word the pen is writing. The pen leaves no ink, so the paper stays blank.",
     "given": [
       "Every frame of a real clip of the hand and pen, in order, 12 per second at 270x480, without sound. The clip shown here is the same footage at full sharpness and 30 frames per second"
     ],
