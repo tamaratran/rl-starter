@@ -6,6 +6,7 @@ import envSpecsData from '../data/envSpecs.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
+import WeighGallery from '../components/WeighGallery';
 import PuzzlePage from '../components/PuzzlePage';
 import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
@@ -19,12 +20,17 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   grocery3d: {
     src: '/rl/scenes/grocery3d.json',
     title: '14 items · Paying by card',
-    note: 'The walkthrough shows a simplified version of the first shop.',
+    note: 'The first shop, exported from the scene the models’ pictures were rendered from.',
   },
-  hotelquake: {
-    src: '/rl/scenes/hotelquake.json',
+  hotelroom: {
+    src: '/rl/scenes/hotelroom.json',
     title: 'Walk around the room',
-    note: "The lamp and pictures swing when the room shakes.",
+    note: 'The first of the six rooms, before anything is packed.',
+  },
+  earthquake: {
+    src: '/rl/scenes/earthquake.json',
+    title: 'Walk around the office',
+    note: 'Cracks spread and plaster falls when the office shakes.',
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
@@ -53,7 +59,7 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room.",
+    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room. In a scored walk, the fifth bump gets you thrown out.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
@@ -97,65 +103,157 @@ interface EnvInput {
   aspect?: number;
   outputs?: Record<string, string>;
   // For tasks answered in words: what each model answered on the clip shown.
-  answers?: Record<string, { text: string; won: boolean; reason: string }>;
+  answers?: Record<string, { text: string; won: boolean; reason: string; walk?: string; steps?: number }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
-  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
+  rounds?: (Partial<Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'>> & { name: string })[];
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
   // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
   // `score` is what the grader gives it when that is not full marks.
-  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number };
+  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number; walk?: string };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
 
-// The text maze the model is sent, drawn one square per character.
-const MazeView = ({ prompt, name }: { prompt: string; name: string }) => {
+const MAZE_MOVES: Record<string, [number, number]> = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+
+const mazeRows = (prompt: string) =>
+  prompt.split('\n').filter((line) => /^[#SG ]+$/.test(line) && line.includes('#'));
+
+// Steps a submitted walk the way the environment does: it ends at the goal, a wall or a letter that is no move.
+const mazeTrace = (rows: string[], walk: string) => {
+  const top = rows.findIndex((line) => line.includes('S'));
+  let at: [number, number] = [rows[top].indexOf('S'), top];
+  const cells = [at];
+  let wall: [number, number] | undefined;
+  for (const letter of walk) {
+    const move = MAZE_MOVES[letter];
+    if (!move) break;
+    const ahead: [number, number] = [at[0] + move[0], at[1] + move[1]];
+    if ((rows[ahead[1]]?.[ahead[0]] ?? '#') === '#') {
+      wall = ahead;
+      break;
+    }
+    at = ahead;
+    cells.push(at);
+    if (rows[at[1]][at[0]] === 'G') break;
+  }
+  return { cells, wall };
+};
+
+// The text maze the model is sent, drawn one square per character, with a submitted walk on top.
+// `near` shows only the squares round the walk, since a walk of a few steps is a speck on the whole maze.
+const MazeView = ({ prompt, name, walk, near, real, colour = '#2563eb' }: {
+  prompt: string;
+  name: string;
+  walk?: string;
+  near?: boolean;
+  // The route that wins, drawn under the walk for comparison.
+  real?: string;
+  colour?: string;
+}) => {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const rows = prompt.split('\n').filter((line) => /^[#SG ]+$/.test(line) && line.includes('#'));
+  const rows = mazeRows(prompt);
   const columns = Math.max(...rows.map((line) => line.length));
-  const size = 4;
+  const { cells, wall } = mazeTrace(rows, walk ?? '');
+  const size = near ? 14 : 4;
+  let [left, upper, wide, tall] = [0, 0, columns, rows.length];
+  if (near) {
+    const xs = cells.map(([x]) => x).concat(wall ? [wall[0]] : []);
+    const ys = cells.map(([, y]) => y).concat(wall ? [wall[1]] : []);
+    tall = Math.max(27, Math.max(...ys) - Math.min(...ys) + 13);
+    wide = Math.max(Math.round(tall * 1.5), Math.max(...xs) - Math.min(...xs) + 13);
+    tall = Math.max(tall, Math.round(wide / 1.5));
+    const fit = (low: number, high: number, span: number, whole: number) =>
+      Math.max(0, Math.min(whole - span, Math.round((low + high - span) / 2)));
+    left = fit(Math.min(...xs), Math.max(...xs), wide, columns);
+    upper = fit(Math.min(...ys), Math.max(...ys), tall, rows.length);
+  }
 
   useEffect(() => {
     const pen = canvas.current?.getContext('2d');
     if (!pen) return;
+    const middle = ([x, y]: [number, number]): [number, number] => [(x - left + 0.5) * size, (y - upper + 0.5) * size];
     pen.fillStyle = '#f4f1ea';
-    pen.fillRect(0, 0, columns * size, rows.length * size);
+    pen.fillRect(0, 0, wide * size, tall * size);
     pen.fillStyle = '#23262d';
     const marks: [string, number, number][] = [];
-    rows.forEach((line, y) => {
-      [...line].forEach((letter, x) => {
+    rows.slice(upper, upper + tall).forEach((line, y) => {
+      [...line.slice(left, left + wide)].forEach((letter, x) => {
         if (letter === '#') pen.fillRect(x * size, y * size, size, size);
         else if (letter !== ' ') marks.push([letter, x, y]);
       });
     });
     // A see-through ring finds the square without hiding the passages round it.
     marks.forEach(([letter, x, y]) => {
-      const colour = letter === 'S' ? '#16a34a' : '#ff5a36';
-      pen.fillStyle = colour;
+      const tone = letter === 'S' ? '#16a34a' : '#ff5a36';
+      pen.fillStyle = tone;
       pen.fillRect(x * size, y * size, size, size);
       pen.globalAlpha = 0.3;
       pen.beginPath();
-      pen.arc((x + 0.5) * size, (y + 0.5) * size, size * 4.5, 0, Math.PI * 2);
+      pen.arc((x + 0.5) * size, (y + 0.5) * size, near ? size * 1.6 : size * 4.5, 0, Math.PI * 2);
       pen.fill();
       pen.globalAlpha = 1;
-      pen.strokeStyle = colour;
+      pen.strokeStyle = tone;
       pen.lineWidth = 2;
       pen.stroke();
     });
-  }, [prompt]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (walk === undefined) return;
+    if (real) {
+      pen.strokeStyle = '#ff5a36';
+      pen.globalAlpha = 0.55;
+      pen.lineWidth = size * 0.7;
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      pen.beginPath();
+      mazeTrace(rows, real).cells.forEach((cell, n) => (n ? pen.lineTo(...middle(cell)) : pen.moveTo(...middle(cell))));
+      pen.stroke();
+      pen.globalAlpha = 1;
+    }
+    if (cells.length > 1) {
+      pen.strokeStyle = colour;
+      pen.lineWidth = near ? size * 0.45 : 2.2;
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      pen.beginPath();
+      cells.forEach((cell, n) => (n ? pen.lineTo(...middle(cell)) : pen.moveTo(...middle(cell))));
+      pen.stroke();
+    }
+    if (near) {
+      // Where the walk ended, and the wall it ran into.
+      const [x, y] = middle(cells[cells.length - 1]);
+      pen.fillStyle = colour;
+      pen.beginPath();
+      pen.arc(x, y, size * 0.42, 0, Math.PI * 2);
+      pen.fill();
+      if (wall) {
+        const [wx, wy] = middle(wall);
+        const arm = size * 0.32;
+        pen.strokeStyle = '#ef4444';
+        pen.lineWidth = 3;
+        pen.beginPath();
+        pen.moveTo(wx - arm, wy - arm);
+        pen.lineTo(wx + arm, wy + arm);
+        pen.moveTo(wx + arm, wy - arm);
+        pen.lineTo(wx - arm, wy + arm);
+        pen.stroke();
+      }
+    }
+  }, [prompt, walk, near, real]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const picture = (
+    <canvas
+      ref={canvas}
+      width={wide * size}
+      height={tall * size}
+      role="img"
+      aria-label={walk === undefined ? `${name}: walk from S to G` : `${name}: the walk drawn on the maze`}
+      className={`block h-auto w-full ${near || walk !== undefined ? '' : 'rounded-[6px]'}`}
+    />
+  );
+  if (walk !== undefined) return picture;
   return (
     <div className="mx-auto mb-10 max-w-[980px]">
-      <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">
-        <canvas
-          ref={canvas}
-          width={columns * size}
-          height={rows.length * size}
-          role="img"
-          aria-label={`${name}: walk from S to G`}
-          className="block h-auto w-full rounded-[6px]"
-        />
-      </div>
+      <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">{picture}</div>
       <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
         The model receives this maze as {rows.length} lines of {columns} characters and walks from S (green) to G (orange).
       </p>
@@ -376,12 +474,9 @@ const RlEnv = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const previous = document.title;
-    document.title = world ? `${world.name} — Whimsical Bench` : 'Whimsical Bench';
     const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [link, link.href] as const);
     icons.forEach(([link]) => (link.href = '/rl/favicon.svg'));
     return () => {
-      document.title = previous;
       icons.forEach(([link, href]) => (link.href = href));
     };
   }, [world]);
@@ -420,6 +515,8 @@ const RlEnv = () => {
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
+  // Geoguesser and Weigh show every photo with the guesses under it.
+  const gallery = world.id === 'geoguesser' || world.id === 'weigh';
   // The maze is drawn above the results, so its Input panel would only repeat it.
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
@@ -428,7 +525,7 @@ const RlEnv = () => {
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]) && !input?.video;
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
-    && world.id !== 'geoguesser' && world.id !== 'maze' && !walked;
+    && !gallery && world.id !== 'maze' && !walked;
   // A predictive page opens with its footage and has no Input panel either.
   const bare = walked || (footage && spec?.category === 'predictive');
 
@@ -491,6 +588,11 @@ const RlEnv = () => {
                 <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
                   <ModelVideo src={correct.video} label={`${correct.label} on ${world.name}`} aspect={aspect} />
                 </div>
+              ) : correct.walk !== undefined && input ? (
+                <>
+                  <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={correct.walk} colour="#ff5a36" />
+                  <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
+                </>
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
@@ -527,7 +629,15 @@ const RlEnv = () => {
                   </span>
                   {positive !== undefined && <VerdictMark passed={positive} label={rank} />}
                 </h2>
-                {answer ? (
+                {answer?.walk !== undefined && input ? (
+                  <>
+                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} real={correct?.walk} near />
+                    <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
+                      {answer.text}
+                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green){correct?.walk !== undefined && '; the real route is orange, the model’s walk blue'}</span>
+                    </p>
+                  </>
+                ) : answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}
                   </p>
@@ -548,7 +658,7 @@ const RlEnv = () => {
                       <span className="text-[#555]">
                         {' '}
                         {run.wins} of {run.attempts}
-                        {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
+                        {spec?.agent && (['alarm', 'earthquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
                     {!answer && video && run?.variant && <span className="text-[#555]"> · {run.variant}</span>}
@@ -571,6 +681,8 @@ const RlEnv = () => {
   let preview = null;
   if (world.id === 'geoguesser') {
     preview = <GeoguesserGallery />;
+  } else if (world.id === 'weigh') {
+    preview = <WeighGallery />;
   } else if (spec?.category === 'interactive' && envAround[world.id]) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
   } else if (world.id === 'maze' && input) {
@@ -624,7 +736,7 @@ const RlEnv = () => {
           {/* An interactive world's results come first, with its walkthrough under them. */}
           {spec?.category === 'interactive' && results}
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {spec?.category !== 'interactive' && world.id !== 'geoguesser' && results}
+          {spec?.category !== 'interactive' && !gallery && results}
           {rest}
         </>
       )}

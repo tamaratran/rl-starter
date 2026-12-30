@@ -12,6 +12,7 @@ from worlds.concert3d import (
     HEADCOUNT,
     LARGE,
     REACH,
+    THROWN_OUT,
     Concert3D,
     replay,
 )
@@ -25,7 +26,7 @@ def test_the_hall_is_packed_and_nobody_overlaps():
     env.reset(seed=1)
     spots = env.people["spot"]
     apart = np.hypot(*(spots[:, None] - spots[None]).transpose(2, 0, 1))
-    assert len(spots) == HEADCOUNT >= 300
+    assert len(spots) == HEADCOUNT >= 600
     assert apart[~np.eye(HEADCOUNT, dtype=bool)].min() > 2 * BODY
 
 
@@ -69,6 +70,19 @@ def test_walking_into_someone_stops_you_and_costs_time():
     assert info["bumps"] == 1
     assert np.hypot(*(nearest - env.spot)) > 2 * BODY - 0.06
     assert before - info["remaining"] > 1.5
+
+
+def test_walking_into_too_many_people_gets_you_thrown_out():
+    env = Concert3D()
+    env.reset(seed=3)
+    for bumps in range(1, THROWN_OUT + 1):
+        spots = env.people["spot"]
+        nearest = spots[np.hypot(*(spots - env.spot).T).argmin()]
+        *_, reward, done, _, info = env.step([env.bearing(nearest), 3])
+        assert info["bumps"] == bumps and done == (bumps == THROWN_OUT)
+    assert info["reason"] == "thrown out" and reward == 0 and not info["success"]
+    with pytest.raises(RuntimeError):
+        env.step([0, 1])
 
 
 def test_standing_still_runs_out_of_time():

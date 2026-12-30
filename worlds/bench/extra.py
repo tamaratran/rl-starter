@@ -34,7 +34,7 @@ from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.grocery3d.people import RULES as SHOP_RULES
 from worlds.hotelroom import MOVES as ROOM_MOVES
-from worlds.hotelroom.quake import MOVES as QUAKE_MOVES
+from worlds.earthquake import MOVES as QUAKE_MOVES
 from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
@@ -97,7 +97,8 @@ CROWD_GOAL = (
     "you see right now. Each command turns you on the spot (positive turns left, up to 180 "
     "degrees) and then walks you straight ahead up to 3 metres. Turning takes a second per "
     "120 degrees and walking a second per 1.2 metres. Walking into someone stops you there "
-    "and costs 1.5 seconds; they step back or aside if they have room. Nearly everyone faces the stage."
+    "and costs 1.5 seconds; they step back or aside if they have room. Walk into 5 people and "
+    "security throws you out: the walk ends there and scores 0. Nearly everyone faces the stage."
 )
 CROWD_SCHEMA = {
     "type": "object",
@@ -241,7 +242,7 @@ def concert3d(model, cache, seed, large=False):
     def brief(info):
         return (
             f"{CROWD_GOAL.format(**info)}\nCommand # of at most {limit}; "
-            f"{info['remaining']} s left; you have walked into {info['bumps']} people."
+            f"{info['remaining']} s left; you have walked into {info['bumps']} of 5 people."
         )
 
     score, reason, reply, sent = steer(
@@ -507,11 +508,16 @@ def cottagebowl3d(model, cache, seed, large=False):
     return float(info["success"]), reason or info["reason"], reply, extra
 
 
-QUAKE_GOAL = ROOM_GOAL.replace(
-    '"check out" ends the stay.',
-    '"check out" ends the stay; "sit on the bed" and "get under the desk" put you there, '
-    'facing the wall across the room, and "stand up" brings you back. You can only look '
-    "round or take while standing.",
+QUAKE_GOAL = (
+    "You are packing your bag to leave the office for the day. {brief} The picture is 960 "
+    "pixels wide and 640 tall, with x counted from the left edge and y from the top: the "
+    "office as you face one wall, and your open bag along the bottom. The office has four "
+    'walls. Moves: "look left" and "look right" turn you to the next wall; "take" with x '
+    "and y picks up the thing at that point and puts it in the bag, or puts a thing back in "
+    'the office if the point is on it in the bag; "leave" ends the day; "sit on the sofa" '
+    'and "get under the desk" put you there, facing the wall across the room, and "stand '
+    'up" brings you back. You can only look round or take while standing. You win by '
+    "leaving with every thing you brought in the bag and nothing else."
 )
 QUAKE_SCHEMA = {
     **ROOM_SCHEMA,
@@ -522,9 +528,9 @@ QUAKE_SCHEMA = {
 }
 
 
-def hotelquake(model, cache, seed, quake):
-    """Pack as in the hotel room; the picture alone shows if the floor starts to shake."""
-    env = gym.make("Whim/HotelRoomQuake-v0", quake=quake).unwrapped
+def earthquake(model, cache, seed, quake):
+    """Pack up in the office; the picture alone shows if the floor starts to shake."""
+    env = gym.make("Whim/Earthquake-v0", quake=quake).unwrapped
     frame, info = env.reset(seed=seed)
     sent = []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
@@ -1783,6 +1789,30 @@ def geoguesser(model, cache, room, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
+WEIGH_ROUNDS = 18
+PLATE_GOAL = (
+    "This photograph looks straight down at a plate or bowl of food on a table. How many "
+    "grams does the food weigh, without the plate or bowl? Call submit_plan with "
+    "`grams`: one number. You win if it is within 20% of what the scale read."
+)
+
+
+def weigh(model, cache, seed):
+    """Guess the weight of the food on a plate from one photo."""
+    env = gym.make("Whim/Weigh-v0").unwrapped
+    picture, _ = env.reset(seed=seed)
+    photo = Image.fromarray(picture)
+    photo.info["lossy"] = True
+    reply = ask(model, PLATE_GOAL, photo, field("grams", "number"), cache)
+    sent = reply["proposal"].get("grams")
+    try:
+        *_, verdict = env.step(float(sent))
+    except (TypeError, ValueError):
+        return 0.0, "not a weight from 1 to 5000 grams", reply, {"guess": sent}
+    extra = {k: verdict[k] for k in ("guess", "grams", "off", "photo")}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1810,11 +1840,11 @@ def jobs(take):
                 partial(dockyard3d, case=case, seed=seed, large=True),
             )
     for seed in range(6):
-        yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+        yield "concert3d", "600 people", seed, partial(concert3d, seed=seed)
     for seed in range(6):
         yield (
             "concert3d",
-            "1,320 people",
+            "2,400 people",
             seed,
             partial(concert3d, seed=seed, large=True),
         )
@@ -1837,7 +1867,7 @@ def jobs(take):
         )
     for kind, quake, count in (("shaking", True, 6), ("quiet", False, 3)):
         for seed in range(count):
-            yield "hotelquake", kind, seed, partial(hotelquake, seed=seed, quake=quake)
+            yield "earthquake", kind, seed, partial(earthquake, seed=seed, quake=quake)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
     for seed in range(6):
@@ -1985,6 +2015,8 @@ def jobs(take):
     for room in ("living room", "kitchen", "bedroom"):
         for seed in range(6):
             yield "geoguesser", room, seed, partial(geoguesser, room=room, seed=seed)
+    for seed in range(WEIGH_ROUNDS):
+        yield "weigh", "overhead photo", seed, partial(weigh, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     for seed in range(NOTE_ATTEMPTS):

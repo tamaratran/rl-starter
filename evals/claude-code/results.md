@@ -74,4 +74,5 @@
 | onehand | letters sum | 83% of 6 |
 | onehand | letters brainfuck | 83% of 6 |
 | onehand | letters words | 83% of 6 |
+| weigh | overhead photo | 44% of 18 |
 | cost | all | $0.00 |

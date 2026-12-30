@@ -53,6 +53,7 @@
 | onehand | letters sum | 0% of 6 | 83% of 6 |
 | onehand | letters brainfuck | 0% of 6 | 83% of 6 |
 | onehand | letters words | 0% of 6 | 67% of 6 |
+| weigh | overhead photo | 44% of 18 | 50% of 18 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

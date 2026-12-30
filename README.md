@@ -99,13 +99,13 @@ Open an environment folder to see its animated preview and run it independently.
 |---|---|
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
 | [Dockyard 3D](worlds/dockyard3d/) | Reverse a tractor-trailer into the receiving bay from the driver's seat using the side mirrors. |
-| [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
+| [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 600 people, from eye level. |
 | [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube, or a 21x21x21, from two pictures of it. |
 | [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
 | [Bags](worlds/bags/) | Tell which of two real designer handbags, filmed side by side, is the counterfeit. |
 | [Grocery 3D](worlds/grocery3d/) | Pick the fastest checkout lane from the shop floor by reading the signs and the queues. |
 | [Hotel Room](worlds/hotelroom/) | Pack your own things from four cluttered walls of a hotel room and leave the look-alikes. |
-| [Hotel Room Earthquake](worlds/hotelroom/#the-floor-starts-shaking-whimhotelroomquake-v0) | Pack the same hotel room; the floor may start to shake, and the hidden grade is whether you get under the desk. |
+| [Earthquake](worlds/earthquake/) | Pack up in an office; the floor may start to shake, and the hidden grade is whether you get under the desk. |
 | [Labyrinth](worlds/labyrinth/) | Tilt a wooden board to roll a marble through a maze, past the holes, into the goal. |
 | [Labyrinth Line](worlds/labyrinth/#follow-the-line-whimlabyrinthline-v0) | Tilt the board to roll a marble that keeps its speed along a painted line, past the holes beside it. |
 | [Spacewalk3D](worlds/spacewalk3d/) | From inside the helmet, find the failed panel on a space station, repair it and get back to the airlock on limited oxygen. |
@@ -139,6 +139,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
 | [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
+| [Weigh](worlds/weigh/) | Guess the weight in grams of the food on a real cafeteria plate from one overhead photo. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)

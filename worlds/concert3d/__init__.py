@@ -15,9 +15,11 @@ REACH = 1.0  # you have met your friend inside this distance
 PACE, SPIN = 1.2, 120.0  # metres and degrees per second
 PARDON = 1.5  # seconds lost each time you walk into someone
 STRIDE = 0.05
-HEADCOUNT = 330
+HEADCOUNT = 600
+THROWN_OUT = 5  # walk into this many people and security ends the walk
+GAP, AISLE = 0.5, 0.62  # metres between two people, and from an aisle's middle to its edge
 # Four times the floor at the same crowding, and twice the commands to cross it.
-LARGE = {"hall": (48.0, 40.0), "headcount": 1320}
+LARGE = {"hall": (48.0, 40.0), "headcount": 2400}
 COLORS = {
     "red": "#d8443c",
     "orange": "#f08a24",
@@ -36,13 +38,44 @@ SKIN = ("#f1c9a5", "#e0ac83", "#c68b5e", "#a56a43", "#7a4a2c", "#f6d7bd")
 HAIR = ("#1d1a18", "#3a2a1c", "#6b4a2a", "#b98b4a", "#d9c07a", "#8d2f23", "#9a9a9a")
 
 
+def aisles(rng, hall):
+    """Winding aisles through the crowd: some run to the stage, some across the floor."""
+    wide, deep = hall
+
+    def lanes(count, span, length):
+        return [
+            (
+                at * span,
+                rng.uniform(0.5, 1.3, 2),
+                rng.uniform(0, 2 * np.pi, 2),
+                2 * np.pi / (length * rng.uniform(0.35, 0.8, 2)),
+            )
+            for at in np.sort(rng.uniform(0.08, 0.92, count))
+        ]
+
+    ahead = lanes(max(3, round(wide / 5)), wide, deep)
+    across = lanes(max(2, round(deep / 6)), deep - 4.5, wide)
+
+    def inside(x, y):
+        return any(
+            abs(a - middle - (sway * np.sin(wave * b + phase)).sum()) < AISLE
+            for bends, a, b in ((ahead, x, y), (across, y - 3, x))
+            for middle, sway, phase, wave in bends
+        )
+
+    return inside
+
+
 def crowd(rng, hall=HALL, headcount=HEADCOUNT):
-    """Scatter people, packed tighter toward the stage, never overlapping."""
+    """Pack people in groups, tighter toward the stage, with aisles between the groups."""
+    aisle = aisles(rng, hall)
     spots = np.empty((0, 2))
     while len(spots) < headcount:
         x = rng.uniform(BODY, hall[0] - BODY)
         y = 3 + (hall[1] - 4.5) * rng.random() ** 0.75
-        if not len(spots) or np.hypot(*(spots - (x, y)).T).min() > 0.62:
+        if aisle(x, y):
+            continue
+        if not len(spots) or np.hypot(*(spots - (x, y)).T).min() > GAP:
             spots = np.vstack([spots, (x, y)])
     names = list(COLORS)
     people = {
@@ -65,7 +98,8 @@ class Concert3D(gym.Env):
 
     The observation is what you see: no map, no marker on the friend. ``info["friend"]``
     says what they are wearing. Each action is ``[turn_deg, walk_m]``: turn first
-    (positive is left), then walk forward. Walking into someone stops you and costs time.
+    (positive is left), then walk forward. Walking into someone stops you and costs time;
+    walk into ``THROWN_OUT`` people and the walk ends as ``thrown out``.
     ``hall`` (metres across, metres deep) and ``headcount`` make a larger venue.
     """
 
@@ -190,6 +224,8 @@ class Concert3D(gym.Env):
                         break
                 self.bumps += 1
                 spent += PARDON
+                if self.bumps >= THROWN_OUT:
+                    self.reason = "thrown out"
                 break
             self.spot = target
             spent += STRIDE / PACE

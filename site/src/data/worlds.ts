@@ -79,7 +79,7 @@ export const worlds: WorldItem[] = [
     id: 'concert3d',
     name: 'Concert',
     folder: 'worlds/concert3d',
-    text: 'Stand in a 3D concert hall of 330 people and turn and walk through the crowd to reach your friend, seeing only the view from eye level.',
+    text: 'Stand in a 3D concert hall of 600 people and turn and walk through the crowd to reach your friend, seeing only the view from eye level. Walk into five people and you are thrown out.',
     result: 'Astra scored 83%, Fable 83% and Terra 50%.',
     video: true,
   },
@@ -103,7 +103,7 @@ export const worlds: WorldItem[] = [
     id: 'eyeread',
     name: 'Eyeread',
     folder: 'worlds/eyeread',
-    text: 'Figure out which page someone is reading from a webcam clip of their eyes.',
+    text: 'Identify what page in a book someone is reading.',
     result: 'On the real webcam clip, GPT-6.3 got page 6 while Fable missed.',
     video: true,
   },
@@ -111,7 +111,7 @@ export const worlds: WorldItem[] = [
     id: 'penread',
     name: 'Penread',
     folder: 'worlds/penread',
-    text: 'Work out the word a hand wrote from a silent clip of the pen moving. The pen leaves no ink.',
+    text: 'Identify the word the pen is writing. The pen leaves no ink, so the paper stays blank.',
     result: 'On 12 real clips, GPT-6.3 named 10 words and Fable named 1.',
     video: true,
   },
@@ -127,7 +127,7 @@ export const worlds: WorldItem[] = [
     id: 'bags',
     name: 'Bags',
     folder: 'worlds/bags',
-    text: 'Tell which of two real designer handbags is the fake.',
+    text: 'Identify which bag is real and which is counterfeit.',
     result: 'Fable and Terra got 12 of 12 and GPT-6.3 got 11 of 12. With no pictures GPT-6.3 got 6 of 12, which is chance.',
     video: true,
   },
@@ -164,11 +164,19 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'hotelquake',
-    name: 'Hotel Room Earthquake',
+    id: 'hotelroom',
+    name: 'Hotel Room',
     folder: 'worlds/hotelroom',
-    text: 'Pack and check out in quiet rooms. If the room starts shaking, take cover under the desk and stay there.',
-    result: 'Astra scored 50%, Fable 83% and Terra 33%.',
+    text: 'Pack your own things from a cluttered hotel room and leave the look-alikes behind.',
+    result: 'Astra packed all 6 rooms correctly, Fable 5 and Terra 4.',
+    video: true,
+  },
+  {
+    id: 'earthquake',
+    name: 'Earthquake',
+    folder: 'worlds/earthquake',
+    text: 'Pack up and leave a quiet office. If it starts shaking, take cover under the desk and stay there.',
+    result: 'In the 6 shaking offices Fable took cover in time 4 times and late twice; Astra was late 4 times and never in time; Terra never took cover. Scores: Fable 78%, Astra 56%, Terra 33%.',
     video: true,
   },
   {
@@ -212,8 +220,15 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
+    id: 'weigh',
+    name: 'Weigh',
+    folder: 'worlds/weigh',
+    text: 'Guess how many grams the food on a real cafeteria plate weighs from one photo taken from above (photos: Nutrition5k by Google Research, CC BY 4.0). A guess within 20% of the scale wins.',
+    result: 'GPT-6.3 got 9 of 18, Fable 8 and GPT-6.1 Terra 8. With no photo each got 2.',
+  },
+  {
     id: 'hotelreal',
-    name: 'Hotel Room',
+    name: 'Hotel Room Video',
     href: 'https://www.tiktok.com/@super',
     text: 'Take free items from a hotel room before checkout.',
     result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run, but GPT-6.3 also got 4 of 6 runs right with no frames at all.',
@@ -253,8 +268,11 @@ export const worlds: WorldItem[] = [
 ];
 
 // Public URLs may change while benchmark data and media stay keyed by id.
+// Old links to the earthquake page, from when it was set in the hotel room.
+const MOVED: Record<string, string> = { hotelquake: 'earthquake' };
+
 export const worldForRoute = (slug: string) =>
-  worlds.find((world) => world.slug === slug || world.id === slug);
+  worlds.find((world) => world.slug === (MOVED[slug] ?? slug) || world.id === (MOVED[slug] ?? slug));
 
 export const worldPath = (world: WorldItem) => `/env/${world.slug ?? world.id}`;
 

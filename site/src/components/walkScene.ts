@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Dance } from '../observations/cameraman';
+import type { Outfit, Spot } from './concert';
 import { addDeck, type Board } from './labyrinth';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -19,6 +20,7 @@ type Solid =
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
   details?: boolean; // Some worlds build their full geometry per round.
+  lights?: 'hotel'; // The hotel room's window, sconces and lamps instead of ceiling panels.
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
   half: number; // half the room's depth
@@ -39,6 +41,7 @@ export type Scene = {
     lamps: [number[], number[], string][];
     stage: number[];
     count: number;
+    crowd: { outfits: Outfit[]; spots: Spot[] };
     unit: number;
     body: number;
     stride: number;
@@ -366,7 +369,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
-  if (data.cracks) {
+  if (data.lights === 'hotel') {
     hotelLights(room);
     return { room, middle, movers };
   }

@@ -1,32 +1,4 @@
 {
-  "hotelquake": {
-    "title": "Look around the room",
-    "hint": "Drag to move your eye",
-    "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
-    "views": [
-      {
-        "name": "desk",
-        "folder": "/rl/around/hotelquake/desk"
-      },
-      {
-        "name": "bed",
-        "folder": "/rl/around/hotelquake/bed"
-      },
-      {
-        "name": "bathroom",
-        "folder": "/rl/around/hotelquake/bathroom"
-      },
-      {
-        "name": "wardrobe",
-        "folder": "/rl/around/hotelquake/wardrobe"
-      }
-    ],
-    "columns": 15,
-    "rows": 3,
-    "width": 960,
-    "height": 540,
-    "wrap": false
-  },
   "grocery3d": {
     "title": "Walk along the checkouts",
     "hint": "Drag to walk sideways",
@@ -166,5 +138,61 @@
     "width": 640,
     "height": 640,
     "wrap": true
+  },
+  "hotelroom": {
+    "title": "Look around the room",
+    "hint": "Drag to move your eye",
+    "note": "Seed 0. Traced by the environment's own renderer from 45 eye positions per wall.",
+    "views": [
+      {
+        "name": "desk",
+        "folder": "/rl/around/hotelroom/desk"
+      },
+      {
+        "name": "bed",
+        "folder": "/rl/around/hotelroom/bed"
+      },
+      {
+        "name": "bathroom",
+        "folder": "/rl/around/hotelroom/bathroom"
+      },
+      {
+        "name": "wardrobe",
+        "folder": "/rl/around/hotelroom/wardrobe"
+      }
+    ],
+    "columns": 15,
+    "rows": 3,
+    "width": 960,
+    "height": 540,
+    "wrap": false
+  },
+  "earthquake": {
+    "title": "Look around the office",
+    "hint": "Drag to move your eye",
+    "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+    "views": [
+      {
+        "name": "workstation",
+        "folder": "/rl/around/earthquake/workstation"
+      },
+      {
+        "name": "sofa",
+        "folder": "/rl/around/earthquake/sofa"
+      },
+      {
+        "name": "kitchenette",
+        "folder": "/rl/around/earthquake/kitchenette"
+      },
+      {
+        "name": "storage",
+        "folder": "/rl/around/earthquake/storage"
+      }
+    ],
+    "columns": 15,
+    "rows": 3,
+    "width": 960,
+    "height": 540,
+    "wrap": false
   }
 }

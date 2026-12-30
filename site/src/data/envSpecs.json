@@ -19,7 +19,7 @@
   "keysound": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name every key pressed in a one-minute sound recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
+    "objective": "Guess what someone typed from the sound of their keyboard.",
     "given": [
       "The phone's sound recording of the note being typed, as a file in a Linux VM (62 seconds, stereo)",
       "The number of key presses, 309",
@@ -80,7 +80,7 @@
   "concert3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Find your friend quickly in a concert full of people.",
+    "objective": "Find your friend quickly in a concert of 600 people without walking into five of them.",
     "given": [
       "The friend’s description, a view of the crowd, time left and people bumped"
     ],
@@ -91,7 +91,7 @@
       },
       {
         "name": "walk",
-        "detail": "Turn up to 180° in either direction and walk up to 3 metres."
+        "detail": "Turn up to 180° in either direction and walk up to 3 metres. The fifth person walked into ends the walk with a score of 0."
       }
     ],
     "turns": "One command per look, up to 40 commands.",
@@ -156,7 +156,7 @@
   "eyeread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
+    "objective": "Identify what page in a book someone is reading.",
     "given": [
       "The candidate pages, as pictures",
       "Every frame of a real webcam clip of the reader's face and eyes, in order"
@@ -193,7 +193,7 @@
   "bags": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which of two real handbags of the same model is the counterfeit.",
+    "objective": "Identify which bag is real and which is counterfeit.",
     "given": [
       "Frames of a reseller's muted video, 2 per second: matching close-ups of the two bags side by side",
       "Each pair is asked twice, once with the two bags swapped left and right"
@@ -284,12 +284,12 @@
     "agent": true,
     "replay": "First of six boards"
   },
-  "hotelquake": {
+  "hotelroom": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Can the AI survive an earthquake by hiding under the desk?",
+    "objective": "Can the AI pack everything it brought and nothing that belongs to the hotel?",
     "given": [
-      "A view of the room, an open suitcase and a packing list"
+      "A view of one wall of the room, an open suitcase and a packing list"
     ],
     "actions": [
       {
@@ -298,12 +298,33 @@
       },
       {
         "name": "move",
-        "detail": "Look left or right, take an item at (x, y), sit on the bed, get under the desk, stand up or check out."
+        "detail": "Look left or right, take an item at (x, y) or put it back, or check out."
       }
     ],
     "turns": "One move per look, up to 60 moves.",
     "agent": true,
-    "replay": "First of nine rooms"
+    "replay": "First of six rooms"
+  },
+  "earthquake": {
+    "category": "interactive",
+    "kind": "world",
+    "objective": "Can the AI survive an earthquake by hiding under the desk?",
+    "given": [
+      "A view of one wall of the office, an open bag and a packing list"
+    ],
+    "actions": [
+      {
+        "name": "see",
+        "detail": "Check the office and packing list."
+      },
+      {
+        "name": "move",
+        "detail": "Look left or right, take an item at (x, y), sit on the sofa, get under the desk, stand up or leave."
+      }
+    ],
+    "turns": "One move per look, up to 60 moves.",
+    "agent": true,
+    "replay": "First of nine offices"
   },
   "sudoku1000": {
     "category": "digital",
@@ -323,7 +344,7 @@
   "vinyl": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the notes of a tune from a generated close-up of a record's groove, by measuring its waves against a ruler.",
+    "objective": "Given the recording of a vinyl, tell me which song it is.",
     "given": [
       "One generated macro image of a 45 rpm record with a millimetre rule under it",
       "The record speed and each groove's distance from the spindle"
@@ -601,7 +622,7 @@
   "penread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
+    "objective": "Identify the word the pen is writing. The pen leaves no ink, so the paper stays blank.",
     "given": [
       "Every frame of a real clip of the hand and pen, in order, 12 per second at 270x480, without sound. The clip shown here is the same footage at full sharpness and 30 frames per second"
     ],
@@ -609,6 +630,21 @@
       {
         "name": "answer",
         "detail": "the word written, graded letter for letter"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "weigh": {
+    "category": "predictive",
+    "kind": "oneshot",
+    "objective": "Guess the weight of the food on the plate to within 20%.",
+    "given": [
+      "One photograph of a real plate or bowl of food, taken from above"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "one number of grams, from 1 to 5000, for the food without the plate"
       }
     ],
     "turns": "One answer."

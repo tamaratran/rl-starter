@@ -137,7 +137,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
           look.pitch = 0;
           camera.near = 0.15 * data.night!.unit;
         } else {
-          if (data.cracks) {
+          if (data.lights === 'hotel') {
             scene.environmentIntensity = 0.29;
           }
           film = compose(renderer, scene, camera);
@@ -161,14 +161,18 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
                       dance(0);
                       dirty = true;
                     });
-                } else if (animations.length) {
+                } else if (animations.length && data.lights !== 'hotel') {
+                  // The hotel room's lamp and pictures only swing in an earthquake, and it has none.
                   mixer = new THREE.AnimationMixer(details);
                   for (const clip of animations) mixer.clipAction(clip).play();
                   mixer.setTime(elapsed);
                 }
               },
               undefined,
-              () => console.warn('Using basic walk-through geometry for', src),
+              () => {
+                console.warn('Using basic walk-through geometry for', src);
+                if (!data.solids.length) failed.current?.(); // nothing to walk through without the model
+              },
             );
           }
         }
@@ -272,7 +276,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
           if (camera.rotation.x !== look.pitch || camera.rotation.y !== look.yaw) dirty = true;
           camera.rotation.set(look.pitch, look.yaw, 0);
           if (concert) {
-            // Rendering all 330 people is expensive. Keep the last frame while idle.
+            // Rendering all 600 people is expensive. Keep the last frame while idle.
             if (concert.move(camera.position, dx, dz, delta, playing.current) || playing.current || dirty) {
               concert.update(camera, elapsed);
               renderer.render(scene, camera);
