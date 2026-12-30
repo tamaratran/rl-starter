@@ -501,7 +501,7 @@
   "geoguesser": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which country a home is in from one photograph of a room.",
+    "objective": "Guess which country the photo was taken in.",
     "given": [
       "One photograph taken inside a real family's home",
       "A list of 51 countries"
