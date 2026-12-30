@@ -275,23 +275,6 @@
         "wins": 3
       }
     },
-    "hotelreal": {
-      "gpt-6.3-astra": {
-        "score": 1.0,
-        "wins": 6,
-        "attempts": 6
-      },
-      "claude-fable-5-2": {
-        "score": 1.0,
-        "wins": 6,
-        "attempts": 6
-      },
-      "gpt-6.1-terra": {
-        "score": 1.0,
-        "wins": 6,
-        "attempts": 6
-      }
-    },
     "keysound": {
       "gpt-6.3-astra": {
         "score": 0.9126,
