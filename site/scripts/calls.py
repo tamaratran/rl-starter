@@ -27,7 +27,6 @@ FOLDERS = [
     "bench",
     "codex",
     "claude-code",
-    "hotelreal",
     "bagsreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
@@ -56,10 +55,7 @@ def attempts():
                     (s for part, s in MODELS.items() if part in row.get("model", "")),
                     None,
                 )
-                if folder in (
-                    "hotelreal",
-                    "bagsreal",
-                ):  # the runner saves the one request's hash
+                if folder == "bagsreal":  # the runner saves the one request's hash
                     row["requests"] = [row["request_hash"]]
                 if slug and row.get("requests"):
                     name = row["environment"]
