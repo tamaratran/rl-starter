@@ -19,7 +19,7 @@
   "keysound": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name every key pressed in a one-minute sound recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
+    "objective": "Guess what someone typed from the sound of their keyboard.",
     "given": [
       "The phone's sound recording of the note being typed, as a file in a Linux VM (62 seconds, stereo)",
       "The number of key presses, 309",
