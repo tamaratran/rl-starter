@@ -14,9 +14,7 @@ register(id="Whim/Concert3D-v0", entry_point="worlds.concert3d:Concert3D")
 register(id="Whim/Grocery3D-v0", entry_point="worlds.grocery3d:Grocery3D")
 register(id="Whim/Store-v0", entry_point="worlds.store:Store")
 register(id="Whim/HotelRoom-v0", entry_point="worlds.hotelroom:HotelRoom")
-register(
-    id="Whim/HotelRoomQuake-v0", entry_point="worlds.hotelroom.quake:HotelRoomQuake"
-)
+register(id="Whim/Earthquake-v0", entry_point="worlds.earthquake:Earthquake")
 register(id="Whim/PocketCube-v0", entry_point="worlds.pocket_cube:PocketCube")
 register(id="Whim/Rubik-v0", entry_point="worlds.rubik:Rubik")
 register(id="Whim/Mirror-v0", entry_point="worlds.mirror:Mirror")

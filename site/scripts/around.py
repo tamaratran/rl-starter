@@ -1,10 +1,10 @@
 """Render a world from many eye positions so the site can let a visitor drag the view.
 
-    python site/scripts/around.py hotelquake
+    python site/scripts/around.py hotelroom
 
 Hotel Room: each of the four walls is traced by the environment's own ray tracer with the
 eye moved sideways and up and down. The wall stays put in the frame and nearer things
-slide across it. One picture grid per wall goes to `site/public/rl/around/hotelquake/`.
+slide across it. One picture grid per wall goes to `site/public/rl/around/hotelroom/`.
 """
 
 import json
@@ -48,9 +48,9 @@ def told(title, hint, note, views, columns, rows, size, wrap=False):
     }
 
 
-def hotelquake():
-    from worlds.hotelroom import scene, solid
-    from worlds.hotelroom.quake import HotelRoomQuake
+def hotelroom(name="hotelroom"):
+    from worlds.earthquake import Earthquake
+    from worlds.hotelroom import HotelRoom, scene, solid
 
     across, down = np.linspace(-300, 300, 15), (-110, -20, 70)  # the eye, from where the guest stands
     size = (960, 540)
@@ -79,9 +79,9 @@ def hotelquake():
         other = [k for k in range(3) if k != axis]
         traced["shadow"](canvas, depth, axis, level - eye[axis], np.asarray(middle) - eye[other], reach, strength)
 
-    for name, moved in {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": shadow}.items():
-        setattr(scene, name, moved)
-    env = HotelRoomQuake(quake=True)
+    for tool, moved in {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": shadow}.items():
+        setattr(scene, tool, moved)
+    env = HotelRoom() if name == "hotelroom" else Earthquake(quake=True)
     env.reset(seed=0)
     state = env.state()
     def frame(wall):
@@ -97,13 +97,14 @@ def hotelquake():
         return at
 
     try:
-        views = [sheet("hotelquake", wall, frame(wall), len(across), len(down), size) for wall in scene.VIEWS]
+        views = [sheet(name, wall, frame(wall), len(across), len(down), size) for wall in env.views]
     finally:
         solid.MIDDLE, solid.WAY = middle, way
     return told(
-        "Look around the room",
+        "Look around the room" if name == "hotelroom" else "Look around the office",
         "Drag to move your eye",
-        "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+        ("Seed 0. Traced" if name == "hotelroom" else "Seed 0, before the shaking. Traced")
+        + " by the environment's own renderer from 45 eye positions per wall.",
         views, len(across), len(down), size,
     )
 
@@ -299,8 +300,11 @@ def cameraman():
     )
 
 
-WORLDS = (hotelquake, concert3d, grocery3d, spacewalk3d, labyrinth, cottagebowl3d, mirror, dockyard3d, cameraman)
+def earthquake():
+    return hotelroom("earthquake")
 
+
+WORLDS = (hotelroom, earthquake, concert3d, grocery3d, spacewalk3d, labyrinth, cottagebowl3d, mirror, dockyard3d, cameraman)
 
 
 def main():

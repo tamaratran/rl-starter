@@ -137,7 +137,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
           look.pitch = 0;
           camera.near = 0.15 * data.night!.unit;
         } else {
-          if (data.cracks) {
+          if (data.lights === 'hotel') {
             scene.environmentIntensity = 0.29;
           }
           film = compose(renderer, scene, camera);
@@ -161,7 +161,8 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
                       dance(0);
                       dirty = true;
                     });
-                } else if (animations.length) {
+                } else if (animations.length && data.lights !== 'hotel') {
+                  // The hotel room's lamp and pictures only swing in an earthquake, and it has none.
                   mixer = new THREE.AnimationMixer(details);
                   for (const clip of animations) mixer.clipAction(clip).play();
                   mixer.setTime(elapsed);

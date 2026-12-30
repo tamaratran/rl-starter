@@ -1,4 +1,4 @@
-"""Shared hotelquake geometry for the site and the VM camera."""
+"""Room geometry shared by the site and the VM camera, for the hotel room and the office."""
 
 import random
 
@@ -14,6 +14,8 @@ from . import scene as room
 
 def geometry(state, *, visible_wall=None):
     half, found = 640.0, []
+    hotel = state.get("world", "hotelroom") == "hotelroom"
+    walls = [view for view in state.get("views", room.VIEWS) if " " not in view]
     names = ("box", "rod", "egg", "can", "shadow")
     kept = {name: getattr(room, name) for name in names}
 
@@ -95,13 +97,15 @@ def geometry(state, *, visible_wall=None):
         }, world
 
     try:
-        for facing, view in enumerate(room.VIEWS):
+        for facing, view in enumerate(walls):
             handlers, world = tools(facing)
             for name, tool in handlers.items():
                 setattr(room, name, tool)
             first = len(found)
             room.ROOMS[view](None, None)
-            if view in ("desk", "bed"):
+            for part in found[first + 2 :]:
+                part["wall"] = facing  # the furniture, apart from the wall and skirting
+            if hotel and view in ("desk", "bed"):
                 # Preserve the walls and skirting. The GLB replaces the furniture in front.
                 for part in found[first + 2 :]:
                     part["standIn"] = True
@@ -164,30 +168,38 @@ def geometry(state, *, visible_wall=None):
             "kind": "box",
             "low": [-half, floor, -half],
             "high": [half, floor + 10, half],
-            "color": {"pattern": "planks", "color": "#b98f63", "size": 70},
+            "color": {"pattern": "planks", "color": "#b98f63", "size": 70}
+            if hotel
+            else "#6c7580",
         },
     )
-    # a rug in the middle, and the door to the corridor in the corner past the wardrobe
-    box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
-    added[-1]["standIn"] = True  # the detailed room supplies a patterned rug
-    box((-half, -200, 395), (-half + 8, floor, 605), "wood", "#8f6c48")
+    trim = "#f4f2ec" if hotel else "#c9ced2"
+    if hotel:  # a rug in the middle
+        box((-230, floor - 3, -170), (230, floor, 170), "paint", "#8d5a4a")
+        added[-1]["standIn"] = True  # the detailed room supplies a patterned rug
+    # the door to the corridor, in the corner past the last wall
+    box(
+        (-half, -200, 395),
+        (-half + 8, floor, 605),
+        *(("wood", "#8f6c48") if hotel else ("paint", "#e9ebe8")),
+    )
     box((-half + 8, -20, 410), (-half + 16, -12, 438), "steel", "#c9ced3")
     for z in (381, 605):
-        box((-half, -214, z), (-half + 12, floor, z + 14), "paint", "#f4f2ec")
-    box((-half, -214, 381), (-half + 12, -200, 619), "paint", "#f4f2ec")
+        box((-half, -214, z), (-half + 12, floor, z + 14), "paint", trim)
+    box((-half, -214, 381), (-half + 12, -200, 619), "paint", trim)
     for low, high in (
         ((-half, top, half - 12), (half, top + 12, half)),
         ((-half, top, -half), (half, top + 12, -half + 12)),
         ((half - 12, top, -half), (half, top + 12, half)),
         ((-half, top, -half), (-half + 12, top + 12, half)),
     ):
-        box(low, high, "paint", "#f4f2ec")
+        box(low, high, "paint", trim)
     # Cracks start just below the cornice. Keep the desk's central crack on the wood slats.
     rng = random.Random(31)
     cracks = [[] for _ in range(18)]
     for start in (-310, 34, 297, 565):
         x, y = float(start), -260.0
-        depth = 632 if start == 34 else 639
+        depth = 632 if hotel and start == 34 else 639
         for i, segments in enumerate(cracks):
             nx, ny = x + rng.uniform(-19, 19), y + rng.uniform(6, 18)
             segments.append(
@@ -219,18 +231,25 @@ def geometry(state, *, visible_wall=None):
         "half": half,
         "pace": 360.0,
         "ceiling": top,
-        "cracks": cracks,
         "solids": found + added,
     }
+    if hotel:
+        told["lights"] = "hotel"
+    else:  # only the office shakes, and it has no separate detail model
+        told |= {"cracks": cracks, "details": False}
     return told
 
 
 def draw(state):
-    turns = room.VIEWS.index(state["view"])
+    turns = state.get("views", room.VIEWS).index(state["view"])
     layout = geometry(state, visible_wall=state["view"])
+    if not layout.get("lights"):
+        # You stand where the furniture of the wall behind you is, so it is left out.
+        behind = (turns + 2) % 4
+        layout["solids"] = [p for p in layout["solids"] if p.get("wall") != behind]
     x, z = scene.turned(0, layout["half"] - room.WALL, turns)
     frame = render(
-        "hotelquake",
+        state.get("world", "hotelroom"),
         room=layout,
         position=[x, 0, -z],
         turns=turns,

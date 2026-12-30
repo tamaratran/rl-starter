@@ -68,7 +68,7 @@ async function setup(frame: Frame) {
   scene.backgroundBlurriness = indoor ? 0.35 : 0;
   scene.fog = data.night ? new THREE.FogExp2('#624674', 0.00027) : null;
   const quake = data.cracks && hotelMotion(base.room, data, data.cracks);
-  if (quake) scene.environmentIntensity = 0.29;
+  if (data.lights === 'hotel') scene.environmentIntensity = 0.29;
   scene.add(layers);
   return { ...base, layers, details, mixer, quake, data, loader, detailPath, camera };
 }

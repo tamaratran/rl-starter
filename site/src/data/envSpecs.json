@@ -284,12 +284,12 @@
     "agent": true,
     "replay": "First of six boards"
   },
-  "hotelquake": {
+  "hotelroom": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Can the AI survive an earthquake by hiding under the desk?",
+    "objective": "Can the AI pack everything it brought and nothing that belongs to the hotel?",
     "given": [
-      "A view of the room, an open suitcase and a packing list"
+      "A view of one wall of the room, an open suitcase and a packing list"
     ],
     "actions": [
       {
@@ -298,12 +298,33 @@
       },
       {
         "name": "move",
-        "detail": "Look left or right, take an item at (x, y), sit on the bed, get under the desk, stand up or check out."
+        "detail": "Look left or right, take an item at (x, y) or put it back, or check out."
       }
     ],
     "turns": "One move per look, up to 60 moves.",
     "agent": true,
-    "replay": "First of nine rooms"
+    "replay": "First of six rooms"
+  },
+  "earthquake": {
+    "category": "interactive",
+    "kind": "world",
+    "objective": "Can the AI survive an earthquake by hiding under the desk?",
+    "given": [
+      "A view of one wall of the office, an open bag and a packing list"
+    ],
+    "actions": [
+      {
+        "name": "see",
+        "detail": "Check the office and packing list."
+      },
+      {
+        "name": "move",
+        "detail": "Look left or right, take an item at (x, y), sit on the sofa, get under the desk, stand up or leave."
+      }
+    ],
+    "turns": "One move per look, up to 60 moves.",
+    "agent": true,
+    "replay": "First of nine offices"
   },
   "sudoku1000": {
     "category": "digital",

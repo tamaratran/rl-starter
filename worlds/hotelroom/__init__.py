@@ -44,7 +44,9 @@ def name(item):
     return f"{'an' if words[0] in 'aeiou' else 'a'} {words}"
 
 
-def furnish(rng, own=OWN, twins=TWINS, fittings=FITTINGS):
+def furnish(
+    rng, own=OWN, twins=TWINS, fittings=FITTINGS, brought=BROUGHT, fixtures=HOTEL
+):
     """What is in the room: the guest's things, look-alikes that are not theirs, fittings."""
     colors = list(COLORS)
 
@@ -55,10 +57,10 @@ def furnish(rng, own=OWN, twins=TWINS, fittings=FITTINGS):
             striped = bool(KINDS[kind][3] and rng.random() < 0.5)
         return {"kind": kind, "color": color, "striped": striped, "own": own}
 
-    if own <= len(BROUGHT):
-        kinds = rng.choice(BROUGHT, own, replace=False)
+    if own <= len(brought):
+        kinds = rng.choice(brought, own, replace=False)
     else:  # more things than kinds: every kind once, then some again in another colour
-        kinds = [*rng.permutation(BROUGHT), *rng.choice(BROUGHT, own - len(BROUGHT))]
+        kinds = [*rng.permutation(brought), *rng.choice(brought, own - len(brought))]
     items = [make(str(kind), True) for kind in kinds]
     for mine in [items[i] for i in rng.choice(own, twins, replace=True)]:
         # A twin differs from the guest's thing in colour alone, or in stripes alone.
@@ -68,7 +70,7 @@ def furnish(rng, own=OWN, twins=TWINS, fittings=FITTINGS):
             other = str(rng.choice([c for c in colors if c != mine["color"]]))
             twin = make(mine["kind"], False, other, mine["striped"])
         items.append(twin)
-    items += [make(str(kind), False) for kind in rng.choice(HOTEL, fittings)]
+    items += [make(str(kind), False) for kind in rng.choice(fixtures, fittings)]
     return items
 
 
@@ -97,6 +99,8 @@ class HotelRoom(gym.Env):
     """
 
     MOVES = MOVES
+    WALLS, BROUGHT, FIXTURES = VIEWS, BROUGHT, HOTEL
+    WORLD, BAG = "hotelroom", "Suitcase"  # the walk-through scene, and what you pack into
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
     def __init__(
@@ -111,8 +115,8 @@ class HotelRoom(gym.Env):
     ):
         super().__init__()
         self.render_mode = render_mode
-        self.views = VIEWS + tuple(
-            f"{v} {n}" for n in range(2, rooms + 1) for v in VIEWS
+        self.views = self.WALLS + tuple(
+            f"{v} {n}" for n in range(2, rooms + 1) for v in self.WALLS
         )
         self.stock, self.space, self.limit = (own, twins, fittings), space, limit
         self.action_space = spaces.MultiDiscrete([len(MOVES), WIDTH, HEIGHT])
@@ -123,7 +127,7 @@ class HotelRoom(gym.Env):
         super().reset(seed=seed)
         rng = self.np_random
         while True:
-            items = furnish(rng, *self.stock)
+            items = furnish(rng, *self.stock, self.BROUGHT, self.FIXTURES)
             looks = [name(item) for item in items]
             # Nothing else in the room may look exactly like something the guest brought.
             if all(looks.count(name(item)) == 1 for item in items if item["own"]):
@@ -156,6 +160,8 @@ class HotelRoom(gym.Env):
             "items": self.items,
             "views": self.views,
             "space": self.space,
+            "world": self.WORLD,
+            "bag": self.BAG,
         }
 
     def click(self, x, y):

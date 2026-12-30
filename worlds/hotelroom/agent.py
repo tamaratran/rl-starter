@@ -1,18 +1,18 @@
-"""Hotel Room Earthquake as an agent task: a shell in a VM, and a guest in the hotel room.
+"""Hotel Room as an agent task: a shell in a VM, and a guest packing in the hotel room.
 
     python -m worlds.agent run worlds.hotelroom.agent gpt-6.3-astra --round 0
 
 Besides `shell` and `look` (`worlds/agent`), the agent has `see()`, the room as it is now, and
 `move(move, x, y)`, one move in the room. Both return the picture and save it in the VM. The
-room runs outside the VM, so what is whose, whether the room will shake and when never enter it.
+room runs outside the VM, so what is whose never enters it.
 
-One attempt is one room: `--round N` plays `ROUNDS[N]`, the six shaking and three quiet rooms
-of the one-shot benchmark. Moves are final, as there: the room has no undo.
+One attempt is one room: `--round N` plays seed `ROUNDS[N]`. Moves are final: the room has no
+undo.
 
 The answer is `stay.json`, which `move` writes after every move: `{"moves": [[move, x, y],
 ...], "seal": ...}`. The seal is made from the round and the moves with a key kept on this
 machine (`KEY`), so a file the agent wrote or changed scores 0. `grade` plays the moves again
-in `Whim/HotelRoomQuake-v0` and gives its score; a stay that was not finished scores 0.
+in `Whim/HotelRoom-v0` and gives its score; a stay that was not finished scores 0.
 """
 
 import hashlib
@@ -28,25 +28,13 @@ from pydantic import Field
 
 from worlds.agent import HOME, LIMITS
 
-from . import LIMIT
-from .quake import MOVES, HotelRoomQuake, replay
+from . import LIMIT, MOVES, HotelRoom, replay
 from .scene import HEIGHT, WIDTH
 
-NAME = "hotelquake-agent"
+NAME = "hotelroom-agent"
 ANSWER = "stay.json"
 KEY = Path.home() / ".whimsical-bench-key"
-# (seed, shakes), mixed so that a few attempts already hold both kinds
-ROUNDS = (
-    (0, True),
-    (1, True),
-    (0, False),
-    (2, True),
-    (3, True),
-    (1, False),
-    (4, True),
-    (5, True),
-    (2, False),
-)
+ROUNDS = tuple(range(6))  # the seeds of the one-shot benchmark
 
 PROMPT = f"""You are a guest packing to check out of a hotel room, working from a Linux VM.
 
@@ -59,9 +47,7 @@ Tools:
 - move(move, x, y): make one move and get the new picture. Moves: "look left" and "look right" \
 turn you to the next wall; "take" with x and y picks up the thing at that point and puts it in \
 the suitcase, or puts a thing back in the room if the point is on it in the suitcase; "check \
-out" ends the stay; "sit on the bed" and "get under the desk" put you there, facing the wall \
-across the room, and "stand up" brings you back. You can only look round or take while standing. \
-x and y matter only for "take".
+out" ends the stay. x and y matter only for "take".
 - shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; \
 the VM has no internet. Every picture from see and move is also saved in {HOME}/views, so your \
 code can study it.
@@ -91,14 +77,14 @@ def grade(text):
         round, moves = turn(), [list(move) for move in stay["moves"]]
         if not hmac.compare_digest(str(stay["seal"]), seal(round, moves)):
             raise ValueError("stay.json is not the one the room wrote")
-        seed, quake = ROUNDS[round]
-        _, info = replay(seed, moves, quake)
+        seed = ROUNDS[round]
+        _, info = replay(seed, moves)
     except (ValueError, KeyError, TypeError, IndexError) as problem:
         return {"score": 0.0, "reason": f"invalid answer: {problem}"}
-    room = {"room": f"{'shaking' if quake else 'quiet'} {seed}", "moves": len(moves)}
+    room = {"room": seed, "moves": len(moves)}
     if info["reason"] == "packing":
-        return {"score": 0.0, "reason": "stopped before the stay was over"} | room
-    return {"score": info["score"], "reason": info["reason"]} | room
+        return {"score": 0.0, "reason": "stopped before checking out"} | room
+    return {"score": float(info["success"]), "reason": info["reason"]} | room
 
 
 def turn():
@@ -126,11 +112,10 @@ def tools(server, kit):
         kit.vm.files.write(
             f"{HOME}/{ANSWER}", text
         )  # in case the last write there failed
-    seed, quake = ROUNDS[round]
-    env = HotelRoomQuake(quake=quake)
+    env = HotelRoom()
     picture = env.render
     env.render = lambda: None
-    env.reset(seed=seed)
+    env.reset(seed=ROUNDS[round])
     for move, x, y in moves:
         env.step((MOVES.index(move), x, y))
 

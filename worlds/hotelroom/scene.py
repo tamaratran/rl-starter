@@ -68,9 +68,9 @@ SLOTS = {
     ],
     "bed": [
         *((x, 352, "s") for x in (60, 110, 160, 800, 850, 900)),
-        (330, 392, "m"),
-        (480, 392, "m"),
-        (640, 392, "m"),
+        (330, 372, "m"),
+        (480, 372, "m"),
+        (640, 372, "m"),
         (170, 520, "m"),
         (460, 525, "m"),
         (780, 520, "m"),
@@ -95,6 +95,12 @@ SLOTS = {
         (850, 515, "m"),
     ],
 }
+
+
+# How far from the wall things hang, and medium things stand, where it is not the usual.
+HANG = {"wardrobe": 60}
+# The bed is deep, and things lie on the cover in front of the pillows.
+DEEP = {"bed": 340}
 
 
 def rgb(color, by=1.0):
@@ -126,9 +132,9 @@ def stand(view, x, y, place):
         deep = WALL - (y - 440) * 5
         return np.array([(x - 480) * deep / WALL, FLOOR, deep])
     if place == "h":
-        deep = WALL - 60 if view == "wardrobe" else WALL - 16
+        deep = WALL - HANG.get(view, 16)
     else:
-        deep = WALL - 110 if view == "bed" and place == "m" else WALL - 60
+        deep = WALL - DEEP.get(view, 60) if place == "m" else WALL - 60
     return np.array([x - 480.0, y - 250.0, deep])
 
 
@@ -703,7 +709,7 @@ def suitcase(image, state):
         width=2,
     )
     d.text(
-        (22, ROOM + 20), "Suitcase", font=sans(13, True), fill="#3b332c", anchor="lm"
+        (22, ROOM + 20), state.get("bag", "Suitcase"), font=sans(13, True), fill="#3b332c", anchor="lm"
     )
     views, space = state.get("views", VIEWS), state.get("space", 14)
     number = views.index(state["view"]) + 1

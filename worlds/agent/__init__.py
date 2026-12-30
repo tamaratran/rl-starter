@@ -324,7 +324,7 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         "other_tools": (claude_strays if agent == "claude" else strays)(done.stdout),
     } | verdict
     if not blind and name.removeprefix("worlds.").removesuffix(".agent") in {
-        "cameraman", "concert3d", "cottagebowl3d", "dockyard3d",
+        "cameraman", "concert3d", "cottagebowl3d", "dockyard3d", "earthquake",
         "hotelroom", "labyrinth", "mirror", "spacewalk3d",
     }:
         row["renderer"] = "walkthrough"

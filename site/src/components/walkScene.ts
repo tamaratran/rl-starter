@@ -19,6 +19,7 @@ type Solid =
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
   details?: boolean; // Some worlds build their full geometry per round.
+  lights?: 'hotel'; // The hotel room's window, sconces and lamps instead of ceiling panels.
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
   half: number; // half the room's depth
@@ -366,7 +367,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, -CEILING, middle);
   room.add(ceiling);
-  if (data.cracks) {
+  if (data.lights === 'hotel') {
     hotelLights(room);
     return { room, middle, movers };
   }

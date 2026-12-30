@@ -3,8 +3,8 @@
 Run from a scratch directory with the site assets checked out:
     python /path/to/render_hotel.py 1920 32
     python /path/to/render_hotel.py web
-    cwebp -q 92 room-1920.png -o /path/to/site/public/rl/scenes/hotelquake/room.webp
-    cwebp -q 92 quake-1920.png -o /path/to/site/public/rl/scenes/hotelquake/quake.webp
+    cwebp -q 92 room-1920.png -o /path/to/site/public/rl/scenes/hotelroom/room.webp
+    cwebp -q 92 quake-1920.png -o /path/to/site/public/rl/scenes/hotelroom/quake.webp
 """
 
 import json
@@ -20,7 +20,7 @@ import bpy
 from mathutils import Vector
 
 SCENES = Path(__file__).resolve().parents[1] / "public/rl/scenes"
-ROOM = json.loads((SCENES / "hotelquake.json").read_text())
+ROOM = json.loads((SCENES / "hotelroom.json").read_text())
 SCALE = 119
 
 
@@ -594,7 +594,7 @@ def export_web():
             "-i",
             "hotel.glb",
             "-o",
-            str(SCENES / "details/hotelquake.glb"),
+            str(SCENES / "details/hotelroom.glb"),
             "-cc",
             "-vp",
             "20",
