@@ -68,9 +68,9 @@ SLOTS = {
     ],
     "bed": [
         *((x, 352, "s") for x in (60, 110, 160, 800, 850, 900)),
-        (330, 392, "m"),
-        (480, 392, "m"),
-        (640, 392, "m"),
+        (330, 372, "m"),
+        (480, 372, "m"),
+        (640, 372, "m"),
         (170, 520, "m"),
         (460, 525, "m"),
         (780, 520, "m"),
@@ -99,7 +99,8 @@ SLOTS = {
 
 # How far from the wall things hang, and medium things stand, where it is not the usual.
 HANG = {"wardrobe": 60}
-DEEP = {"bed": 110}
+# The bed is deep, and things lie on the cover in front of the pillows.
+DEEP = {"bed": 340}
 
 
 def rgb(color, by=1.0):

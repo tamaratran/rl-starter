@@ -5,7 +5,10 @@ from worlds.hotelroom.scene import FLOOR, WALL, rgb, shell, skirting, tiles
 
 VIEWS = ("workstation", "sofa", "kitchenette", "storage")
 # Furniture stands at the heights of the hotel room's, so things lie in the same places.
-SLOTS = dict(zip(VIEWS, (scene.SLOTS[view] for view in scene.VIEWS)))
+SEAT = ((330, 372), (480, 372), (640, 372))
+SLOTS = dict(zip(VIEWS, (list(scene.SLOTS[view]) for view in scene.VIEWS)))
+# The sofa seat is lower and nearer the wall than the hotel bed's cover.
+SLOTS["sofa"] = [(x, 392 if (x, y) in SEAT else y, place) for x, y, place in SLOTS["sofa"]]
 PAINT, CARPET = "#dde3e7", "#6c7580"
 WHITE, STEEL, DARK = "#eceae5", "#9aa2a8", "#30343a"
 
@@ -170,4 +173,4 @@ WALLS = dict(zip(VIEWS, (workstation, sofa, kitchenette, storage)))
 scene.ROOMS |= WALLS
 scene.SLOTS |= SLOTS
 scene.HANG["storage"] = scene.HANG["wardrobe"]
-scene.DEEP["sofa"] = scene.DEEP["bed"]
+scene.DEEP["sofa"] = 110

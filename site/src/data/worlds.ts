@@ -168,7 +168,7 @@ export const worlds: WorldItem[] = [
     name: 'Hotel Room',
     folder: 'worlds/hotelroom',
     text: 'Pack your own things from a cluttered hotel room and leave the look-alikes behind.',
-    result: 'RESULT_HOTELROOM',
+    result: 'Astra packed all 6 rooms correctly, Fable 5 and Terra 4.',
     video: true,
   },
   {
@@ -176,7 +176,7 @@ export const worlds: WorldItem[] = [
     name: 'Earthquake',
     folder: 'worlds/earthquake',
     text: 'Pack up and leave a quiet office. If it starts shaking, take cover under the desk and stay there.',
-    result: 'RESULT_EARTHQUAKE',
+    result: 'In the 6 shaking offices Fable took cover in time 4 times and late twice; Astra was late 4 times and never in time; Terra never took cover. Scores: Fable 78%, Astra 56%, Terra 33%.',
     video: true,
   },
   {

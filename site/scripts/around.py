@@ -79,8 +79,8 @@ def hotelroom(name="hotelroom"):
         other = [k for k in range(3) if k != axis]
         traced["shadow"](canvas, depth, axis, level - eye[axis], np.asarray(middle) - eye[other], reach, strength)
 
-    for name, moved in {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": shadow}.items():
-        setattr(scene, name, moved)
+    for tool, moved in {"box": box, "rod": rod, "egg": egg, "can": can, "shadow": shadow}.items():
+        setattr(scene, tool, moved)
     env = HotelRoom() if name == "hotelroom" else Earthquake(quake=True)
     env.reset(seed=0)
     state = env.state()
