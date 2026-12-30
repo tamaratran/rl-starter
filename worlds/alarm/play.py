@@ -91,9 +91,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("models", nargs="+", help="provider:name, as in worlds.bench")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    parser.add_argument("--output", type=Path, default=RUNS)
+    parser.add_argument("--output", type=Path, help="default: evals/alarm-room, or its blind/ with --blind")
     parser.add_argument("--blind", action="store_true", help="send no pictures")
     args = parser.parse_args()
+    args.output = args.output or (RUNS / "blind" if args.blind else RUNS)
     args.output.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         if model.split(":", 1)[0] not in PROVIDERS:
