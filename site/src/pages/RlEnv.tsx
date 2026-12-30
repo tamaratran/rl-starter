@@ -610,7 +610,7 @@ const RlEnv = () => {
 
       <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
         <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
-        <p className="mx-auto mt-3 max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
+        <p className="mx-auto mt-3 whitespace-pre-line max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
         <div className="mt-4 flex justify-center gap-2.5">
           <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
             ← Previous
