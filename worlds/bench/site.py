@@ -158,7 +158,7 @@ EXTRA_WORLDS = {
     "concert3d": (
         "Concert",
         "worlds/concert3d",
-        "Find a friend by their clothes in a 3D hall of 330 people, from eye level.",
+        "Find a friend by their clothes in a 3D hall of 600 people, from eye level.",
     ),
     "dockyard3d": (
         "Dockyard",

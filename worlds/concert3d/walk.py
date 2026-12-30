@@ -1,11 +1,15 @@
 """Dress the walkthrough crowd for the live hall and use the visitor's lens."""
 
+import json
 from functools import lru_cache
 from math import atan2
+from pathlib import Path
+
+import numpy as np
 
 from worlds import walkthrough
 
-from . import COLORS, HAIR, HALL, HATS, PARDON, Concert3D
+from . import COLORS, HAIR, HALL, HATS, PARDON
 from .scene import FOCAL, HEIGHT, NEAR, SS, WIDTH
 
 UNIT = 119.0
@@ -19,11 +23,13 @@ def facing(spot):
 
 @lru_cache(maxsize=1)
 def cast():
-    """Index the actors exported by render_concert.py by their original positions."""
-    env = Concert3D()
-    env.render = lambda: None
-    env.reset(seed=0)
-    return env.people
+    """The 330 actors exported by render_concert.py, by where they stood in that hall.
+
+    The live hall holds more people than actors: `outfits` dresses each person as one of
+    them, so several people can share an actor's body in their own colours and height.
+    """
+    told = json.loads((Path(__file__).parent / "cast.json").read_text())
+    return {name: np.array(values) for name, values in told.items()}
 
 
 def outfits(people):

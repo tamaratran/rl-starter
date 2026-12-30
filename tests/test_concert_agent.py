@@ -100,7 +100,7 @@ def test_the_vm_gets_only_pictures_and_the_sealed_commands(tmp_path):
         f"{HOME}/walk.json",
     }
     assert set(json.loads(held[f"{HOME}/walk.json"])) == {"commands", "seal"}
-    told = r"\d+ of 40 commands used; [\d.]+ s left; you have walked into \d+ people\. Saved in"
+    told = r"\d+ of 40 commands used; [\d.]+ s left; you have walked into \d+ of 5 people\. Saved in"
     for row in kit.log.read_text().splitlines():
         assert re.match(told, json.loads(row)["text"])
 

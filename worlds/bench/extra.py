@@ -98,7 +98,8 @@ CROWD_GOAL = (
     "you see right now. Each command turns you on the spot (positive turns left, up to 180 "
     "degrees) and then walks you straight ahead up to 3 metres. Turning takes a second per "
     "120 degrees and walking a second per 1.2 metres. Walking into someone stops you there "
-    "and costs 1.5 seconds; they step back or aside if they have room. Nearly everyone faces the stage."
+    "and costs 1.5 seconds; they step back or aside if they have room. Walk into 5 people and "
+    "security throws you out: the walk ends there and scores 0. Nearly everyone faces the stage."
 )
 CROWD_SCHEMA = {
     "type": "object",
@@ -242,7 +243,7 @@ def concert3d(model, cache, seed, large=False):
     def brief(info):
         return (
             f"{CROWD_GOAL.format(**info)}\nCommand # of at most {limit}; "
-            f"{info['remaining']} s left; you have walked into {info['bumps']} people."
+            f"{info['remaining']} s left; you have walked into {info['bumps']} of 5 people."
         )
 
     score, reason, reply, sent = steer(
@@ -1808,11 +1809,11 @@ def jobs(take):
                 partial(dockyard3d, case=case, seed=seed, large=True),
             )
     for seed in range(6):
-        yield "concert3d", "330 people", seed, partial(concert3d, seed=seed)
+        yield "concert3d", "600 people", seed, partial(concert3d, seed=seed)
     for seed in range(6):
         yield (
             "concert3d",
-            "1,320 people",
+            "2,400 people",
             seed,
             partial(concert3d, seed=seed, large=True),
         )

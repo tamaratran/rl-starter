@@ -402,9 +402,9 @@ def dockyard():
 
 def concert():
     """Use the same scale as the other rooms, with the origin at eye level in the centre."""
-    from worlds.concert3d import BODY, HALL, HEADCOUNT, PACE, PARDON, STRIDE, Concert3D
+    from worlds.concert3d import BODY, HALL, PACE, PARDON, STRIDE, Concert3D
     from worlds.concert3d import scene as hall
-    from worlds.concert3d.walk import UNIT as unit
+    from worlds.concert3d.walk import UNIT as unit, cast, outfits
 
     wide, deep = HALL
     env = Concert3D()
@@ -426,7 +426,11 @@ def concert():
         "fov": float(np.degrees(2 * np.arctan(hall.HEIGHT * hall.SS / (2 * hall.FOCAL)))),
         "night": {
             "lamps": lamps, "stage": world(wide / 2, deep - hall.STAGE, 6.3),
-            "count": HEADCOUNT,
+            "count": len(cast()["spot"]),  # actors in the exported cast
+            "crowd": {
+                "outfits": [o | {"turn": round(o["turn"], 4), "scale": round(o["scale"], 4)} for o in outfits(env.people)],
+                "spots": env.people["spot"].round(3).tolist(),
+            },
             "unit": unit, "body": BODY, "stride": STRIDE, "pardon": PARDON,
         },
         "solids": [],
