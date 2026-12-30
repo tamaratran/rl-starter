@@ -235,7 +235,7 @@
   "retro": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Find a legal chess game from the starting position that reaches exactly the board in a real over-the-board clip.",
+    "objective": "Guess what moves led up to the current positions on the chessboard.",
     "given": [
       "Frames from a muted camera clip of a physical chessboard",
       "How many moves each side has made, and which way the board faces"
