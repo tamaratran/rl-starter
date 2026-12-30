@@ -235,7 +235,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       let worktop = each.skin === 'stone';
       const carpeted = typeof each.color !== 'string' && each.color.pattern === 'carpet';
       if (typeof each.color !== 'string' && carpeted) {
-        spread(geometry, size, 2);
+        spread(geometry, size, 1);
       } else if (typeof each.color !== 'string') {
         kind = each.color.pattern === 'planks' ? 'floor' : 'tile';
       } else if (each.skin === 'wood' || each.skin === 'stone') {

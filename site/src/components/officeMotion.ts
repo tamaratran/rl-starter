@@ -38,7 +38,7 @@ export function carpet(tint: string) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       const tile = ((x >> 7) + (y >> 7)) % 2 ? 0.96 : 1.04;
       const seam = x % 128 < 2 || y % 128 < 2 ? 0.72 : 1;
-      const pile = 0.82 + 0.36 * (seed / 4294967296);
+      const pile = 0.9 + 0.2 * (seed / 4294967296);
       const k = (y * size + x) * 4;
       pixels[k] = Math.min(255, 255 * base.r * tile * seam * pile);
       pixels[k + 1] = Math.min(255, 255 * base.g * tile * seam * pile);
