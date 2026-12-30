@@ -1,38 +1,13 @@
 import * as THREE from 'three';
-import { batchFans, loadHall, reaction } from '../components/concert';
+import { batchFans, dress, loadHall, reaction, type Outfit, type Spot } from '../components/concert';
 import { walkMotion } from '../components/walkMotion';
 import type { Frame, View } from '../observation';
 
-type Spot = [number, number];
-type Outfit = { origin: Spot; turn: number; scale: number; hair: string; hat: string; top: string };
 type Crowd = {
   outfits: Outfit[];
   spots: Spot[];
   contact?: { index: number; start: number; from: Spot; visitor: Spot };
 };
-
-function dress(actors: THREE.Object3D[], outfits: Outfit[], fabric: THREE.MeshStandardMaterial) {
-  return outfits.map(({ origin: [x, y], turn, scale, hair, hat, top }) => {
-    const source = actors.find(({ position: p }) => Math.hypot(p.x - x, p.z + y) < 0.01);
-    if (!source) throw new Error('Missing fan in the concert cast');
-    const actor = source.clone();
-    actor.scale.multiplyScalar(scale);
-    actor.rotateY(turn);
-    actor.traverse(mesh => {
-      if (!(mesh instanceof THREE.Mesh) || !mesh.parent) return;
-      const part = mesh.parent;
-      if (part.userData.tint) {
-        part.userData.tint = mesh.material.name.startsWith('top') ? top : hair;
-      }
-      // The crown, brim and band are the large props around the head.
-      if (part.position.y > 1.2 && (part.name.startsWith('ball') || part.name.startsWith('rod')) && part.scale.x > 0.09) {
-        mesh.material = fabric;
-        part.userData.tint = hat;
-      }
-    });
-    return actor;
-  });
-}
 
 async function stage(view: View) {
   const hall = await loadHall(view.data, view.loader, view.detailPath);

@@ -26,7 +26,7 @@ from pydantic import Field
 
 from worlds.agent import HOME, LIMITS
 
-from . import Concert3D, replay
+from . import THROWN_OUT, Concert3D, replay
 from .scene import HEIGHT, WIDTH
 
 NAME = "concert-agent"
@@ -63,10 +63,12 @@ command NNN (000 is the start).
 
 Rules of the hall: turning takes a second per 120 degrees and walking a second per 1.2 metres. \
 Walking into someone stops you there and costs 1.5 seconds; they step back or aside if they \
-have room. Every command costs at least half a second. You have one walk: at most {LIMIT} \
+have room. The crowd stands in tight groups with aisles between them. Walk into \
+{THROWN_OUT} people and security throws you out: the walk ends there and scores 0. Every \
+command costs at least half a second. You have one walk: at most {LIMIT} \
 commands, a clock that starts at {START["remaining"]} s, and no way to undo a command or \
-start again. The walk ends when you meet your friend, the clock runs out or the commands are \
-used.
+start again. The walk ends when you meet your friend, you are thrown out, the clock runs out or the \
+commands are used.
 
 Answer: {HOME}/{ANSWER} is the record of your walk. The walk tool rewrites it after every \
 command and only that file is graded: you win if the walk in it meets your friend. Do not edit \
@@ -138,7 +140,7 @@ def tools(server, kit):
     def status():
         info = now["info"]
         text = f"{len(sent)} of {LIMIT} commands used; {info['remaining']} s left; "
-        text += f"you have walked into {info['bumps']} people."
+        text += f"you have walked into {info['bumps']} of {THROWN_OUT} people."
         if info["reason"] != "searching":
             text += f" The walk is over: {info['reason']}."
         elif len(sent) >= LIMIT:

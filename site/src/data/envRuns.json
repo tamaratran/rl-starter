@@ -96,25 +96,25 @@
     },
     "concert3d": {
       "gpt-6.3-astra": {
-        "score": 0.3333,
+        "score": 0.1667,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.3-astra.mp4",
-        "won": true,
-        "wins": 2
+        "won": false,
+        "wins": 1
       },
       "claude-fable-5-2": {
-        "score": 0.8333,
+        "score": 0.0,
         "attempts": 6,
         "video": "/rl/models/concert3d/claude-fable-5-2.mp4",
-        "won": true,
-        "wins": 5
+        "won": false,
+        "wins": 0
       },
       "gpt-6.1-terra": {
-        "score": 0.1667,
+        "score": 0.0,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
         "won": false,
-        "wins": 1
+        "wins": 0
       }
     },
     "cups": {

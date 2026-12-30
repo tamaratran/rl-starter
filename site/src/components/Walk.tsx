@@ -276,7 +276,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
           if (camera.rotation.x !== look.pitch || camera.rotation.y !== look.yaw) dirty = true;
           camera.rotation.set(look.pitch, look.yaw, 0);
           if (concert) {
-            // Rendering all 330 people is expensive. Keep the last frame while idle.
+            // Rendering all 600 people is expensive. Keep the last frame while idle.
             if (concert.move(camera.position, dx, dz, delta, playing.current) || playing.current || dirty) {
               concert.update(camera, elapsed);
               renderer.render(scene, camera);

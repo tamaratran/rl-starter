@@ -80,7 +80,7 @@
   "concert3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Find your friend quickly in a concert full of people.",
+    "objective": "Find your friend quickly in a concert of 600 people without walking into five of them.",
     "given": [
       "The friend’s description, a view of the crowd, time left and people bumped"
     ],
@@ -91,7 +91,7 @@
       },
       {
         "name": "walk",
-        "detail": "Turn up to 180° in either direction and walk up to 3 metres."
+        "detail": "Turn up to 180° in either direction and walk up to 3 metres. The fifth person walked into ends the walk with a score of 0."
       }
     ],
     "turns": "One command per look, up to 40 commands.",
