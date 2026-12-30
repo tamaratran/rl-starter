@@ -68,13 +68,13 @@ def kitchen():
     write("cottagebowl3d", room)
 
 
-def hotel():
-    """Seed 0 of the earthquake room before the shaking, its four walls closed into one room."""
-    from worlds.hotelroom import scene
-    from worlds.hotelroom.quake import HotelRoomQuake
+def hotel(name="hotelroom"):
+    """Seed 0 of the hotel room, or of the office before the shaking, as one closed room."""
+    from worlds.earthquake import Earthquake
+    from worlds.hotelroom import HotelRoom, scene
     from worlds.hotelroom.walk import geometry
 
-    env = HotelRoomQuake(quake=True)
+    env = HotelRoom() if name == "hotelroom" else Earthquake(quake=True)
     env.reset(seed=0)
     state = env.state()
 
@@ -87,7 +87,11 @@ def hotel():
         "focal": scene.FOCAL,
         "middle": scene.MIDDLE,
     }
-    write("hotelquake", room)
+    write(name, room)
+
+
+def earthquake():
+    hotel("earthquake")
 
 
 class Spot:
@@ -442,6 +446,7 @@ def write(name, told):
 def main():
     kitchen()
     hotel()
+    earthquake()
     office()
     cube()
     station()

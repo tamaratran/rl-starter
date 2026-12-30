@@ -148,30 +148,38 @@ def dockyard3d():
     return write("dockyard3d", film.frames(row, NAME), film.SIZE, film.FPS)
 
 
-def hotelquake():
-    """Packs as GPT-6.1 Terra's saved attempt did until the room shakes, then takes cover."""
-    from worlds.hotelroom import film
-    from worlds.hotelroom.quake import MOVES, HotelRoomQuake
+def hotelroom():
+    """Packs the ten things the guest brought and checks out."""
+    from worlds.hotelroom import MOVES, HotelRoom, film, solve
 
-    env = HotelRoomQuake(quake=True)
+    env = HotelRoom()
     env.reset(seed=0)
-    saved = ROOT / "evals/codex/command-codex-gpt-6.1-terra.jsonl"
-    terra = next(
-        row
-        for row in map(json.loads, saved.read_text().splitlines())
-        if (row["environment"], row["variant"], row["seed"])
-        == ("hotelquake", "shaking", 0)
-    )
-    actions = [list(action) for action in terra["actions"][: env.onset]]
+    actions = [[MOVES[move], int(x), int(y)] for move, x, y in solve(env)]
+    for move, x, y in actions:
+        *_, facts = env.step((MOVES.index(move), x, y))
+    assert facts["success"], facts
+    row = {"seed": 0, "environment": "hotelroom", "actions": actions, "score": 1.0}
+    row["reason"] = facts["reason"]
+    return write("hotelroom", raw(film.pictures(row, NAME)), film.SIZE, film.FPS)
+
+
+def earthquake():
+    """Packs the bag until the office shakes, then takes cover under the desk."""
+    from worlds.earthquake import MOVES, Earthquake
+    from worlds.hotelroom import film, solve
+
+    env = Earthquake(quake=True)
+    env.reset(seed=0)
+    actions = [[MOVES[move], int(x), int(y)] for move, x, y in solve(env)][: env.onset]
     actions += [["get under the desk", 0, 0]] * 6
     for move, x, y in actions:
         if env.reason != "packing":
             break
         *_, facts = env.step((MOVES.index(move), x, y))
     assert facts["score"] == 1.0, facts
-    row = {"seed": 0, "variant": "shaking", "environment": "hotelquake"}
+    row = {"seed": 0, "variant": "shaking", "environment": "earthquake"}
     row |= {"actions": actions[: env.moves], "score": 1.0, "reason": env.reason}
-    return write("hotelquake", raw(film.shaking(row, NAME)), film.SIZE, film.FPS)
+    return write("earthquake", raw(film.shaking(row, NAME)), film.SIZE, film.FPS)
 
 
 def alarm():
@@ -253,7 +261,7 @@ def backwards():
 
 RUNS = (
     cameraman, mirror, dockyard3d, concert3d, alarm, spacewalk3d, grocery3d,
-    labyrinth, hotelquake, timedreply, cottagebowl3d, backwards,
+    labyrinth, hotelroom, earthquake, timedreply, cottagebowl3d, backwards,
 )  # fmt: skip
 
 
@@ -266,7 +274,7 @@ def main():
             continue
         walkthrough.enabled = name in {
             "cameraman", "mirror", "dockyard3d", "concert3d", "spacewalk3d",
-            "labyrinth", "hotelquake", "cottagebowl3d",
+            "labyrinth", "hotelroom", "earthquake", "cottagebowl3d",
         }
         made = run()
         if isinstance(made, str):

@@ -164,11 +164,19 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'hotelquake',
-    name: 'Hotel Room Earthquake',
+    id: 'hotelroom',
+    name: 'Hotel Room',
     folder: 'worlds/hotelroom',
-    text: 'Pack and check out in quiet rooms. If the room starts shaking, take cover under the desk and stay there.',
-    result: 'Astra scored 50%, Fable 83% and Terra 33%.',
+    text: 'Pack your own things from a cluttered hotel room and leave the look-alikes behind.',
+    result: 'RESULT_HOTELROOM',
+    video: true,
+  },
+  {
+    id: 'earthquake',
+    name: 'Earthquake',
+    folder: 'worlds/earthquake',
+    text: 'Pack up and leave a quiet office. If it starts shaking, take cover under the desk and stay there.',
+    result: 'RESULT_EARTHQUAKE',
     video: true,
   },
   {
@@ -213,7 +221,7 @@ export const worlds: WorldItem[] = [
   },
   {
     id: 'hotelreal',
-    name: 'Hotel Room',
+    name: 'Hotel Room Video',
     href: 'https://www.tiktok.com/@super',
     text: 'Take free items from a hotel room before checkout.',
     result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run, but GPT-6.3 also got 4 of 6 runs right with no frames at all.',
@@ -253,8 +261,11 @@ export const worlds: WorldItem[] = [
 ];
 
 // Public URLs may change while benchmark data and media stay keyed by id.
+// Old links to the earthquake page, from when it was set in the hotel room.
+const MOVED: Record<string, string> = { hotelquake: 'earthquake' };
+
 export const worldForRoute = (slug: string) =>
-  worlds.find((world) => world.slug === slug || world.id === slug);
+  worlds.find((world) => world.slug === (MOVED[slug] ?? slug) || world.id === (MOVED[slug] ?? slug));
 
 export const worldPath = (world: WorldItem) => `/env/${world.slug ?? world.id}`;
 

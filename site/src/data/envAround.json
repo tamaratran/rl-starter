@@ -166,5 +166,61 @@
     "width": 640,
     "height": 640,
     "wrap": true
+  },
+  "hotelroom": {
+    "title": "Look around the office",
+    "hint": "Drag to move your eye",
+    "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+    "views": [
+      {
+        "name": "workstation",
+        "folder": "/rl/around/shadow/workstation"
+      },
+      {
+        "name": "sofa",
+        "folder": "/rl/around/shadow/sofa"
+      },
+      {
+        "name": "kitchenette",
+        "folder": "/rl/around/shadow/kitchenette"
+      },
+      {
+        "name": "storage",
+        "folder": "/rl/around/shadow/storage"
+      }
+    ],
+    "columns": 15,
+    "rows": 3,
+    "width": 960,
+    "height": 540,
+    "wrap": false
+  },
+  "earthquake": {
+    "title": "Look around the office",
+    "hint": "Drag to move your eye",
+    "note": "Seed 0, before the shaking. Traced by the environment's own renderer from 45 eye positions per wall.",
+    "views": [
+      {
+        "name": "workstation",
+        "folder": "/rl/around/shadow/workstation"
+      },
+      {
+        "name": "sofa",
+        "folder": "/rl/around/shadow/sofa"
+      },
+      {
+        "name": "kitchenette",
+        "folder": "/rl/around/shadow/kitchenette"
+      },
+      {
+        "name": "storage",
+        "folder": "/rl/around/shadow/storage"
+      }
+    ],
+    "columns": 15,
+    "rows": 3,
+    "width": 960,
+    "height": 540,
+    "wrap": false
   }
 }

@@ -21,10 +21,15 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
     title: '14 items · Paying by card',
     note: 'The walkthrough shows a simplified version of the first shop.',
   },
-  hotelquake: {
-    src: '/rl/scenes/hotelquake.json',
+  hotelroom: {
+    src: '/rl/scenes/hotelroom.json',
     title: 'Walk around the room',
-    note: "The lamp and pictures swing when the room shakes.",
+    note: 'The first of the six rooms, before anything is packed.',
+  },
+  earthquake: {
+    src: '/rl/scenes/earthquake.json',
+    title: 'Walk around the office',
+    note: 'Cracks spread and plaster falls when the office shakes.',
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
@@ -549,7 +554,7 @@ const RlEnv = () => {
                       <span className="text-[#555]">
                         {' '}
                         {run.wins} of {run.attempts}
-                        {spec?.agent && (['alarm', 'hotelquake'].includes(world.id) ? ' with full credit' : ' won')}
+                        {spec?.agent && (['alarm', 'earthquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
                     {!answer && video && run?.variant && <span className="text-[#555]"> · {run.variant}</span>}
