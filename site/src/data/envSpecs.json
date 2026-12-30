@@ -251,7 +251,7 @@
   "lipread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Read what a person says in a muted clip from a real interview.",
+    "objective": "Read someone's lips to guess what they're saying.",
     "given": [
       "Every frame of the muted clip, in order, 12 per second"
     ],
