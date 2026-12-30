@@ -9,7 +9,7 @@ import VerdictBox, { VerdictMark } from './VerdictBox';
 
 type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
 
-function Fold({ label, run, passed, reference, children }: {
+export function Fold({ label, run, passed, reference, children }: {
   label: ReactNode;
   run?: ModelEnvRun;
   passed?: boolean;

@@ -602,6 +602,35 @@
         "wins": 8,
         "attempts": 18
       }
+    },
+    "onehand": {
+      "gpt-6.3-astra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
+      },
+      "claude-fable-5-2": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6
+      },
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 6
+      }
+    },
+    "codetalk": {
+      "gpt-6.3-astra": {
+        "score": 0.3889,
+        "wins": 2,
+        "attempts": 6
+      },
+      "gpt-6.1-terra": {
+        "score": 0.0556,
+        "wins": 0,
+        "attempts": 6
+      }
     }
   },
   "variants": []

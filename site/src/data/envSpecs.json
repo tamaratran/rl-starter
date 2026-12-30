@@ -632,5 +632,41 @@
       }
     ],
     "turns": "One answer."
+  },
+  "onehand": {
+    "category": "digital",
+    "kind": "oneshot",
+    "objective": "Write a Sudoku solver in Python using only the letters on the left half of the keyboard, and no digits.",
+    "given": [
+      "Text only: the rules, what the input is and one example"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the whole program, at most 20,000 characters; any letter or digit outside the left hand scores 0 without the program being run"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "codetalk": {
+    "category": "digital",
+    "kind": "oneshot",
+    "objective": "Invent a language in 60 seconds that a partner can follow from your note and a guesser cannot.",
+    "given": [
+      "Inventor: the rules of the game, then 8 English messages",
+      "Partner: the note and the 8 coded messages",
+      "Guesser: the 8 coded messages and what 2 of them mean"
+    ],
+    "actions": [
+      {
+        "name": "note",
+        "detail": "the inventor's description of the language, at most 4000 characters, within 60 seconds"
+      },
+      {
+        "name": "lines",
+        "detail": "one message per line: coded by the inventor, in English by the partner and the guesser"
+      }
+    ],
+    "turns": "Four separate calls per round: note, coded messages, partner, guesser."
   }
 }

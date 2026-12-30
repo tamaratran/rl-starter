@@ -8,6 +8,7 @@ import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import WeighGallery from '../components/WeighGallery';
 import PuzzlePage from '../components/PuzzlePage';
+import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
 
@@ -729,7 +730,11 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
+      {world.id === 'onehand' ? (
+        <OneHandPage />
+      ) : world.id === 'codetalk' ? (
+        <CodetalkPage />
+      ) : world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
