@@ -80,7 +80,7 @@
   "concert3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Find your friend quickly in a concert full of people.",
+    "objective": "Find your friend quickly in a concert of 600 people without walking into five of them.",
     "given": [
       "The friend’s description, a view of the crowd, time left and people bumped"
     ],
@@ -91,7 +91,7 @@
       },
       {
         "name": "walk",
-        "detail": "Turn up to 180° in either direction and walk up to 3 metres."
+        "detail": "Turn up to 180° in either direction and walk up to 3 metres. The fifth person walked into ends the walk with a score of 0."
       }
     ],
     "turns": "One command per look, up to 40 commands.",
@@ -156,7 +156,7 @@
   "eyeread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Work out which page of a book someone read from a webcam clip of their face, without ever seeing the page.",
+    "objective": "Identify what page in a book someone is reading.",
     "given": [
       "The candidate pages, as pictures",
       "Every frame of a real webcam clip of the reader's face and eyes, in order"
@@ -193,7 +193,7 @@
   "bags": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which of two real handbags of the same model is the counterfeit.",
+    "objective": "Identify which bag is real and which is counterfeit.",
     "given": [
       "Frames of a reseller's muted video, 2 per second: matching close-ups of the two bags side by side",
       "Each pair is asked twice, once with the two bags swapped left and right"
@@ -535,22 +535,6 @@
     ],
     "turns": "One answer."
   },
-  "hotelreal": {
-    "category": "predictive",
-    "kind": "oneshot",
-    "objective": "Take free items from a hotel room before checkout.",
-    "given": [
-      "Frames from a real guest's video of three hotel rooms, with the captions blurred",
-      "A list of the things in each room"
-    ],
-    "actions": [
-      {
-        "name": "answer",
-        "detail": "take or leave for each thing on the list"
-      }
-    ],
-    "turns": "One answer per room."
-  },
   "cottagebowl3d": {
     "category": "interactive",
     "kind": "world",
@@ -622,7 +606,7 @@
   "penread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the word a hand wrote on paper from a silent clip of the pen moving; the pen leaves no ink, so the paper stays blank.",
+    "objective": "Identify the word the pen is writing. The pen leaves no ink, so the paper stays blank.",
     "given": [
       "Every frame of a real clip of the hand and pen, in order, 12 per second at 270x480, without sound. The clip shown here is the same footage at full sharpness and 30 frames per second"
     ],
@@ -633,5 +617,56 @@
       }
     ],
     "turns": "One answer."
+  },
+  "weigh": {
+    "category": "predictive",
+    "kind": "oneshot",
+    "objective": "Guess the weight of the food on the plate to within 20%.",
+    "given": [
+      "One photograph of a real plate or bowl of food, taken from above"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "one number of grams, from 1 to 5000, for the food without the plate"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "onehand": {
+    "category": "digital",
+    "kind": "oneshot",
+    "objective": "Write a Sudoku solver in Python using only the letters on the left half of the keyboard, and no digits.",
+    "given": [
+      "Text only: the rules, what the input is and one example"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "the whole program, at most 20,000 characters; any letter or digit outside the left hand scores 0 without the program being run"
+      }
+    ],
+    "turns": "One answer."
+  },
+  "codetalk": {
+    "category": "digital",
+    "kind": "oneshot",
+    "objective": "Invent a language in 60 seconds that a partner can follow from your note and a guesser cannot.",
+    "given": [
+      "Inventor: the rules of the game, then 8 English messages",
+      "Partner: the note and the 8 coded messages",
+      "Guesser: the 8 coded messages and what 2 of them mean"
+    ],
+    "actions": [
+      {
+        "name": "note",
+        "detail": "the inventor's description of the language, at most 4000 characters, within 60 seconds"
+      },
+      {
+        "name": "lines",
+        "detail": "one message per line: coded by the inventor, in English by the partner and the guesser"
+      }
+    ],
+    "turns": "Four separate calls per round: note, coded messages, partner, guesser."
   }
 }

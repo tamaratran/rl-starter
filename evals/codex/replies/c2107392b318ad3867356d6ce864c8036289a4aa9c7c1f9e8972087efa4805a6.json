@@ -1,0 +1,1 @@
+{"request_hash": "c2107392b318ad3867356d6ce864c8036289a4aa9c7c1f9e8972087efa4805a6", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"program": "Unable to construct a correct program under all the stated constraints."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 10.73}

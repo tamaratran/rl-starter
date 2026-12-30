@@ -24,6 +24,9 @@ Write to a folder of its own: the result file is named after the wrapped model.
 | retro_real | 6 of 6 | 0 of 6 | |
 | eyeread | 1 of 1 | 0 of 1 | |
 | geoguesser | 11 of 18 | 0 of 18 | |
+| weigh, GPT-6.3 Astra | 9 of 18 | 2 of 18 | Runs in `evals/blind/weigh/`. Guessed 250 to 350 g every time. |
+| weigh, Claude Fable 5.2 (Claude Code) | 8 of 18 | 2 of 18 | Guessed 180 to 300 g. |
+| weigh, GPT-6.1 Terra | 8 of 18 | 2 of 18 | Guessed 350 or 400 g. One fixed guess wins at most 3 of 18. |
 | bagsreal | 11 of 12 | 6 of 12 | Chance: it said `right` all 12 times, and each pair is asked in both orders. |
 | mirror | 4 of 9 | 0 of 9 | |
 | vinyl | 17 of 18 | 0 of 18 | |

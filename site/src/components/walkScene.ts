@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Dance } from '../observations/cameraman';
+import type { Outfit, Spot } from './concert';
 import { addDeck, type Board } from './labyrinth';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -40,6 +41,7 @@ export type Scene = {
     lamps: [number[], number[], string][];
     stage: number[];
     count: number;
+    crowd: { outfits: Outfit[]; spots: Spot[] };
     unit: number;
     body: number;
     stride: number;

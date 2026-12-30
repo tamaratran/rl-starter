@@ -8,7 +8,7 @@ import tempfile
 from worlds.backwards.judge import limits
 
 HARNESS = """
-import json, os, sys
+import builtins, json, os, sys
 report, sys.stdout = sys.stdout, open(os.devnull, "w")
 def finish(result):
     report.write(json.dumps(result))
@@ -20,11 +20,24 @@ try:
 except BaseException:
     finish({"stage": "syntax"})
 answers = []
+allowed = [None]  # how many more times code may be run or compiled; None outside a submission
+def guard(event, args):
+    if event in ("exec", "compile") and allowed[0] is not None:
+        if not allowed[0]:
+            raise RuntimeError("a submission may not run or compile code")
+        allowed[0] -= 1
+sys.addaudithook(guard)
 for given in job["inputs"]:
     try:
         scope = json.loads(json.dumps(given))
-        exec(code, scope)
-        value = scope["y"]
+        if job["names"] is not None:
+            scope["__builtins__"] = {name: getattr(builtins, name) for name in job["names"]}
+        allowed[0] = 1  # the submission itself
+        try:
+            exec(code, scope)
+        finally:
+            allowed[0] = None
+        value = scope[job["out"]]
         if isinstance(value, tuple):
             raise TypeError("a tuple is not a list")
         json.dumps(value)
@@ -35,9 +48,13 @@ finish({"stage": "ran", "answers": answers})
 """
 
 
-def run(source, inputs):
-    """The stage reached and one answer per input. Expected values never enter the child."""
-    job = json.dumps({"source": source, "inputs": inputs})
+def run(source, inputs, out="y", names=None):
+    """The stage reached and one answer per input, read from the variable `out`.
+
+    `names` are the only built-ins the program is given; None gives it all of them. Expected
+    values never enter the child.
+    """
+    job = json.dumps({"source": source, "inputs": inputs, "out": out, "names": names})
     with tempfile.TemporaryDirectory() as folder:
         try:
             done = subprocess.run(

@@ -6,7 +6,9 @@ import envSpecsData from '../data/envSpecs.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
+import WeighGallery from '../components/WeighGallery';
 import PuzzlePage from '../components/PuzzlePage';
+import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
 
@@ -58,7 +60,7 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room.",
+    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room. In a scored walk, the fifth bump gets you thrown out.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
@@ -141,11 +143,13 @@ const mazeTrace = (rows: string[], walk: string) => {
 
 // The text maze the model is sent, drawn one square per character, with a submitted walk on top.
 // `near` shows only the squares round the walk, since a walk of a few steps is a speck on the whole maze.
-const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
+const MazeView = ({ prompt, name, walk, near, real, colour = '#2563eb' }: {
   prompt: string;
   name: string;
   walk?: string;
   near?: boolean;
+  // The route that wins, drawn under the walk for comparison.
+  real?: string;
   colour?: string;
 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -195,6 +199,17 @@ const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
       pen.stroke();
     });
     if (walk === undefined) return;
+    if (real) {
+      pen.strokeStyle = '#ff5a36';
+      pen.globalAlpha = 0.55;
+      pen.lineWidth = size * 0.7;
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      pen.beginPath();
+      mazeTrace(rows, real).cells.forEach((cell, n) => (n ? pen.lineTo(...middle(cell)) : pen.moveTo(...middle(cell))));
+      pen.stroke();
+      pen.globalAlpha = 1;
+    }
     if (cells.length > 1) {
       pen.strokeStyle = colour;
       pen.lineWidth = near ? size * 0.45 : 2.2;
@@ -224,7 +239,7 @@ const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
         pen.stroke();
       }
     }
-  }, [prompt, walk, near]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prompt, walk, near, real]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picture = (
     <canvas
@@ -501,6 +516,8 @@ const RlEnv = () => {
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
+  // Geoguesser and Weigh show every photo with the guesses under it.
+  const gallery = world.id === 'geoguesser' || world.id === 'weigh';
   // The maze is drawn above the results, so its Input panel would only repeat it.
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
@@ -509,7 +526,7 @@ const RlEnv = () => {
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]) && !input?.video;
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
-    && world.id !== 'geoguesser' && world.id !== 'maze' && !walked;
+    && !gallery && world.id !== 'maze' && !walked;
   // A predictive page opens with its footage and has no Input panel either.
   const bare = walked || (footage && spec?.category === 'predictive');
 
@@ -615,10 +632,10 @@ const RlEnv = () => {
                 </h2>
                 {answer?.walk !== undefined && input ? (
                   <>
-                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} near />
+                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} real={correct?.walk} near />
                     <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                       {answer.text}
-                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green)</span>
+                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green){correct?.walk !== undefined && '; the real route is orange, the model’s walk blue'}</span>
                     </p>
                   </>
                 ) : answer ? (
@@ -665,6 +682,8 @@ const RlEnv = () => {
   let preview = null;
   if (world.id === 'geoguesser') {
     preview = <GeoguesserGallery />;
+  } else if (world.id === 'weigh') {
+    preview = <WeighGallery />;
   } else if (spec?.category === 'interactive' && envAround[world.id]) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
   } else if (world.id === 'maze' && input) {
@@ -711,14 +730,18 @@ const RlEnv = () => {
         </div>
       </div>
 
-      {world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
+      {world.id === 'onehand' ? (
+        <OneHandPage />
+      ) : world.id === 'codetalk' ? (
+        <CodetalkPage />
+      ) : world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
           {/* An interactive world's results come first, with its walkthrough under them. */}
           {spec?.category === 'interactive' && results}
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {spec?.category !== 'interactive' && world.id !== 'geoguesser' && results}
+          {spec?.category !== 'interactive' && !gallery && results}
           {rest}
         </>
       )}

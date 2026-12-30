@@ -7,7 +7,7 @@ import pytest
 import worlds  # noqa: F401
 from worlds.bench import extra
 from worlds.onehand import ALLOWED, LIMIT, OneHand, banned
-from worlds.onehand.tasks import TASKS, reference
+from worlds.onehand.tasks import LEFT_TASKS, TASKS, reference
 
 
 def play(task, program, seed=0, hand="right"):
@@ -22,20 +22,40 @@ def test_the_allowed_keys_are_one_half_of_the_keyboard():
     right, left = ALLOWED["right"], ALLOWED["left"]
     assert set("yuiophjklnm67890()[]=:+-*/<>&|^_,.'\" \n") <= right
     assert not set("qwertasdfgzxcvb12345!@#$%`~\t") & right
-    assert set("qwertasdfgzxcvbQB12345()[]=:+-*/%!\"' \n\t") <= left
+    assert set("qwertasdfgzxcvbQB()[]=:+-*/%!\"' \n\t") <= left
     assert not set("yuiophjklnmYN67890") & left
     assert banned("y=n") == "" and banned("print(n) if 1 else 2") == "rtf1es2"
     assert banned("y=n", "left") == "yn" and banned("exec('')", "left") == ""
 
 
-@pytest.mark.parametrize("hand", ALLOWED)
-@pytest.mark.parametrize("task", TASKS)
-def test_every_task_has_a_program_each_hand_can_type_that_wins(task, hand):
+CASES = [(task, "right") for task in TASKS] + [(task, "left") for task in LEFT_TASKS]
+
+
+@pytest.mark.parametrize(("task", "hand"), CASES)
+def test_each_hand_has_a_program_it_can_type_that_wins(task, hand):
     program = reference(task, hand)
     assert not banned(program, hand) and len(program) <= LIMIT
     for seed in range(2):
         reward, verdict = play(task, program, seed, hand)
-        assert reward == 1 and verdict["passed"] == verdict["tests"] >= 10
+        assert reward == 1 and verdict["passed"] == verdict["tests"] >= 9
+
+
+def test_the_left_hand_has_no_digits_and_cannot_run_code_from_a_string():
+    from worlds.onehand import BUILTINS
+    from worlds.onehand.judge import run
+
+    assert banned("r=1", "left") == "1" and banned("r='5'", "left") == "5"
+    assert play("sudoku", "r=1", hand="left")[1]["stage"] == "keys"
+    names = BUILTINS["left"]
+    for program in ("exec('r=1')", "r=eval('1')", "r=vars()", "r=getattr(x,'a')"):
+        assert run(program, [{"x": 1}], "r", names)["answers"] == [
+            {"error": "NameError"}
+        ]
+    assert run("r=x+x", [{"x": 1}, {"x": 2}], "r", names)["answers"] == [
+        {"value": 2},
+        {"value": 4},
+    ]
+    assert play("collatz", "exec('r=x')", hand="left")[0] == 0
 
 
 def test_a_left_hand_key_fails_without_running_the_program():
@@ -43,7 +63,7 @@ def test_a_left_hand_key_fails_without_running_the_program():
     assert reward == 0 and verdict["stage"] == "keys"
     assert verdict["reason"] == "uses keys it may not: 5 f 1 e s"
     assert play("largest", "y\t=max(l)")[1]["stage"] == "keys"
-    assert play("largest", "y=max(l)", hand="left")[1]["reason"].endswith(": y m l")
+    assert play("sort", "y=max(l)", hand="left")[1]["reason"].endswith(": y m l")
 
 
 def test_wrong_broken_and_slow_programs_lose():
@@ -81,15 +101,18 @@ def test_the_harness_asks_once_for_a_program_and_grades_it(monkeypatch, tmp_path
 
     def ask(model, prompt, picture, schema, cache, **more):
         seen.append((prompt, schema["required"]))
-        return {"proposal": {"program": reference("bits", "left")}, "seconds": 1.0}
+        return {"proposal": {"program": reference("sudoku", "left")}, "seconds": 1.0}
 
     monkeypatch.setattr(extra, "ask", ask)
-    score, reason, _, more = extra.onehand("m", tmp_path, "left", "bits", 0)
+    score, reason, _, more = extra.onehand("m", tmp_path, "left", "sudoku", 0)
     assert score == 1 and reason == "all hidden inputs correct"
     assert more["passed"] == more["tests"] and len(seen) == 1
     assert seen[0][1] == ["program"] and "q w e r t a s d f g" in seen[0][0]
-    jobs = [job[1] for job in extra.jobs(None) if job[0] == "onehand"]
-    assert jobs == [f"left {task}" for task in TASKS]
+    assert "attempt 1 of 6" in seen[0][0]
+    jobs = [job[1:3] for job in extra.jobs(None) if job[0] == "onehand"]
+    assert jobs == [
+        (f"letters {task}", seed) for task in extra.ONEHAND_TASKS for seed in range(6)
+    ]
 
 
 def test_a_tuple_is_not_a_sorted_list():

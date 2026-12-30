@@ -1,0 +1,1 @@
+{"request_hash": "e5f1c151b01d84e89805630c07f101c992e65c7e6f6a566e74bc7e484d1d8c36", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"lines": ["I can\u2019t help recover the hidden messages from the coded examples."]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.25}

@@ -9,22 +9,23 @@ from PIL import Image, ImageDraw
 
 from worlds.fonts import sans
 
-from .tasks import TASKS
+from .tasks import LEFT_TASKS, TASKS
 
 ROWS = ("`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./")
 SPLIT = (6, 5, 5, 5)  # keys the left hand types in each row
 SHIFT = dict(zip("`1234567890-=[]\\;',./", '~!@#$%^&*()_+{}|:"<>?'))
 RIGHT = "".join(row[n:] for row, n in zip(ROWS, SPLIT))
 LEFT = "".join(c for row, n in zip(ROWS, SPLIT) for c in row[:n] if c.isalnum())
+LEFT_LETTERS = "".join(c for c in LEFT if c.isalpha())
 SIGNS = "".join(c for c in (*SHIFT, *SHIFT.values()) if not c.isalnum())
 ALLOWED = {
     # every key of the right half, with or without shift
     "right": frozenset(
         RIGHT + RIGHT.upper() + "".join(SHIFT[c] for c in RIGHT if c in SHIFT) + " \n"
     ),
-    # letters and digits of the left half; punctuation is free, as the left half has
+    # letters of the left half and no digits; punctuation is free, as the left half has
     # no brackets, colon, equals sign or quotes
-    "left": frozenset(LEFT + LEFT.upper() + SIGNS + " \n\t"),
+    "left": frozenset(LEFT_LETTERS + LEFT_LETTERS.upper() + SIGNS + " \n\t"),
 }
 TESTS = 8
 LIMIT = 20000
@@ -38,14 +39,21 @@ KEYS = {
         "other character, including Tab, fails the program."
     ),
     "left": (
-        "Write a Python program whose letters and digits all come from the left half "
-        "of a QWERTY keyboard: the letters q w e r t a s d f g z x c v b, in either "
-        "case, and the digits 1 2 3 4 5. Punctuation, spaces, Tab and Enter are free. "
-        "Any other letter or digit fails the program."
+        "Write a Python program whose letters all come from the left half of a QWERTY "
+        "keyboard: the letters q w e r t a s d f g z x c v b, in either case. It may "
+        "hold no digits at all, not even inside a string. Punctuation, spaces, Tab and "
+        "Enter are free. Any other letter, or any digit, fails the program. Only names "
+        "you can type exist: "
+        "the built-ins are abs, set, str and reversed and nothing else, so there is no "
+        "exec, vars or getattr."
     ),
 }
+# The only built-ins a left-hand program is given: the harmless ones that hand can spell.
+BUILTINS = {"right": None, "left": ["abs", "set", "str", "reversed"]}
+OUT = {"right": "y", "left": "r"}
+GAMES = {"right": TASKS, "left": LEFT_TASKS}
 RULES = (
-    "{keys} {given} The program must leave its answer in a variable named y; nothing "
+    "{keys} {given} The program must leave its answer in a variable named {out}; nothing "
     "it prints is read. It is run once per hidden input and every answer must be "
     "right. At most {limit} characters."
 )
@@ -72,7 +80,9 @@ class OneHand(gym.Env):
     """One program per episode, typed with one hand only, run on hidden inputs.
 
     `options["task"]` picks one of `TASKS` and `options["hand"]` is `right` or `left`. The inputs arrive as variables and the
-    answer is read from `y`. The program fails if it holds a character outside
+    answer is read from `y`; the left hand's input is `x` and its answer `r`, and it is given
+    only the built-ins in `BUILTINS`. Running or compiling code from a string raises an error.
+    The program fails if it holds a character outside
     `ALLOWED[hand]`, and otherwise wins when `y` is right for the example and for every one
     of the `TESTS` inputs drawn from the seed.
     """
@@ -88,13 +98,15 @@ class OneHand(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         options = options or {}
-        name, hand = options.get("task", "fibonacci"), options.get("hand", "right")
-        if name not in TASKS or hand not in ALLOWED:
+        hand = options.get("hand", "right")
+        name = options.get("task", "fibonacci" if hand == "right" else "sudoku")
+        if hand not in GAMES or name not in GAMES[hand]:
             raise ValueError(
-                f"task must be one of {', '.join(TASKS)}; hand right or left"
+                f"hand must be right or left; the right hand's tasks are {', '.join(TASKS)} "
+                f"and the left hand's {', '.join(LEFT_TASKS)}"
             )
         self.name, self.hand = name, hand
-        self.task = TASKS[self.name]
+        self.task = GAMES[hand][name]
         drawn = [self.task.inputs(self.np_random) for _ in range(TESTS)]
         self.inputs = [self.task.example, *self.task.edges, *drawn]
         self.verdict = None
@@ -103,8 +115,9 @@ class OneHand(gym.Env):
     def statement(self):
         task = self.task
         shown = ", ".join(f"{k} = {v!r}" for k, v in task.example.items())
-        given = f"{task.statement} Example: {shown} gives y = {task.answer(**task.example)!r}."
-        return RULES.format(keys=KEYS[self.hand], given=given, limit=LIMIT)
+        out = OUT[self.hand]
+        given = f"{task.statement} Example: {shown} gives {out} = {task.answer(**task.example)!r}."
+        return RULES.format(keys=KEYS[self.hand], given=given, out=out, limit=LIMIT)
 
     def step(self, action):
         if self.verdict is not None:
@@ -126,7 +139,7 @@ class OneHand(gym.Env):
             return self.render(), 0.0, True, False, dict(self.verdict)
         from .judge import run  # needs Unix's `resource`; importing the game does not
 
-        result = run(action, self.inputs)
+        result = run(action, self.inputs, OUT[self.hand], BUILTINS[self.hand])
         expected = [self.task.answer(**given) for given in self.inputs]
         answers = result.get("answers", [])
         passed = sum(
@@ -203,6 +216,8 @@ def same(value, want):
     """Whether `y` is the wanted answer. True counts as 1 but 1 does not count as [1]."""
     if isinstance(want, list):
         return isinstance(value, list) and value == want
+    if isinstance(want, str):
+        return isinstance(value, str) and value == want
     return isinstance(value, (bool, int, float)) and value == want
 
 

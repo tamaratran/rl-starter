@@ -252,11 +252,11 @@ def people(env, web=False):
             for obj in list(bpy.context.scene.collection.objects)[first:]:
                 obj.parent = root
 
-    # From beyond the back wall all 330 people pass the environment's camera test.
+    # From beyond the back wall everyone passes the environment's camera test.
     with patch.object(scene, "person", figure):
         scene.draw(env.state() | {"spot": np.array([WIDE / 2, -100.0]), "heading": 0.0})
     assert band_count == 4
-    assert crowd_count == len(env.people["spot"]) == 330
+    assert crowd_count == len(env.people["spot"])
 
 
 def hall():

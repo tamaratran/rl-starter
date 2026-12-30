@@ -99,7 +99,7 @@ Open an environment folder to see its animated preview and run it independently.
 |---|---|
 | [Dockyard](truckpark/) | Reverse a tractor-trailer into the receiving bay. |
 | [Dockyard 3D](worlds/dockyard3d/) | Reverse a tractor-trailer into the receiving bay from the driver's seat using the side mirrors. |
-| [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 330 people, from eye level. |
+| [Concert 3D](worlds/concert3d/) | Find a friend by their clothes in a hall of 600 people, from eye level. |
 | [Rubik](worlds/rubik/) | Solve a fully scrambled 3x3x3 or 4x4x4 cube, or a 21x21x21, from two pictures of it. |
 | [Mirror](worlds/mirror/) | Solve a one-colour Mirror cube by shape from two photographs of it. |
 | [Bags](worlds/bags/) | Tell which of two real designer handbags, filmed side by side, is the counterfeit. |
@@ -135,7 +135,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells in two boxes of a 1000x1000 sudoku, given as text the boxes, rows and columns; the cells only come out together. |
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
-| [One Hand](worlds/onehand/) | Write a Python program whose letters and digits all come from the left half of the keyboard, so no `print`, `for`, `if`, `in` or `return`. |
+| [One Hand](worlds/onehand/) | Write a Python program using only the letters on the left half of the keyboard and no digits, so no `print`, `for`, `if`, `in` or `return`, and without running code from a string. |
 | [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
 | [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
