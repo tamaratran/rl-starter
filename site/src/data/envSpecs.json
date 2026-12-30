@@ -287,7 +287,7 @@
   "hotelquake": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Pack and check out in quiet rooms. If the room starts shaking, take cover under the desk and stay there.",
+    "objective": "Can the AI survive an earthquake by hiding under the desk?",
     "given": [
       "A view of the room, an open suitcase and a packing list"
     ],
@@ -308,7 +308,7 @@
   "sudoku1000": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Fill the lettered cells in two connected boxes of a 1,000 × 1,000 Sudoku.",
+    "objective": "Solve a 1000 by 1000 Sudoku.",
     "given": [
       "Text only: the two boxes, and each row and column through the cells to fill"
     ],
@@ -339,7 +339,7 @@
   "longword": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Find the longest English word you can type under the keyboard’s rule.",
+    "objective": "What's the longest word that you can type with only the left-hand side of the keyboard?",
     "given": [
       "A picture of a keyboard with shuffled letters, the left hand's keys shaded",
       "The rule for this round"
@@ -485,7 +485,7 @@
   "timedreply": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Finish a reply in 24–26 seconds without a clock.",
+    "objective": "Can the AI output a response that takes exactly 25 seconds from start to finish?\nDoes AI know how long it takes for its response?",
     "given": [
       "The 25-second target in text and a picture",
       "No clock and no tools"
@@ -501,7 +501,7 @@
   "geoguesser": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which country a home is in from one photograph of a room.",
+    "objective": "Guess which country the photo was taken in.",
     "given": [
       "One photograph taken inside a real family's home",
       "A list of 51 countries"
