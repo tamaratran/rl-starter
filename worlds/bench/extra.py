@@ -34,7 +34,7 @@ from worlds.eyeread import VARIANTS as EYE_VARIANTS
 from worlds.fonts import sans
 from worlds.grocery3d.people import RULES as SHOP_RULES
 from worlds.hotelroom import MOVES as ROOM_MOVES
-from worlds.hotelroom.quake import MOVES as QUAKE_MOVES
+from worlds.earthquake import MOVES as QUAKE_MOVES
 from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
@@ -508,11 +508,16 @@ def cottagebowl3d(model, cache, seed, large=False):
     return float(info["success"]), reason or info["reason"], reply, extra
 
 
-QUAKE_GOAL = ROOM_GOAL.replace(
-    '"check out" ends the stay.',
-    '"check out" ends the stay; "sit on the bed" and "get under the desk" put you there, '
-    'facing the wall across the room, and "stand up" brings you back. You can only look '
-    "round or take while standing.",
+QUAKE_GOAL = (
+    "You are packing your bag to leave the office for the day. {brief} The picture is 960 "
+    "pixels wide and 640 tall, with x counted from the left edge and y from the top: the "
+    "office as you face one wall, and your open bag along the bottom. The office has four "
+    'walls. Moves: "look left" and "look right" turn you to the next wall; "take" with x '
+    "and y picks up the thing at that point and puts it in the bag, or puts a thing back in "
+    'the office if the point is on it in the bag; "leave" ends the day; "sit on the sofa" '
+    'and "get under the desk" put you there, facing the wall across the room, and "stand '
+    'up" brings you back. You can only look round or take while standing. You win by '
+    "leaving with every thing you brought in the bag and nothing else."
 )
 QUAKE_SCHEMA = {
     **ROOM_SCHEMA,
@@ -523,9 +528,9 @@ QUAKE_SCHEMA = {
 }
 
 
-def hotelquake(model, cache, seed, quake):
-    """Pack as in the hotel room; the picture alone shows if the floor starts to shake."""
-    env = gym.make("Whim/HotelRoomQuake-v0", quake=quake).unwrapped
+def earthquake(model, cache, seed, quake):
+    """Pack up in the office; the picture alone shows if the floor starts to shake."""
+    env = gym.make("Whim/Earthquake-v0", quake=quake).unwrapped
     frame, info = env.reset(seed=seed)
     sent = []
     used = {"input_tokens": 0, "output_tokens": 0, "cost": 0.0, "seconds": 0.0}
@@ -1835,7 +1840,7 @@ def jobs(take):
         )
     for kind, quake, count in (("shaking", True, 6), ("quiet", False, 3)):
         for seed in range(count):
-            yield "hotelquake", kind, seed, partial(hotelquake, seed=seed, quake=quake)
+            yield "earthquake", kind, seed, partial(earthquake, seed=seed, quake=quake)
     for seed in range(6):
         yield "labyrinth", "8x6 board", seed, partial(labyrinth, seed=seed)
     for seed in range(6):

@@ -17,8 +17,6 @@ from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
 
 from . import HEIGHT, MOVES, WIDTH, HotelRoom, solve
-from .quake import MOVES as QUAKE_MOVES
-from .quake import HotelRoomQuake
 from .scene import draw
 
 FPS = 2
@@ -75,8 +73,11 @@ def pictures(row, name):
 
 
 def shaking(row, name):
-    """An earthquake round as the guest saw it, with the hidden grade shown at the end."""
-    env = HotelRoomQuake(quake=row["variant"] == "shaking")
+    """An earthquake round as it was seen, with the hidden grade shown at the end."""
+    from worlds.earthquake import MOVES as QUAKE_MOVES
+    from worlds.earthquake import Earthquake
+
+    env = Earthquake(quake=row["variant"] == "shaking")
     frame, info = env.reset(seed=row["seed"])
     brief = textwrap.wrap(info["brief"].partition(". ")[0] + ".", 125)[:2]
 
@@ -125,7 +126,7 @@ def shaking(row, name):
 
 
 def film(row, name, path):
-    shots = shaking if row.get("environment") == "hotelquake" else pictures
+    shots = shaking if row.get("environment") == "earthquake" else pictures
     return encode((np.asarray(p).tobytes() for p in shots(row, name)), path, SIZE, FPS)
 
 
@@ -164,7 +165,7 @@ def main():
         if row["environment"] == "hotelroom" and "actions" in row:
             stem = f"{row['seed']}-large" if row.get("size") else f"{row['seed']}"
             print(film(row, args.name or row["model"], args.output / f"{stem}.mp4"))
-        if row["environment"] == "hotelquake" and "actions" in row:
+        if row["environment"] == "earthquake" and "actions" in row:
             clip = args.output / f"{row['variant']}-{row['seed']}.mp4"
             print(film(row, args.name or row["model"], clip))
 

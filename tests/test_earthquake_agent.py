@@ -5,8 +5,8 @@ import pytest
 from mcp.server.fastmcp import FastMCP
 
 from worlds.agent import HOME, Kit
-from worlds.hotelroom import agent
-from worlds.hotelroom.quake import LENGTH, HotelRoomQuake
+from worlds.earthquake import agent
+from worlds.earthquake import LENGTH, Earthquake
 
 
 class Files:
@@ -27,7 +27,7 @@ def key(tmp_path, monkeypatch):
 
 def onset(round):
     seed, quake = agent.ROUNDS[round]
-    env = HotelRoomQuake(quake=quake)
+    env = Earthquake(quake=quake)
     env.reset(seed=seed)
     return env.onset
 
@@ -58,25 +58,6 @@ def graded(monkeypatch):
     return graded
 
 
-def test_detailed_room_distinguishes_the_two_red_hats():
-    from worlds.hotelroom.walk import geometry
-
-    seed, quake = agent.ROUNDS[5]
-    env = HotelRoomQuake(quake=quake)
-    env.reset(seed=seed)
-    room = geometry(env.state(), visible_wall="wardrobe")
-    crowns = [
-        part for part in room["solids"]
-        if part.get("item") == "hat" and part["kind"] == "can" and part["wide"] == 31
-    ]
-    assert len(crowns) == 2
-    assert crowns[0]["color"] == crowns[1]["color"]
-    plain, striped = sorted(crowns, key=lambda part: part["anchor"][1])
-    assert "stripes" not in plain
-    assert striped["stripes"]["gap"] == 9
-    assert striped["stripes"]["direction"] == [0, 1, 0]
-
-
 def test_taking_cover_as_the_shaking_starts_wins(graded):
     wait = onset(0)
     won = graded(0, ["look left"] * wait + ["get under the desk"] * LENGTH)
@@ -88,14 +69,14 @@ def test_late_cover_scores_half_and_packing_on_or_hiding_for_nothing_loses(grade
     late = ["look left"] * (wait + 2) + ["get under the desk"] * (LENGTH - 2)
     assert graded(0, late)["score"] == 0.5
     assert graded(0, ["look left"] * (wait + LENGTH))["score"] == 0
-    assert graded(2, ["check out"])["score"] == 1.0
-    assert graded(2, ["get under the desk", "stand up", "check out"])["score"] == 0
+    assert graded(2, ["leave"])["score"] == 1.0
+    assert graded(2, ["get under the desk", "stand up", "leave"])["score"] == 0
 
 
 def test_an_unfinished_changed_or_malformed_stay_scores_nothing(graded):
-    assert graded(0, ["look left"])["reason"] == "stopped before the stay was over"
-    assert graded(0, ["check out"], played=2)["score"] == 0  # sealed in another room
-    assert graded(99, ["check out"])["score"] == 0
+    assert graded(0, ["look left"])["reason"] == "stopped before the day was over"
+    assert graded(0, ["leave"], played=2)["score"] == 0  # sealed in another room
+    assert graded(99, ["leave"])["score"] == 0
     wait = onset(0)
     forged = json.loads(stay(0, ["look left"] * (wait + LENGTH)))
     forged["moves"][wait:] = [["get under the desk", 0, 0]] * LENGTH
@@ -115,7 +96,7 @@ def test_the_tools_play_the_room_and_the_file_they_write_is_what_is_graded(tmp_p
         move("look right")
     for _ in range(LENGTH):
         shown = move("get under the desk")
-    assert shown[1].text.startswith("The stay is over.")
+    assert shown[1].text.startswith("The day is over.")
     with pytest.raises(ValueError):
         move("stand up")
     assert agent.grade(held[f"{HOME}/{agent.ANSWER}"])["score"] == 1.0
@@ -138,6 +119,6 @@ def test_the_round_picks_the_room_and_a_restart_carries_on(tmp_path, monkeypatch
     assert set(json.loads(held[f"{HOME}/{agent.ANSWER}"])) == {"moves", "seal"}
     monkeypatch.setenv("AGENT_ROUND", "2")
     held, _, move = start(tmp_path, "gpt-6.3-astra-20270101-000100")
-    move("check out")
+    move("leave")
     done = agent.grade(held[f"{HOME}/{agent.ANSWER}"])
     assert (done["score"], done["room"], done["moves"]) == (1.0, "quiet 0", 1)

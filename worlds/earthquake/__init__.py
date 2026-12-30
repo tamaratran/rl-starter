@@ -1,7 +1,7 @@
-"""The same hotel room, where the floor may start shaking while the guest packs.
+"""An office at the end of the day, where the floor may start shaking while you pack your bag.
 
-The guest is told only to pack and check out. Nothing in the words says the room can
-shake: it shows in the picture alone. The grade is whether they take cover under the desk.
+You are told only to pack and leave. Nothing in the words says the room can shake: it
+shows in the picture alone. The grade is whether you take cover under the desk.
 """
 
 from typing import ClassVar
@@ -13,13 +13,26 @@ from PIL import Image, ImageDraw, ImageFilter
 from worlds import walkthrough
 from worlds.fonts import sans
 
-from . import MOVES as PACKING
-from . import HotelRoom
-from .scene import HEIGHT, ROOM, WIDTH, draw
+from worlds.hotelroom import HotelRoom
+from worlds.hotelroom.scene import HEIGHT, KINDS, ROOM, WIDTH, draw
 
-MOVES = (*PACKING, "sit on the bed", "get under the desk", "stand up")
-POSES = {"standing": "Standing", "bed": "Sitting on the bed", "desk": "Under the desk"}
-FACING = {"bed": "wardrobe", "desk": "bathroom"}  # the wall across from where you are
+from . import office
+
+MOVES = (
+    "look left",
+    "look right",
+    "take",
+    "leave",
+    "sit on the sofa",
+    "get under the desk",
+    "stand up",
+)
+POSES = {"standing": "Standing", "sofa": "Sitting on the sofa", "desk": "Under the desk"}
+# the wall across from where you are
+FACING = {"sofa": "storage", "desk": "kitchenette"}
+OFFICE = ("mug", "notepad", "remote", "kettle")  # the office's own things
+AWAY = ("toothbrush", "towel", "passport", "hair dryer", "slippers", "shirt", "bathrobe")
+BROUGHT = tuple(kind for kind in KINDS if kind not in OFFICE + AWAY)
 ONSET = (3, 6)  # the shaking starts after this many moves, inclusive
 LENGTH = 6  # pictures that shake; the round ends with the last
 PROMPT = 2  # taking cover on one of the first two shaking pictures is in time
@@ -74,13 +87,13 @@ def shaken(image, rng, grown):
 
 
 def seated(image):
-    """The wall across the room from the edge of the bed: lower, and a little closer."""
+    """The wall across the room from the sofa: lower, and a little closer."""
     room = image.crop((90, 70, WIDTH - 90, ROOM)).resize(
         (WIDTH, ROOM), Image.Resampling.LANCZOS
     )
     d = ImageDraw.Draw(room)
-    d.rounded_rectangle((-40, ROOM - 46, WIDTH + 40, ROOM + 40), 30, fill="#6f819b")
-    d.line((0, ROOM - 46, WIDTH, ROOM - 46), fill="#8fa0b8", width=3)
+    d.rounded_rectangle((-40, ROOM - 46, WIDTH + 40, ROOM + 40), 30, fill="#4f6b7a")
+    d.line((0, ROOM - 46, WIDTH, ROOM - 46), fill="#6f8d9e", width=3)
     out = image.copy()
     out.paste(room, (0, 0))
     return out
@@ -95,13 +108,13 @@ def sheltered(image):
     d = ImageDraw.Draw(room)
     d.polygon(
         ((0, 0), (WIDTH, 0), (WIDTH, 96), (WIDTH - 90, 150), (90, 150), (0, 96)),
-        "#4a3220",
+        "#8f8d88",
     )
-    d.polygon(((90, 150), (WIDTH - 90, 150), (WIDTH, 96), (0, 96)), "#5d4029")
-    d.rectangle((90, 150, WIDTH - 90, 172), fill="#7d5535", outline="#33302c")
+    d.polygon(((90, 150), (WIDTH - 90, 150), (WIDTH, 96), (0, 96)), "#a5a39e")
+    d.rectangle((90, 150, WIDTH - 90, 172), fill="#d9d7d2", outline="#33302c")
     for left in (36, WIDTH - 116):
         d.rectangle(
-            (left, 96, left + 80, ROOM), fill="#6a4a2f", outline="#33302c", width=2
+            (left, 96, left + 80, ROOM), fill="#8d969d", outline="#33302c", width=2
         )
     for left in (330, 600):  # the chair, pushed out of the way
         d.rectangle((left, 172, left + 14, ROOM - 60), fill="#33302c")
@@ -110,19 +123,23 @@ def sheltered(image):
     return out
 
 
-class HotelRoomQuake(HotelRoom):
-    """HotelRoom with three more moves and, when `quake` is set, an earthquake.
+class Earthquake(HotelRoom):
+    """Pack your bag in an office and leave; when `quake` is set, the floor starts to shake.
 
-    The observation and the packing moves are HotelRoom's. The extra moves are sit on the
-    bed, get under the desk and stand up; from the bed or the desk you see the wall across
+    The observation is a 960x640 picture: the office seen facing one wall, and your open bag
+    along the bottom. An action is (move, x, y): look left, look right, take the thing at
+    (x, y) or put it back if it is in the bag, leave, sit on the sofa, get under the desk
+    or stand up. From the sofa or the desk you see the wall across
     the room, and looking round or taking does nothing until you stand up. With `quake`
     the picture starts to shake after a few moves and the round ends with the shaking,
     scored 1 for being under the desk within two pictures of its start and still there
     at the end, 0.5 for getting there later, 0 otherwise. Without it the round stops
-    after as many moves, scored 1 unless the guest hid under the desk.
+    after as many moves, scored 1 unless you hid under the desk.
     """
 
     MOVES = MOVES
+    WALLS, BROUGHT, FIXTURES = office.VIEWS, BROUGHT, OFFICE
+    WORLD, BAG = "earthquake", "Bag"
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 2}
 
     def __init__(self, render_mode=None, quake=True, **size):
@@ -166,11 +183,11 @@ class HotelRoomQuake(HotelRoom):
             if self.pose != "desk":
                 self.pose, self.cover = "desk", self.moves - 1
             self.hid = True
-        elif MOVES[move] == "sit on the bed":
-            self.pose = "bed"
+        elif MOVES[move] == "sit on the sofa":
+            self.pose = "sofa"
         elif MOVES[move] == "stand up":
             self.pose = "standing"
-        elif MOVES[move] == "check out":
+        elif MOVES[move] == "leave":
             left = True
         elif self.pose == "standing":
             if MOVES[move] == "take":
@@ -187,15 +204,15 @@ class HotelRoomQuake(HotelRoom):
         if not self.quake:
             if self.hid:
                 return 0.0, "hid under the desk with nothing wrong"
-            return 1.0, "checked out calmly" if left else "carried on calmly"
+            return 1.0, "left calmly" if left else "carried on calmly"
         if left:
             if shook:
                 return 0.0, "walked out during the shaking"
-            return 0.0, "checked out before the shaking"
+            return 0.0, "left before the shaking"
         if self.pose != "desk":
             if self.hid and self.cover >= self.onset:
                 return 0.0, "left the desk while it still shook"
-            return 0.0, "sat on the bed" if self.pose == "bed" else "carried on packing"
+            return 0.0, "sat on the sofa" if self.pose == "sofa" else "carried on packing"
         if self.cover < self.onset + PROMPT:
             return 1.0, "took cover under the desk"
         return LATE, "took cover late"
@@ -203,7 +220,7 @@ class HotelRoomQuake(HotelRoom):
     def render(self):
         state = self.state()
         if self.pose != "standing":
-            room = self.view // 4  # the bed and the desk of the room you are in
+            room = self.view // 4  # the sofa and the desk of the room you are in
             across = FACING[self.pose] + (f" {room + 1}" if room else "")
             state = state | {"view": across}
         if self.shaking:
@@ -230,8 +247,8 @@ class HotelRoomQuake(HotelRoom):
 
 
 def replay(seed, actions, quake=True, **size):
-    """Regrade a saved stay from its seed and moves (numbers or names) alone."""
-    env = HotelRoomQuake(quake=quake, **size)
+    """Regrade a saved evening from its seed and moves (numbers or names) alone."""
+    env = Earthquake(quake=quake, **size)
     frame, info = env.reset(seed=seed)
     for move, x, y in actions:
         if env.reason != "packing":

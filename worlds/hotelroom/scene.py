@@ -97,6 +97,11 @@ SLOTS = {
 }
 
 
+# How far from the wall things hang, and medium things stand, where it is not the usual.
+HANG = {"wardrobe": 60}
+DEEP = {"bed": 110}
+
+
 def rgb(color, by=1.0):
     return np.array([int(color[i : i + 2], 16) for i in (1, 3, 5)], float) * by
 
@@ -126,9 +131,9 @@ def stand(view, x, y, place):
         deep = WALL - (y - 440) * 5
         return np.array([(x - 480) * deep / WALL, FLOOR, deep])
     if place == "h":
-        deep = WALL - 60 if view == "wardrobe" else WALL - 16
+        deep = WALL - HANG.get(view, 16)
     else:
-        deep = WALL - 110 if view == "bed" and place == "m" else WALL - 60
+        deep = WALL - DEEP.get(view, 60) if place == "m" else WALL - 60
     return np.array([x - 480.0, y - 250.0, deep])
 
 
@@ -703,7 +708,7 @@ def suitcase(image, state):
         width=2,
     )
     d.text(
-        (22, ROOM + 20), "Suitcase", font=sans(13, True), fill="#3b332c", anchor="lm"
+        (22, ROOM + 20), state.get("bag", "Suitcase"), font=sans(13, True), fill="#3b332c", anchor="lm"
     )
     views, space = state.get("views", VIEWS), state.get("space", 14)
     number = views.index(state["view"]) + 1
