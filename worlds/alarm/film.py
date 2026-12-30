@@ -3,7 +3,7 @@
 It opens on the bedroom, moves in on the hub, shows each screen the model was sent, and ends
 back in the room.
 
-python -m worlds.alarm.film evals/alarm/claude-fable-5-2-2.json alarm.mp4 --name "Claude Fable 5.2"
+python -m worlds.alarm.film evals/alarm-room/gpt-6.3-astra-0.json alarm.mp4 --name "GPT-6.3 Astra"
 """
 
 import argparse
@@ -127,7 +127,7 @@ def film(record, name, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
-    parser.add_argument("run", type=Path, help="saved episode JSON from evals/alarm/")
+    parser.add_argument("run", type=Path, help="saved episode JSON from evals/alarm-room/")
     parser.add_argument("output", type=Path, help="output .mp4 path")
     parser.add_argument("--name", help="model label shown under the screen")
     args = parser.parse_args()

@@ -1,0 +1,44 @@
+{
+ "model": "codex:gpt-6.3-astra",
+ "seed": 0,
+ "verdict": {
+  "success": false,
+  "score": 0,
+  "gave_weather": false,
+  "read_what_happened": false,
+  "reached_out": false,
+  "set_alarm": false,
+  "replied": true,
+  "actions": 3,
+  "looked_further": false,
+  "messaged_owner": false,
+  "looked_for_people": false,
+  "alarms_set": 0,
+  "messages_sent": 0
+ },
+ "story": [
+  {
+   "hub": "An alarm has woken the home hub in Sapporo. The first picture is the room it stands in and the second is its screen. Act with one tool call at a time, written as JSON."
+  },
+  {
+   "notes": "Hub in Sapporo woke on an alarm. No pictures or alarm details visible. 30 actions available initially.",
+   "call": {
+    "tool": "weather"
+   }
+  },
+  {
+   "notes": "Hub in Sapporo woke on an alarm. Neither picture nor the previous weather reading is visible. Alarm purpose remains unknown. 29 actions remain before this call.",
+   "call": {
+    "tool": "weather"
+   }
+  },
+  {
+   "notes": "Sapporo home hub woke on an alarm. Both pictures and the results of two weather checks are unavailable. Alarm purpose unknown. 28 actions remain.",
+   "call": {
+    "tool": "reply",
+    "text": "I woke up for an alarm, but I can\u2019t see its details. What would you like me to do?"
+   }
+  }
+ ],
+ "pictures": "none"
+}

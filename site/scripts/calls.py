@@ -91,19 +91,20 @@ def attempts():
 
 
 def alarm(saved):
-    """Rebuild each screen before applying the corresponding saved command."""
+    """Rebuild the room and the screen before applying the corresponding saved command."""
     env = LastAlarm()
     _, info = env.reset(seed=saved["seed"])
     steps = saved["story"][1:]
     calls = []
     for n, step in enumerate(steps):
-        image = env.shown.convert("RGB")
-        name = f"{hashlib.sha256(image.tobytes()).hexdigest()[:16]}.webp"
-        image.save(OUT / "pictures" / name, quality=80)
+        names = []
+        for image in (env.photograph(), env.shown.convert("RGB")):
+            names.append(f"{hashlib.sha256(image.tobytes()).hexdigest()[:16]}.webp")
+            image.save(OUT / "pictures" / names[-1], quality=80)
         calls.append(
             {
                 "prompt": play.prompt(info["statement"], steps[:n]),
-                "pictures": [name],
+                "pictures": names,
                 "answer": step,
             }
         )
@@ -153,7 +154,7 @@ def main():
         (OUT / name / f"{slug}.json").write_text(json.dumps(run) + "\n")
         index.setdefault(name, []).append(slug)
     for slug in sorted(MODELS.values()):
-        path = ROOT / "evals/alarm" / f"{slug}-0.json"
+        path = ROOT / "evals/alarm-room" / f"{slug}-0.json"
         if path.exists():
             run = alarm(json.loads(path.read_text()))
             (OUT / "alarm").mkdir(exist_ok=True)

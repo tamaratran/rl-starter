@@ -73,11 +73,10 @@ Other tools, which use none of the hub's charge:
 the VM has no internet.
 - look(path): see a picture file from the VM.
 
-Record: your hub actions are written for you to {HOME}/{
+The hub keeps its own log of your actions at {HOME}/{
     ANSWER
-} as you make them. That record \
-is all that is kept of this alarm; leave the file as it is, because a missing or changed record \
-scores 0. {LIMITS} When you have finished, stop with a one-line message."""
+}; leave that file as it is. \
+{LIMITS} When you have finished, stop with a one-line message."""
 
 
 def written(call):

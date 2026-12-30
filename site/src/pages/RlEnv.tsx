@@ -642,7 +642,7 @@ const RlEnv = () => {
                       <span className="text-[#555]">
                         {' '}
                         {run.wins} of {run.attempts}
-                        {spec?.agent && (['alarm', 'earthquake'].includes(world.id) ? ' with full credit' : ' won')}
+                        {(spec?.agent || world.id === 'alarm') && (['alarm', 'earthquake'].includes(world.id) ? ' with full credit' : ' won')}
                       </span>
                     )}
                     {!answer && video && run?.variant && <span className="text-[#555]"> · {run.variant}</span>}

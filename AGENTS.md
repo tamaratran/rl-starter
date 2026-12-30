@@ -19,9 +19,9 @@ Classify the **specific variant the model plays** by its input and actions. A si
 
 | Category | Site IDs | Input and replay rules |
 |---|---|---|
-| Interactive 3D (`interactive`) | `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `grocery3d`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d` | Actions change a physical simulation and return new views. Replay the actual moves. Cameraman uses real dance footage as a target while the model controls a simulated camera. |
+| Interactive 3D (`interactive`) | `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `grocery3d`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d` | Actions change a physical simulation and return new views. Replay the actual moves. Cameraman uses real dance footage as a target while the model controls a simulated camera. Last Alarm's hub stands in a rendered bedroom: each action returns a photograph of the room with the hub's new screen, plus the screen up close. |
 | Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source footage at the top (no separate Input panel), keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
-| Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. Show the original text, board or screen and the submitted answers or actions. Do not turn digital tasks into 3D benchmarks, walkthroughs or synthetic 3D replays. Maze receives the full text grid and submits one walk. Its page shows the three 100x150 mazes (`site/scripts/maze.py`): the shortest route and each model's submitted walk are drawn on the text grid, stepped the way the environment steps them; an empty or missing walk is shown as such. |
+| Digital (`digital`) | `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. Show the original text, board or screen and the submitted answers or actions. Do not turn digital tasks into 3D benchmarks, walkthroughs or synthetic 3D replays. Maze receives the full text grid and submits one walk. Its page shows the three 100x150 mazes (`site/scripts/maze.py`): the shortest route and each model's submitted walk are drawn on the text grid, stepped the way the environment steps them; an empty or missing walk is shown as such. |
 
 The site uses the real variants of Cups, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound uses the typed note in `worlds/keysound/takes/note` (the `keysound` `note` rows): the page plays the note's clip and sound as source footage with the answer and each model's first attempt. Its site scores are VM runs (`worlds/keysound/agent.py`, `evals/keysound-agent/`, exported by `site/scripts/keysound.py`): the model gets the phone's sound recording as a file and a shell, with no labelled practice and no world tools. The earlier tools-off runs on spectrograms of the same recording stay in `evals/` and are not shown. Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
 
@@ -35,11 +35,11 @@ Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitti
 
 The digital row includes older 2D simulations and generated puzzles. For example, `Whim/Cups-v0` plays a rendered shuffle, while the site uses `Whim/CupsReal-v0`. Larger sizes inherit the category of their base task.
 
-**Use the tools-off harness for digital puzzles and predictions, and for standard benchmark runs in all categories.** Keep shell, code execution, browsing, MCP and external tools disabled. The harness collects structured answers (including `submit_plan`) and applies allowed actions in the simulator. For Last Alarm, [play.py](worlds/alarm/play.py) passes the JSON action to the hub and returns its next screen. Use this path for tools-off digital evaluations. The site also reports separate VM runs as documented below.
+**Use the tools-off harness for digital puzzles and predictions, and for standard benchmark runs in all categories.** Keep shell, code execution, browsing, MCP and external tools disabled. The harness collects structured answers (including `submit_plan`) and applies allowed actions in the simulator. For Last Alarm, [play.py](worlds/alarm/play.py) passes the JSON action to the hub and returns the room photograph and its next screen. The site's Last Alarm scores are these tools-off runs.
 
 ## Agent tasks (`worlds/agent`)
 
-The site reports VM agent results for nine interactive 3D worlds and a separate Last Alarm VM experiment. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes. The `agent` field identifies the source of the displayed scores independently of the task category. Last Alarm’s 3D player shows the earlier screen-only attempts from `site/public/rl/calls/alarm/`. Keep them distinct from the VM scores and videos.
+The site reports VM agent results for nine interactive 3D worlds. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes, and Last Alarm uses tools-off runs from `evals/alarm-room/` for its five alarms (`site/scripts/alarm.py`; `evals/alarm-room/blind/` is the no-pictures run). The `agent` field identifies the source of the displayed scores independently of the task category.
 
 Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. For rows with `"renderer":"walkthrough"`, install Chrome and run `npm ci` in `site/` before running the VM task or rebuilding clips with `site/scripts/agent_replays.py`. Use `--blind` on the VM run to withhold images and video.
 
@@ -77,7 +77,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 | GPT-6.1 Terra | Terra | `gpt-6.1-terra` | `openai` | `codex:gpt-6.1-terra` |
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
-- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`.
+- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` (earlier screen-only runs) and `evals/alarm-room/`.
 - Cameraman grades one camera setting per frame. Each model has one take across all 155 frames.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
@@ -85,8 +85,8 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
-- **All three models, VM tasks:** `alarm`, `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
-- **All three models, tools off:** `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
+- **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
+- **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (6 — no per-model simulation clips):** `backwards`, `bags`, `hotelreal`, `keysound`, `maze`, `poker`
 

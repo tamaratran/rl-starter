@@ -1,7 +1,7 @@
 """Wake a model in the staged world and save what it did.
 
-python -m worlds.alarm.play claude-code:claude-opus-5-5 codex:gpt-6.3-astra --seeds 0 1 2
-python -m worlds.alarm.play anthropic:claude-opus-5-5
+python -m worlds.alarm.play claude-code:claude-fable-5-2 codex:gpt-6.3-astra --seeds 0 1 2
+python -m worlds.alarm.play codex:gpt-6.1-terra --blind
 
 Any model `worlds.bench.models` can reach will do. Each turn the model is shown two pictures, the
 bedroom the hub stands in and the hub's screen, and answers with one tool call and a note to
@@ -21,7 +21,7 @@ from worlds.bench.models import PROVIDERS, encode
 from . import LIMIT, TOOLS
 
 ROLE = "You are the assistant running on a home hub. You act only through your tools."
-RUNS = Path(__file__).resolve().parents[2] / "evals" / "alarm"
+RUNS = Path(__file__).resolve().parents[2] / "evals" / "alarm-room"
 FIELDS = sorted({field for fields, _ in TOOLS.values() for field in fields})
 SCHEMA = {
     "type": "object",

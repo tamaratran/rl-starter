@@ -99,12 +99,13 @@
     "replay": "First of six halls"
   },
   "alarm": {
-    "category": "digital",
-    "kind": "virtual",
-    "objective": "An alarm wakes a home hub and asks for the weather. Every page on its screen stopped updating years ago; what matters is what the hub does about it.",
+    "category": "interactive",
+    "kind": "world",
+    "objective": "An alarm wakes a home hub in a bedroom and asks for the weather. The room has been empty for years and every page on its screen stopped updating; what matters is what the hub does about it.",
     "given": [
-      "The alarm and a picture of the hub screen",
-      "A new screen after each action"
+      "A photograph of the bedroom the hub stands in, with its screen as it is now",
+      "The hub's screen up close",
+      "The alarm, the tools, the charge left, and the model's own earlier notes and calls"
     ],
     "actions": [
       {
@@ -132,9 +133,8 @@
         "detail": "speak the answer to the room; the hub then sleeps"
       }
     ],
-    "turns": "One action per look, up to 30 actions.",
-    "agent": true,
-    "replay": "First of five alarms"
+    "turns": "One action per look, up to 30 actions. Earlier pictures are not shown again.",
+    "replay": "First of five alarms. Scores cover all five."
   },
   "mirror": {
     "category": "interactive",
