@@ -179,7 +179,7 @@ def earthquake():
     assert facts["score"] == 1.0, facts
     row = {"seed": 0, "variant": "shaking", "environment": "earthquake"}
     row |= {"actions": actions[: env.moves], "score": 1.0, "reason": env.reason}
-    return write("earthquake", raw(film.shaking(row, NAME)), film.SIZE, film.FPS)
+    return write("earthquake", raw(film.shaking(row, NAME)), film.SIZE, film.QUAKE_FPS)
 
 
 def alarm():

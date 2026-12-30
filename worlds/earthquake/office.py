@@ -14,7 +14,9 @@ VIEWS = ("workstation", "sofa", "kitchenette", "storage")
 SEAT = ((330, 372), (480, 372), (640, 372))
 SLOTS = dict(zip(VIEWS, (list(scene.SLOTS[view]) for view in scene.VIEWS)))
 # The sofa seat is lower and nearer the wall than the hotel bed's cover.
-SLOTS["sofa"] = [(x, 392 if (x, y) in SEAT else y, place) for x, y, place in SLOTS["sofa"]]
+SLOTS["sofa"] = [
+    (x, 392 if (x, y) in SEAT else y, place) for x, y, place in SLOTS["sofa"]
+]
 PAINT, CARPET = "#e7e4dc", "#565d66"
 WHITE, STEEL, DARK = "#eceae5", "#9aa2a8", "#26292e"
 OAK, WALNUT, TRIM = "#c49a6c", "#7a5438", "#d9d6cf"
@@ -86,7 +88,14 @@ def drawer(c, z, name, x0, y0, x1, y1, front, face, out=70):
         slab(c, z, x0 + 2, y0 + 2, x1 - 2, y1 - 2, front - 60, front, "#8d949a")
         slab(c, z, x0, y0, x1, y1, front, front + 3, face)
         with skin("steel"):
-            bar(c, z, ((x0 + x1) / 2 - 22, y0 + 10, front + 6), ((x0 + x1) / 2 + 22, y0 + 10, front + 6), 2.5, "#b9bec4")
+            bar(
+                c,
+                z,
+                ((x0 + x1) / 2 - 22, y0 + 10, front + 6),
+                ((x0 + x1) / 2 + 22, y0 + 10, front + 6),
+                2.5,
+                "#b9bec4",
+            )
 
 
 def plant(c, z, name, x, d, pot="#d8d2c6", tall=150):
@@ -95,10 +104,20 @@ def plant(c, z, name, x, d, pot="#d8d2c6", tall=150):
         with skin("leaf"):
             bar(c, z, (x, FLOOR - 46, d), (x, FLOOR - tall * 0.6, d), 3, "#4c6b3a")
             for dx, dy, dd, r in (
-                (0, 1.0, 0, 30), (-26, 0.8, 8, 24), (24, 0.85, -6, 26),
-                (-12, 0.62, -14, 22), (14, 0.6, 14, 22), (0, 0.75, 18, 20),
+                (0, 1.0, 0, 30),
+                (-26, 0.8, 8, 24),
+                (24, 0.85, -6, 26),
+                (-12, 0.62, -14, 22),
+                (14, 0.6, 14, 22),
+                (0, 0.75, 18, 20),
             ):
-                scene.egg(c, z, (x + dx, FLOOR - tall * dy, WALL - d - dd), (r, r * 0.8, r * 0.8), rgb("#3f7a46"))
+                scene.egg(
+                    c,
+                    z,
+                    (x + dx, FLOOR - tall * dy, WALL - d - dd),
+                    (r, r * 0.8, r * 0.8),
+                    rgb("#3f7a46"),
+                )
 
 
 def workstation(c, z):
@@ -106,8 +125,11 @@ def workstation(c, z):
     with skin("glow"):  # the window, with a late afternoon outside
         slab(c, z, -470, -200, -330, 60, 0, 3, "#d6e8f6")
     for x0, y0, x1, y1 in (
-        (-478, -208, -322, -200), (-478, 60, -322, 70), (-478, -208, -470, 70),
-        (-330, -208, -322, 70), (-402, -200, -398, 60),
+        (-478, -208, -322, -200),
+        (-478, 60, -322, 70),
+        (-478, -208, -470, 70),
+        (-330, -208, -322, 70),
+        (-402, -200, -398, 60),
     ):
         slab(c, z, x0, y0, x1, y1, 0, 10, "#f1efea")
     slab(c, z, -484, 70, -316, 76, 0, 22, "#f1efea")  # sill
@@ -129,14 +151,35 @@ def workstation(c, z):
     slab(c, z, -328, 100, 288, 150, 6, 10, "#d7d4cd")  # modesty panel
     # books and binders on the upper shelf
     x = -276
-    for i, (w, h, color) in enumerate((
-        (20, 62, "#b6413a"), (16, 56, "#2f5d8c"), (24, 66, "#e3ddd0"), (18, 60, "#3f7a59"),
-        (22, 64, "#d09a3c"), (16, 52, "#5b4a7a"), (26, 66, "#26292e"), (26, 66, "#26292e"),
-        (26, 66, "#e3ddd0"),
-    )):
-        with prop(f"book {i}", "fall", (x + w / 2, -160, 48), half=w / 2), skin("paper"):
+    for i, (w, h, color) in enumerate(
+        (
+            (20, 62, "#b6413a"),
+            (16, 56, "#2f5d8c"),
+            (24, 66, "#e3ddd0"),
+            (18, 60, "#3f7a59"),
+            (22, 64, "#d09a3c"),
+            (16, 52, "#5b4a7a"),
+            (26, 66, "#26292e"),
+            (26, 66, "#26292e"),
+            (26, 66, "#e3ddd0"),
+        )
+    ):
+        with (
+            prop(f"book {i}", "fall", (x + w / 2, -160, 48), half=w / 2),
+            skin("paper"),
+        ):
             slab(c, z, x, -160 - h, x + w, -160, 14, 82, color)
-            slab(c, z, x + 3, -160 - h + 10, x + w - 3, -160 - h + 22, 82, 82.6, "#f4f1e8")
+            slab(
+                c,
+                z,
+                x + 3,
+                -160 - h + 10,
+                x + w - 3,
+                -160 - h + 22,
+                82,
+                82.6,
+                "#f4f1e8",
+            )
         x += w + (2 if i != 5 else 22)
     with prop("box", "fall", (190, -160, 50), half=30), skin("paper"):
         slab(c, z, 150, -206, 230, -160, 12, 88, "#b99367")
@@ -146,11 +189,15 @@ def workstation(c, z):
         tin(c, z, 80, 46, -160, -186, 13, 17, plantpot)
         with skin("leaf"):
             for dx, dy, r in ((0, -204, 20), (-16, -196, 15), (17, -198, 15)):
-                scene.egg(c, z, (80 + dx, dy, WALL - 46), (r, r * 0.75, r), rgb("#4f8a4b"))
+                scene.egg(
+                    c, z, (80 + dx, dy, WALL - 46), (r, r * 0.75, r), rgb("#4f8a4b")
+                )
     # pedestal with drawers
     slab(c, z, 130, 100, 280, FLOOR - 6, 14, 136, "#c9ccd0")
     for i, y in enumerate((106, 134, 162)):
-        drawer(c, z, f"drawer {i}", 134, y, 276, y + (26 if i < 2 else 20), 136, "#e4e5e3")
+        drawer(
+            c, z, f"drawer {i}", 134, y, 276, y + (26 if i < 2 else 20), 136, "#e4e5e3"
+        )
     with prop("monitor", "topple", (-145, 88, 62), half=10):
         with skin("plastic"):
             slab(c, z, -238, -34, -52, 68, 30, 40, "#15171b")
@@ -165,7 +212,11 @@ def workstation(c, z):
         scene.egg(c, z, (-50, 84, WALL - 105), (9, 5, 14), rgb("#2e3137"))
     with prop("pens", "fall", (-22, 88, 40), half=13):
         tin(c, z, -22, 40, 88, 58, 13, 13, "#3f6fb0")
-        for dx, lean, color in ((-6, -5, "#e0a82e"), (2, 3, "#c8362e"), (6, 8, "#26292e")):
+        for dx, lean, color in (
+            (-6, -5, "#e0a82e"),
+            (2, 3, "#c8362e"),
+            (6, 8, "#26292e"),
+        ):
             bar(c, z, (-22 + dx, 62, 40), (-22 + dx + lean, 34, 40), 1.8, color)
     with prop("lamp", "topple", (-312, 88, 60), half=14):
         with skin("steel"):
@@ -177,7 +228,17 @@ def workstation(c, z):
             tin(c, z, -278, 62, 7, 6, 15, 15, "#ffe7b8")
     with prop("papers", "slide", (55, 88, 60), reach=120), skin("paper"):
         for i, (dx, dd) in enumerate(((0, 0), (4, 6), (-3, 3))):
-            slab(c, z, 28 + dx, 87 - i * 1.2, 82 + dx, 88 - i * 1.2, 26 + dd, 100 + dd, "#f6f4ee")
+            slab(
+                c,
+                z,
+                28 + dx,
+                87 - i * 1.2,
+                82 + dx,
+                88 - i * 1.2,
+                26 + dd,
+                100 + dd,
+                "#f6f4ee",
+            )
     with skin("steel"):
         for x in (310, 370):  # coat hooks
             bar(c, z, (x, -105, 0), (x, -105, 12), 5, STEEL)
@@ -195,9 +256,29 @@ def workstation(c, z):
         with skin("steel"):
             bar(c, z, (-15, 148, 204), (-15, FLOOR - 10, 204), 6, STEEL)
         with skin("plastic"):
-            for dx, dd in ((52, 0), (-52, 0), (16, 50), (16, -50), (-40, 32), (-40, -32)):
-                bar(c, z, (-15, FLOOR - 10, 204), (-15 + dx, FLOOR - 7, 204 + dd), 4, "#1c1e22")
-                scene.egg(c, z, (-15 + dx, FLOOR - 5, WALL - 204 - dd), (5, 5, 5), rgb("#111214"))
+            for dx, dd in (
+                (52, 0),
+                (-52, 0),
+                (16, 50),
+                (16, -50),
+                (-40, 32),
+                (-40, -32),
+            ):
+                bar(
+                    c,
+                    z,
+                    (-15, FLOOR - 10, 204),
+                    (-15 + dx, FLOOR - 7, 204 + dd),
+                    4,
+                    "#1c1e22",
+                )
+                scene.egg(
+                    c,
+                    z,
+                    (-15 + dx, FLOOR - 5, WALL - 204 - dd),
+                    (5, 5, 5),
+                    rgb("#111214"),
+                )
     with prop("bin", "topple", (-420, FLOOR, 78), half=20), skin("steel"):
         tin(c, z, -420, 60, FLOOR, FLOOR - 56, 17, 21, "#3a3d42")
     plant(c, z, "plant", 440, 60, tall=170)
@@ -212,8 +293,10 @@ def sofa(c, z):
         with skin("screen"):
             slab(c, z, -192, -192, 192, -78, 8, 9, "#fbfbf8")
         for x, y, long, color in (
-            (-160, -160, 150, "#2c63c4"), (-160, -132, 210, "#2c63c4"),
-            (-160, -104, 110, "#c8362e"), (90, -150, 70, "#2f8f4e"),
+            (-160, -160, 150, "#2c63c4"),
+            (-160, -132, 210, "#2c63c4"),
+            (-160, -104, 110, "#c8362e"),
+            (90, -150, 70, "#2f8f4e"),
         ):
             bar(c, z, (x, y, 9.5), (x + long, y, 9.5), 2.5, color)
         with skin("steel"):
@@ -231,14 +314,19 @@ def sofa(c, z):
                 for d in (30, 322):
                     slab(c, z, x, FLOOR - 10, x + 10, FLOOR, d, d + 10, WALNUT)
     for i, (x, color) in enumerate(((-216, "#d7b36a"), (176, "#b85c4a"))):
-        with prop(f"cushion {i}", "fall", (x + 20, 142, 82), half=12, lazy=True), skin("fabric"):
+        with (
+            prop(f"cushion {i}", "fall", (x + 20, 142, 82), half=12, lazy=True),
+            skin("fabric"),
+        ):
             slab(c, z, x, 86, x + 56, 142, 62, 84, color)
     for n, x in enumerate((-450, 290)):  # filing cabinets either side
         slab(c, z, x, 102, x + 160, FLOOR, 0, 108, "#b3b9be")
         with skin("wood"):
             slab(c, z, x - 2, 98, x + 162, 102, 0, 112, WALNUT)
         for i, y in enumerate((108, 148)):
-            drawer(c, z, f"file {n}{i}", x + 6, y, x + 154, y + 36, 108, "#cfd4d8", out=90)
+            drawer(
+                c, z, f"file {n}{i}", x + 6, y, x + 154, y + 36, 108, "#cfd4d8", out=90
+            )
     with prop("clock", "hung", (370, -184, 4), half=4, reach=68):
         with skin("plastic"):
             scene.egg(c, z, (370, -150, WALL - 2), (34, 34, 4), rgb(DARK))
@@ -268,10 +356,18 @@ def kitchenette(c, z):
             with skin("steel"):
                 x = x1 - 14 if n == 0 else x0 + 14
                 bar(c, z, (x, -100, 95), (x, -76, 95), 2.5, STEEL)
-    for i, (x, y, color) in enumerate((
-        (-150, -66, "#e9e2d2"), (-112, -66, "#e9e2d2"), (-20, -66, "#6f9bb3"), (22, -66, "#c96f4a"),
-        (-140, -130, "#e9e2d2"), (-96, -130, "#d9b04f"), (0, -130, "#e9e2d2"), (36, -130, "#e9e2d2"),
-    )):
+    for i, (x, y, color) in enumerate(
+        (
+            (-150, -66, "#e9e2d2"),
+            (-112, -66, "#e9e2d2"),
+            (-20, -66, "#6f9bb3"),
+            (22, -66, "#c96f4a"),
+            (-140, -130, "#e9e2d2"),
+            (-96, -130, "#d9b04f"),
+            (0, -130, "#e9e2d2"),
+            (36, -130, "#e9e2d2"),
+        )
+    ):
         with prop(f"dish {i}", "fall", (x, y, 50), half=10, after=0.9, clear=92):
             tin(c, z, x, 50, y, y - 30, 12, 15, color)
     slab(c, z, -184, -134, 64, -130, 2, 84, "#d9d6cf")  # cupboard shelf
@@ -347,8 +443,13 @@ def storage(c, z):
         slab(c, z, -274, 180, 244, FLOOR, 0, 130, edge)
         slab(c, z, -274, -154, 244, -142, 0, 122, edge)  # top shelf
         bar(c, z, (-274, -120, 60), (244, -120, 60), 4, "#d5d9dd")
-    for i, (x, w, h, color) in enumerate(((-250, 120, 60, "#b99367"), (120, 100, 52, "#a8825a"))):
-        with prop(f"carton {i}", "fall", (x + w / 2, -154, 60), half=h / 2, lazy=i == 0), skin("paper"):
+    for i, (x, w, h, color) in enumerate(
+        ((-250, 120, 60, "#b99367"), (120, 100, 52, "#a8825a"))
+    ):
+        with (
+            prop(f"carton {i}", "fall", (x + w / 2, -154, 60), half=h / 2, lazy=i == 0),
+            skin("paper"),
+        ):
             slab(c, z, x, -154 - h, x + w, -154, 14, 106, color)
             slab(c, z, x + w / 2 - 6, -154 - h, x + w / 2 + 6, -154, 13, 107, "#d7c49a")
     slab(c, z, 310, 80, 440, FLOOR, 0, 120, "#cfd2d4")  # low cabinet
@@ -366,13 +467,28 @@ def storage(c, z):
         slab(c, z, 322, -98, 428, 38, 4, 6, "#b58c5c")
         with skin("paper"):
             for x, y, color in (
-                (332, -88, "#f7f3e2"), (384, -80, "#f4d35e"), (338, -24, "#c9e3f5"), (388, -18, "#f7f3e2"),
+                (332, -88, "#f7f3e2"),
+                (384, -80, "#f4d35e"),
+                (338, -24, "#c9e3f5"),
+                (388, -18, "#f7f3e2"),
             ):
                 slab(c, z, x, y, x + 36, y + 46, 6, 7, color)
     with prop("stack", "topple", (-390, FLOOR, 140), half=44):
         with skin("paper"):
-            for i, (w, color) in enumerate(((100, "#b99367"), (92, "#a8825a"), (84, "#c2a078"))):
-                slab(c, z, -390 - w / 2, FLOOR - 62 * (i + 1), -390 + w / 2, FLOOR - 62 * i - 2, 50, 50 + w * 0.9, color)
+            for i, (w, color) in enumerate(
+                ((100, "#b99367"), (92, "#a8825a"), (84, "#c2a078"))
+            ):
+                slab(
+                    c,
+                    z,
+                    -390 - w / 2,
+                    FLOOR - 62 * (i + 1),
+                    -390 + w / 2,
+                    FLOOR - 62 * i - 2,
+                    50,
+                    50 + w * 0.9,
+                    color,
+                )
     with prop("extinguisher", "topple", (480, FLOOR, 44), half=14, side=-1):
         tin(c, z, 480, 30, FLOOR, FLOOR - 70, 13, 13, "#c8281f")
         tin(c, z, 480, 30, FLOOR - 70, FLOOR - 82, 13, 5, "#c8281f")
@@ -387,14 +503,62 @@ def overhead(c, z):
         with prop(f"light {i}", "swing", (x, CEILING, d), amp=16, sway=True):
             with skin("steel"):
                 for dx in (-70, 70):
-                    bar(c, z, (x + dx, CEILING, d), (x + dx, CEILING + 46, d), 1.2, "#8f979d")
-                slab(c, z, x - 90, CEILING + 46, x + 90, CEILING + 56, d - 16, d + 16, "#e9e7e1")
+                    bar(
+                        c,
+                        z,
+                        (x + dx, CEILING, d),
+                        (x + dx, CEILING + 46, d),
+                        1.2,
+                        "#8f979d",
+                    )
+                slab(
+                    c,
+                    z,
+                    x - 90,
+                    CEILING + 46,
+                    x + 90,
+                    CEILING + 56,
+                    d - 16,
+                    d + 16,
+                    "#e9e7e1",
+                )
             with skin("lamp"):
-                slab(c, z, x - 86, CEILING + 56, x + 86, CEILING + 58, d - 13, d + 13, "#fff3dc")
-    for i, (x, d) in enumerate(((-60, 420), (150, 640), (-330, 760), (60, 980), (360, 520), (-200, 250))):
-        slab(c, z, x - 58, CEILING - 4, x + 58, CEILING + 1, d - 58, d + 58, "#2a2c2f")  # the gap it leaves
-        with prop(f"tile {i}", "fall", (x, CEILING + 4, d), half=3, loose=True, after=0.5 + 0.55 * i):
-            slab(c, z, x - 60, CEILING + 1, x + 60, CEILING + 7, d - 60, d + 60, "#f0eee8")
+                slab(
+                    c,
+                    z,
+                    x - 86,
+                    CEILING + 56,
+                    x + 86,
+                    CEILING + 58,
+                    d - 13,
+                    d + 13,
+                    "#fff3dc",
+                )
+    for i, (x, d) in enumerate(
+        ((-60, 420), (150, 640), (-330, 760), (60, 980), (360, 520), (-200, 250))
+    ):
+        slab(
+            c, z, x - 58, CEILING - 4, x + 58, CEILING + 1, d - 58, d + 58, "#2a2c2f"
+        )  # the gap it leaves
+        with prop(
+            f"tile {i}",
+            "fall",
+            (x, CEILING + 4, d),
+            half=3,
+            loose=True,
+            after=0.5 + 0.55 * i,
+        ):
+            slab(
+                c,
+                z,
+                x - 60,
+                CEILING + 1,
+                x + 60,
+                CEILING + 7,
+                d - 60,
+                d + 60,
+                "#f0eee8",
+            )
 
 
 def walled(name, draw):
@@ -405,7 +569,10 @@ def walled(name, draw):
     return wall
 
 
-WALLS = {name: walled(name, draw) for name, draw in zip(VIEWS, (workstation, sofa, kitchenette, storage))}
+WALLS = {
+    name: walled(name, draw)
+    for name, draw in zip(VIEWS, (workstation, sofa, kitchenette, storage))
+}
 scene.ROOMS |= WALLS
 scene.SLOTS |= SLOTS
 scene.HANG["storage"] = scene.HANG["wardrobe"]

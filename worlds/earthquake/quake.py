@@ -16,7 +16,10 @@ from worlds.hotelroom.scene import FLOOR
 
 from . import office
 
-STEP, SPAN = 0.1, 5.0  # seconds between the places handed to the walk-through, and how long
+STEP, SPAN = (
+    0.1,
+    5.0,
+)  # seconds between the places handed to the walk-through, and how long
 GRAVITY = 1166.0  # units a second squared: 119 units are one metre
 
 
@@ -30,10 +33,16 @@ def landing(view, x, y, d, half, clear=None):
     tops = office.SUPPORT.get(view, [])
     edge = clear
     if edge is None:
-        under = [s for s in tops if abs(s[0] - y) < 3 and s[2] <= x <= s[3] and d <= s[1]]
+        under = [
+            s for s in tops if abs(s[0] - y) < 3 and s[2] <= x <= s[3] and d <= s[1]
+        ]
         edge = under[0][1] if under else d - half
     out = max(edge - d, 0) + half + 6
-    below = [s[0] for s in tops if s[0] > y + 3 and s[2] <= x <= s[3] and s[1] >= d + out + half]
+    below = [
+        s[0]
+        for s in tops
+        if s[0] > y + 3 and s[2] <= x <= s[3] and s[1] >= d + out + half
+    ]
     return out, min(below, default=FLOOR) - y
 
 
@@ -68,14 +77,28 @@ def track(seed, name, spec, t):
         way = rng.uniform(0, math.pi)
         far = spec["reach"] * rng.uniform(0.55, 1.0) * smooth(t / 3.6)
         wobble = (10 if kind == "roll" else 3) * grow * wave
-        spin = rng.uniform(-1, 1) * (1.5 if kind == "roll" else 0.35 if kind == "slide" else 0.07)
-        return (far * math.cos(way) + wobble, 0.0, -far * math.sin(way)), 0.0, spin * smooth(t / 3.6)
+        spin = rng.uniform(-1, 1) * (
+            1.5 if kind == "roll" else 0.35 if kind == "slide" else 0.07
+        )
+        return (
+            (far * math.cos(way) + wobble, 0.0, -far * math.sin(way)),
+            0.0,
+            spin * smooth(t / 3.6),
+        )
     if kind == "drawer":
         wide = rng.uniform(0.35, 1.0)
-        return (0.0, 0.0, -spec["out"] * wide * smooth(t / 2.2) * (0.7 + 0.3 * wave)), 0.0, 0.0
+        return (
+            (0.0, 0.0, -spec["out"] * wide * smooth(t / 2.2) * (0.7 + 0.3 * wave)),
+            0.0,
+            0.0,
+        )
     if kind == "door":
         wide = rng.uniform(0.6, 1.7)
-        return (0.0, 0.0, 0.0), -spec["turn"] * wide * smooth(t / 1.6) * (0.7 + 0.3 * wave), 0.0
+        return (
+            (0.0, 0.0, 0.0),
+            -spec["turn"] * wide * smooth(t / 1.6) * (0.7 + 0.3 * wave),
+            0.0,
+        )
     if kind == "swing":
         return (0.0, 0.0, 0.0), math.radians(spec["amp"]) * grow * wave, 0.0
     if kind == "topple":
@@ -97,9 +120,15 @@ def track(seed, name, spec, t):
         air = math.sqrt(2 * max(drop, 1.0) / GRAVITY)
         after = t - start
         fell = min(drop, 0.5 * GRAVITY * after**2)
-        return (0.0, fell, -14.0 * min(1.0, after / air)), rest * min(1.0, after / air), 0.0
+        return (
+            (0.0, fell, -14.0 * min(1.0, after / air)),
+            rest * min(1.0, after / air),
+            0.0,
+        )
     # everything else slides off what it stands on and drops
-    start = spec.get("after", rng.uniform(0.2, 2.8) + (1.0 if spec.get("lazy") else 0.0))
+    start = spec.get(
+        "after", rng.uniform(0.2, 2.8) + (1.0 if spec.get("lazy") else 0.0)
+    )
     side, spin = rng.uniform(-40, 40), rng.uniform(-0.9, 0.9)
     if spec.get("loose"):  # a ceiling tile has nothing to slide off
         out, drop = 0.0, FLOOR - y
@@ -135,7 +164,13 @@ def poses(seed, props, world):
         samples = []
         for step in range(round(SPAN / STEP) + 1):
             moved, turn, spin = track(seed, name, spec, step * STEP)
-            samples.append([*(round(v, 1) for v in world(name, moved, True)), round(turn, 3), round(-spin, 3)])
+            samples.append(
+                [
+                    *(round(v, 1) for v in world(name, moved, True)),
+                    round(turn, 3),
+                    round(-spin, 3),
+                ]
+            )
         told[name] = {
             "pivot": world(name, (x, y, office.WALL - d), False),
             "axis": world(name, axis(spec), True),

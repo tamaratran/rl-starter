@@ -180,7 +180,7 @@ def film_run(row, name, path):
         pictures = film.shaking(row, name)
     else:
         pictures = film.pictures(row, name)
-    fps = 6 if env == "cottagebowl3d" else film.FPS
+    fps = 6 if env == "cottagebowl3d" else film.QUAKE_FPS if env == "earthquake" else film.FPS
     encode((p.convert("RGB").tobytes() for p in pictures), path, film.SIZE, fps)
 
 

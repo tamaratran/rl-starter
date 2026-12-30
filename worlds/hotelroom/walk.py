@@ -93,7 +93,9 @@ def geometry(state, *, visible_wall=None):
             def tagged(*given):
                 before = len(found)
                 tool(*given)
-                if len(found) > before:  # the material and the moving part a solid belongs to
+                if (
+                    len(found) > before
+                ):  # the material and the moving part a solid belongs to
                     found[-1].update(getattr(room, "TAG", {}))
 
             return tagged
@@ -260,7 +262,10 @@ def geometry(state, *, visible_wall=None):
         from worlds.earthquake import office, quake
 
         props = office.PROPS | loose
-        facing = {name: walls.index(spec["view"]) if spec["view"] in walls else 0 for name, spec in props.items()}
+        facing = {
+            name: walls.index(spec["view"]) if spec["view"] in walls else 0
+            for name, spec in props.items()
+        }
 
         def axes(name, point, direction):
             x, z = scene.turned(
