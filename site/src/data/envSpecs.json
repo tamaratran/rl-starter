@@ -485,7 +485,7 @@
   "timedreply": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Finish a reply in 24–26 seconds without a clock.",
+    "objective": "Can the AI output a response that takes exactly 25 seconds from start to finish?",
     "given": [
       "The 25-second target in text and a picture",
       "No clock and no tools"
