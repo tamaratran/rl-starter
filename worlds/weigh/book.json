@@ -1,0 +1,1132 @@
+{
+ "plates": [
+  {
+   "id": "dish_1565123783",
+   "grams": 35,
+   "food": [
+    [
+     "cheese pizza",
+     35
+    ]
+   ]
+  },
+  {
+   "id": "dish_1557937335",
+   "grams": 38,
+   "food": [
+    [
+     "yam",
+     38
+    ]
+   ]
+  },
+  {
+   "id": "dish_1567007719",
+   "grams": 42,
+   "food": [
+    [
+     "cantaloupe",
+     42
+    ]
+   ]
+  },
+  {
+   "id": "dish_1561654326",
+   "grams": 46,
+   "food": [
+    [
+     "vinaigrette",
+     3
+    ],
+    [
+     "granola",
+     7
+    ],
+    [
+     "blackberries",
+     3
+    ],
+    [
+     "mixed greens",
+     30
+    ],
+    [
+     "raspberries",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558113477",
+   "grams": 50,
+   "food": [
+    [
+     "almonds",
+     50
+    ]
+   ]
+  },
+  {
+   "id": "dish_1560801773",
+   "grams": 54,
+   "food": [
+    [
+     "cauliflower",
+     54
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558639818",
+   "grams": 59,
+   "food": [
+    [
+     "cantaloupe",
+     59
+    ]
+   ]
+  },
+  {
+   "id": "dish_1563996441",
+   "grams": 65,
+   "food": [
+    [
+     "blueberries",
+     3
+    ],
+    [
+     "arugula",
+     44
+    ],
+    [
+     "pepper",
+     0
+    ],
+    [
+     "chard",
+     8
+    ],
+    [
+     "vinegar",
+     1
+    ],
+    [
+     "walnuts",
+     2
+    ],
+    [
+     "salt",
+     0
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "olive oil",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558376364",
+   "grams": 71,
+   "food": [
+    [
+     "grapes",
+     71
+    ]
+   ]
+  },
+  {
+   "id": "dish_1557862696",
+   "grams": 77,
+   "food": [
+    [
+     "cauliflower",
+     77
+    ]
+   ]
+  },
+  {
+   "id": "dish_1559841979",
+   "grams": 85,
+   "food": [
+    [
+     "broccoli",
+     32
+    ],
+    [
+     "mandarin oranges",
+     53
+    ]
+   ]
+  },
+  {
+   "id": "dish_1563998210",
+   "grams": 91,
+   "food": [
+    [
+     "garlic",
+     1
+    ],
+    [
+     "olive oil",
+     1
+    ],
+    [
+     "thyme",
+     0
+    ],
+    [
+     "lemon juice",
+     0
+    ],
+    [
+     "butter",
+     1
+    ],
+    [
+     "cream",
+     3
+    ],
+    [
+     "oregano",
+     0
+    ],
+    [
+     "chicken",
+     71
+    ],
+    [
+     "pepper",
+     0
+    ],
+    [
+     "white wine",
+     0
+    ],
+    [
+     "shallots",
+     0
+    ],
+    [
+     "arugula",
+     2
+    ],
+    [
+     "rosemary",
+     0
+    ],
+    [
+     "mushroom",
+     4
+    ],
+    [
+     "basil",
+     0
+    ],
+    [
+     "wheat berry",
+     7
+    ],
+    [
+     "salt",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558635400",
+   "grams": 100,
+   "food": [
+    [
+     "cauliflower",
+     100
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566501594",
+   "grams": 109,
+   "food": [
+    [
+     "brownies",
+     109
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558372948",
+   "grams": 119,
+   "food": [
+    [
+     "almonds",
+     119
+    ]
+   ]
+  },
+  {
+   "id": "dish_1559850338",
+   "grams": 130,
+   "food": [
+    [
+     "almonds",
+     47
+    ],
+    [
+     "orange",
+     53
+    ],
+    [
+     "broccoli",
+     30
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558545738",
+   "grams": 142,
+   "food": [
+    [
+     "apple",
+     142
+    ]
+   ]
+  },
+  {
+   "id": "dish_1561574848",
+   "grams": 155,
+   "food": [
+    [
+     "basil",
+     0
+    ],
+    [
+     "feta cheese",
+     3
+    ],
+    [
+     "pepper",
+     0
+    ],
+    [
+     "shallots",
+     0
+    ],
+    [
+     "cucumbers",
+     14
+    ],
+    [
+     "olive oil",
+     3
+    ],
+    [
+     "blueberries",
+     1
+    ],
+    [
+     "wheat berry",
+     5
+    ],
+    [
+     "vinegar",
+     1
+    ],
+    [
+     "chard",
+     3
+    ],
+    [
+     "chicken",
+     51
+    ],
+    [
+     "cherry tomatoes",
+     7
+    ],
+    [
+     "bell peppers",
+     3
+    ],
+    [
+     "onions",
+     3
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "white wine",
+     0
+    ],
+    [
+     "lemon juice",
+     0
+    ],
+    [
+     "cream",
+     2
+    ],
+    [
+     "oregano",
+     0
+    ],
+    [
+     "vinaigrette",
+     6
+    ],
+    [
+     "olives",
+     3
+    ],
+    [
+     "mushroom",
+     3
+    ],
+    [
+     "arugula",
+     17
+    ],
+    [
+     "walnuts",
+     1
+    ],
+    [
+     "garlic",
+     1
+    ],
+    [
+     "butter",
+     1
+    ],
+    [
+     "salt",
+     1
+    ],
+    [
+     "rosemary",
+     0
+    ],
+    [
+     "lettuce",
+     28
+    ],
+    [
+     "thyme",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "dish_1560526490",
+   "grams": 170,
+   "food": [
+    [
+     "parsley",
+     0
+    ],
+    [
+     "cucumbers",
+     2
+    ],
+    [
+     "blueberries",
+     7
+    ],
+    [
+     "mustard greens",
+     2
+    ],
+    [
+     "almonds",
+     1
+    ],
+    [
+     "olive oil",
+     7
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "spinach (raw)",
+     43
+    ],
+    [
+     "pineapple",
+     56
+    ],
+    [
+     "salt",
+     0
+    ],
+    [
+     "carrot",
+     3
+    ],
+    [
+     "tomatoes",
+     1
+    ],
+    [
+     "garlic",
+     0
+    ],
+    [
+     "berries",
+     44
+    ],
+    [
+     "vinegar",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "dish_1565034681",
+   "grams": 185,
+   "food": [
+    [
+     "walnuts",
+     1
+    ],
+    [
+     "pepper",
+     0
+    ],
+    [
+     "chard",
+     7
+    ],
+    [
+     "blueberries",
+     3
+    ],
+    [
+     "cucumbers",
+     6
+    ],
+    [
+     "lime",
+     1
+    ],
+    [
+     "salt",
+     1
+    ],
+    [
+     "lettuce",
+     12
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "cheese pizza",
+     36
+    ],
+    [
+     "cherry tomatoes",
+     5
+    ],
+    [
+     "vinegar",
+     4
+    ],
+    [
+     "arugula",
+     39
+    ],
+    [
+     "olive oil",
+     10
+    ],
+    [
+     "pizza",
+     39
+    ],
+    [
+     "onions",
+     2
+    ],
+    [
+     "mixed greens",
+     18
+    ]
+   ]
+  },
+  {
+   "id": "dish_1562690950",
+   "grams": 202,
+   "food": [
+    [
+     "pineapple",
+     80
+    ],
+    [
+     "broccoli",
+     36
+    ],
+    [
+     "berries",
+     85
+    ],
+    [
+     "olive oil",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558030435",
+   "grams": 221,
+   "food": [
+    [
+     "honeydew melons",
+     107
+    ],
+    [
+     "potatoes",
+     88
+    ],
+    [
+     "bacon",
+     26
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566849923",
+   "grams": 240,
+   "food": [
+    [
+     "olives",
+     67
+    ],
+    [
+     "cherry tomatoes",
+     87
+    ],
+    [
+     "carrot",
+     86
+    ]
+   ]
+  },
+  {
+   "id": "dish_1560444985",
+   "grams": 264,
+   "food": [
+    [
+     "honeydew melons",
+     39
+    ],
+    [
+     "pineapple",
+     51
+    ],
+    [
+     "radishes",
+     6
+    ],
+    [
+     "bok choy",
+     12
+    ],
+    [
+     "vinegar",
+     3
+    ],
+    [
+     "watermelon",
+     76
+    ],
+    [
+     "yam",
+     21
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "olive oil",
+     6
+    ],
+    [
+     "cucumbers",
+     8
+    ],
+    [
+     "garlic",
+     0
+    ],
+    [
+     "bell peppers",
+     8
+    ],
+    [
+     "salt",
+     0
+    ],
+    [
+     "scrambled eggs",
+     34
+    ]
+   ]
+  },
+  {
+   "id": "dish_1563566965",
+   "grams": 286,
+   "food": [
+    [
+     "salt",
+     0
+    ],
+    [
+     "parsley",
+     2
+    ],
+    [
+     "wild rice",
+     187
+    ],
+    [
+     "blueberries",
+     2
+    ],
+    [
+     "olive oil",
+     9
+    ],
+    [
+     "arugula",
+     40
+    ],
+    [
+     "chard",
+     6
+    ],
+    [
+     "mustard",
+     0
+    ],
+    [
+     "pecans",
+     1
+    ],
+    [
+     "vinegar",
+     4
+    ],
+    [
+     "mustard greens",
+     6
+    ],
+    [
+     "chickpeas",
+     24
+    ],
+    [
+     "garlic",
+     0
+    ],
+    [
+     "pepper",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "dish_1565030391",
+   "grams": 313,
+   "food": [
+    [
+     "white rice",
+     26
+    ],
+    [
+     "garlic",
+     1
+    ],
+    [
+     "orange juice",
+     1
+    ],
+    [
+     "onions",
+     5
+    ],
+    [
+     "cucumbers",
+     7
+    ],
+    [
+     "kale",
+     6
+    ],
+    [
+     "green onions",
+     1
+    ],
+    [
+     "lettuce",
+     14
+    ],
+    [
+     "soy sauce",
+     1
+    ],
+    [
+     "pepper",
+     0
+    ],
+    [
+     "cherry tomatoes",
+     6
+    ],
+    [
+     "beef",
+     193
+    ],
+    [
+     "vinegar",
+     4
+    ],
+    [
+     "olive oil",
+     8
+    ],
+    [
+     "broccoli",
+     13
+    ],
+    [
+     "lime",
+     1
+    ],
+    [
+     "salt",
+     1
+    ],
+    [
+     "chili",
+     1
+    ],
+    [
+     "mixed greens",
+     22
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558722247",
+   "grams": 343,
+   "food": [
+    [
+     "almonds",
+     86
+    ],
+    [
+     "cauliflower",
+     97
+    ],
+    [
+     "apple",
+     160
+    ]
+   ]
+  },
+  {
+   "id": "dish_1565811091",
+   "grams": 371,
+   "food": [
+    [
+     "broccoli",
+     52
+    ],
+    [
+     "spinach (raw)",
+     20
+    ],
+    [
+     "carrot",
+     47
+    ],
+    [
+     "chicken",
+     205
+    ],
+    [
+     "goat cheese",
+     47
+    ]
+   ]
+  },
+  {
+   "id": "dish_1558720236",
+   "grams": 407,
+   "food": [
+    [
+     "apple",
+     143
+    ],
+    [
+     "carrot",
+     74
+    ],
+    [
+     "cauliflower",
+     57
+    ],
+    [
+     "almonds",
+     133
+    ]
+   ]
+  },
+  {
+   "id": "dish_1568401261",
+   "grams": 443,
+   "food": [
+    [
+     "salt",
+     0
+    ],
+    [
+     "squash",
+     113
+    ],
+    [
+     "carrot",
+     75
+    ],
+    [
+     "avocado",
+     25
+    ],
+    [
+     "tuna salad",
+     228
+    ],
+    [
+     "olive oil",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566838378",
+   "grams": 482,
+   "food": [
+    [
+     "scrambled eggs",
+     65
+    ],
+    [
+     "watermelon",
+     139
+    ],
+    [
+     "berries",
+     133
+    ],
+    [
+     "pineapple",
+     145
+    ]
+   ]
+  },
+  {
+   "id": "dish_1565035858",
+   "grams": 531,
+   "food": [
+    [
+     "cherry tomatoes",
+     65
+    ],
+    [
+     "chicken breast",
+     164
+    ],
+    [
+     "watermelon",
+     117
+    ],
+    [
+     "bell peppers",
+     36
+    ],
+    [
+     "cauliflower",
+     110
+    ],
+    [
+     "onions",
+     39
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566920304",
+   "grams": 570,
+   "food": [
+    [
+     "egg whites",
+     570
+    ]
+   ]
+  },
+  {
+   "id": "dish_1563984167",
+   "grams": 608,
+   "food": [
+    [
+     "egg whites",
+     472
+    ],
+    [
+     "cantaloupe",
+     136
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566414412",
+   "grams": 658,
+   "food": [
+    [
+     "shallots",
+     1
+    ],
+    [
+     "olive oil",
+     5
+    ],
+    [
+     "garlic",
+     2
+    ],
+    [
+     "lemon juice",
+     1
+    ],
+    [
+     "basil",
+     1
+    ],
+    [
+     "cream",
+     10
+    ],
+    [
+     "wheat berry",
+     24
+    ],
+    [
+     "mushroom",
+     12
+    ],
+    [
+     "arugula",
+     6
+    ],
+    [
+     "cherry tomatoes",
+     11
+    ],
+    [
+     "quinoa",
+     85
+    ],
+    [
+     "chicken",
+     240
+    ],
+    [
+     "pepper",
+     1
+    ],
+    [
+     "bell peppers",
+     5
+    ],
+    [
+     "white wine",
+     1
+    ],
+    [
+     "lettuce",
+     45
+    ],
+    [
+     "feta cheese",
+     5
+    ],
+    [
+     "roasted potatoes",
+     156
+    ],
+    [
+     "onions",
+     5
+    ],
+    [
+     "butter",
+     2
+    ],
+    [
+     "thyme",
+     1
+    ],
+    [
+     "rosemary",
+     1
+    ],
+    [
+     "cucumbers",
+     23
+    ],
+    [
+     "olives",
+     5
+    ],
+    [
+     "oregano",
+     1
+    ],
+    [
+     "vinaigrette",
+     9
+    ],
+    [
+     "salt",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "dish_1566316726",
+   "grams": 685,
+   "food": [
+    [
+     "egg whites",
+     563
+    ],
+    [
+     "olive oil",
+     3
+    ],
+    [
+     "sweet potato",
+     119
+    ]
+   ]
+  }
+ ]
+}

@@ -1781,6 +1781,30 @@ def geoguesser(model, cache, room, seed):
     return float(verdict["success"]), verdict["reason"], reply, extra
 
 
+WEIGH_ROUNDS = 18
+PLATE_GOAL = (
+    "This photograph looks straight down at a plate or bowl of food on a table. How many "
+    "grams does the food weigh, without the plate or bowl? Call submit_plan with "
+    "`grams`: one number. You win if it is within 20% of what the scale read."
+)
+
+
+def weigh(model, cache, seed):
+    """Guess the weight of the food on a plate from one photo."""
+    env = gym.make("Whim/Weigh-v0").unwrapped
+    picture, _ = env.reset(seed=seed)
+    photo = Image.fromarray(picture)
+    photo.info["lossy"] = True
+    reply = ask(model, PLATE_GOAL, photo, field("grams", "number"), cache)
+    sent = reply["proposal"].get("grams")
+    try:
+        *_, verdict = env.step(float(sent))
+    except (TypeError, ValueError):
+        return 0.0, "not a weight from 1 to 5000 grams", reply, {"guess": sent}
+    extra = {k: verdict[k] for k in ("guess", "grams", "off", "photo")}
+    return float(verdict["success"]), verdict["reason"], reply, extra
+
+
 def _parts(take):
     """The stretches a take holds; an unreadable take keeps both, to fail in its own round."""
     try:
@@ -1982,6 +2006,8 @@ def jobs(take):
     for room in ("living room", "kitchen", "bedroom"):
         for seed in range(6):
             yield "geoguesser", room, seed, partial(geoguesser, room=room, seed=seed)
+    for seed in range(WEIGH_ROUNDS):
+        yield "weigh", "overhead photo", seed, partial(weigh, seed=seed)
     for part in _parts(take) if take else ():
         yield "keysound", part, 0, partial(keysound, take=take, part=part)
     for seed in range(NOTE_ATTEMPTS):
