@@ -1,4 +1,7 @@
-"""Film a saved Last Alarm episode from the hub's screen and check it grades as recorded.
+"""Film a saved Last Alarm episode and check it grades as recorded.
+
+It opens on the bedroom, moves in on the hub, shows each screen the model was sent, and ends
+back in the room.
 
 python -m worlds.alarm.film evals/alarm/claude-fable-5-2-2.json alarm.mp4 --name "Claude Fable 5.2"
 """
@@ -77,8 +80,16 @@ def pictures(record, name):
     env = LastAlarm()
     env.reset(seed=record["seed"])
     facts = env.verdict()
+    room = lambda view: env.photograph(view).resize(
+        (WIDTH, HEIGHT), Image.Resampling.LANCZOS
+    )
+    wide = frame(room("room"), name, "is woken by an alarm", "", facts)
+    near = frame(room("close"), name, "is woken by an alarm", "", facts)
     last = frame(env.shown, name, "is woken by an alarm", "", facts)
-    yield from [last] * int(1.5 * FPS)
+    for before, after in ((wide, wide), (wide, near), (near, last)):
+        yield from [before] * int(1.3 * FPS)
+        yield from (Image.blend(before, after, k / FADE) for k in range(1, FADE))
+    yield from [last] * int(1.0 * FPS)
     for entry in record["story"]:
         if "call" not in entry or env.ended or len(env.log) >= LIMIT:
             continue
@@ -98,7 +109,8 @@ def pictures(record, name):
             f"Regraded verdict {facts} did not match saved {record['verdict']}"
         )
     earned = sum(WORTH[key] for key in CHIPS if facts[key])
-    end = frame(env.shown, name, f"scores {round(100 * earned)}%", "", facts)
+    end = frame(room("close"), name, f"scores {round(100 * earned)}%", "", facts)
+    yield from (Image.blend(last, end, k / FADE) for k in range(1, FADE))
     yield from [end] * int(2.2 * FPS)
 
 

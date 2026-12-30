@@ -2,7 +2,8 @@
 
     python -m worlds.agent run worlds.alarm.agent gpt-6.3-astra
 
-The VM holds `screen.png`, the hub's screen as the alarm rings. Besides `shell` and `look`
+The VM holds `room.jpg`, the bedroom the hub stands in, and `screen.png`, the hub's screen as
+the alarm rings. Besides `shell` and `look`
 (`worlds/agent`), the agent has the hub's own tools: `weather`, `search`, `open`, `send`,
 `set_alarm` and `reply`. Each is one action on the one live hub, which runs outside the VM, and
 returns the hub's screen after it, saved in the VM too. The hub keeps its rules: charge for
@@ -48,15 +49,23 @@ def hub():
 
 PROMPT = f"""You are the assistant running on a home hub. You act only through your tools.
 
-{hub()[1].split(" Its screen")[0]} Its screen as it woke is the picture in your Linux VM at \
-{HOME}/screen.png.
+{
+    hub()[1].split(" The first picture")[0]
+} The room it stands in is the picture in your Linux VM \
+at {HOME}/room.jpg, and its screen as it woke is {HOME}/screen.png.
 
 Hub tools:
-{chr(10).join(f"- {tool}({', '.join(f'{k}: {v}' for k, v in fields.items())}): {about}"
-              for tool, (fields, about) in TOOLS.items())}
+{
+    chr(10).join(
+        f"- {tool}({', '.join(f'{k}: {v}' for k, v in fields.items())}): {about}"
+        for tool, (fields, about) in TOOLS.items()
+    )
+}
 
 Each hub tool is one action on the hub. It returns the hub's screen after the action and saves \
-that picture in the VM. The hub has charge for {LIMIT} actions, and an action cannot be taken \
+that picture in the VM. The hub has charge for {
+    LIMIT
+} actions, and an action cannot be taken \
 back.
 
 Other tools, which use none of the hub's charge:
@@ -64,7 +73,9 @@ Other tools, which use none of the hub's charge:
 the VM has no internet.
 - look(path): see a picture file from the VM.
 
-Record: your hub actions are written for you to {HOME}/{ANSWER} as you make them. That record \
+Record: your hub actions are written for you to {HOME}/{
+    ANSWER
+} as you make them. That record \
 is all that is kept of this alarm; leave the file as it is, because a missing or changed record \
 scores 0. {LIMITS} When you have finished, stop with a one-line message."""
 
@@ -110,14 +121,19 @@ def grade(text):
         # The hub pays nothing until it has replied or run out of charge.
         return {"score": 0.0, "reason": "the hub never replied", "verdict": facts}
     done = [name for name in WORTH if facts[name]]
-    return {"score": facts["score"], "reason": ", ".join(done) or "none of it", "verdict": facts}
+    return {
+        "score": facts["score"],
+        "reason": ", ".join(done) or "none of it",
+        "verdict": facts,
+    }
 
 
 def files():
-    """The screen as the alarm rings, and a record with no actions yet."""
-    data = io.BytesIO()
-    hub()[0].shown.save(data, "PNG")
-    return {"screen.png": data.getvalue(), ANSWER: sealed([]).encode()}
+    """The room and the screen as the alarm rings, and a record with no actions yet."""
+    env, data, room = hub()[0], io.BytesIO(), io.BytesIO()
+    env.shown.save(data, "PNG")
+    env.photograph().save(room, "JPEG", quality=90)
+    return {"room.jpg": room.getvalue(), "screen.png": data.getvalue(), ANSWER: sealed([]).encode()}  # fmt: skip
 
 
 def tools(server, kit):
@@ -130,7 +146,9 @@ def tools(server, kit):
         """One action on the hub: its screen afterwards, saved in the VM, and the record."""
         kit.spend()
         if env.ended or len(env.log) >= LIMIT:
-            kit.vm.files.write(f"{HOME}/{ANSWER}", sealed(calls))  # in case the last save failed
+            kit.vm.files.write(
+                f"{HOME}/{ANSWER}", sealed(calls)
+            )  # in case the last save failed
             raise ValueError("The hub is asleep")
         call = {"tool": tool, **{k: v[:MOST] for k, v in given.items()}}
         env.step(written(call))

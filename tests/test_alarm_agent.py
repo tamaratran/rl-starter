@@ -63,13 +63,19 @@ def test_a_hub_that_never_replied_scores_nothing():
 
 def test_a_record_the_hub_did_not_write_scores_nothing():
     forged = json.dumps({"calls": winning(), "seal": json.loads(sealed([]))["seal"]})
-    for text in (forged, json.dumps({"calls": winning()}), '{"calls": [], "seal": 1}', "[]", "no"):
+    for text in (
+        forged,
+        json.dumps({"calls": winning()}),
+        '{"calls": [], "seal": 1}',
+        "[]",
+        "no",
+    ):
         assert grade(text)["score"] == 0
 
 
 def test_the_prompt_and_files_hold_nothing_hidden():
     env = secret()
-    assert set(files()) == {"screen.png", ANSWER}
+    assert set(files()) == {"room.jpg", "screen.png", ANSWER}
     assert Image.open(io.BytesIO(files()["screen.png"])).size == env.shown.size
     hidden = [f"{env.degrees} ", env.sky, env.owner, *env.pages, str(env.today.year)]
     assert not [word for word in hidden if word in PROMPT + files()[ANSWER].decode()]
@@ -91,7 +97,9 @@ def test_the_tools_act_on_one_hub_and_write_the_record(tmp_path):
 
 def test_the_hub_keeps_its_charge_and_its_refusals(tmp_path):
     made, written = started(tmp_path)
-    text = made["send"](channel="phone", text="hello")[1].text  # refused, and still an action
+    text = made["send"](channel="phone", text="hello")[
+        1
+    ].text  # refused, and still an action
     assert f"{LIMIT - 1} more actions" in text
     for _ in range(LIMIT - 1):
         made["search"](query="weather")
@@ -136,6 +144,8 @@ def test_a_record_sealed_with_another_key_scores_nothing(tmp_path, monkeypatch):
 
 def test_a_key_another_run_made_first_is_kept(monkeypatch):
     first = agent.key()
-    monkeypatch.setattr(type(agent.KEY), "exists", lambda self: False)  # both saw no key
+    monkeypatch.setattr(
+        type(agent.KEY), "exists", lambda self: False
+    )  # both saw no key
     assert agent.key() == first
     assert [file.name for file in agent.KEY.parent.iterdir()] == ["agent.key"]

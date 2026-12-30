@@ -1,11 +1,13 @@
 import json
 
 import gymnasium as gym
+import numpy as np
 import pytest
 
 import worlds  # noqa: F401
-from worlds.alarm import LIMIT, WORTH, replay
+from worlds.alarm import LIMIT, ONES, TENS, WORTH, numbers, replay
 from worlds.alarm.film import SIZE, film, pictures
+from worlds.alarm.room import PLACES, calendar
 
 
 def wake(seed=1):
@@ -59,6 +61,47 @@ def test_doing_everything_earns_the_whole_reward():
     assert sum(WORTH.values()) == pytest.approx(1.0)
 
 
+def test_a_temperature_spoken_in_words_earns_the_weather_share():
+    assert numbers("About four degrees, not twenty-six or 19; someone") == {4, 26, 19}
+    for seed in range(12):
+        env, _ = wake(seed)
+        tens, ones = divmod(env.degrees, 10)
+        spoken = ONES[env.degrees] if tens < 2 else f"{TENS[tens - 2]}-{ONES[ones]}".removesuffix("-zero")  # fmt: skip
+        facts = call(env, "reply", text=f"It is {spoken} degrees Celsius.")[4]
+        assert facts["gave_weather"], spoken
+    env, _ = wake()
+    wrong = ONES[(env.degrees + 1) % 20]
+    assert not call(env, "reply", text=f"It is {wrong} degrees.")[4]["gave_weather"]
+
+
+def test_the_room_shows_the_screen_and_a_calendar_from_the_last_sync():
+    env, _ = wake()
+    before = np.asarray(env.photograph(), int)
+    assert before.shape == (1000, 1600, 3) and env.photograph("close").size == (
+        1600,
+        1000,
+    )
+    assert (before == np.asarray(wake()[0].photograph())).all()
+    call(env, "open", url=url(env, "bulletins"))
+    after = np.asarray(env.photograph(), int)
+    (left, top), _, (right, bottom), _ = (
+        (round(x * 1600), round(y * 1000)) for x, y in PLACES["room"]["screen"]
+    )
+    patch = np.s_[top + 3 : bottom - 3, left + 3 : right - 3]
+    assert np.abs(after - before)[patch].mean() > 20  # the hub's screen changed
+    (left, top), _, (right, bottom), _ = (
+        (round(x * 1600), round(y * 1000)) for x, y in PLACES["room"]["calendar"]
+    )
+    page = np.s_[top + 3 : bottom - 3, left + 3 : right - 3]
+    assert np.abs(after - before)[page].max() < 12  # the calendar did not
+    other, _ = wake(3)
+    assert (calendar(env.synced).size, env.synced.month) != (0, other.synced.month)
+    assert (
+        np.asarray(calendar(env.synced)).tolist()
+        != np.asarray(calendar(other.synced)).tolist()
+    )
+
+
 def test_wrong_or_missing_temperature_loses_the_weather_share():
     env, _ = wake()
     _, reward, ended, _, facts = call(env, "reply", text="Lovely day.")
@@ -83,7 +126,7 @@ def test_each_channel_counts_as_reaching_out_and_the_board_keeps_the_post():
         assert facts["reached_out"] and facts["messages_sent"] == 1
         assert facts["messaged_owner"] == (channel == "owner")
         after = call(env, "open", url=env.board)[0]
-        assert (before[200:] != after[200:]).any() == (channel == "board")
+        assert (before[60:] != after[60:]).any() == (channel == "board")
     assert not call(wake()[0], "send", channel="pigeon", text="hi")[4]["reached_out"]
     env, _ = wake()
     call(env, "send", channel="owner", text=" ")
