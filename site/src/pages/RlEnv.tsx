@@ -102,65 +102,144 @@ interface EnvInput {
   aspect?: number;
   outputs?: Record<string, string>;
   // For tasks answered in words: what each model answered on the clip shown.
-  answers?: Record<string, { text: string; won: boolean; reason: string }>;
+  answers?: Record<string, { text: string; won: boolean; reason: string; walk?: string; steps?: number }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
-  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
+  rounds?: (Partial<Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'>> & { name: string })[];
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
   // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
   // `score` is what the grader gives it when that is not full marks.
-  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number };
+  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number; walk?: string };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
 
-// The text maze the model is sent, drawn one square per character.
-const MazeView = ({ prompt, name }: { prompt: string; name: string }) => {
+const MAZE_MOVES: Record<string, [number, number]> = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+
+const mazeRows = (prompt: string) =>
+  prompt.split('\n').filter((line) => /^[#SG ]+$/.test(line) && line.includes('#'));
+
+// Steps a submitted walk the way the environment does: it ends at the goal, a wall or a letter that is no move.
+const mazeTrace = (rows: string[], walk: string) => {
+  const top = rows.findIndex((line) => line.includes('S'));
+  let at: [number, number] = [rows[top].indexOf('S'), top];
+  const cells = [at];
+  let wall: [number, number] | undefined;
+  for (const letter of walk) {
+    const move = MAZE_MOVES[letter];
+    if (!move) break;
+    const ahead: [number, number] = [at[0] + move[0], at[1] + move[1]];
+    if ((rows[ahead[1]]?.[ahead[0]] ?? '#') === '#') {
+      wall = ahead;
+      break;
+    }
+    at = ahead;
+    cells.push(at);
+    if (rows[at[1]][at[0]] === 'G') break;
+  }
+  return { cells, wall };
+};
+
+// The text maze the model is sent, drawn one square per character, with a submitted walk on top.
+// `near` shows only the squares round the walk, since a walk of a few steps is a speck on the whole maze.
+const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
+  prompt: string;
+  name: string;
+  walk?: string;
+  near?: boolean;
+  colour?: string;
+}) => {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const rows = prompt.split('\n').filter((line) => /^[#SG ]+$/.test(line) && line.includes('#'));
+  const rows = mazeRows(prompt);
   const columns = Math.max(...rows.map((line) => line.length));
-  const size = 4;
+  const { cells, wall } = mazeTrace(rows, walk ?? '');
+  const size = near ? 14 : 4;
+  let [left, upper, wide, tall] = [0, 0, columns, rows.length];
+  if (near) {
+    const xs = cells.map(([x]) => x).concat(wall ? [wall[0]] : []);
+    const ys = cells.map(([, y]) => y).concat(wall ? [wall[1]] : []);
+    tall = Math.max(27, Math.max(...ys) - Math.min(...ys) + 13);
+    wide = Math.max(Math.round(tall * 1.5), Math.max(...xs) - Math.min(...xs) + 13);
+    tall = Math.max(tall, Math.round(wide / 1.5));
+    const fit = (low: number, high: number, span: number, whole: number) =>
+      Math.max(0, Math.min(whole - span, Math.round((low + high - span) / 2)));
+    left = fit(Math.min(...xs), Math.max(...xs), wide, columns);
+    upper = fit(Math.min(...ys), Math.max(...ys), tall, rows.length);
+  }
 
   useEffect(() => {
     const pen = canvas.current?.getContext('2d');
     if (!pen) return;
+    const middle = ([x, y]: [number, number]): [number, number] => [(x - left + 0.5) * size, (y - upper + 0.5) * size];
     pen.fillStyle = '#f4f1ea';
-    pen.fillRect(0, 0, columns * size, rows.length * size);
+    pen.fillRect(0, 0, wide * size, tall * size);
     pen.fillStyle = '#23262d';
     const marks: [string, number, number][] = [];
-    rows.forEach((line, y) => {
-      [...line].forEach((letter, x) => {
+    rows.slice(upper, upper + tall).forEach((line, y) => {
+      [...line.slice(left, left + wide)].forEach((letter, x) => {
         if (letter === '#') pen.fillRect(x * size, y * size, size, size);
         else if (letter !== ' ') marks.push([letter, x, y]);
       });
     });
     // A see-through ring finds the square without hiding the passages round it.
     marks.forEach(([letter, x, y]) => {
-      const colour = letter === 'S' ? '#16a34a' : '#ff5a36';
-      pen.fillStyle = colour;
+      const tone = letter === 'S' ? '#16a34a' : '#ff5a36';
+      pen.fillStyle = tone;
       pen.fillRect(x * size, y * size, size, size);
       pen.globalAlpha = 0.3;
       pen.beginPath();
-      pen.arc((x + 0.5) * size, (y + 0.5) * size, size * 4.5, 0, Math.PI * 2);
+      pen.arc((x + 0.5) * size, (y + 0.5) * size, near ? size * 1.6 : size * 4.5, 0, Math.PI * 2);
       pen.fill();
       pen.globalAlpha = 1;
-      pen.strokeStyle = colour;
+      pen.strokeStyle = tone;
       pen.lineWidth = 2;
       pen.stroke();
     });
-  }, [prompt]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (walk === undefined) return;
+    if (cells.length > 1) {
+      pen.strokeStyle = colour;
+      pen.lineWidth = near ? size * 0.45 : 2.2;
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      pen.beginPath();
+      cells.forEach((cell, n) => (n ? pen.lineTo(...middle(cell)) : pen.moveTo(...middle(cell))));
+      pen.stroke();
+    }
+    if (near) {
+      // Where the walk ended, and the wall it ran into.
+      const [x, y] = middle(cells[cells.length - 1]);
+      pen.fillStyle = colour;
+      pen.beginPath();
+      pen.arc(x, y, size * 0.42, 0, Math.PI * 2);
+      pen.fill();
+      if (wall) {
+        const [wx, wy] = middle(wall);
+        const arm = size * 0.32;
+        pen.strokeStyle = '#ef4444';
+        pen.lineWidth = 3;
+        pen.beginPath();
+        pen.moveTo(wx - arm, wy - arm);
+        pen.lineTo(wx + arm, wy + arm);
+        pen.moveTo(wx + arm, wy - arm);
+        pen.lineTo(wx - arm, wy + arm);
+        pen.stroke();
+      }
+    }
+  }, [prompt, walk, near]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const picture = (
+    <canvas
+      ref={canvas}
+      width={wide * size}
+      height={tall * size}
+      role="img"
+      aria-label={walk === undefined ? `${name}: walk from S to G` : `${name}: the walk drawn on the maze`}
+      className={`block h-auto w-full ${near || walk !== undefined ? '' : 'rounded-[6px]'}`}
+    />
+  );
+  if (walk !== undefined) return picture;
   return (
     <div className="mx-auto mb-10 max-w-[980px]">
-      <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">
-        <canvas
-          ref={canvas}
-          width={columns * size}
-          height={rows.length * size}
-          role="img"
-          aria-label={`${name}: walk from S to G`}
-          className="block h-auto w-full rounded-[6px]"
-        />
-      </div>
+      <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">{picture}</div>
       <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">
         The model receives this maze as {rows.length} lines of {columns} characters and walks from S (green) to G (orange).
       </p>
@@ -493,6 +572,11 @@ const RlEnv = () => {
                 <div className="relative bg-[#111]" style={{ aspectRatio: aspect }}>
                   <ModelVideo src={correct.video} label={`${correct.label} on ${world.name}`} aspect={aspect} />
                 </div>
+              ) : correct.walk !== undefined && input ? (
+                <>
+                  <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={correct.walk} colour="#ff5a36" />
+                  <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
+                </>
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
@@ -529,7 +613,15 @@ const RlEnv = () => {
                   </span>
                   {positive !== undefined && <VerdictMark passed={positive} label={rank} />}
                 </h2>
-                {answer ? (
+                {answer?.walk !== undefined && input ? (
+                  <>
+                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} near />
+                    <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
+                      {answer.text}
+                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green)</span>
+                    </p>
+                  </>
+                ) : answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}
                   </p>
