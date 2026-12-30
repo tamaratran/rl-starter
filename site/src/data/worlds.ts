@@ -215,7 +215,7 @@ export const worlds: WorldItem[] = [
     id: 'hotelreal',
     name: 'Hotel Room',
     href: 'https://www.tiktok.com/@super',
-    text: 'Watch a real guest go round three hotel rooms and say what they take home and what they leave.',
+    text: 'Take free items from a hotel room before checkout.',
     result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run, but GPT-6.3 also got 4 of 6 runs right with no frames at all.',
     video: true,
   },

@@ -509,7 +509,7 @@
   "hotelreal": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Say which things in a hotel room a guest takes home and which they leave.",
+    "objective": "Take free items from a hotel room before checkout.",
     "given": [
       "Frames from a real guest's video of three hotel rooms, with the captions blurred",
       "A list of the things in each room"
