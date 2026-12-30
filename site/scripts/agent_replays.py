@@ -93,12 +93,17 @@ def inputs(env, number):
 
         pictures = [image for _, image in mixed()]
     else:
-        if env == "hotelquake":
-            from worlds.hotelroom.agent import ROUNDS
-            from worlds.hotelroom.quake import HotelRoomQuake
+        if env == "earthquake":
+            from worlds.earthquake import Earthquake
+            from worlds.earthquake.agent import ROUNDS
 
             seed, quake = ROUNDS[number]
-            frame, _ = HotelRoomQuake(quake=quake).reset(seed=seed)
+            frame, _ = Earthquake(quake=quake).reset(seed=seed)
+        elif env == "hotelroom":
+            from worlds.hotelroom import HotelRoom
+            from worlds.hotelroom.agent import ROUNDS
+
+            frame, _ = HotelRoom().reset(seed=ROUNDS[number])
         elif env == "dockyard3d":
             from worlds.dockyard3d.agent import start
 
@@ -133,7 +138,7 @@ def film_run(row, name, path):
         encode((p.tobytes() for p in pictures), path, (WIDTH, HEIGHT), 5)
         return
 
-    module = "hotelroom" if env == "hotelquake" else env
+    module = "hotelroom" if env == "earthquake" else env
     film = import_module(f"worlds.{module}.film")
     seed = row["round"]
     if env == "dockyard3d":
@@ -142,8 +147,12 @@ def film_run(row, name, path):
         case, seed = ROUNDS[row["round"]]
         if row["case"] != case:
             raise ValueError("The saved drive and replay use different yards")
-    elif env == "hotelquake":
+    elif env == "hotelroom":
         from worlds.hotelroom.agent import ROUNDS
+
+        seed = ROUNDS[row["round"]]
+    elif env == "earthquake":
+        from worlds.earthquake.agent import ROUNDS
 
         seed, shakes = ROUNDS[row["round"]]
         if not shakes:
@@ -166,7 +175,7 @@ def film_run(row, name, path):
         row["actions"] = answer["shops"][0]
         row["reason"] = row["shops"][0]
         row["score"] = float(row["reason"] == "fastest lane")
-    if env == "hotelquake":
+    if env == "earthquake":
         row["variant"] = "shaking"
         pictures = film.shaking(row, name)
     else:

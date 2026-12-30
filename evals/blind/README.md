@@ -55,7 +55,20 @@ Cameraman. Round numbers start at zero. These checks cover one example per task.
 | Cottage Bowl 3D | 5 | 100.0% | 0.0% |
 | Dockyard | 4 | 100.0% | 0.0% |
 | Grocery | 0 | 100.0% | 16.7% |
-| Hotel Room Earthquake | 4 | 100.0% | 0.0% |
+| Hotel Room Earthquake (in the hotel room, before the split) | 4 | 100.0% | 0.0% |
 | Labyrinth | 0 | 100.0% | 0.0% |
 | Mirror | 0 | 100.0% | 33.3% |
 | Spacewalk | 0 | 100.0% | 0.0% |
+
+Hotel Room and Earthquake (the office) were checked on every round when they were split
+(`worlds/hotelroom/agent.py`, `worlds/earthquake/agent.py`), again with GPT-6.3 Astra
+through Codex. All 15 attempts exited successfully and used only VM tools.
+
+| Task | Rounds | With pictures | Without pictures |
+|---|---:|---:|---:|
+| Hotel Room | 6 | 100.0% | 0.0% |
+| Earthquake, shaking rounds | 6 | 25.0% | 0.0% |
+| Earthquake, quiet rounds | 3 | 100.0% | 66.7% |
+
+A quiet Earthquake round is won by packing and leaving, which needs no picture; the
+shaking only shows in the picture, and without it no shaking round scored.

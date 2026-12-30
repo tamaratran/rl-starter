@@ -59,3 +59,5 @@ From this directory, rebuild a batch with the following command. Omit the GPU se
 ```sh
 GROCERY_GPU=OPTIX blender -b --python-exit-code 1 -P build.py -- queues.json views 0
 ```
+
+The site's walk-through of the first shop is this same scene, thinned and exported for the browser by [grocery_web.py](../../site/scripts/grocery_web.py).
