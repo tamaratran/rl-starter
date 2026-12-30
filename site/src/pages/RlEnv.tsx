@@ -104,7 +104,7 @@ interface EnvInput {
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
   // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
   // `score` is what the grader gives it when that is not full marks.
-  correct?: { label: string; text?: string; video?: string; score?: number };
+  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -498,6 +498,7 @@ const RlEnv = () => {
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
+              {correct.detail && <p className="break-words border-t border-black/10 px-2.5 py-1.5 font-mono text-[11px] leading-[1.45] text-[#555]">{correct.detail}</p>}
               <p className="mt-auto border-t border-black/10 px-2.5 py-1.5 font-mono text-[12.5px] leading-[1.6]">
                 score 100%
                 {top < 1 && <span className="text-[#888]"> scores are a share of this</span>}

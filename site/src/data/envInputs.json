@@ -27,7 +27,8 @@
   "aspect": 3.3803,
   "correct": {
    "label": "The correct answer",
-   "text": "hi? this is a typing test? i type at a slow speed??for this test? i p?<lan on having a few typos as well as backspaces which i will have to perform??in fact here i am typing in all lowerx<case??now here i am typing gibberish ?ensybwizmbe?i?sm??now e<here i am back to typibng full setn<<ntences??????thank you"
+   "text": "Hi! This is a typing test. I type at a slow speed\n\nFor this test, I plan on having a few typos as well as backspaces which I will have to perform\n\nin fact here i am typing in all lowercase\n\nnow here i am typing gibberish 7ensybwizmbe0i9sm\n\nNow here I am back to typing full sentences!!!!\n\nThank you",
+   "detail": "Graded key by key, typos and backspaces included (? is a punctuation mark, digit or return, < is a backspace; the laptop autocorrected “typibng” on screen): hi? this is a typing test? i type at a slow speed??for this test? i p?<lan on having a few typos as well as backspaces which i will have to perform??in fact here i am typing in all lowerx<case??now here i am typing gibberish ?ensybwizmbe?i?sm??now e<here i am back to typibng full setn<<ntences??????thank you"
   },
   "real": {
    "video": "/rl/runs/keysound.mp4",
