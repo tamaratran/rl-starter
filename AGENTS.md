@@ -23,7 +23,7 @@ Classify the **specific variant the model plays** by its input and actions. A si
 | Predictive media (`predictive`) | `bags`, `cups`, `eyeread`, `geoguesser`, `hotelreal`, `keysound`, `lipread`, `penread`, `poker`, `retro`, `vinyl` | Infer an answer from fixed media. Show the source footage at the top (no separate Input panel), keep reveals out of the prompt and input clip, and show answers separately. Never add a synthetic 3D replay or walkthrough. |
 | Digital (`digital`) | `alarm`, `backwards`, `longword`, `maze`, `sudoku1000`, `timedreply` | Solve a puzzle, produce an answer or use a simulated screen. Keep model tools disabled. Show the original text, board or screen and the submitted answers or actions. Do not turn digital tasks into 3D benchmarks, walkthroughs or synthetic 3D replays. Maze receives the full text grid and submits one walk. |
 
-The site uses the real variants of Cups, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound uses the typed note in `worlds/keysound/takes/note` (the `keysound` `note` rows): the model receives spectrograms of that recording with no labelled practice, and the page plays the note's clip and sound as source footage with the answer and each model's first attempt, without the spectrogram panel or the saved calls. Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
+The site uses the real variants of Cups, LipRead and Retro (see [calls.py](site/scripts/calls.py)). Keysound uses the typed note in `worlds/keysound/takes/note` (the `keysound` `note` rows): the page plays the note's clip and sound as source footage with the answer and each model's first attempt. Its site scores are VM runs (`worlds/keysound/agent.py`, `evals/keysound-agent/`, exported by `site/scripts/keysound.py`): the model gets the phone's sound recording as a file and a shell, with no labelled practice and no world tools. The earlier tools-off runs on spectrograms of the same recording stay in `evals/` and are not shown. Geoguesser receives a photo. Vinyl belongs with predictions by design. Its real video is a reference and the model receives a generated groove image. The optional `real` field only describes media displayed on the page.
 
 Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitting `Whim/` and the default `-v0` suffix:
 
@@ -55,6 +55,7 @@ Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claud
 | `worlds/hotelroom/agent.py` | One room (six shaking, three quiet) | 0 to 8 | `stay.json`, sealed |
 | `worlds/cottagebowl3d/agent.py` | One shift of 200 moves in one kitchen | 0 to 5 | `shift.json`, sealed |
 | `worlds/alarm/agent.py` | One hub | 0 to 4 | `hub.json`, sealed |
+| `worlds/keysound/agent.py` | The typed note's sound file | none | `keys.txt`, written by the agent |
 
 A sealed file is written by the world's tool as the agent acts and signed with a key kept on the machine running the attempt (`~/.whimsical-bench/`), so the agent cannot practise in the live world and hand in a different list; such an attempt can only be graded on that machine.
 
