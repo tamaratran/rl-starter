@@ -227,14 +227,6 @@ export const worlds: WorldItem[] = [
     result: 'GPT-6.3 got 9 of 18, Fable 8 and GPT-6.1 Terra 8. With no photo each got 2.',
   },
   {
-    id: 'hotelreal',
-    name: 'Hotel Room Video',
-    href: 'https://www.tiktok.com/@super',
-    text: 'Take free items from a hotel room before checkout.',
-    result: 'Not counted in the scores. GPT-6.3, Fable and GPT-6.1 Terra got every item right in every run, but GPT-6.3 also got 4 of 6 runs right with no frames at all.',
-    video: true,
-  },
-  {
     id: 'cottagebowl3d',
     slug: 'cottagecheesebowl',
     name: 'Cottage Cheese Bowl',
@@ -283,7 +275,7 @@ export const worlds: WorldItem[] = [
 
 // Public URLs may change while benchmark data and media stay keyed by id.
 // Old links to the earthquake page, from when it was set in the hotel room.
-const MOVED: Record<string, string> = { hotelquake: 'earthquake' };
+const MOVED: Record<string, string> = { hotelquake: 'earthquake', hotelreal: 'hotelroom' };
 
 export const worldForRoute = (slug: string) =>
   worlds.find((world) => world.slug === (MOVED[slug] ?? slug) || world.id === (MOVED[slug] ?? slug));
