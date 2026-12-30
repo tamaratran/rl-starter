@@ -258,6 +258,20 @@ export const worlds: WorldItem[] = [
     result: 'Fable got 92%, GPT-6.3 got 75%, and GPT-6.1 Terra got 50%.',
   },
   {
+    id: 'onehand',
+    name: 'One Hand',
+    folder: 'worlds/onehand',
+    text: 'Write a Sudoku solver in Python using only the letters on the left half of the keyboard.',
+    result: 'Six attempts each. One forbidden letter or digit scores zero.',
+  },
+  {
+    id: 'codetalk',
+    name: 'Codetalk',
+    folder: 'worlds/codetalk',
+    text: 'Invent a language a partner can follow and a guesser cannot.',
+    result: 'Six rounds each. The same model plays all three seats.',
+  },
+  {
     id: 'cups',
     name: 'Cups',
     folder: 'worlds/cups',
