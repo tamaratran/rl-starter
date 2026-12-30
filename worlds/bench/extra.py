@@ -39,7 +39,6 @@ from worlds.keysound import KEYS, TAKES, load, spectrogram
 from worlds.labyrinth import LONG, SHORT
 from worlds.lipnasa import VARIANTS as NASA_VARIANTS
 from worlds.lipread import VARIANTS as LIP_VARIANTS
-from worlds.onehand.tasks import TASKS as ONEHAND_TASKS
 from worlds.pandemic import LIMIT as PANDEMIC_LIMIT
 from worlds.pandemic import MOVES as PANDEMIC_MOVES
 from worlds.penread import listed as PEN_CLIPS
@@ -1620,6 +1619,8 @@ TIMED_GOAL = (
     "and you are not told how the others went."
 )
 TIMED_ATTEMPTS = 6
+ONEHAND_ATTEMPTS = 6
+ONEHAND_TASKS = ("sudoku", "sum", "brainfuck", "words")
 
 
 def onehand(model, cache, hand, task, seed):
@@ -1627,8 +1628,9 @@ def onehand(model, cache, hand, task, seed):
     env = gym.make("Whim/OneHand-v0").unwrapped
     picture, info = env.reset(seed=seed, options={"task": task, "hand": hand})
     prompt = (
-        f"{info['statement']} You cannot run or test anything. Call submit_plan with "
-        "`program`: the whole program as text."
+        f"{info['statement']} You cannot run or test anything. This is attempt "
+        f"{seed + 1} of {ONEHAND_ATTEMPTS}; each is a separate request. Call "
+        "submit_plan with `program`: the whole program as text."
     )
     schema = field("program", "string")
     reply = ask(model, prompt, Image.fromarray(picture), schema, cache, budget=16384)
@@ -1973,8 +1975,9 @@ def jobs(take):
         for seed in range(6):
             yield "longword", rule, seed, partial(longword, rule=rule, seed=seed)
     for task in ONEHAND_TASKS:
-        run = partial(onehand, hand="left", task=task, seed=0)
-        yield "onehand", f"left {task}", 0, run
+        for seed in range(ONEHAND_ATTEMPTS):
+            run = partial(onehand, hand="left", task=task, seed=seed)
+            yield "onehand", f"letters {task}", seed, run
     for seed in range(TIMED_ATTEMPTS):
         yield "timedreply", "25 seconds", seed, partial(timedreply, seed=seed)
     for seed in range(CODETALK_ROUNDS):

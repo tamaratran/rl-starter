@@ -49,6 +49,10 @@
 | maze | 100x150 | 0% of 3 | 0% of 3 |
 | maze | 250x400 | 0% of 3 | 0% of 3 |
 | keysound | note | 15% of 3 | 21% of 3 |
+| onehand | letters sudoku | 0% of 6 | 0% of 6 |
+| onehand | letters sum | 0% of 6 | 83% of 6 |
+| onehand | letters brainfuck | 0% of 6 | 83% of 6 |
+| onehand | letters words | 0% of 6 | 67% of 6 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |
