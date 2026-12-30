@@ -271,19 +271,19 @@
     },
     "keysound": {
       "gpt-6.3-astra": {
-        "score": 0.2125,
-        "wins": 0,
-        "attempts": 3
+        "score": 0.9126,
+        "wins": 1,
+        "attempts": 1
       },
       "claude-fable-5-2": {
-        "score": 0.2201,
+        "score": 0.1845,
         "wins": 0,
-        "attempts": 3
+        "attempts": 1
       },
       "gpt-6.1-terra": {
-        "score": 0.151,
+        "score": 0.2071,
         "wins": 0,
-        "attempts": 3
+        "attempts": 1
       }
     },
     "labyrinth": {
@@ -477,7 +477,14 @@
         "score": 0.0,
         "wins": 0,
         "attempts": 6,
-        "seconds": [21.58, 44.04, 54.08, 47.61, 54.86, 45.06],
+        "seconds": [
+          21.58,
+          44.04,
+          54.08,
+          47.61,
+          54.86,
+          45.06
+        ],
         "video": "/rl/models/timedreply/gpt-6.3-astra.mp4",
         "won": false,
         "variant": ""
@@ -486,7 +493,14 @@
         "score": 0.0,
         "wins": 0,
         "attempts": 6,
-        "seconds": [17.44, 19.86, 17.14, 17.42, 22.64, 21.7],
+        "seconds": [
+          17.44,
+          19.86,
+          17.14,
+          17.42,
+          22.64,
+          21.7
+        ],
         "video": "/rl/models/timedreply/claude-fable-5-2.mp4",
         "won": false,
         "variant": ""
@@ -495,7 +509,14 @@
         "score": 0.0,
         "wins": 0,
         "attempts": 6,
-        "seconds": [4.89, 3.85, 5.11, 3.26, 3.3, 3.49],
+        "seconds": [
+          4.89,
+          3.85,
+          5.11,
+          3.26,
+          3.3,
+          3.49
+        ],
         "video": "/rl/models/timedreply/gpt-6.1-terra.mp4",
         "won": false,
         "variant": ""

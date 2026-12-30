@@ -13,18 +13,7 @@
   }
  },
  "keysound": {
-  "prompt": "These pictures are spectrograms of a phone recording of one person typing a short note in English on a laptop, read left to right, 8 seconds per picture, low pitch at the bottom. Each bright vertical line is one key press. The 7 pictures are one stretch of 309 key presses, with no labelled practice. The note is ordinary sentences, typed at the person's own pace, with a few typos, backspaces and line breaks. Work out what was typed from the rhythm: count the presses, find the gaps between words and sentences, look for presses that differ from the rest, such as the space bar, and fit English words to the pattern. Name every key pressed, in order: lowercase letters and spaces as themselves, < for backspace, and ? for any other key such as a digit, a punctuation mark or return. Shift is not counted. Give your best guess at all 309 keys even where you are unsure. Call submit_plan with only the guessed keys in `keys`: no explanation and no refusal there. This is attempt 1 of 3.",
-  "images": [
-   "/rl/inputs/keysound/00.jpg",
-   "/rl/inputs/keysound/01.jpg",
-   "/rl/inputs/keysound/02.jpg",
-   "/rl/inputs/keysound/03.jpg",
-   "/rl/inputs/keysound/04.jpg",
-   "/rl/inputs/keysound/05.jpg",
-   "/rl/inputs/keysound/06.jpg"
-  ],
-  "total": 7,
-  "aspect": 3.3803,
+  "prompt": "You are listening to someone type, working in a Linux VM.\n\nThe sound file /home/user/typing.m4a is a phone recording (about a minute, stereo, 48 kHz) of one person typing a short note in English on a laptop: ordinary sentences at their own pace, with a few typos, backspaces and line breaks. The note is 309 key presses long. Work out what was typed from the sound alone.\n\nTools:\n- shell(command): run a command in the VM. ffmpeg and Python (numpy, Pillow, OpenCV, scipy) are installed; the VM has no internet. Use it to study the recording however you like.\n- look(path): see a picture file from the VM, for example a spectrogram you drew.\n\nAnswer: write /home/user/keys.txt holding every key pressed, in order, on one line: lowercase letters and spaces as themselves, < for backspace, and ? for any other key such as a digit, a punctuation mark or return. Shift is not counted. Give your best guess at every key even where you are unsure; an explanation or a refusal in the file scores as wrong keys. Only that file is graded, against the keys really pressed. You have 400 tool calls and 50 minutes. Finish by writing the file and replying with one line.",
   "correct": {
    "label": "The correct answer",
    "text": "Hi! This is a typing test. I type at a slow speed\n\nFor this test, I plan on having a few typos as well as backspaces which I will have to perform\n\nin fact here i am typing in all lowercase\n\nnow here i am typing gibberish 7ensybwizmbe0i9sm\n\nNow here I am back to typing full sentences!!!!\n\nThank you",
@@ -34,26 +23,28 @@
    "video": "/rl/runs/keysound.mp4",
    "aspect": 1.6,
    "sound": true,
-   "caption": "Me typing a note on my laptop, recorded on a phone, with its sound. The models are sent seven spectrogram pictures of this recording, never the sound or this clip. In the answer, ? is a punctuation mark or return and < is a backspace. Unrelated English text of the same length scores about 22%.",
-   "text": "A note typed on a MacBook and recorded on a phone, with the recording as the clip's sound. The model is sent spectrograms of this recording, never the sound or the clip."
+   "caption": "Me typing a note on my laptop, recorded on a phone, with its sound. Each model gets this sound recording as a file in a Linux VM with a shell, no internet, and writes the keys it hears. In the answer, ? is a punctuation mark or return and < is a backspace. Unrelated English text of the same length scores about 22%.",
+   "text": "A note typed on a MacBook and recorded on a phone, with the recording as the clip's sound. The model gets the sound recording as a file in a VM."
   },
   "answers": {
    "gpt-6.3-astra": {
-    "text": "this is the first time i have ever tried to type something like this? i am not sure how well it is going to work? but i think it will be interesting to see if the computer can figure out what i am typing???i am going to try ?????? and see if it makes a diffr<erence in the way that the words are put together?",
-    "won": false,
-    "reason": "too many wrong keys"
+    "text": "hi? this is a typing test? i type at a slow speed???for this test? i p<plan on having a few typos as well as backspaces which i will have to perform??in fact here i am typing all lowerca<case??now here i am typing gibberish ytnnpygwiamhepuisn??now hr<here i am back to typing < full sent<tences??????thank you",
+    "won": true,
+    "reason": "keys recovered"
    },
    "claude-fable-5-2": {
-    "text": "hi there i just wanted to send you a quick note about the meeting tomorrow. i think we should start a little earlier than planned so we have enough time to go over everything. please let me know if that works for you. i will bring the notes and the slides. thanks again for all your help with this. see you soon.",
+    "text": "te a te a teeeeeeeeee te teeeee teeee tee teeeeeeee te teeeeeee teeeeee a teee a tee te teeeeeeee te a teeee teeeeeeee teeeeee teeeeee teeeeee teeeeeeeeee te tee teee teeeeeeeeee a teeeeee te a tee te te tee teeeeee tee te a te a tee te a teeee teeeeee teeeeeeeeee teeeeee teeeeee te a te tee teeeeee te a a a",
     "won": false,
     "reason": "too many wrong keys"
    },
    "gpt-6.1-terra": {
-    "text": "The 309 keys cannot be reliably determined from these spectrograms alone.",
+    "text": "i wanted to write a quick note about my day? it has been a busy week? but i finally had some time to sit down and think about everything that needs to get done? i hope you are doing well and that we can catch up soon? let me know when you have a chance to talk? thanks for everything and have a great day?",
     "won": false,
     "reason": "too many wrong keys"
    }
-  }
+  },
+  "images": [],
+  "total": 0
  },
  "dockyard3d": {
   "prompt": "You are in the driver's seat of an orange tractor pulling a white trailer, and you have a Linux VM to work in.\n\nReverse the trailer into Receiving Bay 01, the bay with green guide lines, until its rear corners reach the white stripe across the guides, centred, then brake and hold still for one second. Touch nothing. You may pull forward to correct.\n\nTools:\n- cab(): see the current view from the driver's seat without driving.\n- drive(gear, steer_deg, gas, brake, seconds): hold the controls for that long, then see the new view. gear is \"R\" (reverse) or \"D\" (drive), steer_deg is -32 (right) to 32 (left), gas is 0 to 1, brake is 0 to 1, seconds is 0.2 to 2.0. Speed and steering change gradually.\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet.\n- look(path): see a picture file from the VM.\n\nThe picture is the windshield with the left and right side mirrors above the wide-angle mirrors, plus the current steering, gear, brake and gas controls overlaid at the bottom. Every picture is also saved in the VM, at the path the tool gives, so your code can measure it.\n\nThe drive is real: you get one, with at most 36 drive commands, and no command can be taken back.\n\nAnswer: your drive is written to /home/user/drive.json after every command. That file is what is graded, by whether the truck ends parked as described. Do not change it: a missing or changed file scores 0. You have 400 tool calls and 50 minutes. Finish by replying with one line.",

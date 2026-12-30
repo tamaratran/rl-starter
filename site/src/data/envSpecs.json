@@ -19,19 +19,27 @@
   "keysound": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name every key pressed in a 54-second recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
+    "objective": "Name every key pressed in a one-minute sound recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
     "given": [
-      "Seven spectrogram pictures of a phone recording of a note typed on a laptop, 8 seconds each",
+      "The phone's sound recording of the note being typed, as a file in a Linux VM (62 seconds, stereo)",
       "The number of key presses, 309",
       "No labelled practice clicks from the keyboard"
     ],
     "actions": [
       {
+        "name": "shell",
+        "detail": "run a command in the VM: ffmpeg and Python with numpy and scipy, no internet"
+      },
+      {
+        "name": "look",
+        "detail": "see a picture file from the VM, such as a spectrogram the model drew"
+      },
+      {
         "name": "answer",
-        "detail": "every key in order: lowercase letters and spaces as themselves, < for backspace, ? for any other key"
+        "detail": "a file holding every key in order: lowercase letters and spaces as themselves, < for backspace, ? for any other key"
       }
     ],
-    "turns": "One answer per attempt, three attempts."
+    "turns": "One attempt: up to 400 tool calls in 50 minutes, then the answer file is graded."
   },
   "dockyard3d": {
     "category": "interactive",
