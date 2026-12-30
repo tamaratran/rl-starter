@@ -323,7 +323,7 @@
   "vinyl": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the notes of a tune from a generated close-up of a record's groove, by measuring its waves against a ruler.",
+    "objective": "Given the recording of a vinyl, tell me which song it is.",
     "given": [
       "One generated macro image of a 45 rpm record with a millimetre rule under it",
       "The record speed and each groove's distance from the spindle"
