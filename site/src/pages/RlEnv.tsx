@@ -15,7 +15,7 @@ const Walk = lazy(() => import('../components/Walk'));
 const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
-const WALKS: Record<string, { src: string; title: string; note: string }> = {
+const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   grocery3d: {
     src: '/rl/scenes/grocery3d.json',
     title: '14 items · Paying by card',
@@ -53,7 +53,6 @@ const WALKS: Record<string, { src: string; title: string; note: string }> = {
   },
   dockyard3d: {
     src: '/rl/scenes/dockyard3d.json',
-    title: 'Go round the truck',
     note: "The truck backs into the bay and pulls forward.",
   },
   concert3d: {
@@ -84,7 +83,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
   }
   return (
     <div className="mb-10">
-      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>
+      {walk.title && <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>}
       <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
         <Walk src={walk.src} name={name} note={walk.note} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
       </Suspense>
@@ -382,12 +381,9 @@ const RlEnv = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const previous = document.title;
-    document.title = world ? `${world.name} — Whimsical Bench` : 'Whimsical Bench';
     const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [link, link.href] as const);
     icons.forEach(([link]) => (link.href = '/rl/favicon.svg'));
     return () => {
-      document.title = previous;
       icons.forEach(([link, href]) => (link.href = href));
     };
   }, [world]);

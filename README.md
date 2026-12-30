@@ -139,6 +139,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Timed Reply](worlds/timedreply/) | Reply so that the whole request takes exactly 25 seconds. The reply itself is timed and can say anything. |
 | [Codetalk](worlds/codetalk/) | Invent a language in 60 seconds that a partner follows from your note and a guesser, told what 2 of 8 messages mean, does not. |
 | [Geoguesser](worlds/geoguesser/) | Name the country from one photo taken inside a real family's home: a living room, a kitchen or a bedroom. |
+| [Weigh](worlds/weigh/) | Guess the weight in grams of the food on a real cafeteria plate from one overhead photo. |
 | [Poker Showdown](worlds/poker/) | Predict the showdown winner of a poker broadcast with hole cards hidden. |
 
 Spacewalk also includes a reward-trained flight rule policy and paired flights where Claude chooses each control from the suit display. [Train and replay the Spacewalk agent](worlds/spacewalk/#train-flight-rules-from-a-failed-vision-agent-run)

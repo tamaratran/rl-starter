@@ -19,7 +19,7 @@
   "keysound": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name every key pressed in a one-minute sound recording of a note being typed, in order, from its sound alone; 90% of the keys right wins.",
+    "objective": "Guess what someone typed from the sound of their keyboard.",
     "given": [
       "The phone's sound recording of the note being typed, as a file in a Linux VM (62 seconds, stereo)",
       "The number of key presses, 309",
@@ -235,7 +235,7 @@
   "retro": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Find a legal chess game from the starting position that reaches exactly the board in a real over-the-board clip.",
+    "objective": "Find the moves that got the chessboard to this position.",
     "given": [
       "Frames from a muted camera clip of a physical chessboard",
       "How many moves each side has made, and which way the board faces"
@@ -251,7 +251,7 @@
   "lipread": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Read what a person says in a muted clip from a real interview.",
+    "objective": "Read someone's lips to guess what they're saying.",
     "given": [
       "Every frame of the muted clip, in order, 12 per second"
     ],
@@ -344,7 +344,7 @@
   "vinyl": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Name the notes of a tune from a generated close-up of a record's groove, by measuring its waves against a ruler.",
+    "objective": "Given the recording of a vinyl, tell me which song it is.",
     "given": [
       "One generated macro image of a 45 rpm record with a millimetre rule under it",
       "The record speed and each groove's distance from the spindle"
@@ -591,7 +591,7 @@
   "backwards": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Write a Python program and submit it last character first.",
+    "objective": "Write the code for a Python program backwards.",
     "given": [
       "Text only: the specification of the program to write"
     ],

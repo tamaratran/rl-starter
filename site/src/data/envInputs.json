@@ -635,7 +635,6 @@
   "real": {
    "video": "/rl/inputs/lipread/source.mp4",
    "aspect": 1.7778,
-   "caption": "The interview clip at full resolution, without its sound. The models were sent the 320×180 frames in the Input panel, 12 a second.",
    "text": "One of the six interview clips, without its sound, at the source's resolution. The model is sent its frames in order at 320×180."
   }
  },
