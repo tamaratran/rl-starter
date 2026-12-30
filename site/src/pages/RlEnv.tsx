@@ -104,7 +104,7 @@ interface EnvInput {
   // For tasks answered in words: what each model answered on the clip shown.
   answers?: Record<string, { text: string; won: boolean; reason: string; walk?: string; steps?: number }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
-  rounds?: (Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'> & { name: string })[];
+  rounds?: (Partial<Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'>> & { name: string })[];
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
   // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
   // `score` is what the grader gives it when that is not full marks.
