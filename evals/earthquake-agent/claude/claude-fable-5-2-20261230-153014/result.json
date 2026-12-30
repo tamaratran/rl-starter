@@ -1,0 +1,17 @@
+{
+ "environment": "earthquake-agent",
+ "blind": false,
+ "agent": "claude",
+ "model": "claude-fable-5-2",
+ "round": 6,
+ "prompt": "You are packing your bag to leave the office for the day, working from a Linux VM.\n\nThe office is real to you only through your tools. You see it as a picture, 960 pixels wide and 640 tall, with x counted from the left edge and y from the top: the office as you face one wall, and your open bag along the bottom. The office has four walls.\n\nTools:\n- see(): the office as it is now, and the list of things you brought. It uses no move.\n- move(move, x, y): make one move and get the new picture. Moves: \"look left\" and \"look right\" turn you to the next wall; \"take\" with x and y picks up the thing at that point and puts it in the bag, or puts a thing back in the office if the point is on it in the bag; \"leave\" ends the day; \"sit on the sofa\" and \"get under the desk\" put you there, facing the wall across the room, and \"stand up\" brings you back. You can only look round or take while standing. x and y matter only for \"take\".\n- shell(command): run a command in the VM. Python (numpy, Pillow, OpenCV, scipy) is installed; the VM has no internet. Every picture from see and move is also saved in /home/user/views, so your code can study it.\n- look(path): see a picture file from the VM.\n\nYou win by leaving with every thing you brought in the bag and nothing else.\n\nEvery move happens in the office at once and cannot be taken back. You have at most 60 moves; move tells you when the day is over.\n\nAnswer: /home/user/stay.json is your evening. move writes it after every move and it is what is graded, so there is nothing for you to write. Do not change it: a changed file scores 0. You have 400 tool calls and 50 minutes. When the day is over, reply with one line.",
+ "calls": 23,
+ "seconds": 72,
+ "claude_exit": 0,
+ "other_tools": [],
+ "score": 0.5,
+ "reason": "took cover late",
+ "room": "shaking 4",
+ "moves": 10,
+ "renderer": "walkthrough"
+}

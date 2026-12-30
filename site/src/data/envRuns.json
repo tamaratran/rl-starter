@@ -261,14 +261,14 @@
         "wins": 3
       },
       "claude-fable-5-2": {
-        "score": 0.7778,
+        "score": 0.7222,
         "attempts": 9,
         "video": "/rl/models/earthquake/claude-fable-5-2.mp4",
-        "won": true,
-        "wins": 6
+        "won": false,
+        "wins": 5
       },
       "gpt-6.1-terra": {
-        "score": 0.3333,
+        "score": 0.5,
         "attempts": 9,
         "video": "/rl/models/earthquake/gpt-6.1-terra.mp4",
         "won": false,
