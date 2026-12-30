@@ -80,7 +80,7 @@
   "concert3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Find your friend in a 3D concert hall of 330 people and walk to within a metre of them before time runs out.",
+    "objective": "Find your friend quickly in a concert full of people.",
     "given": [
       "The friend’s description, a view of the crowd, time left and people bumped"
     ],
