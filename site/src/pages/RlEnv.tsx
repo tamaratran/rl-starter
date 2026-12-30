@@ -58,7 +58,7 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   concert3d: {
     src: '/rl/scenes/concert3d.json',
     title: 'Walk through the hall',
-    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room.",
+    note: "Each bump costs 1.5 seconds. Fans move aside when there’s room. In a scored walk, the fifth bump gets you thrown out.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',

@@ -6,6 +6,34 @@ type Hall = NonNullable<Scene['night']>;
 type Fan = { actor: THREE.Object3D; spot: THREE.Vector3; facing: THREE.Quaternion };
 type Contact = { fan: Fan; from: THREE.Vector3; visitor: THREE.Vector3; elapsed: number; animate: boolean };
 
+export type Spot = [number, number];
+export type Outfit = { origin: Spot; turn: number; scale: number; hair: string; hat: string; top: string };
+
+// The hall holds more people than the cast has actors: each person is a copy of one actor
+// in their own height, hair and colours.
+export function dress(actors: THREE.Object3D[], outfits: Outfit[], fabric: THREE.MeshStandardMaterial) {
+  return outfits.map(({ origin: [x, y], turn, scale, hair, hat, top }) => {
+    const source = actors.find(({ position: p }) => Math.hypot(p.x - x, p.z + y) < 0.01);
+    if (!source) throw new Error('Missing fan in the concert cast');
+    const actor = source.clone();
+    actor.scale.multiplyScalar(scale);
+    actor.rotateY(turn);
+    actor.traverse(mesh => {
+      if (!(mesh instanceof THREE.Mesh) || !mesh.parent) return;
+      const part = mesh.parent;
+      if (part.userData.tint) {
+        part.userData.tint = mesh.material.name.startsWith('top') ? top : hair;
+      }
+      // The crown, brim and band are the large props around the head.
+      if (part.position.y > 1.2 && (part.name.startsWith('ball') || part.name.startsWith('rod')) && part.scale.x > 0.09) {
+        mesh.material = fabric;
+        part.userData.tint = hat;
+      }
+    });
+    return actor;
+  });
+}
+
 // The interactive walkthrough and the replay use the same pose during the penalty.
 export function reaction({ actor, spot, facing }: Fan, from: THREE.Vector3, visitor: THREE.Vector3, t: number) {
   const local = visitor.clone().sub(spot).applyQuaternion(facing.clone().invert());
@@ -244,6 +272,10 @@ export async function loadHall(data: Scene, loader: GLTFLoader, url: string) {
 
 export async function loadConcert(data: Scene, loader: GLTFLoader, url: string, onBump: (message: string) => void) {
   const { model, actors } = await loadHall(data, loader, url);
-  const { fans, update } = batchFans(model, actors);
+  const { outfits, spots } = data.night!.crowd;
+  const fabric = new THREE.MeshStandardMaterial({ roughness: 0.52, side: THREE.DoubleSide });
+  const people = dress(actors, outfits, fabric);
+  spots.forEach(([x, y], index) => people[index].position.set(x, 0, -y));
+  const { fans, update } = batchFans(model, people);
   return { model, update, move: concertMotion(data, fans, onBump) };
 }
