@@ -376,12 +376,9 @@ const RlEnv = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const previous = document.title;
-    document.title = world ? `${world.name} — Whimsical Bench` : 'Whimsical Bench';
     const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => [link, link.href] as const);
     icons.forEach(([link]) => (link.href = '/rl/favicon.svg'));
     return () => {
-      document.title = previous;
       icons.forEach(([link, href]) => (link.href = href));
     };
   }, [world]);

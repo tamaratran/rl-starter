@@ -11,14 +11,6 @@ const RlReplay = () => {
   const envId = world?.id ?? id;
   const pathname = world ? worldPath(world) : `/env/${id}`;
 
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${world?.name ?? "Replay"} replay — Whimsical Bench`;
-    return () => {
-      document.title = previous;
-    };
-  }, [world]);
-
   const spec = envSpecs[envId as keyof typeof envSpecs];
   if (spec && "agent" in spec && spec.agent) {
     return <Navigate to={{ pathname, search, hash }} replace />;
