@@ -570,7 +570,7 @@
   "backwards": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Write a Python program and submit it last character first.",
+    "objective": "Write the code for a Python program backwards.",
     "given": [
       "Text only: the specification of the program to write"
     ],
