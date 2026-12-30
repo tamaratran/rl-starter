@@ -168,7 +168,10 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
                 }
               },
               undefined,
-              () => console.warn('Using basic walk-through geometry for', src),
+              () => {
+                console.warn('Using basic walk-through geometry for', src);
+                if (!data.solids.length) failed.current?.(); // nothing to walk through without the model
+              },
             );
           }
         }

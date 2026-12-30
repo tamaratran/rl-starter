@@ -19,7 +19,7 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   grocery3d: {
     src: '/rl/scenes/grocery3d.json',
     title: '14 items · Paying by card',
-    note: 'The walkthrough shows a simplified version of the first shop.',
+    note: 'The first shop, exported from the scene the models’ pictures were rendered from.',
   },
   hotelquake: {
     src: '/rl/scenes/hotelquake.json',
