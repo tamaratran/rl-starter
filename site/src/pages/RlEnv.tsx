@@ -141,11 +141,13 @@ const mazeTrace = (rows: string[], walk: string) => {
 
 // The text maze the model is sent, drawn one square per character, with a submitted walk on top.
 // `near` shows only the squares round the walk, since a walk of a few steps is a speck on the whole maze.
-const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
+const MazeView = ({ prompt, name, walk, near, real, colour = '#2563eb' }: {
   prompt: string;
   name: string;
   walk?: string;
   near?: boolean;
+  // The route that wins, drawn under the walk for comparison.
+  real?: string;
   colour?: string;
 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -195,6 +197,17 @@ const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
       pen.stroke();
     });
     if (walk === undefined) return;
+    if (real) {
+      pen.strokeStyle = '#ff5a36';
+      pen.globalAlpha = 0.55;
+      pen.lineWidth = size * 0.7;
+      pen.lineJoin = 'round';
+      pen.lineCap = 'round';
+      pen.beginPath();
+      mazeTrace(rows, real).cells.forEach((cell, n) => (n ? pen.lineTo(...middle(cell)) : pen.moveTo(...middle(cell))));
+      pen.stroke();
+      pen.globalAlpha = 1;
+    }
     if (cells.length > 1) {
       pen.strokeStyle = colour;
       pen.lineWidth = near ? size * 0.45 : 2.2;
@@ -224,7 +237,7 @@ const MazeView = ({ prompt, name, walk, near, colour = '#2563eb' }: {
         pen.stroke();
       }
     }
-  }, [prompt, walk, near]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prompt, walk, near, real]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picture = (
     <canvas
@@ -615,10 +628,10 @@ const RlEnv = () => {
                 </h2>
                 {answer?.walk !== undefined && input ? (
                   <>
-                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} near />
+                    <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={answer.walk} real={correct?.walk} near />
                     <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                       {answer.text}
-                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green)</span>
+                      <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green){correct?.walk !== undefined && '; the real route is orange, the model’s walk blue'}</span>
                     </p>
                   </>
                 ) : answer ? (
