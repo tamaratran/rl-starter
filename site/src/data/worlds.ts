@@ -220,6 +220,13 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
+    id: 'weigh',
+    name: 'Weigh',
+    folder: 'worlds/weigh',
+    text: 'Guess how many grams the food on a real cafeteria plate weighs from one photo taken from above (photos: Nutrition5k by Google Research, CC BY 4.0). A guess within 20% of the scale wins.',
+    result: 'GPT-6.3 got 9 of 18, Fable 8 and GPT-6.1 Terra 8. With no photo each got 2.',
+  },
+  {
     id: 'hotelreal',
     name: 'Hotel Room Video',
     href: 'https://www.tiktok.com/@super',

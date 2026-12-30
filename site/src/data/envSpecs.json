@@ -633,5 +633,20 @@
       }
     ],
     "turns": "One answer."
+  },
+  "weigh": {
+    "category": "predictive",
+    "kind": "oneshot",
+    "objective": "Guess the weight of the food on the plate to within 20%.",
+    "given": [
+      "One photograph of a real plate or bowl of food, taken from above"
+    ],
+    "actions": [
+      {
+        "name": "answer",
+        "detail": "one number of grams, from 1 to 5000, for the food without the plate"
+      }
+    ],
+    "turns": "One answer."
   }
 }

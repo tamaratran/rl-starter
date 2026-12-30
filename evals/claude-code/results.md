@@ -70,4 +70,5 @@
 | penread | cursive | 25% of 4 |
 | penread | retrace | 0% of 4 |
 | keysound | note | 22% of 3 |
+| weigh | overhead photo | 44% of 18 |
 | cost | all | $0.00 |
