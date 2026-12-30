@@ -339,7 +339,7 @@
   "longword": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Find the longest English word you can type under the keyboard’s rule.",
+    "objective": "What's the longest word that you can type with only the left-hand side of the keyboard?",
     "given": [
       "A picture of a keyboard with shuffled letters, the left hand's keys shaded",
       "The rule for this round"
