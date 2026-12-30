@@ -147,9 +147,6 @@ const MazeView = ({ prompt, name }: { prompt: string; name: string }) => {
 
   return (
     <div className="mx-auto mb-10 max-w-[980px]">
-      <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">
-        {(rows.length - 1) / 2} by {(columns - 1) / 2} cells
-      </h2>
       <div className="overflow-hidden rounded-[14px] bg-[#111] p-3 sm:p-5">
         <canvas
           ref={canvas}
