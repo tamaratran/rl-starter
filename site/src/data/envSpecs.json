@@ -44,7 +44,7 @@
   "dockyard3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
+    "objective": "Reverse a tractor and trailer into a marked loading bay.",
     "given": [
       "The windshield, side mirrors and current controls"
     ],
