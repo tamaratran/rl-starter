@@ -46,7 +46,7 @@ export const envRuns: Record<string, Record<string, ModelEnvRun>> =
 export const worlds: WorldItem[] = [
   {
     id: 'cameraman',
-    name: 'Cameraman',
+    name: 'Film a TikTok',
     folder: 'worlds/cameraman',
     text: 'Look through the viewfinder and film each dancer in a 3D office so all six shots match the original video.',
     result: 'Astra scored 80%, Fable 19% and Terra 24%.',
@@ -62,7 +62,7 @@ export const worlds: WorldItem[] = [
   },
   {
     id: 'dockyard3d',
-    name: 'Dockyard',
+    name: 'Back Up a Truck',
     folder: 'worlds/dockyard3d',
     text: 'Back a truck into a loading bay using only the side mirrors.',
     result: 'Astra scored 33%, Fable 22% and Terra 0%.',
@@ -224,20 +224,20 @@ export const worlds: WorldItem[] = [
     slug: 'cottagecheesebowl',
     name: 'Cottage Cheese Bowl',
     folder: 'worlds/cottagebowl3d',
-    text: 'Walk a small 3D kitchen and cook a ticket of two cottage cheese bowls, seeing only the picture from where you stand.',
+    text: 'Cook a cottage cheese bowl.',
     result: 'Astra scored 100%, Fable 100% and Terra 33%.',
     video: true,
   },
   {
     id: 'poker',
-    name: 'Poker Showdown',
+    name: 'Guess the Winner',
     folder: 'worlds/poker',
-    text: 'Call the winner of a real televised poker hand before the cards are turned over.',
+    text: 'Predict who will win the poker hand without seeing the cards.',
     result: 'Over 35 real televised hands GPT-6.1 Terra got 25, GPT-6.3 22 and Fable 22. Always picking the first player gets 19, and GPT-6.3 with no pictures got 13.',
   },
   {
     id: 'backwards',
-    name: 'Backwards',
+    name: 'Write Code Backwards',
     folder: 'worlds/backwards',
     text: 'Write Python code in reverse.',
     result: 'Fable got 92%, GPT-6.3 got 75%, and GPT-6.1 Terra got 50%.',
