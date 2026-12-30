@@ -44,7 +44,7 @@
   "dockyard3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Reverse a tractor and trailer into the marked loading bay, centred on the stripe, then brake and hold still, touching nothing.",
+    "objective": "Reverse a tractor and trailer into a marked loading bay.",
     "given": [
       "The windshield, side mirrors and current controls"
     ],
@@ -65,7 +65,7 @@
   "maze": {
     "category": "digital",
     "kind": "oneshot",
-    "objective": "Walk from the start to the goal of a maze drawn in text without entering a wall.",
+    "objective": "Can AI solve a large ASCII maze without using any tool calls?",
     "given": [
       "The whole maze as lines of characters: # for walls, spaces for floor, S and G"
     ],
