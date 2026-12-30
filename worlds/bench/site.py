@@ -135,6 +135,11 @@ EXTRA_WORLDS = {
         "worlds/geoguesser",
         "Name the country from one photo taken inside a real family's home.",
     ),
+    "weigh": (
+        "Weigh",
+        "worlds/weigh",
+        "Guess the weight in grams of the food on a real plate from one overhead photo.",
+    ),
     "pandemic": (
         "Pandemic",
         "worlds/pandemic",

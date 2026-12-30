@@ -30,7 +30,7 @@ Additional Gym registrations in [worlds/__init__.py](worlds/__init__.py), omitti
 | Category | Additional environments |
 |---|---|
 | Interactive 3D | Cameraman-v0, Cameraman-v1, HotelRoom, LabyrinthLine, PocketCube, Rubik |
-| Predictive media | CottageBowlReal, Keysound, LipReadNASA, VoiceLieReal |
+| Predictive media | CottageBowlReal, Keysound, LipReadNASA, VoiceLieReal, Weigh (one overhead photo of a real plate, answer in grams; not on the site until it has scores and a no-pictures baseline) |
 | Digital | Codetalk, CottageBowl, Cups, Dockyard, GroceryCheckout, HotelCheckout, LipRead, Marble, OneHand, Pandemic, ProofGame, Retro, Shop, Spacewalk, Store, Sudoku, VoiceLie |
 
 The digital row includes older 2D simulations and generated puzzles. For example, `Whim/Cups-v0` plays a rendered shuffle, while the site uses `Whim/CupsReal-v0`. Larger sizes inherit the category of their base task.
