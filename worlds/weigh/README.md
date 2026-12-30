@@ -25,7 +25,15 @@ The same guess for every plate wins at most 3 of the 18 benchmark rounds, and at
 
 ## Benchmark
 
-`python -m worlds.bench.extra <model> --env weigh` plays seeds 0 to 17, tools off: one photo, one number. The prompt never names the food. No model has been run yet. Before a score is published, run the no-pictures baseline (`worlds/bench/blind.py`).
+`python -m worlds.bench.extra <model> --env weigh` plays seeds 0 to 17, tools off: one photo, one number. The prompt never names the food. 
+
+| Model | With the photo | Without the photo |
+|---|---:|---:|
+| GPT-6.3 Astra | 9 of 18 | 2 of 18 |
+| Claude Fable 5.2 | 8 of 18 | 2 of 18 |
+| GPT-6.1 Terra | 8 of 18 | 2 of 18 |
+
+Eighteen plates cannot rank the three. The runs without the photo (`worlds/bench/blind.py`) are in `evals/blind/weigh/`. `site/scripts/weigh.py` exports the photos, guesses and scores to the site.
 
 ## The photos
 

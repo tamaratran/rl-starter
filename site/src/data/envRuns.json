@@ -602,6 +602,23 @@
         "wins": 1,
         "attempts": 12
       }
+    },
+    "weigh": {
+      "gpt-6.3-astra": {
+        "score": 0.5,
+        "wins": 9,
+        "attempts": 18
+      },
+      "claude-fable-5-2": {
+        "score": 0.4444,
+        "wins": 8,
+        "attempts": 18
+      },
+      "gpt-6.1-terra": {
+        "score": 0.4444,
+        "wins": 8,
+        "attempts": 18
+      }
     }
   },
   "variants": []

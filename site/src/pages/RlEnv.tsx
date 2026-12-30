@@ -6,6 +6,7 @@ import envSpecsData from '../data/envSpecs.json';
 import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
+import WeighGallery from '../components/WeighGallery';
 import PuzzlePage from '../components/PuzzlePage';
 import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
@@ -514,6 +515,8 @@ const RlEnv = () => {
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
   const wide = aspect >= 1.2;
+  // Geoguesser and Weigh show every photo with the guesses under it.
+  const gallery = world.id === 'geoguesser' || world.id === 'weigh';
   // The maze is drawn above the results, so its Input panel would only repeat it.
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
@@ -522,7 +525,7 @@ const RlEnv = () => {
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]) && !input?.video;
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
-    && world.id !== 'geoguesser' && world.id !== 'maze' && !walked;
+    && !gallery && world.id !== 'maze' && !walked;
   // A predictive page opens with its footage and has no Input panel either.
   const bare = walked || (footage && spec?.category === 'predictive');
 
@@ -678,6 +681,8 @@ const RlEnv = () => {
   let preview = null;
   if (world.id === 'geoguesser') {
     preview = <GeoguesserGallery />;
+  } else if (world.id === 'weigh') {
+    preview = <WeighGallery />;
   } else if (spec?.category === 'interactive' && envAround[world.id]) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
   } else if (world.id === 'maze' && input) {
@@ -731,7 +736,7 @@ const RlEnv = () => {
           {/* An interactive world's results come first, with its walkthrough under them. */}
           {spec?.category === 'interactive' && results}
           {preview && <div className="mx-auto max-w-[1160px] px-5 pt-6">{preview}</div>}
-          {spec?.category !== 'interactive' && world.id !== 'geoguesser' && results}
+          {spec?.category !== 'interactive' && !gallery && results}
           {rest}
         </>
       )}

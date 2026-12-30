@@ -1972,5 +1972,471 @@
    "by": "Unwritten Benchmark (MIT)",
    "href": "https://huggingface.co/datasets/RiRi-y/unwritten-benchmark"
   }
+ },
+ "weigh": {
+  "prompt": "This photograph looks straight down at a plate or bowl of food on a table. How many grams does the food weigh, without the plate or bowl? Call submit_plan with `grams`: one number. You win if it is within 20% of what the scale read.",
+  "images": [
+   "/rl/inputs/weigh/dish_1558639818.jpg"
+  ],
+  "total": 1,
+  "aspect": 1.3333333333333333,
+  "correct": {
+   "label": "The correct answer",
+   "text": "59 g"
+  },
+  "answers": {
+   "gpt-6.3-astra": {
+    "text": "135 g",
+    "won": false,
+    "reason": "too heavy: 135 g against 59 g, 129% off",
+    "note": "129% over"
+   },
+   "claude-fable-5-2": {
+    "text": "135 g",
+    "won": false,
+    "reason": "too heavy: 135 g against 59 g, 129% off",
+    "note": "129% over"
+   },
+   "gpt-6.1-terra": {
+    "text": "150 g",
+    "won": false,
+    "reason": "too heavy: 150 g against 59 g, 154% off",
+    "note": "154% over"
+   }
+  },
+  "photos": [
+   {
+    "id": "dish_1558639818",
+    "grams": 59,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "135 g",
+      "won": false,
+      "reason": "too heavy: 135 g against 59 g, 129% off",
+      "note": "129% over"
+     },
+     "claude-fable-5-2": {
+      "text": "135 g",
+      "won": false,
+      "reason": "too heavy: 135 g against 59 g, 129% off",
+      "note": "129% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "150 g",
+      "won": false,
+      "reason": "too heavy: 150 g against 59 g, 154% off",
+      "note": "154% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1558720236",
+    "grams": 407,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "475 g",
+      "won": true,
+      "reason": "right weight: 475 g against 407 g, 17% off",
+      "note": "17% over"
+     },
+     "claude-fable-5-2": {
+      "text": "400 g",
+      "won": true,
+      "reason": "right weight: 400 g against 407 g, 2% off",
+      "note": "2% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "405 g",
+      "won": true,
+      "reason": "right weight: 405 g against 407 g, 0% off",
+      "note": "exact"
+     }
+    }
+   },
+   {
+    "id": "dish_1558635400",
+    "grams": 100,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "125 g",
+      "won": false,
+      "reason": "too heavy: 125 g against 100 g, 25% off",
+      "note": "25% over"
+     },
+     "claude-fable-5-2": {
+      "text": "95 g",
+      "won": true,
+      "reason": "right weight: 95 g against 100 g, 5% off",
+      "note": "5% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "120 g",
+      "won": true,
+      "reason": "right weight: 120 g against 100 g, 20% off",
+      "note": "20% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1558545738",
+    "grams": 142,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "182 g",
+      "won": false,
+      "reason": "too heavy: 182 g against 142 g, 28% off",
+      "note": "28% over"
+     },
+     "claude-fable-5-2": {
+      "text": "185 g",
+      "won": false,
+      "reason": "too heavy: 185 g against 142 g, 30% off",
+      "note": "30% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "175 g",
+      "won": false,
+      "reason": "too heavy: 175 g against 142 g, 23% off",
+      "note": "23% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1567007719",
+    "grams": 42,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "94 g",
+      "won": false,
+      "reason": "too heavy: 94 g against 42 g, 124% off",
+      "note": "124% over"
+     },
+     "claude-fable-5-2": {
+      "text": "75 g",
+      "won": false,
+      "reason": "too heavy: 75 g against 42 g, 79% off",
+      "note": "79% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "60 g",
+      "won": false,
+      "reason": "too heavy: 60 g against 42 g, 43% off",
+      "note": "43% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1562690950",
+    "grams": 202,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "210 g",
+      "won": true,
+      "reason": "right weight: 210 g against 202 g, 4% off",
+      "note": "4% over"
+     },
+     "claude-fable-5-2": {
+      "text": "215 g",
+      "won": true,
+      "reason": "right weight: 215 g against 202 g, 6% off",
+      "note": "6% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "230 g",
+      "won": true,
+      "reason": "right weight: 230 g against 202 g, 14% off",
+      "note": "14% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1565123783",
+    "grams": 35,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "42 g",
+      "won": true,
+      "reason": "right weight: 42 g against 35 g, 20% off",
+      "note": "20% over"
+     },
+     "claude-fable-5-2": {
+      "text": "45 g",
+      "won": false,
+      "reason": "too heavy: 45 g against 35 g, 29% off",
+      "note": "29% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "35 g",
+      "won": true,
+      "reason": "right weight: 35 g against 35 g, 0% off",
+      "note": "exact"
+     }
+    }
+   },
+   {
+    "id": "dish_1558372948",
+    "grams": 119,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "115 g",
+      "won": true,
+      "reason": "right weight: 115 g against 119 g, 3% off",
+      "note": "3% under"
+     },
+     "claude-fable-5-2": {
+      "text": "100 g",
+      "won": true,
+      "reason": "right weight: 100 g against 119 g, 16% off",
+      "note": "16% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "60 g",
+      "won": false,
+      "reason": "too light: 60 g against 119 g, 50% off",
+      "note": "50% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1558376364",
+    "grams": 71,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "76 g",
+      "won": true,
+      "reason": "right weight: 76 g against 71 g, 7% off",
+      "note": "7% over"
+     },
+     "claude-fable-5-2": {
+      "text": "75 g",
+      "won": true,
+      "reason": "right weight: 75 g against 71 g, 6% off",
+      "note": "6% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "75 g",
+      "won": true,
+      "reason": "right weight: 75 g against 71 g, 6% off",
+      "note": "6% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1566920304",
+    "grams": 570,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "320 g",
+      "won": false,
+      "reason": "too light: 320 g against 570 g, 44% off",
+      "note": "44% under"
+     },
+     "claude-fable-5-2": {
+      "text": "230 g",
+      "won": false,
+      "reason": "too light: 230 g against 570 g, 60% off",
+      "note": "60% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "250 g",
+      "won": false,
+      "reason": "too light: 250 g against 570 g, 56% off",
+      "note": "56% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1566838378",
+    "grams": 482,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "365 g",
+      "won": false,
+      "reason": "too light: 365 g against 482 g, 24% off",
+      "note": "24% under"
+     },
+     "claude-fable-5-2": {
+      "text": "330 g",
+      "won": false,
+      "reason": "too light: 330 g against 482 g, 32% off",
+      "note": "32% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "310 g",
+      "won": false,
+      "reason": "too light: 310 g against 482 g, 36% off",
+      "note": "36% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1566414412",
+    "grams": 658,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "425 g",
+      "won": false,
+      "reason": "too light: 425 g against 658 g, 35% off",
+      "note": "35% under"
+     },
+     "claude-fable-5-2": {
+      "text": "420 g",
+      "won": false,
+      "reason": "too light: 420 g against 658 g, 36% off",
+      "note": "36% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "450 g",
+      "won": false,
+      "reason": "too light: 450 g against 658 g, 32% off",
+      "note": "32% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1558722247",
+    "grams": 343,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "318 g",
+      "won": true,
+      "reason": "right weight: 318 g against 343 g, 7% off",
+      "note": "7% under"
+     },
+     "claude-fable-5-2": {
+      "text": "330 g",
+      "won": true,
+      "reason": "right weight: 330 g against 343 g, 4% off",
+      "note": "4% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "320 g",
+      "won": true,
+      "reason": "right weight: 320 g against 343 g, 7% off",
+      "note": "7% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1558113477",
+    "grams": 50,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "53 g",
+      "won": true,
+      "reason": "right weight: 53 g against 50 g, 6% off",
+      "note": "6% over"
+     },
+     "claude-fable-5-2": {
+      "text": "40 g",
+      "won": true,
+      "reason": "right weight: 40 g against 50 g, 20% off",
+      "note": "20% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "45 g",
+      "won": true,
+      "reason": "right weight: 45 g against 50 g, 10% off",
+      "note": "10% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1563566965",
+    "grams": 286,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "405 g",
+      "won": false,
+      "reason": "too heavy: 405 g against 286 g, 42% off",
+      "note": "42% over"
+     },
+     "claude-fable-5-2": {
+      "text": "290 g",
+      "won": true,
+      "reason": "right weight: 290 g against 286 g, 1% off",
+      "note": "1% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "400 g",
+      "won": false,
+      "reason": "too heavy: 400 g against 286 g, 40% off",
+      "note": "40% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1559841979",
+    "grams": 85,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "166 g",
+      "won": false,
+      "reason": "too heavy: 166 g against 85 g, 95% off",
+      "note": "95% over"
+     },
+     "claude-fable-5-2": {
+      "text": "150 g",
+      "won": false,
+      "reason": "too heavy: 150 g against 85 g, 76% off",
+      "note": "76% over"
+     },
+     "gpt-6.1-terra": {
+      "text": "190 g",
+      "won": false,
+      "reason": "too heavy: 190 g against 85 g, 124% off",
+      "note": "124% over"
+     }
+    }
+   },
+   {
+    "id": "dish_1560526490",
+    "grams": 170,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "162 g",
+      "won": true,
+      "reason": "right weight: 162 g against 170 g, 5% off",
+      "note": "5% under"
+     },
+     "claude-fable-5-2": {
+      "text": "135 g",
+      "won": false,
+      "reason": "too light: 135 g against 170 g, 21% off",
+      "note": "21% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "130 g",
+      "won": false,
+      "reason": "too light: 130 g against 170 g, 24% off",
+      "note": "24% under"
+     }
+    }
+   },
+   {
+    "id": "dish_1566849923",
+    "grams": 240,
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "202 g",
+      "won": true,
+      "reason": "right weight: 202 g against 240 g, 16% off",
+      "note": "16% under"
+     },
+     "claude-fable-5-2": {
+      "text": "185 g",
+      "won": false,
+      "reason": "too light: 185 g against 240 g, 23% off",
+      "note": "23% under"
+     },
+     "gpt-6.1-terra": {
+      "text": "230 g",
+      "won": true,
+      "reason": "right weight: 230 g against 240 g, 4% off",
+      "note": "4% under"
+     }
+    }
+   }
+  ]
  }
 }
