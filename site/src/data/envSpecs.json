@@ -525,7 +525,7 @@
   "cottagebowl3d": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Cook one ticket of two cottage cheese bowls in a 3D kitchen: every layer right, in order, and the cooked part still warm.",
+    "objective": "Cook a cottage cheese bowl.",
     "given": [
       "The two-bowl ticket and a view of the kitchen"
     ],
@@ -546,7 +546,7 @@
   "poker": {
     "category": "predictive",
     "kind": "oneshot",
-    "objective": "Predict who wins a real televised heads-up poker hand before the cards are turned over.",
+    "objective": "Predict who will win the poker hand without seeing the cards.",
     "given": [
       "Eight frames from the broadcast of the hand, in time order, with both players' hole cards and win odds blacked out",
       "How the earlier hands of the same match turned out, with the cards shown"
