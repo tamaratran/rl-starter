@@ -1,0 +1,1 @@
+{"request_hash": "c994174b985ae7608345b5428a287b5983f0e028e7a758d2f9a2e0e11cf79aaa", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "sizzling"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.24}
