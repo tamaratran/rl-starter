@@ -584,6 +584,11 @@
         "score": 0.0833,
         "wins": 1,
         "attempts": 12
+      },
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
+        "attempts": 12
       }
     },
     "weigh": {

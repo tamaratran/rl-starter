@@ -55,6 +55,9 @@
 | onehand | letters words | 0% of 6 | 67% of 6 |
 | weigh | overhead photo | 44% of 18 | 50% of 18 |
 | codetalk | 60s-8messages-2known | 6% of 6 | 39% of 6 |
+| penread | print | 0% of 4 | 75% of 4 |
+| penread | cursive | 0% of 4 | 75% of 4 |
+| penread | retrace | 0% of 4 | 100% of 4 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |
@@ -79,7 +82,4 @@
 | cottagebowl_real | 8-stills |  | 100% of 6 |
 | cottagebowl_real | 6-finer |  | 100% of 6 |
 | cottagebowl_real | 8-finer |  | 83% of 6 |
-| penread | print |  | 75% of 4 |
-| penread | cursive |  | 75% of 4 |
-| penread | retrace |  | 100% of 4 |
 | cost | all | $0.00 | $0.00 |

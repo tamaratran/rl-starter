@@ -70,3 +70,5 @@ Maze's rounds were made ten times wider and taller, capped at 250x400 cells, so 
 ## Keysound: the typed note
 
 The 309-key note in `worlds/keysound/takes/note` was run with `--env keysound`, three attempts a model, as seven spectrogram pictures with no labelled practice. The prompt says what the recording is and asks for a best guess at every key. GPT-6.3 Astra sent three invented notes (23%, 20%, 20%). GPT-6.1 Terra declined in all three saved attempts and in three earlier ones with the same prompt (15%). The score counts matching keys in order, so unrelated English text of the same length scores about 22%: none of these attempts read the note. An earlier prompt without that request drew one invented note from Astra and a refusal from Terra; those replies are not kept.
+
+PenRead was run for GPT-6.1 Terra with `--env penread`, all 12 clips: 0 of 12. No call failed, timed out or was refused. It answered each clip in 4 to 13 seconds, seven times with `hello`.

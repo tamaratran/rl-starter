@@ -1,0 +1,1 @@
+{"request_hash": "9dd71d6a12e2e8beddf6f19276e38a87464472af416afff42ac55b1716a574aa", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "sea"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.84}
