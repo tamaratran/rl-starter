@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hangs, size, thing } from './hotelItems';
 import type { Dance } from '../observations/cameraman';
 import type { Outfit, Spot } from './concert';
 import { addDeck, type Board } from './labyrinth';
@@ -54,7 +55,7 @@ export type Scene = {
   dance?: Dance;
   board?: Board;
   marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
-  solids: (Solid & { seared?: boolean; stripes?: Stripes; standIn?: boolean; motion?: string })[];
+  solids: (Solid & { seared?: boolean; stripes?: Stripes; standIn?: boolean; motion?: string; item?: string; anchor?: number[]; paint?: string; striped?: boolean; facing?: number })[];
 };
 
 const HIGH = -440; // where the page puts a ceiling when the environment's walls have no top
@@ -187,8 +188,23 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   const painted = new Map<string, THREE.Texture>();
   const crowd = data.solids.length > 600;
   const movers = new Map<string, THREE.Group>();
+  const drawn = new Set<string>();
   for (const each of data.solids) {
     let parent = room;
+    // A hotel guest's thing is drawn once, as a model, where its first solid says it stands.
+    if (each.item && each.anchor && each.paint) {
+      const key = each.anchor.join(' ');
+      if (!drawn.has(key)) {
+        drawn.add(key);
+        const model = thing(each.item, each.paint, !!each.striped, look);
+        model.position.copy(at(each.anchor));
+        model.position.y -= hangs(each.item);
+        model.scale.setScalar(size(each.item));
+        model.rotation.y = (-(each.facing ?? 0) * Math.PI) / 2;
+        room.add(model);
+      }
+      continue;
+    }
     if (each.motion) {
       let group = movers.get(each.motion);
       if (!group) {

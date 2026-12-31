@@ -152,6 +152,10 @@ def geometry(state, *, visible_wall=None):
                     for part in found[first:]:
                         part["item"] = item["kind"]
                         part["anchor"] = world(at)
+                        # What the page needs to draw the thing as one model.
+                        part["paint"] = room.COLORS[item["color"]]
+                        part["striped"] = bool(item["striped"])
+                        part["facing"] = facing
                         if not hotel:
                             part["motion"] = f"{view} item {number}"
                     if not hotel:
