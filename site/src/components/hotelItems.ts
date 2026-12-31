@@ -82,7 +82,8 @@ export function thing(kind: string, paint: string, striped: boolean, look: Look)
   const face = (w: number, h: number) => new THREE.PlaneGeometry(w, h);
   const rounded = (pen: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
     pen.beginPath();
-    pen.roundRect(x, y, w, h, r);
+    if (pen.roundRect) pen.roundRect(x, y, w, h, r);
+    else pen.rect(x, y, w, h); // Safari 15
     pen.fill();
   };
 
