@@ -217,7 +217,7 @@ export function CodetalkPage() {
                         {round.note || '(no note)'}
                       </pre>
                       <h3 className="px-2.5 pt-3 font-mono text-[12px] font-semibold">The eight messages</h3>
-                      <ol className="max-h-[340px] overflow-auto px-2.5 pb-2 font-mono text-[11px] leading-[1.4] text-[#333]">
+                      <ol tabIndex={0} aria-label={`${name}’s eight messages`} className="max-h-[340px] overflow-auto px-2.5 pb-2 font-mono text-[11px] leading-[1.4] text-[#333]">
                         {round.messages.map((message, index) => (
                           <li key={index} className="border-t border-black/10 py-1.5 first:border-t-0">
                             <dl>
