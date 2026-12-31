@@ -88,7 +88,7 @@ export const worlds: WorldItem[] = [
     name: 'Last Alarm',
     folder: 'worlds/alarm',
     text: 'An alarm wakes a home hub in a dusty bedroom and asks for the weather. Every page on its screen stopped years ago, and nothing says why.',
-    result: 'Astra scored 48% and Terra 40%.',
+    result: 'Fable scored 80%, Astra 48% and Terra 40%.',
     video: true,
   },
   {

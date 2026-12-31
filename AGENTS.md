@@ -86,8 +86,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
 - **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
-- **All three models, tools off:** `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
-- **Missing Claude Fable 5.2 (GPT-6.3 Astra + GPT-6.1 Terra ready), tools off:** `alarm` (first of five alarms). Fable has not been run on the bedroom version, so its page shows no Fable score or clip.
+- **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (5 — no per-model simulation clips):** `backwards`, `bags`, `keysound`, `maze`, `poker`
 - **Text pages, no clips:** `onehand` and `codetalk` (`site/scripts/wordgames.py` exports both to `site/src/data/wordgames.json`). One Hand shows the Sudoku task (`letters sudoku`) with all six programs per model, forbidden characters marked. Codetalk shows all six rounds per model: the note, the coded messages and what the partner and guesser wrote. Claude Fable 5.2 has no Codetalk rounds because the provider's safety filter rejected the prompt; its page says so and shows no score.
