@@ -266,8 +266,8 @@
   },
   "real": {
    "video": "/rl/inputs/eyeread/real.mp4",
-   "aspect": 1.7777777777777777,
-   "text": "All 72 webcam frames at five frames per second. The reader’s face and the edge of the book are visible, but the page is hidden.",
+   "aspect": 1.2,
+   "text": "The reader’s webcam recording at the source’s resolution and frame rate. The model is sent 72 frames of his face from it at 640×360; the page stays hidden.",
    "by": "Srijit Iyer",
    "href": "https://x.com/srijitiyer/status/2133985648436715909"
   }
@@ -1616,7 +1616,7 @@
    "text": "Place 1"
   },
   "real": {
-   "text": "The clip the model is sent as frames, without sound."
+   "text": "The clip without sound. Rounds 4 to 9 play the source footage; the model is sent frames from it at 320×180, four per second."
   }
  },
  "cottagebowl3d": {
