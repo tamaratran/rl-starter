@@ -34,6 +34,13 @@
         "video": "/rl/models/alarm/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 0
+      },
+      "claude-fable-5-2": {
+        "score": 0.8,
+        "attempts": 5,
+        "video": "/rl/models/alarm/claude-fable-5-2.mp4",
+        "won": false,
+        "wins": 0
       }
     },
     "backwards": {
