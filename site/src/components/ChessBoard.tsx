@@ -62,12 +62,13 @@ const ChessBoard = ({ boards, moves, real, label, note }: { boards: string[]; mo
   }, [playing, step, last]);
 
   const target = useMemo(() => squares(real ?? boards[last]), [real, boards, last]);
-  const placed = useMemo(() => squares(boards[step]), [boards, step]);
   const move = step > 0 ? moves[step - 1] : undefined;
+  const reached = useMemo(() => squares(boards[last]), [boards, last]);
+  const differs = [...files].flatMap((file) => Array.from({ length: 8 }, (_, rank) => `${file}${rank + 1}`)).filter((name) => reached.get(name) !== target.get(name));
 
   return (
     <>
-      <svg viewBox="-0.6 -0.15 8.75 8.75" role="img" aria-label={label} className="block w-full bg-white">
+      <svg viewBox="-0.6 -0.15 8.75 8.75" role="img" aria-label={differs.length ? `${label}. The position reached differs from the real board on ${differs.join(', ')}` : label} className="block w-full bg-white">
         {[...files].flatMap((file, row) =>
           Array.from({ length: 8 }, (_, rank) => {
             const name = `${file}${rank + 1}`;
@@ -101,11 +102,10 @@ const ChessBoard = ({ boards, moves, real, label, note }: { boards: string[]; mo
           );
         })}
         {step === last &&
-          [...files].flatMap((file, row) =>
-            Array.from({ length: 8 }, (_, rank) => `${file}${rank + 1}`)
-              .filter((name) => placed.get(name) !== target.get(name))
-              .map((name) => <rect key={name} x={Number(name[1]) - 1 + 0.06} y={row + 0.06} width={0.88} height={0.88} fill="none" stroke="#e0242b" strokeWidth={0.12} />),
-          )}
+          differs.map((name) => {
+            const { x, y } = spot(name);
+            return <rect key={name} x={x + 0.06} y={y + 0.06} width={0.88} height={0.88} fill="none" stroke="#e0242b" strokeWidth={0.12} />;
+          })}
         {[...files].map((file, row) => (
           <text key={file} x={-0.3} y={row + 0.62} fontSize={0.34} textAnchor="middle" fill="#777" fontFamily="monospace">{file}</text>
         ))}
