@@ -1,5 +1,0 @@
-# Clips and pictures keep their address when they are re-filmed, so browsers must ask
-# before reusing a saved copy (an unchanged file still answers 304).
-/rl/*
-  ! Cache-Control
-  Cache-Control: no-cache
