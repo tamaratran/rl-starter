@@ -99,7 +99,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. Cameraman is the exception: its input is the real clip the camera has to match, so it keeps an Input panel under the walkthrough. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
 
 - Text answers come from `site/scripts/correct.py`.
-- Chess Retro also draws the position each answer's moves reach as a flat board diagram (`board`, added by `site/scripts/retro_boards.py`, which `correct.py` calls), turned the way the camera sees the board, with squares that differ from the real position outlined in red. An answer that is not a legal game stays as text.
+- Chess Retro also draws each answer as a flat board diagram that steps through its moves and rests on the position they reach (`moves` and `boards`, added by `site/scripts/retro_boards.py`, which `correct.py` calls). The board is turned the way the camera sees it, and on the last move the squares that differ from the real position are outlined in red. An answer that is not a legal game stays as text.
 - Where the result is a run, `site/scripts/winning.py` plays one that the environment grades as a win and films it to `site/public/rl/correct/<env>.mp4`. Cameraman's clip follows the tracked camera on every frame and scores 100%. Timed Reply's shows a 25.0 s reply that no model made.
 - Rerun the script when an environment's shown round, grading or film changes.
 
