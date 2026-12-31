@@ -21,7 +21,7 @@ screen, info = env.reset(seed=1)  # info["tools"] lists the six tools
 screen, reward, ended, out_of_charge, verdict = env.step('{"tool": "weather"}')
 ```
 
-The seed picks the city, owner, reading, dates, what happened, and the names and addresses of the news site, board and feed. The hub has charge for 30 actions. The pages are built in [pages.py](pages.py) and drawn as different sites (news, forum, encyclopedia, feed, health office) in [screen.py](screen.py). The bedroom was rendered once in Blender by [build.py](build.py) with the screen white and black and the calendar blank; [room.py](room.py) mixes the two by what the screen shows and prints the month, so Blender is not needed to play.
+The seed picks the city, owner, reading, dates, what happened, and the names and addresses of the news site, board and feed. The hub has charge for 30 actions. The pages are built in [pages.py](pages.py) and drawn as different sites (news, forum, encyclopedia, feed, health office) in [screen.py](screen.py). The bedroom was rendered once in Blender by [build.py](build.py) with the screen white and black and the calendar blank; [room.py](room.py) mixes the two by what the screen shows and prints the month, so Blender is not needed to play. The site's walkable bedroom is the same scene, exported by [site/scripts/alarm_web.py](../../site/scripts/alarm_web.py).
 
 Run a model with tools off and save what it did to `evals/alarm-room/`, then film a saved run (`--blind` sends no pictures; `evals/alarm/` holds earlier screen-only runs):
 

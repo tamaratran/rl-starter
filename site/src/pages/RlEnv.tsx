@@ -20,6 +20,10 @@ const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
 const WALKS: Record<string, { src: string; note: string }> = {
+  alarm: {
+    src: '/rl/scenes/alarm.json',
+    note: 'The bedroom the models’ photographs were rendered from. The hub is on the nightstand.',
+  },
   grocery3d: {
     src: '/rl/scenes/grocery3d.json',
     note: 'The first shop, exported from the scene the models’ pictures were rendered from.',
@@ -510,7 +514,8 @@ const RlEnv = () => {
   // Keysound shows the typed-note clip and the answers only: no spectrogram panel or saved calls.
   const above = world.id === 'maze' || world.id === 'keysound';
   // An interactive world opens with its walkthrough and has no Input panel, unless its input is
-  // the target itself: Cameraman's is the real clip the camera has to match.
+  // the target itself: Cameraman's is the real clip the camera has to match. Last Alarm keeps its
+  // Input panel too: the hub's screen up close is half of what the model is sent.
   const walked = spec?.category === 'interactive' && Boolean(envAround[world.id]) && !input?.video;
   // The footage at the top carries the round buttons; without it they sit above the results.
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
@@ -686,7 +691,7 @@ const RlEnv = () => {
     preview = <GeoguesserGallery />;
   } else if (world.id === 'weigh') {
     preview = <WeighGallery />;
-  } else if (spec?.category === 'interactive' && envAround[world.id]) {
+  } else if (spec?.category === 'interactive' && (envAround[world.id] || WALKS[world.id])) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
   } else if (world.id === 'maze' && input) {
     preview = <MazeView key={input.prompt} prompt={input.prompt} name={world.name} />;

@@ -21,7 +21,6 @@ from mathutils import Vector
 random.seed(0)
 GOODS = Path(os.environ["ALARM_ASSETS"]).expanduser()
 TEX = GOODS / "tex"
-out = Path(sys.argv[sys.argv.index("--") + 1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
 
@@ -442,58 +441,60 @@ F.data.size = 2
 F.data.energy = 200
 F.data.color = (1, 0.93, 0.85)
 F.rotation_euler = (math.radians(55), 0, 0)
-S.render.engine = "CYCLES"
-S.cycles.device = "GPU"
-S.cycles.samples = 120
-S.cycles.use_denoising = True
-pr = bpy.context.preferences.addons["cycles"].preferences
-pr.compute_device_type = "OPTIX"
-pr.get_devices()
-for d in pr.devices:
-    d.use = d.type != "CPU"
-S.render.resolution_x, S.render.resolution_y = 1600, 1000
-S.view_settings.view_transform = "AgX"
-S.view_settings.look = "AgX - Medium High Contrast"
-S.render.image_settings.file_format = "JPEG"
-S.render.image_settings.quality = 93
+if (
+    __name__ == "__main__"
+):  # site/scripts/alarm_web.py builds the room without rendering it
+    out = Path(sys.argv[sys.argv.index("--") + 1])
+    S.render.engine = "CYCLES"
+    S.cycles.device = "GPU"
+    S.cycles.samples = 120
+    S.cycles.use_denoising = True
+    pr = bpy.context.preferences.addons["cycles"].preferences
+    pr.compute_device_type = "OPTIX"
+    pr.get_devices()
+    for d in pr.devices:
+        d.use = d.type != "CPU"
+    S.render.resolution_x, S.render.resolution_y = 1600, 1000
+    S.view_settings.view_transform = "AgX"
+    S.view_settings.look = "AgX - Medium High Contrast"
+    S.render.image_settings.file_format = "JPEG"
+    S.render.image_settings.quality = 93
 
+    def corners(cam, points):
+        """Where four world points land in the picture, as fractions from the top left."""
+        return [
+            [round(v.x, 5), round(1 - v.y, 5)]
+            for v in (world_to_camera_view(S, cam, Vector(p)) for p in points)
+        ]
 
-def corners(cam, points):
-    """Where four world points land in the picture, as fractions from the top left."""
-    return [
-        [round(v.x, 5), round(1 - v.y, 5)]
-        for v in (world_to_camera_view(S, cam, Vector(p)) for p in points)
-    ]
-
-
-bpy.context.view_layer.update()
-m = p.matrix_world
-quad = [
-    m @ Vector(c)
-    for c in (
-        (W / 2, 0.0125, H),
-        (-W / 2, 0.0125, H),
-        (-W / 2, 0.0125, 0),
-        (W / 2, 0.0125, 0),
-    )
-]
-(x0, y0, z0), (x1, _, z1) = CAL
-page = [(x1, y0, z1), (x0, y0, z1), (x0, y0, z0), (x1, y0, z0)]
-where = {}
-for tag, at, aim, lens in (
-    ("room", (2.75, 2.45, 1.4), (2.05, 0.3, 0.8), 24),
-    ("close", (2.0, 0.98, top + 0.17), (HX + 0.03, HY, top + 0.1), 29),
-):
-    bpy.ops.object.camera_add(location=at)
-    cam = bpy.context.object
-    S.camera = cam
-    aim = Vector(aim)
-    cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens = lens
     bpy.context.view_layer.update()
-    where[tag] = {"screen": corners(cam, quad), "calendar": corners(cam, page)}
-    for name, shade in (("lit", 1), ("dark", 0)):
-        glow.default_value = (shade, shade, shade, 1)
-        S.render.filepath = str(out / f"{tag}-{name}.jpg")
-        bpy.ops.render.render(write_still=True)
-(out / "room.json").write_text(json.dumps(where, indent=1) + "\n")
+    m = p.matrix_world
+    quad = [
+        m @ Vector(c)
+        for c in (
+            (W / 2, 0.0125, H),
+            (-W / 2, 0.0125, H),
+            (-W / 2, 0.0125, 0),
+            (W / 2, 0.0125, 0),
+        )
+    ]
+    (x0, y0, z0), (x1, _, z1) = CAL
+    page = [(x1, y0, z1), (x0, y0, z1), (x0, y0, z0), (x1, y0, z0)]
+    where = {}
+    for tag, at, aim, lens in (
+        ("room", (2.75, 2.45, 1.4), (2.05, 0.3, 0.8), 24),
+        ("close", (2.0, 0.98, top + 0.17), (HX + 0.03, HY, top + 0.1), 29),
+    ):
+        bpy.ops.object.camera_add(location=at)
+        cam = bpy.context.object
+        S.camera = cam
+        aim = Vector(aim)
+        cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens
+        bpy.context.view_layer.update()
+        where[tag] = {"screen": corners(cam, quad), "calendar": corners(cam, page)}
+        for name, shade in (("lit", 1), ("dark", 0)):
+            glow.default_value = (shade, shade, shade, 1)
+            S.render.filepath = str(out / f"{tag}-{name}.jpg")
+            bpy.ops.render.render(write_still=True)
+    (out / "room.json").write_text(json.dumps(where, indent=1) + "\n")
