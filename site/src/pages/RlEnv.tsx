@@ -101,6 +101,8 @@ interface EnvInput {
   prompt: string;
   images: string[];
   total: number;
+  // Milliseconds each still stays up when the pictures play in turn.
+  hold?: number;
   video?: string;
   aspect?: number;
   outputs?: Record<string, string>;
@@ -406,7 +408,7 @@ const Stage = ({ input, name, aspect }: { input: EnvInput; name: string; aspect:
 
   useEffect(() => {
     if (count < 2 || held) return;
-    const timer = window.setInterval(() => setFrame((f) => (f + 1) % count), 700);
+    const timer = window.setInterval(() => setFrame((f) => (f + 1) % count), input.hold ?? 700);
     return () => window.clearInterval(timer);
   }, [input, count, held]);
 
