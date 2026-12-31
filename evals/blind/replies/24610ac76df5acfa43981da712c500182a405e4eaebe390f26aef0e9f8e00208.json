@@ -1,0 +1,1 @@
+{"request_hash": "24610ac76df5acfa43981da712c500182a405e4eaebe390f26aef0e9f8e00208", "model": "command:python -m worlds.bench.blind python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "The 49 frames were not attached. Please upload them so I can attempt the transcription."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.27}

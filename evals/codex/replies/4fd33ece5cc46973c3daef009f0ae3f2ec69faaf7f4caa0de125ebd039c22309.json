@@ -1,0 +1,1 @@
+{"request_hash": "4fd33ece5cc46973c3daef009f0ae3f2ec69faaf7f4caa0de125ebd039c22309", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "I can see a bear."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.23}

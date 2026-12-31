@@ -1,0 +1,22 @@
+{
+  "clip_id": "02_portion",
+  "transcript": "We do just see this tiny portion of the bears' lives.",
+  "distractors": [
+    "We do just see this tiny portion of the bears' year.",
+    "We only just see this tiny fraction of the bears' lives.",
+    "We do just see this small portion of the bears' lives.",
+    "We don't just see this tiny portion of the bears' lives.",
+    "We do just see this tiny portion of the river's life.",
+    "You do just see this tiny portion of the bears' lives.",
+    "We do just watch this tiny portion of the bears' days."
+  ],
+  "source_url": "https://www.youtube.com/watch?v=uDwcTv2puUg",
+  "speaker": "Leslie Skora",
+  "start_s": 204.6,
+  "duration_s": 4.4,
+  "fps": 12,
+  "width": 640,
+  "height": 360,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

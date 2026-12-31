@@ -1,0 +1,1 @@
+{"request_hash": "a6df53211d75717b37e29d9a214f11a82a622d2fd0fb43ee3f455e4ea87baeb6", "model": "command:python -m worlds.bench.blind python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "Please upload the 32 frames so I can read the speaker\u2019s lips."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.06}

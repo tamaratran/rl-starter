@@ -38,6 +38,10 @@ python -m worlds.lipread.film evals/extra/openai-gpt-6-astra.jsonl out/ --name "
 python -m worlds.lipread.film --preview worlds/lipread/preview.gif
 ```
 
+## Real clips
+
+`Whim/LipReadReal-v0` (`real.py`) shows six muted cuts of bear biologist Leslie Skora speaking at Brooks River, from [Watching Bears](https://www.youtube.com/watch?v=uDwcTv2puUg), published by Katmai National Park and Preserve (National Park Service). The frames are 640x360, 12 per second; each cut's sound is kept in `clips/<clip>/audio_key.m4a` as the answer key. In `02_portion` and `06_scan` the first or last word falls on a cutaway.
+
 ## Photographs
 
 | Animal | Source | Licence |

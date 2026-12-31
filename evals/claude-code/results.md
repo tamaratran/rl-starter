@@ -32,7 +32,6 @@
 | cups | real-cat-r2 | 100% of 1 |
 | cups | real-cat-r3 | 0% of 1 |
 | grocery3d | real-peak | 0% of 1 |
-| lipread_real | transcribe | 0% of 6 |
 | retro_real | real-otb-chess | 33% of 6 |
 | cottagebowl_real | 4-stills | 100% of 6 |
 | cottagebowl_real | 6-stills | 100% of 6 |
@@ -75,4 +74,5 @@
 | onehand | letters brainfuck | 83% of 6 |
 | onehand | letters words | 83% of 6 |
 | weigh | overhead photo | 44% of 18 |
+| lipread_real | transcribe | 0% of 6 |
 | cost | all | $0.00 |
