@@ -22,7 +22,7 @@ type Solid =
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
   details?: boolean; // Some worlds build their full geometry per round.
-  lights?: 'hotel' | 'office'; // The hotel room's window, sconces and lamps, or the office's, instead of ceiling panels.
+  lights?: 'hotel' | 'office' | 'bedroom'; // The hotel room's window, sconces and lamps, the office's, or the bedroom's window, instead of ceiling panels.
   // The office's loose things: where each is every 0.1 s of the shaking (moved x, y, z, turn about `axis`, spin about the upright).
   poses?: Record<string, { pivot: number[]; axis: number[]; samples: number[][] }>;
   floor: number;
@@ -407,6 +407,22 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   }
   if (data.lights === 'office') {
     officeLights(room, data, middle, CEILING);
+    return { room, middle, movers };
+  }
+  if (data.lights === 'bedroom') {
+    // Last Alarm: overcast daylight through the one window, as worlds/alarm/build.py lights it
+    const day = new THREE.SpotLight('#d6e6ff', 5, 0, 1.2, 0.9, 0);
+    day.position.set(60, 24, 345);
+    day.target.position.set(24, -131, -60);
+    day.castShadow = true;
+    day.shadow.mapSize.set(2048, 2048);
+    day.shadow.bias = -0.0004;
+    day.shadow.radius = 8;
+    day.shadow.camera.near = 30;
+    day.shadow.camera.far = 1200;
+    const fill = new THREE.PointLight('#fff0dc', 0.9, 0, 0);
+    fill.position.set(24, 107, -119);
+    room.add(day, day.target, fill, new THREE.HemisphereLight('#e8eef8', '#8c8478', 0.45));
     return { room, middle, movers };
   }
   const spread2 = data.half * 0.38;
