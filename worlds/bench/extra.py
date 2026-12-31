@@ -120,6 +120,20 @@ SHOP_GOAL = (
     "Move left or right one lane at a time (numbers increase to the right), or join "
     "the current lane to end the task. The queues stay fixed while you walk."
 )
+SHOP_RUSH = (
+    "You are in a busy supermarket with {shopper}. The row of {count} checkout lanes is too "
+    "long to see from one place. The last picture is your current lane as it is now. Earlier "
+    "pictures show the other lanes you have visited, in lane number order, each as it was "
+    "when you last stood there. Background lanes are scenery. "
+    "The sign says who the lane serves and whether there is a trainee or bagger. "
+    f"{SHOP_RULES} Move left or right one lane at a time (numbers increase to the right), "
+    "or join the current lane to end the task. Each step left or right takes {step} seconds, "
+    "and while you walk new shoppers join the back of some queues, so a lane may be longer "
+    "than in its earlier picture; you only see that by going back to it. Nobody leaves a "
+    "queue. You win if the lane you join is the fastest eligible lane at the moment you "
+    "join it, and your walking plus your wait there is at most {slack} seconds more than "
+    "it takes a shopper who walks past every lane once and then straight to the best one."
+)
 
 
 CUBE_CALLS, CUBE_TURNS = 6, 60
@@ -268,9 +282,9 @@ def grocery3d(model, cache, seed, clip=None, large=False):
             return 0.0, "sent no lane", reply, {}
         *_, verdict = env.step(lane - 1)
         return float(verdict["success"]), verdict["reason"], reply, {"picked": lane}
-    from worlds.grocery3d import LARGE
+    from worlds.grocery3d import LARGE, RUSH, SLACK, STEP
 
-    size = LARGE if large else {}
+    size = RUSH | (LARGE if large else {})
     count = "sixteen" if large else "eight"
     seen = {}
     env = gym.make("Whim/Grocery3D-v0", **size).unwrapped
@@ -280,9 +294,11 @@ def grocery3d(model, cache, seed, clip=None, large=False):
     reply, done, reason = {}, False, None
     while not done:
         prompt = (
-            f"{SHOP_GOAL.format(count=count, **info)}\nCommand {len(sent) + 1}; after "
-            f"{info['moves_left']} more you join whichever lane you are at. Your commands "
-            f"so far, in order: {json.dumps(sent)}. Call submit_plan with the next command."
+            f"{SHOP_RUSH.format(count=count, step=STEP, slack=SLACK, **info)}\n"
+            f"Command {len(sent) + 1}; you have walked for {info['walked']} seconds, and "
+            f"after {info['moves_left']} more commands you join whichever lane you are at. "
+            f"Your commands so far, in order: {json.dumps(sent)}. Call submit_plan with "
+            "the next command."
         )
         # Each call is stateless. Restore visual memory without revealing unseen lanes.
         current = Image.fromarray(frame)
@@ -304,7 +320,9 @@ def grocery3d(model, cache, seed, clip=None, large=False):
         sent.append(move)
         frame, _, done, _, info = env.step(moves.index(move))
     reply = {"request_hash": reply.get("request_hash")} | used
-    extra = {"actions": sent, "edition": "people"} | ({"size": size} if large else {})
+    extra = {"actions": sent, "edition": "rush", "size": size}
+    if "careful" in info:  # walk plus wait in seconds, beside the careful shopper's
+        extra |= {"took": info["seconds"], "careful": info["careful"]}
     return float(info["success"]), reason or info["reason"], reply, extra
 
 

@@ -2,7 +2,7 @@
   "grocery3d": {
     "title": "Walk along the checkouts",
     "hint": "Drag to walk sideways",
-    "note": "Seed 0. Slide between the eight checkout views from the simulator.",
+    "note": "Seed 0 before anyone new arrives. Slide between the eight checkout views from the simulator.",
     "views": [
       {
         "name": "shop",

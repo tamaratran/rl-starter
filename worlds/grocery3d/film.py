@@ -14,7 +14,7 @@ from PIL import Image
 from worlds.dockyard3d.film import encode
 from worlds.headless.views import AMBER, INK, chip
 
-from . import HEIGHT, MOVES, WIDTH, Grocery3D, load_real, solve
+from . import HEIGHT, MOVES, RUSH, WIDTH, Grocery3D, load_real, solve
 from .scene import draw
 
 FPS = 12
@@ -93,6 +93,8 @@ def pictures(row, name):
         was = env.at
         *_, info = env.step(MOVES.index(move))
         note = f"Command {count}: {move}"
+        if env.rush:
+            note += f" ({info['walked']} s walked)"
         for part in np.linspace(0, 1, 7)[1:] if env.at != was else ():
             yield shot(was + (env.at - was) * part, note)
         yield from [shot(env.at, note)] * (FPS // 2)
@@ -121,10 +123,11 @@ def film(row, name, path):
 
 def preview(path, seed=0):
     """The reference shopper, who knows every wait, as a small GIF."""
-    env = Grocery3D()
+    env = Grocery3D(**RUSH)
     env.reset(seed=seed)
     actions = [MOVES[a] for a in solve(env)]
     row = {"seed": seed, "actions": actions, "score": 1.0, "reason": "fastest lane"}
+    row["size"] = RUSH
     shots = [p.resize((480, 270)).quantize(96) for p in pictures(row, "Reference")]
     shots[0].save(
         path, save_all=True, append_images=shots[1:], duration=1000 // FPS, loop=0
@@ -153,7 +156,7 @@ def main():
                 f"{row['variant']}-{row['seed']}"
                 if _real_clip(row) is not None
                 else f"{row['seed']}-large"
-                if row.get("size")
+                if row.get("size", {}).get("lanes")
                 else str(row["seed"])
             )
             path = args.output / f"{slug}.mp4"

@@ -60,7 +60,7 @@ def attempts():
                 if slug and row.get("requests"):
                     name = row["environment"]
                     if name == "grocery3d" and (
-                        row.get("edition") != "people"
+                        row.get("edition") != "rush"
                         or row["variant"] != "8 lanes"
                         or row["seed"] != 0
                     ):

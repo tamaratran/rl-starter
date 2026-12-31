@@ -57,6 +57,11 @@ LANES = 8
 LIMIT = 24  # sidesteps before the lane you are in is the lane you get
 MOVES = ("left", "right", "join")
 LARGE = {"lanes": 16, "limit": 48}  # twice the row: two of every kind of lane
+# The rush: walking takes time, shoppers keep arriving and the best lanes are close.
+RUSH = {"rush": True}
+STEP = 10  # seconds a sidestep takes
+SLACK = 30  # seconds you may finish behind the careful shopper
+CLOSE = 0.9  # the best wait is at least this share of the runner-up's
 ITEMS = (6, 14, 30)
 SIGNS = {
     "cashier": ("CASHIER", ""),
@@ -129,7 +134,13 @@ class Grocery3D(gym.Env):
     metadata: ClassVar = {"render_modes": ["rgb_array"], "render_fps": 8}
 
     def __init__(
-        self, render_mode=None, clip=None, lanes=LANES, limit=LIMIT, classic=False
+        self,
+        render_mode=None,
+        clip=None,
+        lanes=LANES,
+        limit=LIMIT,
+        classic=False,
+        rush=False,
     ):
         super().__init__()
         if lanes < 1 or lanes % len(KINDS):
@@ -137,6 +148,10 @@ class Grocery3D(gym.Env):
         self.render_mode = render_mode
         self.count, self.limit = lanes, limit
         self.classic = classic
+        self.rush = rush
+        self.arrivals = {}
+        if rush and (classic or clip is not None or lanes > LARGE["lanes"]):
+            raise ValueError("The rush is played in the rendered 8 or 16 lane shops")
         self.clip = clip
         if clip is not None:
             obs, _, meta = load_real(clip)
@@ -179,6 +194,12 @@ class Grocery3D(gym.Env):
                 ]
             else:
                 self.lanes = arrange(rng, kinds, showcase, busy=bool(rng.integers(2)))
+            self.moves, self.arrivals = 0, {}
+            if self.rush:
+                self.at = self.start = 4 if showcase else int(rng.integers(self.count))
+                if self.deal_rush(rng):
+                    break
+                continue
             waits = self.waits()
             mine = sorted(w for w in waits if w is not None)
             others = [
@@ -215,16 +236,108 @@ class Grocery3D(gym.Env):
                 break
         else:
             raise RuntimeError("Could not deal a shop with a clear fastest lane")
-        self.at = 4 if showcase else int(rng.integers(self.count))
+        if not self.rush:
+            # Dealt after the shop here, so saved shops keep their starting lane.
+            self.at = self.start = 4 if showcase else int(rng.integers(self.count))
         self.moves, self.joined, self.reason = 0, None, "choosing"
         return self.render(), self.info()
 
-    def waits(self):
+    def deal_rush(self, rng):
+        """Schedule arrivals that unseat the first favourite and leave a close call."""
+        last = self.count - 1
+        near = min(self.at, last - self.at)
+        sweep = near + last
+        end = last if self.at > last - self.at else 0  # the end the sweep visits first
+        far = last - end
+
+        def first(i):  # when the careful shopper first stands at lane i
+            between = min(self.at, end) <= i <= max(self.at, end)
+            return abs(i - self.at) if between else near + abs(i - end)
+
+        before = self.waits(0)
+        bait = min(
+            (i for i, w in enumerate(before) if w is not None), key=lambda i: before[i]
+        )
+        fits = [
+            i
+            for i, lane in enumerate(self.lanes)
+            if "joiner" in lane
+            and (lane["kind"] != "express" or lane["joiner"]["load"] == "basket")
+        ]
+        extra = self.count // 4 - 1
+        if bait not in fits or len(fits) <= extra or first(bait) >= sweep:
+            return False
+        # The favourite grows after the careful shopper has seen it short.
+        self.arrivals = {bait: int(rng.integers(first(bait) + 1, sweep + 1))}
+        fits.remove(bait)
+        for i in rng.choice(fits, extra, replace=False):
+            self.arrivals[int(i)] = int(rng.integers(1, sweep + 1))
+        lanes = self.grown(self.limit)
+        waits = self.waits(self.limit)
+        mine = sorted(w for w in waits if w is not None)
+        best = waits.index(mine[0])
+        if not (CLOSE * mine[1] <= mine[0] < mine[1]) or best == bait:
+            return False
+        refused = [
+            lane_wait(lane)
+            for lane, w in zip(lanes, waits)
+            if w is None and lane["kind"] != "closed"
+        ]
+        if not refused or min(refused) >= mine[0]:
+            return False
+        # A shopper who looks only at loads must miss the best lane.
+        plain = [
+            sum(LOADS[p["load"]] for p in lane["queue"])
+            / (TILLS if lane["kind"] == "self" else 1)
+            if w is not None
+            else float("inf")
+            for lane, w in zip(lanes, waits)
+        ]
+        if plain[best] <= min(plain):
+            return False
+        # Walking back from the far end you reach the best lane before any lane that
+        # looked quicker when you first saw it, so nothing calls you past it.
+        beyond = range(best + 1, self.count) if far < best else range(best)
+        if any(
+            w is not None and w <= mine[0]
+            for i in beyond
+            for w in [self.waits(first(i))[i]]
+        ):
+            return False
+        return self.careful()[1] == best
+
+    def grown(self, moves=None):
+        """The lanes after that many commands, with the shoppers who have arrived."""
+        moves = self.moves if moves is None else moves
+        return [
+            dict(
+                lane,
+                queue=[*lane["queue"], lane["joiner"]],
+                view=lane["view"] + "j",
+            )
+            if self.arrivals.get(i, moves + 1) <= moves
+            else lane
+            for i, lane in enumerate(self.lanes)
+        ]
+
+    def waits(self, moves=None):
         """Seconds to wait in each lane, or None where you cannot be served."""
         return [
             lane_wait(lane) if takes(lane["kind"], self.items, self.payment) else None
-            for lane in self.lanes
+            for lane in self.grown(moves)
         ]
+
+    def careful(self):
+        """The careful shopper's seconds and lane: see every lane once, join the best."""
+        last = self.count - 1
+        near = min(self.start, last - self.start)
+        far = 0 if self.start > last - self.start else last
+        return min(
+            (STEP * moves + self.waits(moves)[i], i)
+            for i in range(self.count)
+            for moves in [near + last + abs(i - far)]
+            if self.waits(moves)[i] is not None
+        )
 
     def info(self):
         if self.clip is not None:
@@ -239,7 +352,16 @@ class Grocery3D(gym.Env):
                 "success": self.reason == "fastest lane",
             }
         coins = "cash" if self.payment == "cash" else "a card"
-        return {
+        timing = {}
+        if self.rush:
+            timing = {"walked": STEP * self.walked()}
+            if self.reason != "choosing":
+                wait = self.waits()[self.at]
+                timing |= {
+                    "seconds": None if wait is None else timing["walked"] + wait,
+                    "careful": self.careful()[0],
+                }
+        return timing | {
             "reason": self.reason,
             "shopper": f"{self.items} items, paying with {coins}",
             "moves_left": self.limit - self.moves,
@@ -247,10 +369,14 @@ class Grocery3D(gym.Env):
             "success": self.reason == "fastest lane",
         }
 
+    def walked(self):
+        """Sidesteps so far. Joining takes no time."""
+        return self.moves - (self.joined is not None and self.last == "join")
+
     def state(self):
         return {
             "x": float(self.at),
-            "lanes": self.lanes,
+            "lanes": self.grown(),
             "note": f"You: {self.info()['shopper']}",
         }
 
@@ -269,7 +395,7 @@ class Grocery3D(gym.Env):
             return self.video.copy(), float(info["success"]), True, False, info
         if not self.action_space.contains(action):
             raise ValueError("Use 0 (left), 1 (right) or 2 (join)")
-        move = MOVES[int(action)]
+        move = self.last = MOVES[int(action)]
         self.moves += 1
         if move == "left":
             self.at = max(self.at - 1, 0)
@@ -282,6 +408,14 @@ class Grocery3D(gym.Env):
                 self.reason = "lane closed"
             elif waits[self.at] is None:
                 self.reason = "lane will not serve you"
+            elif self.rush:
+                took = STEP * self.walked() + waits[self.at]
+                if waits[self.at] > min(w for w in waits if w is not None):
+                    self.reason = "slower lane"
+                elif took > self.careful()[0] + SLACK:
+                    self.reason = "walked too long"
+                else:
+                    self.reason = "fastest lane"
             elif waits[self.at] > min(w for w in waits if w is not None):
                 self.reason = "slower lane"
             else:
@@ -299,6 +433,19 @@ class Grocery3D(gym.Env):
 
 def solve(env):
     """The reference shopper, who knows every wait: walk to the best lane and join."""
+    if env.rush:
+        # The careful shopper: the nearer end, the other end, then the best lane.
+        last = env.count - 1
+        left_first = env.start <= last - env.start
+        near = min(env.start, last - env.start)
+        far = last if left_first else 0
+        back = abs(env.careful()[1] - far)
+        return (
+            [0 if left_first else 1] * near
+            + [1 if left_first else 0] * last
+            + [0 if left_first else 1] * back
+            + [2]
+        )
     waits = env.waits()
     best = min((w, i) for i, w in enumerate(waits) if w is not None)[1]
     side = 1 if best > env.at else 0

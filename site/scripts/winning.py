@@ -110,11 +110,11 @@ def labyrinth():
 
 
 def grocery3d():
-    from worlds.grocery3d import MOVES, Grocery3D, film, solve
+    from worlds.grocery3d import MOVES, RUSH, Grocery3D, film, solve
 
-    env = Grocery3D()
+    env = Grocery3D(**RUSH)
     env.reset(seed=0)
-    row = {"seed": 0, "actions": [MOVES[move] for move in solve(env)], "score": 1.0}
+    row = {"seed": 0, "actions": [MOVES[move] for move in solve(env)], "score": 1.0, "size": RUSH}
     row |= {"reason": "fastest lane", "variant": "8 lanes", "environment": "grocery3d"}
     return write(
         "grocery3d", raw(film.pictures(row, NAME)), film.SIZE, film.FPS, look="scale=960:-2", crf=21
