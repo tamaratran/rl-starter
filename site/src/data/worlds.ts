@@ -79,7 +79,7 @@ export const worlds: WorldItem[] = [
     id: 'concert3d',
     name: 'Concert',
     folder: 'worlds/concert3d',
-    text: 'Stand in a 3D concert hall of 600 people and turn and walk through the crowd to reach your friend, seeing only the view from eye level. Walk into five people and you are thrown out.',
+    text: 'Find your friend quickly in the middle of a crowded concert.',
     result: 'Astra scored 83%, Fable 83% and Terra 50%.',
     video: true,
   },
