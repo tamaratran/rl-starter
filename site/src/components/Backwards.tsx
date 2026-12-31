@@ -23,11 +23,11 @@ export default function Code({ name, text, reason }: { name: string; text: strin
       <pre
         tabIndex={0}
         aria-label={`${name}, ${flipped ? 'reversed' : 'as submitted'}`}
-        title={reason}
         className={`max-h-[260px] overflow-auto font-mono leading-[1.4] ${program ? 'text-[11px]' : 'whitespace-pre-wrap break-words text-[14px]'}`}
       >
         {flipped ? Array.from(text).reverse().join('') : text}
       </pre>
+      {reason && <p className="mt-1.5 font-sans text-[12px] opacity-80">{reason}</p>}
     </div>
   );
 }
