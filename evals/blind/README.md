@@ -12,7 +12,7 @@ Write to a folder of its own: the result file is named after the wrapped model.
 
 | Environment | With pictures | No pictures | Reading |
 |---|---:|---:|---|
-| Grocery 3D, rendered queues | 12 of 12 | 0 of 12 | Six seeds each at eight and sixteen lanes. |
+| Grocery 3D, the rush | 9 of 12 | 0 of 12 | Six seeds each at eight and sixteen lanes, with walking time and arriving shoppers. The earlier fixed queues scored 12 of 12 and 0 of 12. |
 | lipread_real, choice | 6 of 6 | 6 of 6 | Answerable from the list: the decoys are edits of the true sentence. Rounds removed. |
 | lipread_real, transcribe | 13% of words | 0 of 6 | Needs the clip. |
 | poker, old prompt | 13 of 16 | 13 of 16 | The board, betting and commentary in words gave it away. Prompt cut to the picture. |
@@ -33,7 +33,7 @@ Write to a folder of its own: the result file is named after the wrapped model.
 | penread | 10 of 12 | 0 of 12 | |
 | cottagebowl3d, two bowls | 3 of 6 | 0 of 6 | With the walk-through renderer. |
 
-Grocery rows are in `grocery3d-gpt-6.3-astra.jsonl`. The runner omitted images before caching the input and used the blind adapter. The saved prompts and schemas match the corresponding simulator histories.
+Grocery rows are in `grocery3d-gpt-6.3-astra.jsonl`. The blind adapter removed the pictures from each request, and the saved inputs list none. The saved prompts and schemas match the corresponding simulator histories.
 
 Rows are in `gpt-6.3-astra.jsonl`; Bags, which has its own runner (`worlds/bench/bagsreal.py`), in `bagsreal-gpt-6.3-astra.jsonl`. Cottage Bowl 3D rows are in `cottagebowl3d-gpt-6.3-astra.jsonl`. One model, one run each. Not checked this way: the core
 environments, the other 3D ones, Sudoku 1000 (text only), Alarm, Keysound, Timed Reply.
