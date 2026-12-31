@@ -112,11 +112,11 @@ export function OneHandPage() {
             tally={i => `${models.filter(({ slug }) => attempts[slug as keyof typeof attempts]?.[i]?.won).length}/${models.length}`}
           />
           <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-6">
-            <div className={`${panel} ${dark.edge} lg:col-span-3`}>
+            <div className={`${panel} ${dark.edge} sm:col-span-2 lg:col-span-3`}>
               <h2 className={`${panelTitle} ${dark.bar}`}>Input</h2>
               <Keyboard />
             </div>
-            <div className={`${panel} ${reference.edge} ${reference.fill} lg:col-span-3`}>
+            <div className={`${panel} ${reference.edge} ${reference.fill} sm:col-span-2 lg:col-span-3`}>
               <h2 className={`${panelTitle} ${reference.bar}`}>
                 Answer <VerdictMark passed label="Reference answer" />
               </h2>
