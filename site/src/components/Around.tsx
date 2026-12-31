@@ -92,7 +92,6 @@ const Around = ({ data, name }: { data: AroundData; name: string }) => {
   return (
     <div className="mb-10">
       <div className="mb-2.5 flex flex-wrap items-center gap-2">
-        <h2 className="mr-2 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{data.title}</h2>
         {data.views.length > 1 && data.views.map((v, k) => (
           <button
             key={v.name}

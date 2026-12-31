@@ -268,6 +268,7 @@
   "real": {
    "video": "/rl/inputs/eyeread/real.mp4",
    "aspect": 1.2,
+   "width": 600,
    "text": "The reader’s webcam recording at the source’s resolution and frame rate. The model is sent 72 frames of his face from it at 640×360; the page stays hidden.",
    "by": "Srijit Iyer",
    "href": "https://x.com/srijitiyer/status/2133985648436715909"

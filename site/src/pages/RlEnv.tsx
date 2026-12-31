@@ -18,40 +18,33 @@ const Walk = lazy(() => import('../components/Walk'));
 const envAround = envAroundData as Record<string, AroundData>;
 
 // Worlds rebuilt for the page as one 3D scene, from the solids the environment's renderer draws.
-const WALKS: Record<string, { src: string; title?: string; note: string }> = {
+const WALKS: Record<string, { src: string; note: string }> = {
   grocery3d: {
     src: '/rl/scenes/grocery3d.json',
-    title: '14 items · Paying by card',
     note: 'The first shop, exported from the scene the models’ pictures were rendered from.',
   },
   hotelroom: {
     src: '/rl/scenes/hotelroom.json',
-    title: 'Walk around the room',
     note: 'The first of the six rooms, before anything is packed.',
   },
   earthquake: {
     src: '/rl/scenes/earthquake.json',
-    title: 'Walk around the office',
     note: 'Things fall, slide and topple when the office shakes.',
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
-    title: 'Walk around the office',
     note: "The six dancers wear outfits from the reference video. Footwork and depth are approximate.",
   },
   mirror: {
     src: '/rl/scenes/mirror.json',
-    title: 'Turn the cube',
     note: "Drag to inspect the scrambled cube.",
   },
   spacewalk3d: {
     src: '/rl/scenes/spacewalk3d.json',
-    title: 'Fly round the station',
     note: "The faulty panel is amber and the airlock is green.",
   },
   labyrinth: {
     src: '/rl/scenes/labyrinth.json',
-    title: 'Go round the board',
     note: "The marble follows the 13 tilts in the Answer clip.",
   },
   dockyard3d: {
@@ -60,12 +53,10 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   },
   concert3d: {
     src: '/rl/scenes/concert3d.json',
-    title: 'Walk through the hall',
     note: "Each bump costs 1.5 seconds. Fans move aside when there’s room. In a scored walk, the fifth bump gets you thrown out.",
   },
   cottagebowl3d: {
     src: '/rl/scenes/cottagebowl3d.json',
-    title: 'Walk around the kitchen',
     note: "The cook can stand in nine positions and turn in quarter turns.",
   },
 };
@@ -86,7 +77,6 @@ const World = ({ id, name }: { id: string; name: string }) => {
   }
   return (
     <div className="mb-10">
-      {walk.title && <h2 className="mb-2.5 text-[21px] font-medium tracking-[-0.02em] text-[#282828]">{walk.title}</h2>}
       <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
         <Walk src={walk.src} name={name} note={walk.note} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
       </Suspense>
@@ -97,7 +87,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
 interface EnvInput {
   note?: string;
   // Real footage behind the task, shown at the top: its own clip, else the round's input clip.
-  real?: { video?: string; aspect?: number; sound?: boolean; caption?: string; by?: string; href?: string; text: string };
+  real?: { video?: string; aspect?: number; width?: number; sound?: boolean; caption?: string; by?: string; href?: string; text: string };
   prompt: string;
   images: string[];
   total: number;
@@ -297,7 +287,7 @@ const RealFootage = ({ input, name, round, onRound }: {
     <div className="mb-10 flex flex-col items-center">
       <div
         className="relative w-full overflow-hidden rounded-[14px] bg-[#111]"
-        style={{ aspectRatio: shape, maxWidth: shape < 1 ? 300 : shape < 1.2 ? 460 : undefined }}
+        style={{ aspectRatio: shape, maxWidth: real.width ?? (shape < 1 ? 300 : shape < 1.2 ? 460 : undefined) }}
       >
         <ModelVideo key={footage} src={footage} label={`Real footage in ${name}`} sound={real.sound} className="absolute inset-0 h-full w-full object-contain" />
       </div>
