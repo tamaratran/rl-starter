@@ -36,6 +36,7 @@ def main():
         "prompt": play.prompt(info["statement"], []),
         "images": ["/rl/inputs/alarm/00.jpg", "/rl/inputs/alarm/01.jpg"],
         "total": 2,
+        "hold": 2500,
     }
     (calls.OUT / "alarm").mkdir(parents=True, exist_ok=True)
     (PUBLIC / "models/alarm").mkdir(parents=True, exist_ok=True)
