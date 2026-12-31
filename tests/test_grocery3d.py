@@ -6,7 +6,21 @@ import pytest
 
 import worlds  # noqa: F401
 from worlds.bench import extra
-from worlds.grocery3d import LANES, LIMIT, LOADS, Grocery3D, replay, solve, takes, wait
+from worlds.grocery3d import (
+    CLOSE,
+    LANES,
+    LARGE,
+    LIMIT,
+    LOADS,
+    RUSH,
+    SLACK,
+    STEP,
+    Grocery3D,
+    replay,
+    solve,
+    takes,
+    wait,
+)
 from worlds.grocery3d.film import film
 from worlds.grocery3d.people import RULES, cast, lane_wait
 
@@ -113,7 +127,7 @@ def test_gym_make_and_bad_action():
 
 
 def test_model_sees_only_the_picture(monkeypatch):
-    env = Grocery3D()
+    env = Grocery3D(**RUSH)
     env.reset(seed=1)
     script = iter(Grocery3D.MOVES[a] for a in solve(env))
     prompts = []
@@ -121,7 +135,7 @@ def test_model_sees_only_the_picture(monkeypatch):
     def ask(model, prompt, image, schema, cache, **_):
         prompts.append(prompt)
         views = image if isinstance(image, list) else [image]
-        assert len(views) == len(prompts)
+        assert len(views) <= len(prompts)
         assert all(view.size == (960, 540) for view in views)
         assert RULES in prompt
         assert schema["properties"]["move"]["enum"] == ["left", "right", "join"]
@@ -151,7 +165,7 @@ def test_model_sees_only_the_picture(monkeypatch):
 
 
 def test_revisiting_a_lane_moves_its_picture_to_the_end(monkeypatch):
-    env = Grocery3D()
+    env = Grocery3D(**RUSH)
     first, _ = env.reset(seed=0)
     left, *_ = env.step(0)
     env.step(1)
@@ -185,11 +199,13 @@ def test_revisiting_a_lane_moves_its_picture_to_the_end(monkeypatch):
     assert saved["actions"] == ["left", "right", "right", "left", "join"]
 
 
-def test_film_refuses_a_score_that_does_not_replay(tmp_path):
-    env = Grocery3D()
+@pytest.mark.parametrize("size", [{}, RUSH])
+def test_film_refuses_a_score_that_does_not_replay(tmp_path, size):
+    env = Grocery3D(**size)
     env.reset(seed=0)
     actions = [Grocery3D.MOVES[a] for a in solve(env)]
     row = {"seed": 0, "actions": actions, "score": 0.0, "reason": "slower lane"}
+    row["size"] = size
     with pytest.raises(ValueError):
         film(row, "m", tmp_path / "a.mp4")
     assert not (tmp_path / "a.mp4").exists()
@@ -312,7 +328,13 @@ def test_the_longer_bench_shop_saves_its_size(monkeypatch):
 
     monkeypatch.setattr(extra, "ask", ask)
     *_, saved = extra.grocery3d("m", None, 0, large=True)
-    assert saved == {"actions": ["join"], "size": LARGE, "edition": "people"}
+    assert saved == {
+        "actions": ["join"],
+        "size": RUSH | LARGE,
+        "edition": "rush",
+        "took": 90.0,
+        "careful": 330.0,
+    }
 
 
 @pytest.mark.parametrize(
@@ -380,3 +402,71 @@ def test_archived_shop_uses_its_original_seed_and_grading():
     env.reset(seed=0)
     assert "view" not in env.lanes[env.at]
     assert replay(0, solve(env), classic=True)[1]["success"]
+
+
+RUSHES = [(size, seed) for size in ({}, LARGE) for seed in range(12)]
+
+
+@pytest.mark.parametrize("size,seed", RUSHES)
+def test_rush_is_a_close_call_the_careful_shopper_wins(size, seed):
+    env = Grocery3D(**RUSH, **size)
+    env.reset(seed=seed)
+    start, early, late = env.at, env.waits(0), env.waits(env.limit)
+    favourite = min((w, i) for i, w in enumerate(early) if w is not None)[1]
+    first, second = sorted(w for w in late if w is not None)[:2]
+    assert CLOSE * second <= first < second
+    assert late[favourite] > first  # someone joined the lane that looked best
+    assert all(1 <= when < env.limit for when in env.arrivals.values())
+    par, best = env.careful()
+    assert late[best] == first
+    for action in solve(env):
+        *_, done, _, info = env.step(action)
+    assert done and info["success"] and info["seconds"] == par
+    assert info["walked"] == STEP * (len(solve(env)) - 1)
+    again = Grocery3D(**RUSH, **size)
+    again.reset(seed=seed)
+    assert (again.at, again.arrivals) == (start, env.arrivals)
+
+
+def test_rush_queues_grow_only_when_you_look_again():
+    env = Grocery3D(**RUSH)
+    env.reset(seed=3)
+    lane, when = env.at, None
+    assert lane not in env.arrivals or env.arrivals[lane] > 1
+    grown = next(i for i in env.arrivals if abs(i - lane) == 1)
+    side = 1 if grown > lane else 0
+    before, *_ = env.step(side)
+    when = env.arrivals[grown]
+    for _ in range(when):
+        env.step(1 - side)
+        after, *_ = env.step(side)
+    assert env.moves > when and not np.array_equal(before, after)
+    assert (
+        len(env.state()["lanes"][grown]["queue"]) == len(env.lanes[grown]["queue"]) + 1
+    )
+
+
+def test_rush_charges_for_the_walk():
+    env = Grocery3D(**RUSH)
+    env.reset(seed=0)
+    par, best = env.careful()
+    side = 1 if best > env.at else 0
+    # Pace next to the start until the walk alone is too long, then go to the best lane.
+    turn = 1 if env.at == 0 else 0
+    paces = 0
+    while (
+        STEP * (paces + abs(best - env.at)) <= par + SLACK - env.waits(env.limit)[best]
+    ):
+        env.step(turn)
+        env.step(1 - turn)
+        paces += 2
+    for _ in range(abs(best - env.at)):
+        env.step(side)
+    *_, info = env.step(2)
+    assert (info["reason"], info["success"]) == ("walked too long", False)
+    assert info["seconds"] > info["careful"] + SLACK
+
+
+def test_rush_needs_rendered_shops():
+    with pytest.raises(ValueError):
+        Grocery3D(rush=True, classic=True)

@@ -18,7 +18,7 @@ frame, verdict = replay(0, ["right", "right", "join"])
 assert verdict["success"]
 ```
 
-A 960×540 RGB observation shows the current lane from beside its till. Read the sign in the top right and the shopping details in the bottom left. Count only the foreground queue. The people behind other tills are scenery. Walking leaves the queues fixed. The benchmark sends the other visited lanes in numerical order, then the current view and the command history, so a stateless model can compare what it has seen.
+A 960×540 RGB observation shows the current lane from beside its till. Read the sign in the top right and the shopping details in the bottom left. Count only the foreground queue. The people behind other tills are scenery. Outside the rush, walking leaves the queues fixed. The benchmark sends the other visited lanes in numerical order, then the current view and the command history, so a stateless model can compare what it has seen.
 
 Each set of eight lanes has three regular cashiers, an express lane (10 items or fewer), card only, cash only, self-checkout (card only) and a closed lane. Walking past an end leaves you there. Joining ends the episode and rewards 1 for the fastest eligible lane and 0 otherwise. The final move automatically joins the resulting lane. Eight lanes allow 24 moves and sixteen allow 48.
 
@@ -37,14 +37,32 @@ Each set of eight lanes has three regular cashiers, an express lane (10 items or
 
 A trainee multiplies the queue total by 1.5 and a bagger multiplies it by 0.75. A cashier asleep under blue Zs adds 120 seconds once. Self-checkout shares one queue between four machines, dividing its total by four. These are game rules. The simulator keeps the waits out of the observation and agent responses.
 
-The six benchmark seeds cover 6, 14 and 30 items with both cash and card. Each shop has an eligible winner at least 20% faster than the runner-up and an even quicker open lane that refuses the player. Ignoring the people and staff while counting just the loads and machines always misses the winner. `solve(env)` uses the hidden waits to generate the reference replay.
+The six benchmark seeds cover 6, 14 and 30 items with both cash and card. Outside the rush, each shop has an eligible winner at least 20% faster than the runner-up and an even quicker open lane that refuses the player. Ignoring the people and staff while counting just the loads and machines always misses the winner. `solve(env)` uses the hidden waits to generate the reference replay.
 
-Saved benchmark rounds use `edition: people` and include `size` for the larger variant. Pass `**row.get("size", {})` to `replay`. For the archived block-figure rounds also pass `classic=True`. The film command detects those older model rows automatically. The separate real-video task uses `clip="peak"`.
+Saved benchmark rounds use `edition: rush` and include `size`. The earlier fixed-queue rounds (`edition: people`, in [evals/grocery3d/fixed](../../evals/grocery3d/fixed)) include `size` only for the larger variant. Pass `**row.get("size", {})` to `replay`. For the archived block-figure rounds also pass `classic=True`. The film command detects those older model rows automatically. The separate real-video task uses `clip="peak"`.
 
 ```sh
 python -m worlds.grocery3d.film evals/grocery3d/command-codex-gpt-6.3-astra.jsonl out/
 python -m worlds.grocery3d.film --preview worlds/grocery3d/preview.gif
 ```
+
+## The rush
+
+```python
+from worlds.grocery3d import LARGE, RUSH
+
+env = gym.make("Whim/Grocery3D-v0", **RUSH)  # add **LARGE for sixteen lanes
+```
+
+The benchmark plays the rush. The lanes, signs and timing rules are the same, with three changes:
+
+- **Walking takes time.** Each sidestep takes 10 seconds (`STEP`). Joining takes none.
+- **Shoppers keep arriving.** Each shop schedules one new shopper for the lane that is quickest at the start and for one other lane (three others with sixteen lanes). The picture of a lane shows the new shopper only from the command they arrive on, so the benchmark's earlier pictures stay as they were when the model last stood there. Nobody leaves a queue.
+- **Close calls.** Once everyone has arrived, the best eligible lane takes at least 90% as long as the runner-up (`CLOSE`), and it is not the lane that looked best at the start.
+
+You win by joining the lane that is fastest at that moment, with your walk plus your wait at most 30 seconds (`SLACK`) more than the careful shopper's. The careful shopper walks to the nearer end, along the whole row, and then straight to the best lane; `solve(env)` plays that walk and `env.careful()` returns its seconds and lane. Joining a slower lane is `slower lane` and walking beyond the allowance is `walked too long`. `info` reports `walked`, and after joining `seconds` and `careful`.
+
+The new arrivals are the `joiner` entries in [queues.json](queues.json). Their lanes have a second picture in [views](views), named with a `j` suffix.
 
 ## Offline artwork
 
@@ -59,5 +77,7 @@ From this directory, rebuild a batch with the following command. Omit the GPU se
 ```sh
 GROCERY_GPU=OPTIX blender -b --python-exit-code 1 -P build.py -- queues.json views 0
 ```
+
+Set `GROCERY_JOINED=1` and `GROCERY_VIEWS=<lane>` to render one lane of the batch with its `joiner` at the back of the queue, saved as `<batch>-<lane>j.jpg`.
 
 The site's walk-through of the first shop is this same scene, thinned and exported for the browser by [grocery_web.py](../../site/scripts/grocery_web.py).

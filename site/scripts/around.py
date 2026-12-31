@@ -132,10 +132,10 @@ def concert3d():
 
 
 def grocery3d():
-    from worlds.grocery3d import Grocery3D
+    from worlds.grocery3d import RUSH, Grocery3D
     from worlds.grocery3d.scene import draw
 
-    env = Grocery3D()
+    env = Grocery3D(**RUSH)
     env.reset(seed=0)
     state = env.state()
     spots = range(len(state["lanes"]))
@@ -144,7 +144,7 @@ def grocery3d():
     return told(
         "Walk along the checkouts",
         "Drag to walk sideways",
-        "Seed 0. Slide between the eight checkout views from the simulator.",
+        "Seed 0 before anyone new arrives. Slide between the eight checkout views from the simulator.",
         [view], len(spots), 1, size,
     )
 

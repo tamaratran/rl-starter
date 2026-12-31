@@ -44,6 +44,26 @@
           "light": 1.4558360242452824,
           "hair_light": 1.0,
           "turn": 25.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "young",
+          "race": "caucasian",
+          "weight": 0.4419669337238605,
+          "height": 1.7871554737559796,
+          "outfit": 63,
+          "hair": 70,
+          "hue": 0.4672684011434851,
+          "light": 0.9852502635540241,
+          "hair_light": 0.5,
+          "turn": 0.0,
+          "load": "half trolley",
+          "goods": 28365615,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -89,6 +109,26 @@
           "light": 1.3149029015889035,
           "hair_light": 1.0,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "old",
+          "race": "african",
+          "weight": 0.6679400642149113,
+          "height": 1.7407612412433955,
+          "outfit": 65,
+          "hair": 60,
+          "hue": 0.29830276735556926,
+          "light": 1.2834811000811954,
+          "hair_light": 0.5,
+          "turn": 60.0,
+          "load": "basket",
+          "goods": 921758931,
+          "elder": true,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -167,6 +207,26 @@
           "light": 1.1953248208180525,
           "hair_light": 1.0,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "asian",
+          "weight": 0.4111596862000636,
+          "height": 1.617899917053021,
+          "outfit": 82,
+          "hair": 85,
+          "hue": 0.4483805454001032,
+          "light": 0.969406226656881,
+          "hair_light": 1.6,
+          "turn": 42.0,
+          "load": "basket",
+          "goods": 692073037,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -232,6 +292,26 @@
           "light": 0.661626283375572,
           "hair_light": 1.6,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.44607232045295653,
+          "height": 1.6086192799614663,
+          "outfit": 66,
+          "hair": 47,
+          "hue": 0.012840482366806572,
+          "light": 1.0238509507693605,
+          "hair_light": 0.5,
+          "turn": 42.0,
+          "load": "basket",
+          "goods": 290753734,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       }
     ]
@@ -301,6 +381,26 @@
           "light": 1.1059659526445964,
           "hair_light": 2.4,
           "turn": 70.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "african",
+          "weight": 0.618984926208573,
+          "height": 1.7320129030054938,
+          "outfit": 29,
+          "hair": 20,
+          "hue": 0.20941612123621955,
+          "light": 1.2373120285960897,
+          "hair_light": 1.6,
+          "turn": 25.0,
+          "load": "half trolley",
+          "goods": 712191489,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -346,6 +446,26 @@
           "light": 1.0466766831828123,
           "hair_light": 1.0,
           "turn": -70.0
+        },
+        "joiner": {
+          "elder": false,
+          "child": false,
+          "phone": false,
+          "coupons": true,
+          "sex": "male",
+          "age": "young",
+          "race": "african",
+          "weight": 0.42773672156074494,
+          "height": 1.758798461040135,
+          "outfit": 56,
+          "hair": 41,
+          "hue": 0.43276273961995204,
+          "light": 1.250224799502111,
+          "hair_light": 0.5,
+          "turn": 25.0,
+          "load": "basket",
+          "goods": 853386215,
+          "coins": false
         }
       },
       {
@@ -391,6 +511,26 @@
           "light": 1.3757479327435498,
           "hair_light": 1.6,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "caucasian",
+          "weight": 0.5320113812082224,
+          "height": 1.6066719094263375,
+          "outfit": 70,
+          "hair": 15,
+          "hue": 0.22789197890735768,
+          "light": 1.0465551614924404,
+          "hair_light": 0.5,
+          "turn": 60.0,
+          "load": "basket",
+          "goods": 113520590,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -456,6 +596,26 @@
           "light": 1.15829565053343,
           "hair_light": 1.6,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "african",
+          "weight": 0.49793187116682247,
+          "height": 1.690991273721851,
+          "outfit": 62,
+          "hair": 3,
+          "hue": 0.3721443167968299,
+          "light": 1.010096629960317,
+          "hair_light": 1.0,
+          "turn": 60.0,
+          "load": "full trolley",
+          "goods": 484042427,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       }
     ]
@@ -538,6 +698,26 @@
           "light": 0.8454809094578877,
           "hair_light": 0.5,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "young",
+          "race": "asian",
+          "weight": 0.5077536884577342,
+          "height": 1.647963399143381,
+          "outfit": 41,
+          "hair": 72,
+          "hue": 0.0018023536068190182,
+          "light": 1.197015530387752,
+          "hair_light": 2.4,
+          "turn": 42.0,
+          "load": "half trolley",
+          "goods": 1006669912,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -583,6 +763,26 @@
           "light": 0.9623105927974114,
           "hair_light": 0.5,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "caucasian",
+          "weight": 0.44329248743655253,
+          "height": 1.7690193733457251,
+          "outfit": 90,
+          "hair": 73,
+          "hue": 0.9897361675845034,
+          "light": 0.8293676087577915,
+          "hair_light": 1.6,
+          "turn": 25.0,
+          "load": "half trolley",
+          "goods": 187541879,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -648,6 +848,26 @@
           "light": 1.1903040913543037,
           "hair_light": 0.5,
           "turn": -70.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "young",
+          "race": "asian",
+          "weight": 0.6553581705266707,
+          "height": 1.736280639560015,
+          "outfit": 41,
+          "hair": 29,
+          "hue": 0.7742121576308749,
+          "light": 1.279232200482017,
+          "hair_light": 2.4,
+          "turn": -25.0,
+          "load": "basket",
+          "goods": 651012072,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": true,
+          "coins": false
         }
       },
       {
@@ -733,6 +953,26 @@
           "light": 1.3767916348130544,
           "hair_light": 2.4,
           "turn": 0.0
+        },
+        "joiner": {
+          "elder": false,
+          "child": false,
+          "phone": false,
+          "coupons": false,
+          "sex": "male",
+          "age": "young",
+          "race": "african",
+          "weight": 0.5687303926890819,
+          "height": 1.6962089198217536,
+          "outfit": 2,
+          "hair": 8,
+          "hue": 0.29770945642086144,
+          "light": 0.940806746550298,
+          "hair_light": 0.5,
+          "turn": -25.0,
+          "load": "basket",
+          "goods": 290266110,
+          "coins": false
         }
       }
     ]
@@ -782,6 +1022,26 @@
           "light": 0.6405890595533551,
           "hair_light": 1.6,
           "turn": -70.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.5256095455462138,
+          "height": 1.817137732489904,
+          "outfit": 60,
+          "hair": 30,
+          "hue": 0.4914833323409261,
+          "light": 1.1006910606702007,
+          "hair_light": 2.4,
+          "turn": 0.0,
+          "load": "half trolley",
+          "goods": 913316522,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -827,6 +1087,26 @@
           "light": 1.1642018088013926,
           "hair_light": 2.4,
           "turn": 25.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "caucasian",
+          "weight": 0.5638429069963797,
+          "height": 1.7138180689701927,
+          "outfit": 94,
+          "hair": 78,
+          "hue": 0.7877266263227836,
+          "light": 1.1195131261114832,
+          "hair_light": 1.6,
+          "turn": 0.0,
+          "load": "basket",
+          "goods": 273836022,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -905,6 +1185,26 @@
           "light": 0.7747180802591261,
           "hair_light": 0.5,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "caucasian",
+          "weight": 0.5462033097435468,
+          "height": 1.6708500426588722,
+          "outfit": 59,
+          "hair": 14,
+          "hue": 0.8142430618716505,
+          "light": 0.867380725810565,
+          "hair_light": 1.0,
+          "turn": 60.0,
+          "load": "full trolley",
+          "goods": 824246005,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -963,6 +1263,26 @@
           "light": 1.3904401802181674,
           "hair_light": 1.6,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "young",
+          "race": "asian",
+          "weight": 0.4285350781814083,
+          "height": 1.7467388167765667,
+          "outfit": 60,
+          "hair": 60,
+          "hue": 0.8570786899866468,
+          "light": 1.1141739311815453,
+          "hair_light": 0.5,
+          "turn": 25.0,
+          "load": "half trolley",
+          "goods": 305357524,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       }
     ]
@@ -1045,6 +1365,39 @@
           "light": 0.7031189721974065,
           "hair_light": 2.4,
           "turn": -25.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.33356375558507634,
+          "height": 1.716430885944952,
+          "outfit": 12,
+          "hair": 42,
+          "hue": 0.2799917441958927,
+          "light": 0.8163591890984577,
+          "hair_light": 1.0,
+          "turn": 25.0,
+          "load": "basket",
+          "goods": 878659289,
+          "elder": false,
+          "phone": false,
+          "child": true,
+          "coupons": false,
+          "coins": false,
+          "child_look": {
+            "sex": "male",
+            "age": "child",
+            "race": "african",
+            "weight": 0.35606777150127317,
+            "height": 1.7840621563632226,
+            "outfit": 41,
+            "hair": 62,
+            "hue": 0.8432018662730774,
+            "light": 1.1409249587391737,
+            "hair_light": 2.4,
+            "turn": 0.0
+          }
         }
       },
       {
@@ -1110,6 +1463,39 @@
           "light": 1.240655457568851,
           "hair_light": 0.5,
           "turn": -70.0
+        },
+        "joiner": {
+          "elder": false,
+          "child": true,
+          "phone": false,
+          "coupons": false,
+          "sex": "male",
+          "age": "middleage",
+          "race": "caucasian",
+          "weight": 0.42747158657549805,
+          "height": 1.6441000224691424,
+          "outfit": 7,
+          "hair": 11,
+          "hue": 0.8811861793495235,
+          "light": 0.9775305072942694,
+          "hair_light": 2.4,
+          "turn": 42.0,
+          "load": "basket",
+          "goods": 708207393,
+          "coins": false,
+          "child_look": {
+            "sex": "male",
+            "age": "child",
+            "race": "asian",
+            "weight": 0.5315004438672684,
+            "height": 1.6820860081404658,
+            "outfit": 47,
+            "hair": 22,
+            "hue": 0.08634535381671782,
+            "light": 0.8842159372038993,
+            "hair_light": 1.6,
+            "turn": 150.0
+          }
         }
       },
       {
@@ -1175,6 +1561,26 @@
           "light": 0.9716215108456099,
           "hair_light": 1.6,
           "turn": -70.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "african",
+          "weight": 0.5795660686609954,
+          "height": 1.7735104659942955,
+          "outfit": 47,
+          "hair": 46,
+          "hue": 0.5582973969485474,
+          "light": 1.2792400568478093,
+          "hair_light": 2.4,
+          "turn": 0.0,
+          "load": "half trolley",
+          "goods": 274413379,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -1273,6 +1679,26 @@
           "light": 0.9090729611528613,
           "hair_light": 1.0,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "african",
+          "weight": 0.4375142184007577,
+          "height": 1.7566384117139144,
+          "outfit": 65,
+          "hair": 60,
+          "hue": 0.7173945053263936,
+          "light": 1.2211139648617628,
+          "hair_light": 2.4,
+          "turn": 60.0,
+          "load": "basket",
+          "goods": 490265435,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       }
     ]
@@ -1362,6 +1788,39 @@
           "light": 0.850884787484408,
           "hair_light": 0.5,
           "turn": 150.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "african",
+          "weight": 0.3866094006451194,
+          "height": 1.5840913980764528,
+          "outfit": 10,
+          "hair": 65,
+          "hue": 0.35304843378314044,
+          "light": 1.2817423740602394,
+          "hair_light": 1.0,
+          "turn": 25.0,
+          "load": "basket",
+          "goods": 146986682,
+          "elder": false,
+          "phone": false,
+          "child": true,
+          "coupons": false,
+          "coins": false,
+          "child_look": {
+            "sex": "female",
+            "age": "child",
+            "race": "asian",
+            "weight": 0.7535962832937264,
+            "height": 1.6343875860789956,
+            "outfit": 95,
+            "hair": 31,
+            "hue": 0.5291681669286977,
+            "light": 1.4657607132192954,
+            "hair_light": 0.5,
+            "turn": 38
+          }
         }
       },
       {
@@ -1427,6 +1886,26 @@
           "light": 0.8217048248341596,
           "hair_light": 2.4,
           "turn": -70.0
+        },
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "african",
+          "weight": 0.5343558058187303,
+          "height": 1.6216234338664854,
+          "outfit": 67,
+          "hair": 66,
+          "hue": 0.9144561221029246,
+          "light": 0.9593910407227898,
+          "hair_light": 1.0,
+          "turn": -25.0,
+          "load": "basket",
+          "goods": 286902668,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -1525,6 +2004,26 @@
           "light": 0.8519245658200957,
           "hair_light": 1.0,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.6032998262593964,
+          "height": 1.71628476170817,
+          "outfit": 27,
+          "hair": 43,
+          "hue": 0.4229460447715928,
+          "light": 0.8918301935457157,
+          "hair_light": 1.6,
+          "turn": -25.0,
+          "load": "basket",
+          "goods": 848051367,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -1610,6 +2109,26 @@
           "light": 1.4380754239489217,
           "hair_light": 1.0,
           "turn": 25.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "caucasian",
+          "weight": 0.6861477079378719,
+          "height": 1.5591394424374685,
+          "outfit": 57,
+          "hair": 12,
+          "hue": 0.36528505670346056,
+          "light": 0.8215453453172978,
+          "hair_light": 2.4,
+          "turn": 60.0,
+          "load": "basket",
+          "goods": 838985239,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       }
     ]
@@ -1686,7 +2205,27 @@
             "coupons": false,
             "coins": false
           }
-        ]
+        ],
+        "joiner": {
+          "sex": "male",
+          "age": "middleage",
+          "race": "african",
+          "weight": 0.6831367809035812,
+          "height": 1.8308936672773535,
+          "outfit": 56,
+          "hair": 7,
+          "hue": 0.3351350375860954,
+          "light": 1.0837826209666703,
+          "hair_light": 0.5,
+          "turn": 0.0,
+          "load": "basket",
+          "goods": 223182544,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": true,
+          "coins": false
+        }
       },
       {
         "kind": "self",
@@ -1863,7 +2402,27 @@
             "coupons": false,
             "coins": false
           }
-        ]
+        ],
+        "joiner": {
+          "sex": "female",
+          "age": "young",
+          "race": "caucasian",
+          "weight": 0.3318517350302427,
+          "height": 1.7488884013306547,
+          "outfit": 40,
+          "hair": 32,
+          "hue": 0.6283084586743911,
+          "light": 1.1696303978185172,
+          "hair_light": 0.5,
+          "turn": 42.0,
+          "load": "full trolley",
+          "goods": 295795313,
+          "elder": false,
+          "phone": false,
+          "child": false,
+          "coupons": false,
+          "coins": false
+        }
       },
       {
         "kind": "self",
@@ -2055,6 +2614,26 @@
           "light": 1.0221879159064307,
           "hair_light": 2.4,
           "turn": -25.0
+        },
+        "joiner": {
+          "elder": false,
+          "child": false,
+          "phone": true,
+          "coupons": false,
+          "sex": "female",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.5608392467463817,
+          "height": 1.6119268040188435,
+          "outfit": 87,
+          "hair": 74,
+          "hue": 0.35622164118008504,
+          "light": 1.1871910100393306,
+          "hair_light": 1.6,
+          "turn": 42.0,
+          "load": "basket",
+          "goods": 310087671,
+          "coins": false
         }
       },
       {
@@ -2120,6 +2699,26 @@
           "light": 1.3155545701619074,
           "hair_light": 2.4,
           "turn": 0.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.6581540108530484,
+          "height": 1.8138296179615132,
+          "outfit": 32,
+          "hair": 20,
+          "hue": 0.07837290492218618,
+          "light": 0.9060695744128864,
+          "hair_light": 1.0,
+          "turn": 25.0,
+          "load": "half trolley",
+          "goods": 827040476,
+          "elder": false,
+          "phone": true,
+          "child": false,
+          "coupons": false,
+          "coins": false
         }
       },
       {
@@ -2218,6 +2817,39 @@
           "light": 0.8917607633499907,
           "hair_light": 1.6,
           "turn": 70.0
+        },
+        "joiner": {
+          "sex": "female",
+          "age": "middleage",
+          "race": "asian",
+          "weight": 0.4127040946947007,
+          "height": 1.631204270433773,
+          "outfit": 39,
+          "hair": 91,
+          "hue": 0.41628477156613086,
+          "light": 0.8104724220812031,
+          "hair_light": 1.6,
+          "turn": 42.0,
+          "load": "basket",
+          "goods": 282054001,
+          "elder": false,
+          "phone": false,
+          "child": true,
+          "coupons": false,
+          "coins": false,
+          "child_look": {
+            "sex": "female",
+            "age": "child",
+            "race": "asian",
+            "weight": 0.7535962832937264,
+            "height": 1.6343875860789956,
+            "outfit": 95,
+            "hair": 31,
+            "hue": 0.5291681669286977,
+            "light": 1.4657607132192954,
+            "hair_light": 0.5,
+            "turn": 38
+          }
         }
       }
     ]

@@ -1023,8 +1023,14 @@ def main():
     shops = json.loads(Path(args[0]).read_text())
     out = Path(args[1])
     wanted = [int(a) for a in args[2:]] or range(len(shops))
+    # GROCERY_JOINED=1 renders one lane (GROCERY_VIEWS) after its `joiner` has arrived.
+    mark = "j" if os.environ.get("GROCERY_JOINED") else ""
     for number in wanted:
         state = shops[number]
+        if mark:
+            (at,) = (int(s) for s in os.environ["GROCERY_VIEWS"].split(","))
+            lane = state["lanes"][at]
+            lane["queue"] = [*lane["queue"], lane["joiner"]]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         scene = bpy.context.scene
         scene.render.use_persistent_data = True
@@ -1078,7 +1084,7 @@ def main():
             if spots
             else state.get("views", range(len(state["lanes"])))
         ):
-            view(state, at, out / f"{number:02d}-{at}.jpg")
+            view(state, at, out / f"{number:02d}-{at}{mark}.jpg")
 
 
 if __name__ == "__main__":
