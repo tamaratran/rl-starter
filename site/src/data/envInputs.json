@@ -763,28 +763,28 @@
   }
  },
  "lipread": {
-  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and submit the exact words they say.\n\nThe 79 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the exact words spoken in `transcript`.",
+  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and submit the exact words they say.\n\nThe 65 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the exact words spoken in `transcript`.",
   "images": [],
-  "total": 79,
+  "total": 65,
   "video": "/rl/inputs/lipread/real.mp4",
   "aspect": 1.7778,
   "correct": {
    "label": "The correct answer",
-   "text": "After being rejected by three drama schools, you networked your way into getting an audition for Pride and Prejudice."
+   "text": "You know, how much can we say about each other if we just watched each other when we were grocery shopping?"
   },
   "answers": {
    "claude-fable-5-2": {
-    "text": "[Unable to determine the spoken words. The frames are silent, low-resolution stills, and lip reading from them is not reliable enough to ...",
+    "text": "[Unable to determine the spoken words: lip reading from 65 silent still frames is not reliable enough to give an exact transcript, and I would be guessing. What is visible: a woman in a green park-ranger-style uniform and cap speaks animatedly to the camera on a wooden platform near a river, pauses with a smile and glances off to the side about two-thirds through, then resumes speaking with emphasis.]",
     "won": false,
     "reason": "word accuracy 0.00"
    },
    "gpt-6.1-terra": {
-    "text": "I can’t reliably determine the exact words from these silent frames alone.",
+    "text": "I can’t reliably determine the exact words from these frames alone.",
     "won": false,
-    "reason": "word accuracy 0.00"
+    "reason": "word accuracy 0.05"
    },
    "gpt-6.3-astra": {
-    "text": "Have you ever had beef with one of your co-stars? Yes. Do you think you could ever have beef with me? No.",
+    "text": "The opportunity to see a bear catch their first fish, to watch and share that with people from all over the world is just amazing.",
     "won": false,
     "reason": "word accuracy 0.00"
    }
@@ -792,7 +792,7 @@
   "real": {
    "video": "/rl/inputs/lipread/source.mp4",
    "aspect": 1.7778,
-   "text": "One of the six interview clips, without its sound, at the source's resolution. The model is sent its frames in order at 320×180."
+   "text": "One of six clips of a bear researcher at Brooks River, Alaska, without its sound, at the source's resolution. The model is sent its frames in order at 640×360."
   }
  },
  "labyrinth": {
@@ -1707,6 +1707,11 @@
     "text": "minute",
     "won": false,
     "reason": "named another word"
+   },
+   "gpt-6.1-terra": {
+    "text": "still",
+    "won": false,
+    "reason": "named another word"
    }
   },
   "correct": {
@@ -1728,6 +1733,11 @@
      },
      "claude-fable-5-2": {
       "text": "minute",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "still",
       "won": false,
       "reason": "named another word"
      }
@@ -1753,6 +1763,11 @@
       "text": "name",
       "won": false,
       "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "sea",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1774,6 +1789,11 @@
      },
      "claude-fable-5-2": {
       "text": "grand",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
       "won": false,
       "reason": "named another word"
      }
@@ -1799,6 +1819,11 @@
       "text": "joint",
       "won": false,
       "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1822,6 +1847,11 @@
       "text": "always",
       "won": true,
       "reason": "named the word"
+     },
+     "gpt-6.1-terra": {
+      "text": "sizzling",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1843,6 +1873,11 @@
      },
      "claude-fable-5-2": {
       "text": "there",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
       "won": false,
       "reason": "named another word"
      }
@@ -1868,6 +1903,11 @@
       "text": "home",
       "won": false,
       "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "the",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1889,6 +1929,11 @@
      },
      "claude-fable-5-2": {
       "text": "many",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
       "won": false,
       "reason": "named another word"
      }
@@ -1914,6 +1959,11 @@
       "text": "little",
       "won": false,
       "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1935,6 +1985,11 @@
      },
      "claude-fable-5-2": {
       "text": "agreeable",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "hello",
       "won": false,
       "reason": "named another word"
      }
@@ -1960,6 +2015,11 @@
       "text": "green",
       "won": false,
       "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "good",
+      "won": false,
+      "reason": "named another word"
      }
     },
     "correct": {
@@ -1981,6 +2041,11 @@
      },
      "claude-fable-5-2": {
       "text": "stumble",
+      "won": false,
+      "reason": "named another word"
+     },
+     "gpt-6.1-terra": {
+      "text": "heart",
       "won": false,
       "reason": "named another word"
      }

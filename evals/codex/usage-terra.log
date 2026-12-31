@@ -2800,3 +2800,16 @@
 {"type": "turn.completed", "usage": {"input_tokens": 8965, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 452, "reasoning_output_tokens": 317}}
 {"type": "turn.completed", "usage": {"input_tokens": 18097, "cached_input_tokens": 16065, "cache_write_input_tokens": 0, "output_tokens": 955, "reasoning_output_tokens": 792}}
 {"type": "turn.completed", "usage": {"input_tokens": 8957, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 278, "reasoning_output_tokens": 157}}
+{"type": "turn.completed", "usage": {"input_tokens": 20389, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 25797, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 20019, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 182, "reasoning_output_tokens": 165}}
+{"type": "turn.completed", "usage": {"input_tokens": 21092, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 18737, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 16, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 21609, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 133, "reasoning_output_tokens": 116}}
+{"type": "turn.completed", "usage": {"input_tokens": 16985, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 17241, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 16846, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 25155, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 57, "reasoning_output_tokens": 40}}
+{"type": "turn.completed", "usage": {"input_tokens": 28487, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 91, "reasoning_output_tokens": 74}}
+{"type": "turn.completed", "usage": {"input_tokens": 26572, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 15, "reasoning_output_tokens": 0}}
+{"type": "turn.completed", "usage": {"input_tokens": 28913, "cached_input_tokens": 7040, "cache_write_input_tokens": 0, "output_tokens": 365, "reasoning_output_tokens": 348}}

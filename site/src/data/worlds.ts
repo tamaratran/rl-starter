@@ -151,8 +151,8 @@ export const worlds: WorldItem[] = [
     id: 'lipread',
     name: 'Lip Read',
     folder: 'worlds/lipread',
-    text: 'Watch a muted interview clip and read the speaker’s lips.',
-    result: 'On six real interview clips, writing down the words, GPT-6.3 got 13% of them; Fable and GPT-6.1 Terra got none. The pick-from-a-list rounds were dropped: GPT-6.3 picked all six right without seeing the clip.',
+    text: 'Watch a muted clip of a bear researcher on an Alaskan river and read her lips.',
+    result: 'On six real clips of a bear researcher speaking to camera, writing down the words, GPT-6.3 guessed a sentence each time and got 2% of the words. Fable and GPT-6.1 Terra declined to guess on all six; Terra\'s 1% is words its refusals happen to share with the lines. Sent no pictures, GPT-6.3 got none.',
     video: true,
   },
   {
@@ -258,9 +258,9 @@ export const worlds: WorldItem[] = [
   },
   {
     id: 'codetalk',
-    name: 'Codetalk',
+    name: 'Telephone',
     folder: 'worlds/codetalk',
-    text: 'Invent a language a partner can follow and a guesser cannot.',
+    text: 'Make up a secret code that a friend can read from your note and a stranger cannot crack.',
     result: 'Six rounds each. The same model plays all three seats.',
   },
   {

@@ -317,7 +317,7 @@
     },
     "lipread": {
       "gpt-6.3-astra": {
-        "score": 0.1304,
+        "score": 0.0208,
         "wins": 0,
         "attempts": 6
       },
@@ -327,7 +327,7 @@
         "attempts": 6
       },
       "gpt-6.1-terra": {
-        "score": 0.0,
+        "score": 0.0079,
         "wins": 0,
         "attempts": 6
       }
@@ -583,6 +583,11 @@
       "claude-fable-5-2": {
         "score": 0.0833,
         "wins": 1,
+        "attempts": 12
+      },
+      "gpt-6.1-terra": {
+        "score": 0.0,
+        "wins": 0,
         "attempts": 12
       }
     },

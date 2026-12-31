@@ -1,0 +1,1 @@
+{"request_hash": "c2f9b83d2664d2e6c12ba9851304e3e2f2a05967a6a7e290928160b5b9f088ff", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"word": "heart"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 5.37}

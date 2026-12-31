@@ -1,0 +1,1 @@
+{"request_hash": "04707bdd8a54e5ba01e9a60cfbe387d1ca8cd86b7569c7ffca0e992983855e71", "model": "command:python -m worlds.bench.blind python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "I can\u2019t determine the spoken words because the 53 frames were not attached."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 4.68}

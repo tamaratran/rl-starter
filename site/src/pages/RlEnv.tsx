@@ -8,6 +8,7 @@ import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import WeighGallery from '../components/WeighGallery';
 import ChessBoard from '../components/ChessBoard';
+import Code from '../components/Backwards';
 import PuzzlePage from '../components/PuzzlePage';
 import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
@@ -588,6 +589,8 @@ const RlEnv = () => {
                 </>
               ) : correct.boards && correct.moves ? (
                 <ChessBoard boards={correct.boards} moves={correct.moves} label={`The answer’s moves on ${world.name}, played one at a time`} note={correct.text?.match(/\((.*)\)$/)?.[1]} />
+              ) : world.id === 'backwards' ? (
+                <Code name="Answer" text={correct.text ?? ''} />
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
@@ -640,6 +643,8 @@ const RlEnv = () => {
                     label={`${name}’s moves on ${world.name}, played one at a time`}
                     note={!answer.won && correct?.boards ? 'Red squares differ from the real board' : undefined}
                   />
+                ) : answer && world.id === 'backwards' ? (
+                  <Code name={name} text={answer.text} reason={answer.reason} />
                 ) : answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}
@@ -736,7 +741,7 @@ const RlEnv = () => {
         <OneHandPage />
       ) : world.id === 'codetalk' ? (
         <CodetalkPage />
-      ) : world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'timedreply' ? (
+      ) : world.id === 'sudoku1000' || world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
