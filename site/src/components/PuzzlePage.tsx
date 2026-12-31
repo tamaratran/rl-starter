@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import inputs from '../data/envInputs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
-import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
 import { resultColors } from './resultColors';
 import VerdictBox, { VerdictMark } from './VerdictBox';
 
-type Puzzle = 'backwards' | 'sudoku1000' | 'timedreply';
+type Puzzle = 'sudoku1000' | 'timedreply';
 
 export function Fold({ label, run, passed, reference, children }: {
   label: ReactNode;
@@ -59,13 +58,11 @@ function SudokuAnswer({ text }: { text: string }) {
 }
 
 function TextAnswer({ id, name, text }: { id: Puzzle; name: string; text: string }) {
-  if (id === 'backwards') return <Program name={name} text={text} />;
   if (id === 'sudoku1000') return <SudokuAnswer text={text} />;
   return <p className="max-h-60 overflow-auto whitespace-pre-wrap break-words">{text}</p>;
 }
 
 const exampleNames = {
-  backwards: 'Stack machine example',
   sudoku1000: 'Shown puzzle',
   timedreply: 'First reply',
 };
@@ -170,7 +167,6 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
         </div>
       )}
       <div className="mx-auto max-w-[632px]">
-        {id === 'backwards' && <Example />}
         {id === 'timedreply' && <Results id={id} />}
         <div className="border-t">
           <Fold label="Full prompt">
