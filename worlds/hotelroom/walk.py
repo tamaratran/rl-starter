@@ -17,6 +17,7 @@ def geometry(state, *, visible_wall=None):
     hotel = state.get("world", "hotelroom") == "hotelroom"
     walls = [view for view in state.get("views", room.VIEWS) if " " not in view]
     names = ("box", "rod", "egg", "can", "shadow")
+    loose = {}  # the office's things that can be taken, and how each moves in a quake
     kept = {name: getattr(room, name) for name in names}
 
     def tools(facing):
@@ -88,11 +89,22 @@ def geometry(state, *, visible_wall=None):
                 }
             )
 
+        def told(tool):
+            def tagged(*given):
+                before = len(found)
+                tool(*given)
+                if (
+                    len(found) > before
+                ):  # the material and the moving part a solid belongs to
+                    found[-1].update(getattr(room, "TAG", {}))
+
+            return tagged
+
         return {
-            "box": box,
-            "rod": rod,
-            "egg": egg,
-            "can": can,
+            "box": told(box),
+            "rod": told(rod),
+            "egg": told(egg),
+            "can": told(can),
             "shadow": lambda *a, **k: None,
         }, world
 
@@ -112,7 +124,7 @@ def geometry(state, *, visible_wall=None):
             # A take only tests items belonging to the wall the guest is facing.
             if visible_wall is not None and view != visible_wall:
                 continue
-            for item in state["items"]:
+            for number, item in enumerate(state["items"]):
                 if item["view"] == view and not item["packed"]:
                     at = room.stand(
                         view, item["x"], item["y"], room.KINDS[item["kind"]][2]
@@ -140,6 +152,17 @@ def geometry(state, *, visible_wall=None):
                     for part in found[first:]:
                         part["item"] = item["kind"]
                         part["anchor"] = world(at)
+                        if not hotel:
+                            part["motion"] = f"{view} item {number}"
+                    if not hotel:
+                        loose[f"{view} item {number}"] = lying(view, item, at)
+        if not hotel:
+            from worlds.earthquake import office
+
+            handlers, world = tools(0)
+            for name, tool in handlers.items():
+                setattr(room, name, tool)
+            office.overhead(None, None)
     finally:
         for name, tool in kept.items():
             setattr(room, name, tool)
@@ -170,7 +193,7 @@ def geometry(state, *, visible_wall=None):
             "high": [half, floor + 10, half],
             "color": {"pattern": "planks", "color": "#b98f63", "size": 70}
             if hotel
-            else "#6c7580",
+            else {"pattern": "carpet", "color": "#59606a", "size": 60},
         },
     )
     trim = "#f4f2ec" if hotel else "#c9ced2"
@@ -236,28 +259,78 @@ def geometry(state, *, visible_wall=None):
     if hotel:
         told["lights"] = "hotel"
     else:  # only the office shakes, and it has no separate detail model
-        told |= {"cracks": cracks, "details": False}
+        from worlds.earthquake import office, quake
+
+        props = office.PROPS | loose
+        facing = {
+            name: walls.index(spec["view"]) if spec["view"] in walls else 0
+            for name, spec in props.items()
+        }
+
+        def axes(name, point, direction):
+            x, z = scene.turned(
+                float(point[0]),
+                float(point[2]) - (0 if direction else room.WALL - half),
+                facing[name],
+            )
+            return [round(x, 2), round(-float(point[1]), 2), round(-z, 2)]
+
+        used = {part.get("motion") for part in found}
+        props = {name: spec for name, spec in props.items() if name in used}
+        told |= {
+            "cracks": cracks,
+            "details": False,
+            "lights": "office",
+            "poses": quake.poses(state.get("seed", 0), props, axes),
+        }
+        if state.get("pose") == "desk":  # the chair is pushed out of the way first
+            for sample in told["poses"]["workstation chair"]["samples"]:
+                sample[0] -= 250
+                sample[2] += 90
     return told
+
+
+def lying(view, item, at):
+    """How a thing that can be taken moves in a quake: it swings, slides or drops."""
+    place = room.KINDS[item["kind"]][2]
+    spot = (float(at[0]), float(at[1]), float(room.WALL - at[2]))
+    if place == "h":
+        return {"view": view, "kind": "swing", "pivot": spot, "amp": 13}
+    if at[1] >= room.FLOOR - 1:
+        return {"view": view, "kind": "shift", "pivot": spot, "reach": 60}
+    return {"view": view, "kind": "fall", "pivot": spot, "half": 10}
+
+
+# Where your eye is on the sofa and under the desk, against that wall: x, y, distance from it.
+EYES = {"sofa": (1, (0.0, 62.0, 170.0), 560.0), "desk": (0, (20.0, 146.0, 22.0), 340.0)}
 
 
 def draw(state):
     turns = state.get("views", room.VIEWS).index(state["view"])
-    layout = geometry(state, visible_wall=state["view"])
-    if not layout.get("lights"):
-        # You stand where the furniture of the wall behind you is, so it is left out.
-        behind = (turns + 2) % 4
-        layout["solids"] = [p for p in layout["solids"] if p.get("wall") != behind]
-    x, z = scene.turned(0, layout["half"] - room.WALL, turns)
+    pose = state.get("pose", "standing")
+    layout = geometry(state, visible_wall=None if pose in EYES else state["view"])
+    focal, middle, height = room.FOCAL, room.MIDDLE, 0.0
+    if pose in EYES:  # seated or sheltering, you look out from that wall's furniture
+        wall, (right, height, out), focal = EYES[pose]
+        x, z = scene.turned(right, layout["half"] - out, wall)
+        middle = (room.WIDTH / 2, room.ROOM / 2)
+    else:
+        if layout.get("lights") != "hotel":
+            # You stand where the furniture of the wall behind you is, so it is left out.
+            behind = (turns + 2) % 4
+            layout["solids"] = [p for p in layout["solids"] if p.get("wall") != behind]
+        x, z = scene.turned(0, layout["half"] - room.WALL, turns)
+    slip, lift, tip, swing, roll = state.get("shake", (0.0,) * 5)
     frame = render(
         state.get("world", "hotelroom"),
         room=layout,
-        position=[x, 0, -z],
-        turns=turns,
+        position=[x + slip, lift - height, -z],
+        rotation=[tip, swing - turns * np.pi / 2, roll],
         time=state.get("quake_time", 0),
         width=room.WIDTH,
         height=room.ROOM,
-        focal=room.FOCAL,
-        middle=room.MIDDLE,
+        focal=focal,
+        middle=middle,
     )
     image = Image.new("RGB", (room.WIDTH, room.HEIGHT))
     image.paste(frame)

@@ -169,3 +169,35 @@ def test_sitting_down_in_the_second_room_of_a_suite_shows_that_room():
     here = np.asarray(draw(env.state() | {"view": "storage"}))[:500]
     assert (frame[:500] != here).any()
     assert (frame[:500] != there).mean() < (frame[:500] != here).mean()
+
+
+def test_things_fall_the_same_way_for_a_seed_and_stop_at_the_floor():
+    from worlds.earthquake import office, quake
+    from worlds.hotelroom.scene import FLOOR
+    from worlds.hotelroom.walk import geometry
+
+    env = Earthquake(quake=True)
+    env.reset(seed=3)
+    assert len(geometry(env.state() | {"seed": 3})["poses"]) > 60
+    assert len(office.PROPS) > 60
+    kinds = {spec["kind"] for spec in office.PROPS.values()}
+    assert {"fall", "topple", "roll", "drawer", "swing"} <= kinds
+    moved = 0
+    for name, spec in office.PROPS.items():
+        assert quake.track(3, name, spec, 0) == ((0.0, 0.0, 0.0), 0.0, 0.0)
+        end = quake.track(3, name, spec, quake.SPAN)
+        assert end == quake.track(3, name, spec, quake.SPAN)
+        assert spec["pivot"][1] + end[0][1] <= FLOOR + 1e-6, name
+        moved += end != quake.track(4, name, spec, quake.SPAN)
+    assert moved > len(office.PROPS) / 2  # another seed shakes another way
+
+
+def test_nothing_can_be_taken_while_the_office_shakes():
+    env = Earthquake(quake=True)
+    env.reset(seed=0)
+    for _ in range(env.onset):
+        env.step((MOVES.index("look right"), 0, 0))
+    assert env.shaking
+    env.click = lambda x, y: pytest.fail("took a thing from a shaking room")
+    env.step((MOVES.index("take"), 480, 300))
+    assert env.shaking

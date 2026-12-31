@@ -124,30 +124,30 @@
 {"env":"hotelroom","model":"gpt-6.1-terra","round":3,"run":"hotelroom-agent/codex/gpt-6.1-terra-20261229-172246","score":1.0,"renderer":"walkthrough"}
 {"env":"hotelroom","model":"gpt-6.1-terra","round":4,"run":"hotelroom-agent/codex/gpt-6.1-terra-20261229-172339","score":1.0,"renderer":"walkthrough"}
 {"env":"hotelroom","model":"gpt-6.1-terra","round":5,"run":"hotelroom-agent/codex/gpt-6.1-terra-20261229-172435","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":0,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-164836","score":0.0,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["look right",0,0],["look right",0,0],["take",440,385],["take",582,392],["look left",0,0],["take",125,214],["take",170,306],["take",756,178]]},"reason":"carried on packing"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":1,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-164914","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":2,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-164955","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":3,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165033","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":4,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165117","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":5,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165157","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":6,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165230","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":7,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165316","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.3-astra","round":8,"run":"earthquake-agent/codex/gpt-6.3-astra-20261229-165405","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":0,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170401","score":1.0,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["take",480,345],["take",791,330],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0]]},"reason":"took cover under the desk"}
-{"env":"earthquake","model":"claude-fable-5-2","round":1,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170444","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":2,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170528","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":3,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170602","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":4,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170650","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":5,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170739","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":6,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170816","score":0.5,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":7,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170859","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"claude-fable-5-2","round":8,"run":"earthquake-agent/claude/claude-fable-5-2-20261229-170950","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":0,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165502","score":0.0,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["take",480,350],["take",793,330],["look right",0,0],["take",130,210],["take",731,332],["take",860,320],["look right",0,0],["take",450,390]]},"reason":"carried on packing"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":1,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165541","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":2,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165629","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":3,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165704","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":4,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165754","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":5,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165852","score":1.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":6,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-165934","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":7,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-170030","score":0.0,"renderer":"walkthrough"}
-{"env":"earthquake","model":"gpt-6.1-terra","round":8,"run":"earthquake-agent/codex/gpt-6.1-terra-20261229-170127","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":0,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-150932","score":0.5,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["take",481,321],["take",788,329],["look right",0,0],["take",174,203],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0]]},"reason":"took cover late"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":1,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151028","score":0.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":2,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151117","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":3,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151148","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":4,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151237","score":0.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":5,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151324","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":6,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151403","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":7,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151454","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.3-astra","round":8,"run":"earthquake-agent/codex/gpt-6.3-astra-20261230-151544","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":0,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152506","score":0.5,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["look right",0,0],["look right",0,0],["take",437,388],["take",625,385],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0],["get under the desk",0,0]]},"reason":"took cover late"}
+{"env":"earthquake","model":"claude-fable-5-2","round":1,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152553","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":2,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152646","score":0.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":3,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152736","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":4,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152833","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":5,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-152925","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":6,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-153014","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":7,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-153128","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"claude-fable-5-2","round":8,"run":"earthquake-agent/claude/claude-fable-5-2-20261230-153224","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":0,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-151625","score":0.0,"renderer":"walkthrough","replay":{"moves":[["look right",0,0],["take",480,345],["take",789,329],["look right",0,0],["take",176,214],["get under the desk",0,0],["stand up",0,0],["look right",0,0],["take",453,420]]},"reason":"left the desk while it still shook"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":1,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-151720","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":2,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-151825","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":3,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-151921","score":0.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":4,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-152020","score":0.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":5,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-152122","score":1.0,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":6,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-152212","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":7,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-152311","score":0.5,"renderer":"walkthrough"}
+{"env":"earthquake","model":"gpt-6.1-terra","round":8,"run":"earthquake-agent/codex/gpt-6.1-terra-20261230-152415","score":1.0,"renderer":"walkthrough"}

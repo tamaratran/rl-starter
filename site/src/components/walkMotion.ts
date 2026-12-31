@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { tiltBoard } from './labyrinth';
 import { hotelMotion } from './hotelMotion';
+import { officeMotion } from './officeMotion';
 import { at, type build, type Scene } from './walkScene';
 
 type Update = (seconds: number) => void;
@@ -10,6 +11,7 @@ const cycle = 2 * Math.PI;
 export function walkMotion(data: Scene, { room, movers }: ReturnType<typeof build>) {
   const updates: Update[] = [];
   if (data.cracks) updates.push(hotelMotion(room, data, data.cracks));
+  if (data.poses) updates.push(officeMotion(data, movers));
   const cab = movers.get('cab');
   const trailer = movers.get('trailer');
   if (cab && trailer) {

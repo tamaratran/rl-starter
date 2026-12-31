@@ -9,6 +9,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hotelLights } from './hotelMotion';
+import { carpet, officeLights } from './officeMotion';
 
 type Paint = string | { pattern: string; color: string; size: number };
 type Stripes = { direction: number[]; start: number; gap: number; pale: string };
@@ -20,7 +21,9 @@ type Solid =
   | { kind: 'can'; x: number; z: number; foot: number; top: number; wide: number; narrow: number; color: Paint };
 export type Scene = {
   details?: boolean; // Some worlds build their full geometry per round.
-  lights?: 'hotel'; // The hotel room's window, sconces and lamps instead of ceiling panels.
+  lights?: 'hotel' | 'office'; // The hotel room's window, sconces and lamps, or the office's, instead of ceiling panels.
+  // The office's loose things: where each is every 0.1 s of the shaking (moved x, y, z, turn about `axis`, spin about the upright).
+  poses?: Record<string, { pivot: number[]; axis: number[]; samples: number[][] }>;
   floor: number;
   wall: number; // how far ahead of the eye the far wall is
   half: number; // half the room's depth
@@ -99,7 +102,9 @@ export const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
     color.getHSL(hsl);
     const steel = skin ? skin === 'steel' : hsl.s < 0.16 && hsl.l > 0.42 && hsl.l < 0.84;
     const material =
-      skin === 'glow'
+      skin === 'carpet'
+        ? carpet(paint)
+        : skin === 'glow'
         ? new THREE.MeshStandardMaterial({ color: '#000', emissive: color, emissiveIntensity: 2.4 })
         : skin === 'mirror'
         ? new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: 0.11, envMapIntensity: 2.5 })
@@ -107,6 +112,14 @@ export const photographs = (folder: string, renderer: THREE.WebGLRenderer) => {
         ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6 })
         : skin === 'pane'
         ? new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.15 })
+        : skin === 'screen'
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.08, envMapIntensity: 1.6, emissive: color, emissiveIntensity: 0.18 })
+        : skin === 'glass'
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.05, transparent: true, opacity: 0.55, envMapIntensity: 2 })
+        : skin === 'fabric' || skin === 'leaf' || skin === 'paper'
+        ? new THREE.MeshStandardMaterial({ color, roughness: skin === 'leaf' ? 0.6 : 0.95, envMapIntensity: 0.3 })
+        : skin === 'plastic'
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.42, envMapIntensity: 0.7 })
         : new THREE.MeshStandardMaterial({
             color,
             metalness: steel ? 0.9 : 0,
@@ -220,7 +233,10 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       let kind: keyof typeof PHOTOS | null = null;
       let tint = '#fff';
       let worktop = each.skin === 'stone';
-      if (typeof each.color !== 'string') {
+      const carpeted = typeof each.color !== 'string' && each.color.pattern === 'carpet';
+      if (typeof each.color !== 'string' && carpeted) {
+        spread(geometry, size, 1);
+      } else if (typeof each.color !== 'string') {
         kind = each.color.pattern === 'planks' ? 'floor' : 'tile';
       } else if (each.skin === 'wood' || each.skin === 'stone') {
         kind = each.skin === 'wood' ? 'wood' : 'plaster';
@@ -237,7 +253,7 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
       }
       if (kind) spread(geometry, size, PHOTOS[kind]);
       const gloss = worktop ? 0.4 : kind === 'tile' ? 0.6 : 1;
-      mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : look.flat(each.color as string, each.skin));
+      mesh = new THREE.Mesh(geometry, kind ? look.photo(kind, tint, gloss) : typeof each.color !== 'string' ? look.flat(each.color.color, 'carpet') : look.flat(each.color, each.skin));
       mesh.position.copy(at(low.map((v, k) => v + size[k] / 2)));
       if (each.picture) {
         const painted = new THREE.TextureLoader().load(each.picture);
@@ -371,6 +387,10 @@ export const build = (data: Scene, look: ReturnType<typeof photographs>) => {
   room.add(ceiling);
   if (data.lights === 'hotel') {
     hotelLights(room);
+    return { room, middle, movers };
+  }
+  if (data.lights === 'office') {
+    officeLights(room, data, middle, CEILING);
     return { room, middle, movers };
   }
   const spread2 = data.half * 0.38;

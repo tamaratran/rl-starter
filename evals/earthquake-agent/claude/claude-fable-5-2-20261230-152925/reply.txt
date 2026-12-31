@@ -1,0 +1,6 @@
+The day ended early and I did not win: the office closed after my 10th move with only 5 of the 10 things in the bag, and I never got to "leave".
+
+- **In the bag:** the orange sunglasses, the red wallet, the red charger, the red book and the green phone.
+- **Left behind:** the orange bottle, the green umbrella, the yellow backpack, the orange hat and the striped purple jacket.
+
+I don't know why the day ended at move 10 rather than 60; the tool just returned "The day is over" on the phone take and refused every move after that. `stay.json` is untouched and holds those 10 moves.

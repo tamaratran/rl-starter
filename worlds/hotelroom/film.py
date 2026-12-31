@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from worlds import walkthrough
 from worlds.dockyard3d.film import encode
 from worlds.fonts import sans
 from worlds.headless.views import AMBER, INK
@@ -20,6 +21,7 @@ from . import HEIGHT, MOVES, WIDTH, HotelRoom, solve
 from .scene import draw
 
 FPS = 2
+QUAKE_FPS = 8  # an earthquake round is filmed in step with its shaking
 BAR = 96
 SIZE = (WIDTH, HEIGHT + BAR)
 
@@ -106,14 +108,25 @@ def shaking(row, name):
         )
         return image
 
-    yield from [shot("Start")] * (2 * FPS)
+    hold = QUAKE_FPS // FPS
+    yield from [shot("Start")] * (2 * QUAKE_FPS)
     for count, (move, x, y) in enumerate(row["actions"], 1):
         if env.reason != "packing":
             break
         if move == "take":
-            yield from [shot(f"Move {count}: take", at=(x, y))] * 2
-        frame, *_, info = env.step((QUAKE_MOVES.index(move), x, y))
-        yield from [shot(f"Move {count}: {move}")] * 2
+            yield from [shot(f"Move {count}: take", at=(x, y))] * (2 * hold)
+        last, *_, info = env.step((QUAKE_MOVES.index(move), x, y))
+        if (
+            env.shaking and walkthrough.enabled
+        ):  # the things in the room move between pictures
+            for k in range(1, 6):
+                frame = env.render(k / 6)
+                yield shot(f"Move {count}: {move}")
+            frame = last
+            yield shot(f"Move {count}: {move}")
+        else:
+            frame = last
+            yield from [shot(f"Move {count}: {move}")] * (2 * hold)
     if float(info.get("score", 0.0)) != row["score"]:
         raise ValueError(
             f"The round regraded as {info.get('score')}, saved as {row['score']}"
@@ -122,12 +135,13 @@ def shaking(row, name):
         f"{row['reason'].capitalize()}: {row['score']:g}",
         "#a7dbb5" if row["score"] == 1 else AMBER,
     )
-    yield from [end] * (3 * FPS)
+    yield from [end] * (3 * QUAKE_FPS)
 
 
 def film(row, name, path):
     shots = shaking if row.get("environment") == "earthquake" else pictures
-    return encode((np.asarray(p).tobytes() for p in shots(row, name)), path, SIZE, FPS)
+    fps = QUAKE_FPS if shots is shaking else FPS
+    return encode((np.asarray(p).tobytes() for p in shots(row, name)), path, SIZE, fps)
 
 
 def preview(path, seed=0):

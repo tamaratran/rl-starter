@@ -31,7 +31,7 @@ const WALKS: Record<string, { src: string; title?: string; note: string }> = {
   earthquake: {
     src: '/rl/scenes/earthquake.json',
     title: 'Walk around the office',
-    note: 'Cracks spread and plaster falls when the office shakes.',
+    note: 'Things fall, slide and topple when the office shakes.',
   },
   cameraman: {
     src: '/rl/scenes/cameraman.json',
