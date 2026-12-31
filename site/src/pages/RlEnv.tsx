@@ -734,7 +734,7 @@ const RlEnv = () => {
         <OneHandPage />
       ) : world.id === 'codetalk' ? (
         <CodetalkPage />
-      ) : world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'longword' || world.id === 'timedreply' ? (
+      ) : world.id === 'backwards' || world.id === 'sudoku1000' || world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
