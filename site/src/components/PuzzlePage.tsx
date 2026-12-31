@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import inputs from '../data/envInputs.json';
-import specs from '../data/envSpecs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
 import { Example, Program } from './Backwards';
 import SudokuGrid from './SudokuGrid';
 import { resultColors } from './resultColors';
 import VerdictBox, { VerdictMark } from './VerdictBox';
 
-type Puzzle = 'backwards' | 'sudoku1000' | 'longword' | 'timedreply';
+type Puzzle = 'backwards' | 'sudoku1000' | 'timedreply';
 
 export function Fold({ label, run, passed, reference, children }: {
   label: ReactNode;
@@ -62,40 +61,12 @@ function SudokuAnswer({ text }: { text: string }) {
 function TextAnswer({ id, name, text }: { id: Puzzle; name: string; text: string }) {
   if (id === 'backwards') return <Program name={name} text={text} />;
   if (id === 'sudoku1000') return <SudokuAnswer text={text} />;
-  if (id === 'longword') return <p className="break-words font-mono text-lg">{text}</p>;
   return <p className="max-h-60 overflow-auto whitespace-pre-wrap break-words">{text}</p>;
-}
-
-function AcceptedWords() {
-  const { columns, rounds } = specs.longword.accepted;
-  return (
-    <Fold label={`Accepted words for all ${rounds.length} rounds`}>
-      <div tabIndex={0} className="max-h-[50vh] overflow-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-white text-[#666]">
-            <tr>
-              {columns.map(column => <th key={column} className="pb-2 pr-2 font-medium">{column}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {rounds.map(([rule, keys, words]) => (
-              <tr key={rule + keys} className="border-t align-top">
-                <td className="py-2 pr-2">{rule}</td>
-                <td className="py-2 pr-2 font-mono text-xs text-[#666]">{keys}</td>
-                <td className="py-2">{words}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Fold>
-  );
 }
 
 const exampleNames = {
   backwards: 'Stack machine example',
   sudoku1000: 'Shown puzzle',
-  longword: 'Left hand example',
   timedreply: 'First reply',
 };
 
@@ -201,15 +172,10 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
       <div className="mx-auto max-w-[632px]">
         {id === 'backwards' && <Example />}
         {id === 'timedreply' && <Results id={id} />}
-        {id === 'longword' && (
-          <a href={input.images[0]} target="_blank" rel="noopener noreferrer" className="mb-6 block">
-            <img src={input.images[0]} className="w-full rounded-lg" alt="QWERTY keyboard. Use only the shaded left-hand keys QWERT, ASDFG and ZXCVB." />
-          </a>
-        )}
         <div className="border-t">
           <Fold label="Full prompt">
             <p className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-words">{input.prompt}</p>
-            {input.images[0] && id !== 'longword' && (
+            {input.images[0] && (
               <a className="mt-4 inline-block text-sm underline underline-offset-4" href={input.images[0]} target="_blank" rel="noopener noreferrer">
                 View original prompt image ↗
               </a>
@@ -222,7 +188,6 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
               <TextAnswer id={id} name="Reference answer" text={input.correct.text} />
             )}
           </Fold>
-          {id === 'longword' && <AcceptedWords />}
         </div>
         {id !== 'timedreply' && <Results id={id} />}
       </div>
