@@ -7,6 +7,7 @@ import envAroundData from '../data/envAround.json';
 import Around, { type AroundData } from '../components/Around';
 import GeoguesserGallery from '../components/GeoguesserGallery';
 import WeighGallery from '../components/WeighGallery';
+import ChessBoard from '../components/ChessBoard';
 import PuzzlePage from '../components/PuzzlePage';
 import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
@@ -104,13 +105,13 @@ interface EnvInput {
   aspect?: number;
   outputs?: Record<string, string>;
   // For tasks answered in words: what each model answered on the clip shown.
-  answers?: Record<string, { text: string; won: boolean; reason: string; walk?: string; steps?: number }>;
+  answers?: Record<string, { text: string; won: boolean; reason: string; walk?: string; steps?: number; moves?: string[]; boards?: string[] }>;
   // Several clips of the same task, each with its own input and answers; the page shows one at a time.
   rounds?: (Partial<Pick<EnvInput, 'prompt' | 'total' | 'video' | 'aspect' | 'answers' | 'correct'>> & { name: string })[];
   // The answer the grader accepts for the round shown (`scripts/correct.py`), or where the
   // result is a run, a clip of one that wins (`scripts/winning.py`). The panel is titled "Answer";
   // `score` is what the grader gives it when that is not full marks.
-  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number; walk?: string };
+  correct?: { label: string; text?: string; detail?: string; video?: string; score?: number; walk?: string; moves?: string[]; boards?: string[] };
 }
 
 const envInputs = envInputsData as Record<string, EnvInput>;
@@ -594,6 +595,8 @@ const RlEnv = () => {
                   <MazeView key={input.prompt} prompt={input.prompt} name={world.name} walk={correct.walk} colour="#ff5a36" />
                   <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
                 </>
+              ) : correct.boards && correct.moves ? (
+                <ChessBoard boards={correct.boards} moves={correct.moves} label={`The answer’s moves on ${world.name}, played one at a time`} note={correct.text?.match(/\((.*)\)$/)?.[1]} />
               ) : (
                 <p className={`px-2.5 py-2 ${answerText(correct.text ?? '')}`}>{correct.text}</p>
               )}
@@ -638,6 +641,14 @@ const RlEnv = () => {
                       <span className="block font-sans text-[12px] text-[#888]">Zoomed in on S (green){correct?.walk !== undefined && '; the real route is orange, the model’s walk blue'}</span>
                     </p>
                   </>
+                ) : answer?.boards && answer.moves ? (
+                  <ChessBoard
+                    boards={answer.boards}
+                    moves={answer.moves}
+                    real={correct?.boards?.at(-1)}
+                    label={`${name}’s moves on ${world.name}, played one at a time`}
+                    note={!answer.won && correct?.boards ? 'Red squares differ from the real board' : undefined}
+                  />
                 ) : answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}

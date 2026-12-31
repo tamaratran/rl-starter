@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import gymnasium as gym
+import retro_boards
 
 import worlds  # noqa: F401
 from worlds.bench import extra
@@ -214,6 +215,7 @@ def main():
                     answer["text"]
                     == inputs[name]["correct"]["text"].removeprefix("Page ")
                 ), name
+    retro_boards.add(inputs)
     INPUTS.write_text(json.dumps(inputs, indent=1, ensure_ascii=False) + "\n")
 
 
