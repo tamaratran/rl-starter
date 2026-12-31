@@ -258,9 +258,9 @@ export const worlds: WorldItem[] = [
   },
   {
     id: 'codetalk',
-    name: 'Codetalk',
+    name: 'Telephone',
     folder: 'worlds/codetalk',
-    text: 'Invent a language a partner can follow and a guesser cannot.',
+    text: 'Make up a secret code that a friend can read from your note and a stranger cannot crack.',
     result: 'Six rounds each. The same model plays all three seats.',
   },
   {

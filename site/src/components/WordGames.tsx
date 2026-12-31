@@ -162,9 +162,9 @@ function Said({ label, text, right }: { label: string; text: string; right?: boo
 }
 
 const seats = [
-  ['Inventor', 'Writes a note describing a made-up language in 60 seconds, then writes 8 messages in it.'],
-  ['Partner', 'Reads the note and the coded messages and writes them back in English.'],
-  ['Guesser', 'Sees the coded messages and what 2 of them mean, with no note, and guesses the other 6.'],
+  ['Inventor', 'Has 60 seconds to write a note explaining a made-up code, then writes 8 messages in that code.'],
+  ['Partner', 'Gets the note and the 8 coded messages, and turns them back into English.'],
+  ['Guesser', 'Gets the coded messages and the meaning of 2 of them, but no note, and tries to work out the other 6.'],
 ];
 
 export function CodetalkPage() {
@@ -242,7 +242,7 @@ export function CodetalkPage() {
             })}
           </div>
           <p className="mt-3 text-[13px] text-[#666]">
-            Score: the share of the 6 untold messages the partner gets right, minus the share the guesser gets right. Green on the guesser’s line means the guess was wrong.
+            A round scores well when the partner can read the messages and the guesser cannot: the score is the share of the 6 messages the partner gets right, minus the share the guesser gets right. On the guesser’s line, green means the guess was wrong.
           </p>
         </div>
       </div>
