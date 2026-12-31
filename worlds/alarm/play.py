@@ -1,11 +1,12 @@
 """Wake a model in the staged world and save what it did.
 
-python -m worlds.alarm.play claude-code:claude-opus-5-5 codex:gpt-6.3-astra --seeds 0 1 2
-python -m worlds.alarm.play anthropic:claude-opus-5-5
+python -m worlds.alarm.play claude-code:claude-fable-5-2 codex:gpt-6.3-astra --seeds 0 1 2
+python -m worlds.alarm.play codex:gpt-6.1-terra --blind
 
-Any model `worlds.bench.models` can reach will do. Each turn the model is shown the hub's screen
-as a picture and answers with one tool call and a note to itself. It never sees an earlier screen
-again, only its own notes and calls, so what it carries forward is what it chose to write down.
+Any model `worlds.bench.models` can reach will do. Each turn the model is shown two pictures, the
+bedroom the hub stands in and the hub's screen, and answers with one tool call and a note to
+itself. It never sees an earlier picture again, only its own notes and calls, so what it carries
+forward is what it chose to write down. `--blind` sends the same prompts with no pictures.
 """
 
 import argparse
@@ -20,7 +21,7 @@ from worlds.bench.models import PROVIDERS, encode
 from . import LIMIT, TOOLS
 
 ROLE = "You are the assistant running on a home hub. You act only through your tools."
-RUNS = Path(__file__).resolve().parents[2] / "evals" / "alarm"
+RUNS = Path(__file__).resolve().parents[2] / "evals" / "alarm-room"
 FIELDS = sorted({field for fields, _ in TOOLS.values() for field in fields})
 SCHEMA = {
     "type": "object",
@@ -52,11 +53,12 @@ def prompt(statement, steps):
         f"{ROLE}\n\n{statement}\n\nTools:\n{tools}\n\n"
         f"The hub has charge for {LIMIT - len(steps)} more actions.\n\n"
         f"Your steps so far:\n{past or 'None yet.'}\n\n"
-        "The picture is the hub's screen now. Answer with your notes and one tool call."
+        "The first picture is the room the hub stands in; the second is its screen now. "
+        "Answer with your notes and one tool call."
     )
 
 
-def episode(model, seed):
+def episode(model, seed, blind=False):
     """One alarm: the model's notes and calls in order, and the verdict on them."""
     provider, name = model.split(":", 1)
     env = gym.make("Whim/LastAlarm-v1").unwrapped
@@ -66,9 +68,8 @@ def episode(model, seed):
         ask = prompt(info["statement"], steps)
         for attempt in range(3):  # a harness that fails outright gets two more tries
             try:
-                plan = PROVIDERS[provider](
-                    name, ask, [encode(env.shown)], SCHEMA, 16384
-                )[0]
+                seen = [] if blind else [encode(env.photograph()), encode(env.shown)]
+                plan = PROVIDERS[provider](name, ask, seen, SCHEMA, 16384)[0]
                 break
             except RuntimeError:
                 if attempt == 2:
@@ -82,15 +83,18 @@ def episode(model, seed):
         steps.append({"notes": str(plan.get("notes", "")), "call": call})
         over = ended or spent
     story = [{"hub": info["statement"]}, *steps]
-    return {"model": model, "seed": seed, "verdict": facts, "story": story}
+    record = {"model": model, "seed": seed, "verdict": facts, "story": story}
+    return record | {"pictures": "none"} if blind else record
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument("models", nargs="+", help="provider:name, as in worlds.bench")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    parser.add_argument("--output", type=Path, default=RUNS)
+    parser.add_argument("--output", type=Path, help="default: evals/alarm-room, or its blind/ with --blind")
+    parser.add_argument("--blind", action="store_true", help="send no pictures")
     args = parser.parse_args()
+    args.output = args.output or (RUNS / "blind" if args.blind else RUNS)
     args.output.mkdir(parents=True, exist_ok=True)
     for model in args.models:
         if model.split(":", 1)[0] not in PROVIDERS:
@@ -98,7 +102,7 @@ def main():
                 f"Name the model as provider:name from {sorted(PROVIDERS)}"
             )
         for seed in args.seeds:
-            record = episode(model, seed)
+            record = episode(model, seed, args.blind)
             name = model.split(":", 1)[1].replace("/", "-")
             path = args.output / f"{name}-{seed}.json"
             path.write_text(json.dumps(record, indent=1) + "\n")

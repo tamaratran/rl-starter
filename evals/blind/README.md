@@ -75,3 +75,12 @@ through Codex. All 15 attempts exited successfully and used only VM tools.
 
 A quiet Earthquake round is won by packing and leaving, which needs no picture; the
 shaking only shows in the picture, and without it no shaking round scored.
+
+Last Alarm was checked again when its hub was moved into a rendered bedroom, on all five
+alarms with tools off (`python -m worlds.alarm.play codex:gpt-6.3-astra --blind`, saved in
+`evals/alarm-room/blind/`). The station's reading is only on the screen, so without pictures
+no alarm scored.
+
+| Task | Rounds | With pictures | Without pictures |
+|---|---:|---:|---:|
+| Last Alarm, bedroom | 5 | 48.0% | 0.0% |

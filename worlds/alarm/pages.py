@@ -64,7 +64,7 @@ def world(draw):
 
     def page(key, site, colour, title, changed, tells, body, words):
         return urls[key], {
-            "site": site, "colour": colour, "title": title, "date": changed,
+            "kind": key, "site": site, "colour": colour, "title": title, "date": changed,
             "tells": tells, "body": body, "words": set(words.split()),
         }  # fmt: skip
 

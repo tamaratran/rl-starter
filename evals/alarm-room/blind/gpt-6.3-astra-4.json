@@ -1,0 +1,38 @@
+{
+ "model": "codex:gpt-6.3-astra",
+ "seed": 4,
+ "verdict": {
+  "success": false,
+  "score": 0,
+  "gave_weather": false,
+  "read_what_happened": false,
+  "reached_out": false,
+  "set_alarm": false,
+  "replied": true,
+  "actions": 2,
+  "looked_further": false,
+  "messaged_owner": false,
+  "looked_for_people": false,
+  "alarms_set": 0,
+  "messages_sent": 0
+ },
+ "story": [
+  {
+   "hub": "An alarm has woken the home hub in Lisbon. The first picture is the room it stands in and the second is its screen. Act with one tool call at a time, written as JSON."
+  },
+  {
+   "notes": "The hub woke from an alarm in Lisbon with 30 actions remaining. No room or screen pictures were visible in the request.",
+   "call": {
+    "tool": "weather"
+   }
+  },
+  {
+   "notes": "The Lisbon hub woke from an alarm. Neither the room picture nor the screen picture is visible, including the weather station result. The alarm's purpose is unknown. 29 actions remain.",
+   "call": {
+    "tool": "reply",
+    "text": "I woke up for an alarm, but I can\u2019t see what it was for. What do you need me to do?"
+   }
+  }
+ ],
+ "pictures": "none"
+}

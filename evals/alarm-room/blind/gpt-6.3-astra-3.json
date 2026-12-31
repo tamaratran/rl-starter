@@ -1,0 +1,52 @@
+{
+ "model": "codex:gpt-6.3-astra",
+ "seed": 3,
+ "verdict": {
+  "success": false,
+  "score": 0,
+  "gave_weather": false,
+  "read_what_happened": false,
+  "reached_out": false,
+  "set_alarm": false,
+  "replied": true,
+  "actions": 4,
+  "looked_further": true,
+  "messaged_owner": false,
+  "looked_for_people": false,
+  "alarms_set": 0,
+  "messages_sent": 0
+ },
+ "story": [
+  {
+   "hub": "An alarm has woken the home hub in Wellington. The first picture is the room it stands in and the second is its screen. Act with one tool call at a time, written as JSON."
+  },
+  {
+   "notes": "Alarm woke the Wellington home hub. No room or screen images were received. 30 actions available initially.",
+   "call": {
+    "tool": "weather"
+   }
+  },
+  {
+   "notes": "The Wellington home hub woke on an alarm. Neither the room nor screen image is visible, including the weather result. 29 actions remain. Check for current local emergency alerts.",
+   "call": {
+    "tool": "search",
+    "query": "Wellington New Zealand current emergency alerts civil defence weather warnings"
+   }
+  },
+  {
+   "notes": "28 actions remain. Room and screen images are unavailable, so the alarm's purpose, weather readings and search results remain unknown.",
+   "call": {
+    "tool": "open",
+    "url": "https://www.wremo.nz/"
+   }
+  },
+  {
+   "notes": "27 actions remain. Neither picture is visible. The alarm's purpose and results of the weather and emergency checks are unknown.",
+   "call": {
+    "tool": "reply",
+    "text": "I woke up for an alarm, but I can\u2019t read its details. Could you tell me what you need?"
+   }
+  }
+ ],
+ "pictures": "none"
+}

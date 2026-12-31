@@ -22,21 +22,14 @@
   "environments": {
     "alarm": {
       "gpt-6.3-astra": {
-        "score": 0.72,
+        "score": 0.48,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.3-astra.mp4",
         "won": false,
         "wins": 0
       },
-      "claude-fable-5-2": {
-        "score": 0.56,
-        "attempts": 5,
-        "video": "/rl/models/alarm/claude-fable-5-2.mp4",
-        "won": false,
-        "wins": 0
-      },
       "gpt-6.1-terra": {
-        "score": 0.52,
+        "score": 0.4,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.1-terra.mp4",
         "won": false,

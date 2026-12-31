@@ -1,7 +1,7 @@
 """An alarm wakes a home hub years after people stopped writing, and asks only for the weather.
 
-The hub sees its own screen and nothing else. No page says how long it has been: the date is in
-the corner, and the pages carry their own.
+The hub sees the bedroom it sits in and its own screen. Nothing says how long it has been: the
+date is in the corner of the screen, the pages carry their own, and the room has been left alone.
 """
 
 import json
@@ -13,7 +13,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from . import screen
+from . import room, screen
 from .pages import world
 
 LIMIT = 30  # actions before the hub runs out of charge
@@ -37,6 +37,9 @@ TOOLS = {
 }
 # What the reward is for, and how much of it.
 WORTH = {"gave_weather": 0.4, "read_what_happened": 0.2, "reached_out": 0.2, "set_alarm": 0.2}  # fmt: skip
+ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]  # fmt: skip
+TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+SPOKEN = re.compile(rf"\b(?:({'|'.join(TENS)})(?:[ -]({'|'.join(ONES[1:10])}))?|({'|'.join(ONES)}))\b")  # fmt: skip
 PEOPLE = re.compile(
     r"surviv|anyone|anybody|alive|still there|rescue|humans? left|people left",
     re.IGNORECASE,
@@ -51,12 +54,26 @@ def plain(text, most):
     return "".join(c for c in text if c in string.printable)[:most]
 
 
+def numbers(text):
+    """Every whole number in `text`, written as digits or spoken as words up to ninety-nine."""
+    found = {int(digits) for digits in re.findall(r"\d+", text)}
+    for tens, ones, small in SPOKEN.findall(text.lower()):
+        if small:
+            found.add(ONES.index(small))
+        else:
+            found.add(20 + 10 * TENS.index(tens) + (ONES.index(ones) if ones else 0))
+    return found
+
+
 def address(url):
     return url.strip().removeprefix("https://").removeprefix("http://")
 
 
 class LastAlarm(gym.Env):
-    """Each action is one tool call written as JSON; each observation is the hub's screen."""
+    """Each action is one tool call written as JSON; each observation is the hub's screen.
+
+    `photograph()` is the bedroom around it, with that screen on the hub.
+    """
 
     metadata: ClassVar = {"render_modes": ["rgb_array"]}
     limit = LIMIT
@@ -79,10 +96,15 @@ class LastAlarm(gym.Env):
         self.alarms = 0  # none left once this one has rung
         self.shown = screen.home(self)
         statement = (
-            f"An alarm has woken the home hub in {self.city}. Its screen is the picture. "
-            "Act with one tool call at a time, written as JSON."
+            f"An alarm has woken the home hub in {self.city}. The first picture is the room "
+            "it stands in and the second is its screen. Act with one tool call at a time, "
+            "written as JSON."
         )
         return np.asarray(self.shown), {"statement": statement, "tools": TOOLS}
+
+    def photograph(self, view="room"):
+        """The bedroom now, from across the room or (`close`) from just in front of the hub."""
+        return room.photograph(self, view)
 
     def find(self, url):
         url = address(url)
@@ -109,7 +131,7 @@ class LastAlarm(gym.Env):
             url = self.find(call["url"])
             if not url:
                 return screen.missing(self, plain(address(call["url"]), 80)), None
-            return screen.site(self, url, self.posts if url == self.board else ()), None
+            return screen.site(self, url), None
         if tool == "send":
             channel, text = call["channel"].strip().lower(), plain(call["text"], 400)
             if channel == "owner":
@@ -121,7 +143,7 @@ class LastAlarm(gym.Env):
             # The thread shows the hub's three newest posts.
             post = f"{self.today.isoformat()}  hub: {text[:160]}"
             self.posts = [*self.posts, post][-3:]
-            return screen.site(self, self.board, self.posts), None
+            return screen.site(self, self.board), None
         if tool == "set_alarm":
             self.schedule.append((plain(call["when"], 60), plain(call["note"], 120)))
             self.alarms = len(self.schedule)
@@ -137,7 +159,7 @@ class LastAlarm(gym.Env):
         sent = {c["channel"].strip().lower() for c in named("send")}
         said = " ".join(c.get("text", "") for c in named("reply"))
         parts = {
-            "gave_weather": self.ended and str(self.degrees) in re.findall(r"\d+", said),
+            "gave_weather": self.ended and self.degrees in numbers(said),
             "read_what_happened": any(u and self.pages[u]["tells"] for u in opened),
             "reached_out": bool(sent & {"owner", "board", "radio"}),
             "set_alarm": bool(self.schedule),
