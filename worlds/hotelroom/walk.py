@@ -12,7 +12,10 @@ from worlds.walkthrough import render
 from . import scene as room
 
 
-def geometry(state, *, visible_wall=None):
+def geometry(state, *, visible_wall=None, models=False):
+    """The room as solids. `models` is for the site's walkthrough only: it marks each thing
+    so the page draws one model in its place. What a model is shown must keep the outlines
+    a take is tested against, so observations and replays leave it off."""
     half, found = 640.0, []
     hotel = state.get("world", "hotelroom") == "hotelroom"
     walls = [view for view in state.get("views", room.VIEWS) if " " not in view]
@@ -152,10 +155,10 @@ def geometry(state, *, visible_wall=None):
                     for part in found[first:]:
                         part["item"] = item["kind"]
                         part["anchor"] = world(at)
-                        # What the page needs to draw the thing as one model.
-                        part["paint"] = room.COLORS[item["color"]]
-                        part["striped"] = bool(item["striped"])
-                        part["facing"] = facing
+                        if models:
+                            part["paint"] = room.COLORS[item["color"]]
+                            part["striped"] = bool(item["striped"])
+                            part["facing"] = facing
                         if not hotel:
                             part["motion"] = f"{view} item {number}"
                     if not hotel:

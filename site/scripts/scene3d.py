@@ -78,7 +78,7 @@ def hotel(name="hotelroom"):
     env.reset(seed=0)
     state = env.state()
 
-    room = geometry(state)
+    room = geometry(state, models=name == "hotelroom")
     room["start"] = [0, scene.WALL - room["half"]]
     room["look"] = [0, 0]
     room["lens"] = {
