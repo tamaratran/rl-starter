@@ -14,7 +14,6 @@
 | eyeread | real-srijit | 0% of 1 | 100% of 1 |
 | hotelquake | shaking | 0% of 6 | 0% of 6 |
 | hotelquake | quiet | 100% of 3 | 100% of 3 |
-| lipread_real | transcribe | 0% of 6 | 13% of 6 |
 | cups_real | real-cup-shuffle | 50% of 6 | 83% of 6 |
 | dockyard3d | straight | 0% of 3 |  |
 | dockyard3d | angle | 0% of 3 |  |
@@ -58,6 +57,7 @@
 | penread | print | 0% of 4 | 75% of 4 |
 | penread | cursive | 0% of 4 | 75% of 4 |
 | penread | retrace | 0% of 4 | 100% of 4 |
+| lipread_real | transcribe | 1% of 6 | 2% of 6 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

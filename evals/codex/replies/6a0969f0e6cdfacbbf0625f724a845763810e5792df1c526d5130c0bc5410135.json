@@ -1,0 +1,1 @@
+{"request_hash": "6a0969f0e6cdfacbbf0625f724a845763810e5792df1c526d5130c0bc5410135", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "It's just like so beautiful."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 11.66}

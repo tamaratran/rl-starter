@@ -26,7 +26,7 @@ from gymnasium import spaces
 
 CLIPS_DIR = Path(__file__).parent / "clips"
 FPS = 12
-WIDTH, HEIGHT = 320, 180
+WIDTH, HEIGHT = 640, 360
 MAX_FRAMES = 120
 
 RULES_CHOICE = (

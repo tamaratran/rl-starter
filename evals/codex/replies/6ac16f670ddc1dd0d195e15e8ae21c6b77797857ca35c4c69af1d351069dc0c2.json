@@ -1,0 +1,1 @@
+{"request_hash": "6ac16f670ddc1dd0d195e15e8ae21c6b77797857ca35c4c69af1d351069dc0c2", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "It just gives me an appreciation of what bears are capable of."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 23.43}
