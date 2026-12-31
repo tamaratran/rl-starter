@@ -160,6 +160,122 @@ def thin(bpy):
         cheap.name = name
 
 
+def dye(bpy):
+    """glTF drops the hue node that colours each figure's clothes and hair: paint it into their pictures."""
+    import numpy as np
+
+    def linear(c):
+        return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+    def screen(c):
+        c = np.clip(c, 0, 1)
+        return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+    dyed = {}
+    for mat in bpy.data.materials:
+        tree = mat.node_tree if mat.use_nodes else None
+        for node in [n for n in tree.nodes if n.type == "HUE_SAT"] if tree else []:
+            found, behind = [], [node]
+            while behind:  # the picture sits behind mix nodes, beside a shading map
+                for socket in behind.pop().inputs:
+                    for link in socket.links:
+                        if link.from_node.type == "TEX_IMAGE":
+                            found.append(link.from_node)
+                        else:
+                            behind.append(link.from_node)
+            found.sort(key=lambda n: "diffuse" not in n.image.name)
+            source = found[0] if found else None
+            if source is None:
+                continue
+            hue, sat, light = (
+                round(node.inputs[k].default_value, 4)
+                for k in ("Hue", "Saturation", "Value")
+            )
+            key = (source.image.name, hue, sat, light)
+            if key not in dyed:
+                image = source.image.copy()
+                image.name = "-".join(map(str, key))
+                width, height = image.size
+                if max(width, height) > 1024:
+                    image.scale(
+                        width * 1024 // max(width, height),
+                        height * 1024 // max(width, height),
+                    )
+                dots = np.empty(len(image.pixels), dtype=np.float32)
+                image.pixels.foreach_get(dots)
+                dots = dots.reshape(-1, 4)
+                rgb = linear(dots[:, :3])
+                # the node's sums, in the light the renderer works in
+                top, low = rgb.max(1), rgb.min(1)
+                spread = top - low
+                safe = np.where(spread > 0, spread, 1)
+                r, g, b = rgb.T
+                turn = np.where(
+                    top == r,
+                    (g - b) / safe % 6,
+                    np.where(top == g, (b - r) / safe + 2, (r - g) / safe + 4),
+                )
+                turn = (np.where(spread > 0, turn, 0) / 6 + hue + 0.5) % 1 * 6
+                rich = np.clip(
+                    np.where(top > 0, spread / np.where(top > 0, top, 1), 0) * sat, 0, 1
+                )
+                value = top * light
+                band = np.floor(turn).astype(int) % 6
+                part = turn - np.floor(turn)
+                p, q, t = (
+                    value * (1 - rich),
+                    value * (1 - rich * part),
+                    value * (1 - rich * (1 - part)),
+                )
+                picks = [
+                    (value, t, p),
+                    (q, value, p),
+                    (p, value, t),
+                    (p, q, value),
+                    (t, p, value),
+                    (value, p, q),
+                ]
+                for k in range(3):
+                    dots[:, k] = screen(np.choose(band, [pick[k] for pick in picks]))
+                # a new picture: a copy of a file is read from the file again on export
+                dyed[key] = bpy.data.images.new(
+                    image.name + "-dyed", *image.size, alpha=True
+                )
+                dyed[key].pixels.foreach_set(dots.ravel())
+                dyed[key].pack()
+                bpy.data.images.remove(image)
+            source.image = dyed[key]
+            for link in list(node.outputs["Color"].links):
+                tree.links.new(
+                    node.inputs["Color"].links[0].from_socket, link.to_socket
+                )
+            tree.nodes.remove(node)
+
+    # staff clothes are one flat colour, but glTF multiplies it by the picture that cuts them out
+    blank = {}
+    for mat in bpy.data.materials:
+        tree = mat.node_tree if mat.use_nodes else None
+        shader = tree and next(
+            (n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None
+        )
+        if not shader or shader.inputs["Base Color"].links:
+            continue
+        for link in shader.inputs["Alpha"].links:
+            cut = link.from_node
+            if cut.type != "TEX_IMAGE":
+                continue
+            if cut.image.name not in blank:
+                dots = np.empty(len(cut.image.pixels), dtype=np.float32)
+                cut.image.pixels.foreach_get(dots)
+                dots.reshape(-1, 4)[:, :3] = 1
+                blank[cut.image.name] = bpy.data.images.new(
+                    cut.image.name + "-cut", *cut.image.size, alpha=True
+                )
+                blank[cut.image.name].pixels.foreach_set(dots)
+                blank[cut.image.name].pack()
+            cut.image = blank[cut.image.name]
+
+
 def unwrap(bpy):
     """glTF has no object-space mapping: give the floor and the printed packs the same pictures as UVs."""
     from mathutils import Vector
@@ -253,6 +369,7 @@ def export():
     middle = bounds(len(state["lanes"]), build["PITCH"])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build["shop"](state)
+    dye(bpy)
     thin(bpy)
     unwrap(bpy)
     # the page has x across the tills and stands at the middle of the floor, eyes at zero
