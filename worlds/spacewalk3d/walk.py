@@ -211,14 +211,28 @@ TOWARD = np.array((0.0, 0.42, 0.91)) / np.linalg.norm((0.0, 0.42, 0.91))
 SPREAD = 0.34  # tan of half the outside camera's vertical field of view
 
 
-def distance(points, shape):
-    """How far back the outside camera sits to keep these points in the picture."""
-    right = np.array((1.0, 0.0, 0.0))
-    rise = np.cross(TOWARD, right)
-    points = np.asarray(points, float)
-    wide = np.abs(points @ right) / (SPREAD * shape[0] / shape[1])
-    tall = np.abs(points @ rise) / SPREAD
-    return float(np.max(np.maximum(wide, tall) * 1.12 + points @ TOWARD))
+def distance(points, shape, route=(), covered=()):
+    """How far back the outside camera sits to keep these points in the picture, and the route
+    out from under the top corners the film covers: (side, across, down) with side -1 for left
+    and 1 for right, and the free share of the half width and half height."""
+    aspect = shape[0] / shape[1]
+
+    def flat(found):
+        found = np.asarray(found, float).reshape(-1, 3)
+        return (
+            -found[:, 0],
+            found @ np.cross(np.array((1.0, 0.0, 0.0)), TOWARD),
+            found @ TOWARD,
+        )
+
+    x, y, depth = flat(points)
+    need = np.maximum(np.abs(x) / (SPREAD * aspect), np.abs(y) / SPREAD) * 1.12 + depth
+    best = float(np.max(need, initial=0.0))
+    x, y, depth = flat(route)
+    for side, across, down in covered:
+        clear = np.minimum(side * x / (SPREAD * aspect * across), y / (SPREAD * down))
+        best = max(best, float(np.max(clear + depth, initial=0.0)))
+    return best
 
 
 def outside(state, trail, back, shape):

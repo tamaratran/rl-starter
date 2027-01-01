@@ -21,6 +21,8 @@ FPS = 6
 BAR = 56
 SIZE = (WIDTH, HEIGHT + BAR)
 INSET = (300, 200)
+# Top corners the status text and the helmet inset cover: side, then the free share of the half width and half height.
+COVERED = ((-1, 0.36, 0.7), (1, 0.3, 0.27))
 
 
 def pictures(row, name):
@@ -49,12 +51,10 @@ def pictures(row, name):
                 for y in (lo[1], hi[1])
                 for z in (lo[2], hi[2])
             ]
-            need = walk.distance([*corners, *trail], (WIDTH, HEIGHT))
-            back = need if back is None else back + 0.2 * (need - back)
-            image.paste(
-                walk.outside(state, trail, max(back, need * 0.9), (WIDTH, HEIGHT)),
-                (0, 0),
-            )
+            need = walk.distance([*corners, *trail], (WIDTH, HEIGHT), trail, COVERED)
+            # Pull back at once so the astronaut never leaves the picture; close in slowly.
+            back = need if back is None else max(need, back + 0.2 * (need - back))
+            image.paste(walk.outside(state, trail, back, (WIDTH, HEIGHT)), (0, 0))
             small = Image.fromarray(frame).resize(INSET, Image.LANCZOS)
             corner = (WIDTH - INSET[0] - 14, 14)
             image.paste(small, corner)
