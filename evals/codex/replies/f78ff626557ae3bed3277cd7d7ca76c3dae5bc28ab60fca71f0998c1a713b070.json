@@ -1,0 +1,1 @@
+{"request_hash": "f78ff626557ae3bed3277cd7d7ca76c3dae5bc28ab60fca71f0998c1a713b070", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "So in order to do that, we work with many of our partner organizations."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.42}

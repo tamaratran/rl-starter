@@ -1,0 +1,22 @@
+{
+  "clip_id": "01_raptors",
+  "transcript": "So raptors are really good at one thing, at catching, killing, and eating small prey.",
+  "distractors": [
+    "So raptors are really good at one thing, at finding, killing, and eating small prey.",
+    "So raptors are really good at two things, at catching and eating small prey.",
+    "So owls are really good at one thing, at catching, killing, and eating small prey.",
+    "So raptors are really bad at one thing, at catching, killing, and eating large prey.",
+    "So raptors are really good at one thing, at catching, killing, and eating small birds.",
+    "Now raptors are pretty good at one thing, at catching, killing, and eating small prey.",
+    "So rodents are really good at one thing, at hiding, running, and eating small seeds."
+  ],
+  "source_url": "https://commons.wikimedia.org/wiki/File:How_can_the_use_of_raptors_instead_of_rodenticides_help_wildlife-_(26790078238).webm",
+  "speaker": "Lena Chang",
+  "start_s": 0.0,
+  "duration_s": 6.45,
+  "fps": 12,
+  "width": 640,
+  "height": 360,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

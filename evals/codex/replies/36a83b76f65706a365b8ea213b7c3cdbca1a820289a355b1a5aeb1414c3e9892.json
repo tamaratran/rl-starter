@@ -1,1 +1,0 @@
-{"request_hash": "36a83b76f65706a365b8ea213b7c3cdbca1a820289a355b1a5aeb1414c3e9892", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "the biggest challenges"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 6.79}

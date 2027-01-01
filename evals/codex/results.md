@@ -57,7 +57,7 @@
 | penread | print | 0% of 4 | 75% of 4 |
 | penread | cursive | 0% of 4 | 75% of 4 |
 | penread | retrace | 0% of 4 | 100% of 4 |
-| lipread_real | transcribe | 1% of 6 | 2% of 6 |
+| lipread_real | transcribe | 0% of 8 | 2% of 8 |
 | rubik | 3x3-8turns |  | 33% of 3 |
 | rubik | 3x3-25turns |  | 100% of 3 |
 | rubik | 4x4-40turns |  | 0% of 3 |

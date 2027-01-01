@@ -763,28 +763,28 @@
   }
  },
  "lipread": {
-  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and submit the exact words they say.\n\nThe 65 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the exact words spoken in `transcript`.",
+  "prompt": "You are watching a muted real-world video clip of a person speaking (the audio track was detached and kept as the answer key). Read their lips and submit the exact words they say.\n\nThe 77 pictures are the muted clip's frames in order, 12 per second. Call submit_plan with the exact words spoken in `transcript`.",
   "images": [],
-  "total": 65,
+  "total": 77,
   "video": "/rl/inputs/lipread/real.mp4",
   "aspect": 1.7778,
   "correct": {
    "label": "The correct answer",
-   "text": "You know, how much can we say about each other if we just watched each other when we were grocery shopping?"
+   "text": "So raptors are really good at one thing, at catching, killing, and eating small prey."
   },
   "answers": {
    "claude-fable-5-2": {
-    "text": "[Unable to determine the spoken words: lip reading from 65 silent still frames is not reliable enough to give an exact transcript, and I would be guessing. What is visible: a woman in a green park-ranger-style uniform and cap speaks animatedly to the camera on a wooden platform near a river, pauses with a smile and glances off to the side about two-thirds through, then resumes speaking with emphasis.]",
+    "text": "[Unable to determine the spoken words: lip-reading from 77 still frames (about 6 seconds, no audio) is not reliable enough to give an exact transcript, and I don't want to invent one. What the frames do show: a woman in a U.S. Fish and Wildlife Service uniform speaking directly to the camera in front of the \"U.S. Fish and Wildlife Service – Ventura Fish and Wildlife Office\" sign, smiling partway through. It looks like a short introduction or greeting, but the specific words cannot be confirmed.]",
     "won": false,
     "reason": "word accuracy 0.00"
    },
    "gpt-6.1-terra": {
-    "text": "I can’t reliably determine the exact words from these frames alone.",
+    "text": "I can’t reliably determine the exact words from these silent frames alone.",
     "won": false,
-    "reason": "word accuracy 0.05"
+    "reason": "word accuracy 0.00"
    },
    "gpt-6.3-astra": {
-    "text": "The opportunity to see a bear catch their first fish, to watch and share that with people from all over the world is just amazing.",
+    "text": "So what I'm looking forward to is learning more about the science and getting a chance to see the species that we work on.",
     "won": false,
     "reason": "word accuracy 0.00"
    }
@@ -792,7 +792,7 @@
   "real": {
    "video": "/rl/inputs/lipread/source.mp4",
    "aspect": 1.7778,
-   "text": "One of six clips of a bear researcher at Brooks River, Alaska, without its sound, at the source's resolution. The model is sent its frames in order at 640×360."
+   "text": "One of eight clips of a wildlife biologist talking about birds of prey, without its sound, at the source's 1920×1080. The model is sent its frames in order at 640×360."
   }
  },
  "labyrinth": {

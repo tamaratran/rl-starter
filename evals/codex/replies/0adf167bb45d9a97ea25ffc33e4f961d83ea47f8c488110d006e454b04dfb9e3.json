@@ -1,1 +1,0 @@
-{"request_hash": "0adf167bb45d9a97ea25ffc33e4f961d83ea47f8c488110d006e454b04dfb9e3", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "And we're really fortunate to have a river full of fish."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.53}

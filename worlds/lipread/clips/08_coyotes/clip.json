@@ -1,0 +1,22 @@
+{
+  "clip_id": "08_coyotes",
+  "transcript": "Things like birds of prey and wild cats, coyotes, can be affected by rodenticides.",
+  "distractors": [
+    "Things like birds of prey and wild cats, coyotes, can be killed by rodenticides.",
+    "Things like birds of prey and wild dogs, coyotes, can be affected by rodenticides.",
+    "Things like birds of prey and wild cats, foxes, can be affected by rodenticides.",
+    "Things like birds of prey and wild cats, coyotes, can be affected by pesticides.",
+    "Animals like birds of prey and bobcats, coyotes, can be affected by rodenticides.",
+    "Things like birds of prey and wild cats, coyotes, cannot be affected by rodenticides.",
+    "Things like songbirds and house cats, coyotes, can be affected by rodenticides."
+  ],
+  "source_url": "https://commons.wikimedia.org/wiki/File:How_do_rodenticides_impact_wildlife-_(40619214472).webm",
+  "speaker": "Lena Chang",
+  "start_s": 13.4,
+  "duration_s": 5.8,
+  "fps": 12,
+  "width": 640,
+  "height": 360,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

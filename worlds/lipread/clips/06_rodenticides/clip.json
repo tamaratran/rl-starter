@@ -1,0 +1,22 @@
+{
+  "clip_id": "06_rodenticides",
+  "transcript": "So rodenticides are very effective at killing rodents, but it doesn't just stop there.",
+  "distractors": [
+    "So rodenticides are very effective at killing rodents, but it doesn't just end there.",
+    "So rodenticides are not effective at killing rodents, but it doesn't just stop there.",
+    "So pesticides are very effective at killing insects, but it doesn't just stop there.",
+    "So rodenticides are very effective at killing rodents, and it does just stop there.",
+    "So rodenticides are very good at killing rodents, but they don't just stop there.",
+    "So rodenticides are very effective at killing rats, but it doesn't just stop there.",
+    "So raptors are very effective at killing rodents, but it doesn't just stop there."
+  ],
+  "source_url": "https://commons.wikimedia.org/wiki/File:How_do_rodenticides_impact_wildlife-_(40619214472).webm",
+  "speaker": "Lena Chang",
+  "start_s": 0.4,
+  "duration_s": 5.2,
+  "fps": 12,
+  "width": 640,
+  "height": 360,
+  "video": "video.mp4",
+  "audio_key": "audio_key.m4a"
+}

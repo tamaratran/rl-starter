@@ -40,7 +40,7 @@ python -m worlds.lipread.film --preview worlds/lipread/preview.gif
 
 ## Real clips
 
-`Whim/LipReadReal-v0` (`real.py`) shows six muted cuts of bear biologist Leslie Skora speaking at Brooks River, from [Watching Bears](https://www.youtube.com/watch?v=uDwcTv2puUg), published by Katmai National Park and Preserve (National Park Service). The frames are 640x360, 12 per second; each cut's sound is kept in `clips/<clip>/audio_key.m4a` as the answer key. In `02_portion` and `06_scan` the first or last word falls on a cutaway.
+`Whim/LipReadReal-v0` (`real.py`) shows eight muted cuts of Lena Chang, a U.S. Fish and Wildlife Service biologist, speaking to camera about birds of prey and rodenticides. They come from two public-domain USFWS videos on Wikimedia Commons, both 1920x1080: [How can the use of raptors instead of rodenticides help wildlife?](https://commons.wikimedia.org/wiki/File:How_can_the_use_of_raptors_instead_of_rodenticides_help_wildlife-_(26790078238).webm) (clips 01 to 05) and [How do rodenticides impact wildlife?](https://commons.wikimedia.org/wiki/File:How_do_rodenticides_impact_wildlife-_(40619214472).webm) (clips 06 to 08). The frames sent to the model are 640x360, 12 per second; each cut's sound is kept in `clips/<clip>/audio_key.m4a` as the answer key. She is on camera for every word.
 
 ## Photographs
 

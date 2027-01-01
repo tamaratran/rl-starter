@@ -1,0 +1,1 @@
+{"request_hash": "0fbcef8378232fc08f684f47e95d7daebeb812d4a10294d320d3fc9d8d665845", "model": "command:python -m worlds.bench.codex gpt-6.1-terra", "proposal": {"transcript": "I can\u2019t reliably determine the exact words from these silent frames alone."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 8.07}
