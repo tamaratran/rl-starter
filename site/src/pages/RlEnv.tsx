@@ -16,6 +16,7 @@ import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
 
 const Walk = lazy(() => import('../components/Walk'));
+import type { Action } from '../components/Walk';
 
 const envAround = envAroundData as Record<string, AroundData>;
 
@@ -70,6 +71,20 @@ const WALKS: Record<string, { src: string; note: string }> = {
 const pill = (on: boolean) =>
   `rounded-full px-3 py-2 text-[12px] font-medium sm:py-1 ${on ? 'bg-[#111] text-white' : 'bg-[#f0f0f0] text-[#444] hover:bg-[#e4e4e4]'}`;
 
+// The actions the agent can take in each interactive world, shown as controls on its walkthrough.
+// A third entry moves the visitor's view the same way; the rest only say what the action does.
+const CONTROLS: Record<string, Action[]> = {
+  grocery3d: [['← Step left', 'Step one lane left. Takes 10 seconds.', 'stepLeft', 523.6, 1832.6], ['Step right →', 'Step one lane right. Takes 10 seconds.', 'stepRight', 523.6, 1832.6], ['Join lane', 'Join the lane straight ahead. This ends the task.']],
+  hotelroom: [['See room', 'Check the room and packing list.'], ['↶ Look left', 'Turn to face the next wall on the left.', 'wallLeft'], ['Look right ↷', 'Turn to face the next wall on the right.', 'wallRight'], ['Take item', 'Take the item at a point (x, y) in the picture.'], ['Put back', 'Put a taken item back.'], ['Check out', 'Leave the room. This ends the task.']],
+  earthquake: [['See office', 'Check the office and packing list.'], ['↶ Look left', 'Turn to look left.', 'wallLeft'], ['Look right ↷', 'Turn to look right.', 'wallRight'], ['Take item', 'Take the item at a point (x, y) in the picture.'], ['Sit on sofa', 'Sit on the sofa.'], ['Get under desk', 'Get under the desk.'], ['Stand up', 'Stand up again.'], ['Leave', 'Leave the office. This ends the task.']],
+  cottagebowl3d: [['See kitchen', 'Check the kitchen and ticket.'], ['↶ Turn left', 'Turn a quarter turn left.', 'left'], ['Turn right ↷', 'Turn a quarter turn right.', 'right'], ['↑ Forward', 'Step forward.', 'ahead'], ['↓ Back', 'Step back.', 'back'], ['← Left', 'Step sideways to the left.', 'stepLeft'], ['Right →', 'Step sideways to the right.', 'stepRight'], ['Use object', 'Use the object at a point (x, y) in the picture.'], ['Wait', 'Wait one move while the cooking goes on.']],
+  concert3d: [['View hall', 'See the hall from eye level.'], ['↶ Turn left', 'Turn up to 180° to the left.', 'left'], ['Turn right ↷', 'Turn up to 180° to the right.', 'right'], ['↑ Walk', 'Walk up to 3 metres. The fifth person walked into ends the walk with a score of 0.', 'ahead']],
+  dockyard3d: [['Look from cab', 'Look through the windshield and side mirrors.'], ['↑ Drive', 'Drive for 0.2 to 2 seconds, steering from −32° to 32°, gas and brake from 0 to 1.'], ['↓ Reverse', 'Reverse for 0.2 to 2 seconds, steering from −32° to 32°, gas and brake from 0 to 1.']],
+  spacewalk3d: [['Helmet view', 'Check the helmet view and flight status.'], ['↶ Turn left', 'Turn left.'], ['Turn right ↷', 'Turn right.'], ['Look up', 'Look up.'], ['Look down', 'Look down.'], ['Thrust', 'Thrust along any axis.'], ['Coast', 'Drift without thrust.'], ['Repair', 'Repair the panel.'], ['Latch', 'Latch on.']],
+  labyrinth: [['Check board', 'Check the board without moving the marble.'], ['Tilt', 'Tilt right and toward you from −1 to 1 for 0.1 to 2 seconds.']],
+  mirror: [['Turn a face', 'Turn one face of a cube. Up to 300 turns per cube.']],
+};
+
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [drawn, setDrawn] = useState(true);
@@ -84,7 +99,7 @@ const World = ({ id, name }: { id: string; name: string }) => {
   return (
     <div className="mb-10">
       <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-        <Walk src={walk.src} name={name} note={walk.note} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
+        <Walk src={walk.src} name={name} note={walk.note} actions={CONTROLS[id]} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
       </Suspense>
     </div>
   );

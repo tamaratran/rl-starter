@@ -32,7 +32,21 @@ const disposeMeshes = (root: THREE.Object3D) => {
 
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
 // `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
-const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: string; note: string; motion?: boolean; onFail?: () => void }) => {
+// One thing the agent can do: its label, what it does, and the move of the visitor's view that matches it, if any.
+// `wallLeft` and `wallRight` turn to the next wall of a square room, seen from the wall opposite, as the agent's picture is.
+// `stride` makes a sideways step move one place along a row: places are `stride` scene units apart, counted from where
+// the view starts, and the last one is `reach` units from the middle of the scene.
+export type Action = [label: string, detail: string, move?: 'left' | 'right' | 'wallLeft' | 'wallRight' | 'ahead' | 'back' | 'stepLeft' | 'stepRight', stride?: number, reach?: number];
+
+const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string; name: string; note: string; actions?: Action[]; motion?: boolean; onFail?: () => void }) => {
+  const [picked, setPicked] = useState(-1);
+  const spin = useRef(0);
+  const wall = useRef(0);
+  const hop = useRef<{ by: number; reach: number } | null>(null);
+  const walled = useRef(false);
+  walled.current = Boolean(actions?.some((action) => action[2] === 'wallLeft'));
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const holder = useRef<HTMLDivElement>(null);
   const resetView = useRef<() => void>(() => {});
   const [touched, setTouched] = useState(false);
@@ -99,6 +113,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
     let wide = 0;
     let middle = 0;
     let look = { yaw: 0, pitch: -0.12 };
+    let place: number | null = null;
     let grab: { x: number; y: number; yaw: number; pitch: number } | null = null;
 
     let film: ReturnType<typeof compose> | undefined;
@@ -181,7 +196,9 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
         middle = built.middle;
         reach = data.pace * 1.1;
         wide = data.aisle?.halfWidth ?? (data.across ?? data.half) - (data.half - reach);
+        if (walled.current) wide = Math.max(wide, data.start?.[1] ?? 0);
         resetView.current = () => {
+          place = null;
           camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
           if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
           setTouched(false);
@@ -231,6 +248,35 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
             animate(elapsed);
             dance?.(elapsed);
             mixer?.update(advance);
+          }
+          if (wall.current) {
+            // the next wall is the next quarter turn from wherever a drag has left the view
+            const quarter = Math.PI / 2;
+            const at = (look.yaw + spin.current) / quarter;
+            spin.current = (wall.current > 0 ? Math.floor(at + 1e-3) + 1 : Math.ceil(at - 1e-3) - 1) * quarter - look.yaw;
+            wall.current = 0;
+          }
+          if (spin.current && !turn) {
+            const part = Math.sign(spin.current) * Math.min(Math.abs(spin.current), passed * 3.2);
+            spin.current -= part;
+            look.yaw += part;
+            if (walled.current) {
+              const back = data.start?.[1] ?? 0;
+              camera.position.x = Math.sin(look.yaw) * back;
+              camera.position.z = middle + Math.cos(look.yaw) * back;
+            }
+          }
+          if (hop.current) {
+            const { by, reach } = hop.current;
+            const home = data.start?.[0] ?? 0;
+            const to = home + Math.round(((place ?? camera.position.x) + by - home) / Math.abs(by)) * Math.abs(by);
+            place = THREE.MathUtils.clamp(to, -reach, reach);
+            hop.current = null;
+          }
+          if (place !== null) {
+            const gap = place - camera.position.x;
+            camera.position.x += Math.sign(gap) * Math.min(Math.abs(gap), passed * 1500);
+            if (Math.abs(gap) <= passed * 1500) place = null;
           }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
           const right = steps.current.right + (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
@@ -286,7 +332,7 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
             camera.position.x = THREE.MathUtils.clamp(camera.position.x + dx, -wide, wide);
             camera.position.z = THREE.MathUtils.clamp(
               camera.position.z + dz,
-              middle - (data.aisle?.front ?? reach),
+              middle - (data.aisle?.front ?? (walled.current ? Math.max(reach, data.start?.[1] ?? 0) : reach)),
               middle + Math.max(reach, data.start?.[1] ?? 0),
             );
             film!.render();
@@ -370,14 +416,29 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
     </button>
   );
 
+  const act = (index: number) => {
+    setPicked(index);
+    setTouched(true);
+    const [, , move, stride, reach = Infinity] = turning || !actions ? [] : actions[index];
+    if (move === 'wallLeft' || move === 'wallRight') wall.current = move === 'wallLeft' ? 1 : -1;
+    else if (move === 'left' || move === 'right') spin.current += (move === 'left' ? 1 : -1) * Math.PI / 2;
+    else if (stride && (move === 'stepLeft' || move === 'stepRight')) hop.current = { by: move === 'stepRight' ? stride : -stride, reach };
+    else if (move) {
+      steps.current = { ahead: move === 'ahead' ? 1 : move === 'back' ? -1 : 0, right: move === 'stepRight' ? 1 : move === 'stepLeft' ? -1 : 0 };
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => (steps.current = { ahead: 0, right: 0 }), 450);
+    }
+  };
+
   return (
     <>
+      <div className="overflow-hidden rounded-[14px] bg-[#111]">
       <div
         ref={holder}
         role="application"
         tabIndex={0}
         aria-label={turning ? `${name}: drag to go round it, W A S D or the arrows to come closer and slide sideways` : `${name}: drag to look, W A S D or the arrows to walk`}
-        className="relative w-full cursor-grab touch-none select-none overflow-hidden rounded-[14px] bg-[#111] active:cursor-grabbing aspect-[4/3] sm:aspect-video"
+        className="relative w-full cursor-grab touch-none select-none overflow-hidden bg-[#111] active:cursor-grabbing aspect-[4/3] sm:aspect-video"
       >
         <button
           type="button"
@@ -403,6 +464,28 @@ const Walk = ({ src, name, note, motion = true, onFail }: { src: string; name: s
           {pad(turning ? 'Move away' : 'Walk back', -1, 0, 'bottom-0 left-[44px]')}
           {pad(turning ? 'Slide right' : 'Step right', 0, 1, 'bottom-0 right-0')}
         </div>
+      </div>
+      {actions && (
+        <div className="border-t border-white/10 px-3 py-2.5 sm:px-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-white/55">Actions</span>
+            {actions.map(([label], index) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={index === picked}
+                onClick={() => act(index)}
+                className={`rounded-[8px] border-b-[3px] px-3 py-1.5 font-mono text-[12px] font-semibold active:translate-y-px active:border-b-[2px] ${index === picked ? 'border-[#9a9a9a] bg-white text-[#111]' : 'border-black bg-[#333] text-white hover:bg-[#444]'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p role="status" className="mt-2 min-h-[18px] text-[12px] leading-[1.4] text-white/70">
+            {picked < 0 ? 'What the agent can do in this world. Press one to see what it does.' : actions[picked][1]}
+          </p>
+        </div>
+      )}
       </div>
       <p className="mt-2 text-[12px] leading-[1.4] text-[#777]">{note}</p>
     </>
