@@ -9,7 +9,8 @@ from worlds.walkthrough import render
 from . import scene as space
 
 
-def geometry(state):
+def geometry(state, trail=None):
+    """The station as the helmet sees it. With a trail, add the route flown and a marker for the page's outside view."""
     unit = 20.0
 
     def world(p):
@@ -118,6 +119,41 @@ def geometry(state):
             "added": True,
         }
     )
+    if trail is not None:
+        # Viewer-only: the astronaut is half a metre across beside a 64 m station.
+        for a, b in pairwise(trail):
+            found.append(
+                {
+                    "kind": "rod",
+                    "a": world(a),
+                    "b": world(b),
+                    "radius": 3.4,
+                    "color": "#ff2bd6",
+                    "skin": "paint",
+                    "added": True,
+                }
+            )
+        found.append(
+            {
+                "kind": "rod",
+                "a": world(at),
+                "b": world(at + 2.4 * ahead),
+                "radius": 5.0,
+                "color": "#ff7a3d",
+                "skin": "glow",
+                "added": True,
+            }
+        )
+        found.append(
+            {
+                "kind": "egg",
+                "middle": world(at),
+                "radii": [14.0, 14.0, 14.0],
+                "color": "#ff7a3d",
+                "skin": "glow",
+                "added": True,
+            }
+        )
     spots, _ = space.stars()
     stars = [
         round(float(v), 3)
@@ -169,3 +205,51 @@ def draw(state):
         near=space.CLOSE * 20,
     )
     return space.display(image, state)
+
+
+TOWARD = np.array((0.0, 0.42, 0.91)) / np.linalg.norm((0.0, 0.42, 0.91))
+SPREAD = 0.34  # tan of half the outside camera's vertical field of view
+
+
+def distance(points, shape, route=(), covered=()):
+    """How far back the outside camera sits to keep these points in the picture, and the route
+    out from under the top corners the film covers: (side, across, down) with side -1 for left
+    and 1 for right, and the free share of the half width and half height."""
+    aspect = shape[0] / shape[1]
+
+    def flat(found):
+        found = np.asarray(found, float).reshape(-1, 3)
+        return (
+            -found[:, 0],
+            found @ np.cross(np.array((1.0, 0.0, 0.0)), TOWARD),
+            found @ TOWARD,
+        )
+
+    x, y, depth = flat(points)
+    need = np.maximum(np.abs(x) / (SPREAD * aspect), np.abs(y) / SPREAD) * 1.12 + depth
+    best = float(np.max(need, initial=0.0))
+    x, y, depth = flat(route)
+    for side, across, down in covered:
+        clear = np.minimum(side * x / (SPREAD * aspect * across), y / (SPREAD * down))
+        best = max(best, float(np.max(clear + depth, initial=0.0)))
+    return best
+
+
+def outside(state, trail, back, shape):
+    """The page's view from outside: the whole station, the route so far and where the astronaut is."""
+
+    def xyz(v):
+        return [float(v[0]), float(v[2]), -float(v[1])]
+
+    return render(
+        "spacewalk3d",
+        room=geometry(state, trail),
+        width=shape[0],
+        height=shape[1],
+        position=xyz(TOWARD * back * 20),
+        target=[0.0, 0.0, 0.0],
+        up=xyz((0.0, 0.0, 1.0)),
+        fov=float(np.degrees(2 * np.arctan(SPREAD))),
+        near=20.0,
+        state={"outside": True},
+    )
