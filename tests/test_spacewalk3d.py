@@ -17,7 +17,7 @@ from worlds.spacewalk3d import (
     replay,
     solve,
 )
-from worlds.spacewalk3d.film import film, pictures
+from worlds.spacewalk3d.film import FPS, film, pictures
 from worlds.spacewalk3d.scene import AIRLOCK, BOXES, HEIGHT, SITES, WIDTH, axes, hidden
 
 
@@ -242,7 +242,7 @@ def test_model_sees_only_the_picture_its_moves_and_its_notes(monkeypatch):
 def test_film_plays_the_same_walk_and_refuses_a_wrong_score(tmp_path):
     actions = [MOVES[a] for a in solve(walk(0, False))]
     row = {"seed": 0, "actions": actions, "score": 1.0, "reason": "back inside"}
-    assert sum(1 for _ in pictures(row, "m")) == len(actions) + 15
+    assert sum(1 for _ in pictures(row, "m")) == len(actions) + 3 * FPS
     assert film(row, "m", tmp_path / "a.mp4").stat().st_size > 1000
     with pytest.raises(ValueError):
         film(row | {"score": 0.0}, "m", tmp_path / "b.mp4")

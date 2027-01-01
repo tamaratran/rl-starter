@@ -17,20 +17,94 @@ from worlds.headless.views import AMBER, INK
 
 from . import HEIGHT, MOVES, WIDTH, Spacewalk3D, solve
 
-FPS = 5
+FPS = 6
 BAR = 56
 SIZE = (WIDTH, HEIGHT + BAR)
+INSET = (300, 200)
 
 
 def pictures(row, name):
-    """The helmet view after every move, with the move written under it."""
+    """Every move of a walk. Drawn in the site's scene, the station is seen from outside with the
+    route so far, the helmet view the model had in the corner; otherwise the helmet view alone."""
+    from worlds import walkthrough
+
     env = Spacewalk3D(**row.get("size", {}))
     frame, info = env.reset(seed=row["seed"])
+    faults = max(1, len(env.state().get("faults", (0,))))
+    trail, back = [np.array(env.state()["at"], float)], None
 
     def shot(note, color=INK):
+        nonlocal back
         image = Image.new("RGB", SIZE, "#171819")
-        image.paste(Image.fromarray(frame), (0, 0))
         d = ImageDraw.Draw(image)
+        if walkthrough.enabled:
+            from . import scene, walk
+
+            state = env.state()
+            boxes = scene.STATIONS[state.get("station", "small")][0]
+            corners = [
+                (x, y, z)
+                for lo, hi, _ in boxes
+                for x in (lo[0], hi[0])
+                for y in (lo[1], hi[1])
+                for z in (lo[2], hi[2])
+            ]
+            need = walk.distance([*corners, *trail], (WIDTH, HEIGHT))
+            back = need if back is None else back + 0.2 * (need - back)
+            image.paste(
+                walk.outside(state, trail, max(back, need * 0.9), (WIDTH, HEIGHT)),
+                (0, 0),
+            )
+            small = Image.fromarray(frame).resize(INSET, Image.LANCZOS)
+            corner = (WIDTH - INSET[0] - 14, 14)
+            image.paste(small, corner)
+            d.rectangle(
+                (
+                    corner[0] - 2,
+                    corner[1] - 2,
+                    corner[0] + INSET[0] + 1,
+                    corner[1] + INSET[1] + 1,
+                ),
+                outline="#d9dde3",
+                width=2,
+            )
+            d.rectangle(
+                (
+                    corner[0] - 2,
+                    corner[1] + INSET[1],
+                    corner[0] + INSET[0] + 1,
+                    corner[1] + INSET[1] + 26,
+                ),
+                fill="#171819",
+            )
+            d.text(
+                (corner[0] + 8, corner[1] + INSET[1] + 13),
+                "What the model sees",
+                font=sans(14, True),
+                fill="#d9dde3",
+                anchor="lm",
+            )
+            d.rectangle((0, 0, 290, 88), fill="#171819")
+            left = faults - len(state.get("faults", () if state["repaired"] else (0,)))
+            share = round(100 * env.oxygen / env.air)
+            d.text(
+                (18, 30),
+                f"Oxygen {share}%",
+                font=sans(26, True),
+                fill=AMBER if share < 20 else INK,
+                anchor="lm",
+            )
+            d.text(
+                (18, 64),
+                f"{left} of {faults} repaired"
+                if faults > 1
+                else ("Repaired" if left else "Not repaired"),
+                font=sans(26, True),
+                fill="#a7dbb5" if left == faults else INK,
+                anchor="lm",
+            )
+        else:
+            image.paste(Image.fromarray(frame), (0, 0))
         d.text((16, HEIGHT + 28), name, font=sans(17, True), fill=INK, anchor="lm")
         d.text(
             (WIDTH - 16, HEIGHT + 28),
@@ -48,6 +122,7 @@ def pictures(row, name):
         frame, _, _, _, info = env.step(
             MOVES.index(move) if isinstance(move, str) else move
         )
+        trail.append(np.array(env.state()["at"], float))
         yield shot(
             f"Move {count}: {MOVES[move] if not isinstance(move, str) else move}"
         )

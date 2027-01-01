@@ -85,7 +85,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
-- **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes).
+- **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes). Spacewalk clips are filmed from outside the station with the route drawn and the helmet view inset (`worlds/spacewalk3d/film.py`); the model only gets the helmet view.
 - **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (5 — no per-model simulation clips):** `backwards`, `bags`, `keysound`, `maze`, `poker`
