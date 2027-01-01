@@ -34,13 +34,15 @@ const disposeMeshes = (root: THREE.Object3D) => {
 // `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
 // One thing the agent can do: its label, what it does, and the move of the visitor's view that matches it, if any.
 // `wallLeft` and `wallRight` turn to the next wall of a square room, seen from the wall opposite, as the agent's picture is.
-// `stride` makes a sideways step cover that distance in scene units.
-export type Action = [label: string, detail: string, move?: 'left' | 'right' | 'wallLeft' | 'wallRight' | 'ahead' | 'back' | 'stepLeft' | 'stepRight', stride?: number];
+// `stride` makes a sideways step move one place along a row: places are `stride` scene units apart, counted from where
+// the view starts, and the last one is `reach` units from the middle of the scene.
+export type Action = [label: string, detail: string, move?: 'left' | 'right' | 'wallLeft' | 'wallRight' | 'ahead' | 'back' | 'stepLeft' | 'stepRight', stride?: number, reach?: number];
 
 const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string; name: string; note: string; actions?: Action[]; motion?: boolean; onFail?: () => void }) => {
   const [picked, setPicked] = useState(-1);
   const spin = useRef(0);
-  const glide = useRef(0);
+  const wall = useRef(0);
+  const hop = useRef<{ by: number; reach: number } | null>(null);
   const walled = useRef(false);
   walled.current = Boolean(actions?.some((action) => action[2] === 'wallLeft'));
   const timer = useRef(0);
@@ -111,6 +113,7 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
     let wide = 0;
     let middle = 0;
     let look = { yaw: 0, pitch: -0.12 };
+    let place: number | null = null;
     let grab: { x: number; y: number; yaw: number; pitch: number } | null = null;
 
     let film: ReturnType<typeof compose> | undefined;
@@ -195,6 +198,7 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
         wide = data.aisle?.halfWidth ?? (data.across ?? data.half) - (data.half - reach);
         if (walled.current) wide = Math.max(wide, data.start?.[1] ?? 0);
         resetView.current = () => {
+          place = null;
           camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
           if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
           setTouched(false);
@@ -245,6 +249,13 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
             dance?.(elapsed);
             mixer?.update(advance);
           }
+          if (wall.current) {
+            // the next wall is the next quarter turn from wherever a drag has left the view
+            const quarter = Math.PI / 2;
+            const at = (look.yaw + spin.current) / quarter;
+            spin.current = (wall.current > 0 ? Math.floor(at + 1e-3) + 1 : Math.ceil(at - 1e-3) - 1) * quarter - look.yaw;
+            wall.current = 0;
+          }
           if (spin.current && !turn) {
             const part = Math.sign(spin.current) * Math.min(Math.abs(spin.current), passed * 3.2);
             spin.current -= part;
@@ -255,10 +266,17 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
               camera.position.z = middle + Math.cos(look.yaw) * back;
             }
           }
-          let slid = 0;
-          if (glide.current && !turn) {
-            slid = Math.sign(glide.current) * Math.min(Math.abs(glide.current), passed * 1500);
-            glide.current -= slid;
+          if (hop.current) {
+            const { by, reach } = hop.current;
+            const home = data.start?.[0] ?? 0;
+            const to = home + Math.round(((place ?? camera.position.x) + by - home) / Math.abs(by)) * Math.abs(by);
+            place = THREE.MathUtils.clamp(to, -reach, reach);
+            hop.current = null;
+          }
+          if (place !== null) {
+            const gap = place - camera.position.x;
+            camera.position.x += Math.sign(gap) * Math.min(Math.abs(gap), passed * 1500);
+            if (Math.abs(gap) <= passed * 1500) place = null;
           }
           const ahead = steps.current.ahead + (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
           const right = steps.current.right + (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
@@ -299,8 +317,8 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
             return;
           }
           const speed = (concert ? data.pace : 520) * passed;
-          const dx = (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed + Math.cos(look.yaw) * slid;
-          const dz = (-Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * right) * speed - Math.sin(look.yaw) * slid;
+          const dx = (-Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * right) * speed;
+          const dz = (-Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * right) * speed;
           if (camera.rotation.x !== look.pitch || camera.rotation.y !== look.yaw) dirty = true;
           camera.rotation.set(look.pitch, look.yaw, 0);
           if (concert) {
@@ -401,10 +419,10 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
   const act = (index: number) => {
     setPicked(index);
     setTouched(true);
-    const [, , move, stride] = turning || !actions ? [] : actions[index];
-    if (move === 'left' || move === 'wallLeft') spin.current += Math.PI / 2;
-    else if (move === 'right' || move === 'wallRight') spin.current -= Math.PI / 2;
-    else if (stride && (move === 'stepLeft' || move === 'stepRight')) glide.current += move === 'stepRight' ? stride : -stride;
+    const [, , move, stride, reach = Infinity] = turning || !actions ? [] : actions[index];
+    if (move === 'wallLeft' || move === 'wallRight') wall.current = move === 'wallLeft' ? 1 : -1;
+    else if (move === 'left' || move === 'right') spin.current += (move === 'left' ? 1 : -1) * Math.PI / 2;
+    else if (stride && (move === 'stepLeft' || move === 'stepRight')) hop.current = { by: move === 'stepRight' ? stride : -stride, reach };
     else if (move) {
       steps.current = { ahead: move === 'ahead' ? 1 : move === 'back' ? -1 : 0, right: move === 'stepRight' ? 1 : move === 'stepLeft' ? -1 : 0 };
       window.clearTimeout(timer.current);
