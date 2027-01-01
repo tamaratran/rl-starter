@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import inputs from '../data/envInputs.json';
 import { envRuns, models, type ModelEnvRun } from '../data/worlds';
-import SudokuGrid from './SudokuGrid';
 import { resultColors } from './resultColors';
 import VerdictBox, { VerdictMark } from './VerdictBox';
 
@@ -161,11 +160,6 @@ export default function PuzzlePage({ id }: { id: Puzzle }) {
   const input = inputs[id];
   return (
     <main className="px-5">
-      {id === 'sudoku1000' && (
-        <div className="mx-auto max-w-[1120px] pt-3">
-          <SudokuGrid prompt={input.prompt} />
-        </div>
-      )}
       <div className="mx-auto max-w-[632px]">
         {id === 'timedreply' && <Results id={id} />}
         <div className="border-t">
