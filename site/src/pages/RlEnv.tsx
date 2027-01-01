@@ -10,6 +10,7 @@ import WeighGallery from '../components/WeighGallery';
 import ChessBoard from '../components/ChessBoard';
 import Code from '../components/Backwards';
 import PuzzlePage from '../components/PuzzlePage';
+import SudokuGrid from '../components/SudokuGrid';
 import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
 import VerdictBox, { VerdictMark } from '../components/VerdictBox';
@@ -521,7 +522,8 @@ const RlEnv = () => {
   const footage = Boolean(input?.real && (input.real.video ?? input.video))
     && !gallery && world.id !== 'maze' && !walked;
   // A predictive page opens with its footage and has no Input panel either.
-  const bare = walked || (footage && spec?.category === 'predictive');
+  // Sudoku 1000's board is drawn above the results, so it has no Input panel either.
+  const bare = walked || (footage && spec?.category === 'predictive') || world.id === 'sudoku1000';
 
   const results = (
     <>
@@ -693,6 +695,8 @@ const RlEnv = () => {
     preview = <WeighGallery />;
   } else if (spec?.category === 'interactive' && (envAround[world.id] || WALKS[world.id])) {
     preview = <World key={world.id} id={world.id} name={world.name} />;
+  } else if (world.id === 'sudoku1000' && input) {
+    preview = <SudokuGrid prompt={input.prompt} />;
   } else if (world.id === 'maze' && input) {
     preview = <MazeView key={input.prompt} prompt={input.prompt} name={world.name} />;
   } else if (input?.real) {
@@ -741,7 +745,7 @@ const RlEnv = () => {
         <OneHandPage />
       ) : world.id === 'codetalk' ? (
         <CodetalkPage />
-      ) : world.id === 'sudoku1000' || world.id === 'timedreply' ? (
+      ) : world.id === 'timedreply' ? (
         <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
