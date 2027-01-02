@@ -106,7 +106,7 @@ Every environment page shows an "Answer" panel between the input and the model r
 
 ## Environment specs (`site/src/data/envSpecs.json`)
 
-Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next; `/` opens the first one); it shows this entry above the results.
+Every id in `site/src/data/worlds.ts` needs one entry here. The site shows one environment page at a time (`site/src/pages/RlEnv.tsx`, with Previous and Next). `/` is the landing page (`site/src/pages/RlHome.tsx`): four highlight clips, the description, each model's average score over the environments all three have played with its median time per attempt, and a card per environment (hardest first) with its picture or clip, first sentence and three scores, linking to its page. Card pictures are in `site/public/rl/thumbs/`. Times come from `site/scripts/times.py` (`site/src/data/envTimes.json`), which only writes a time when the saved rows reproduce the attempts and score in `envRuns.json`; rerun it when scores change. Each environment page shows this entry above the results.
 
 - `category`: `interactive`, `predictive` or `digital` per [Environment categories](#environment-categories).
 - `kind`: the turn format. Use `world` for new views after actions, `virtual` for screen interaction and `oneshot` for one answer per input. Both predictive and digital tasks can be one-shot.

@@ -1,5 +1,6 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import RlEnv from "./pages/RlEnv";
+import RlHome from "./pages/RlHome";
 import RlReplay from "./pages/RlReplay";
 
 const NotFound = () => (
@@ -14,9 +15,9 @@ const NotFound = () => (
 const App = () => (
   <BrowserRouter>
     <Routes>
-      <Route path="/" element={<RlEnv />} />
-      <Route path="/rl" element={<RlEnv />} />
-      <Route path="/whimsy-bench" element={<RlEnv />} />
+      <Route path="/" element={<RlHome />} />
+      <Route path="/rl" element={<RlHome />} />
+      <Route path="/whimsy-bench" element={<RlHome />} />
       <Route path="/env/:id" element={<RlEnv />} />
       <Route path="/env/:id/replay" element={<RlReplay />} />
       <Route path="/rl/:id" element={<RlEnv />} />

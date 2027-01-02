@@ -494,7 +494,7 @@ const RlEnv = () => {
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 font-['Noto_Sans',sans-serif] text-[#363636]">
         <p className="mb-4 text-[20px]">Environment not found.</p>
         <Link to="/" className="rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]">
-          Back to the first environment
+          Back to Whimsical Bench
         </Link>
       </div>
     );
