@@ -8,7 +8,7 @@ The agent gets the file and a shell in a VM with no internet (`worlds/agent`), s
 python -m worlds.agent run worlds.record.agent gpt-6.3-astra --round 0   # rounds 0 to 5
 ```
 
-An answer wins when its first line holds one of the names the song is known by (`worlds.record.grade`): "The Blue Danube" and "An der schönen blauen Donau" both win the third side. A line that holds more than one title, or more than 100 characters, loses, so a list of guesses does not win.
+An answer wins when its first line holds one of the names the song is known by (`worlds.record.grade`): "The Blue Danube" and "An der schönen blauen Donau" both win the third side. A line that holds more than one title (separated or run together), or more than 100 characters, loses, so a list of guesses does not win.
 
 ## The six sides
 

@@ -10,6 +10,9 @@ import unicodedata
 from pathlib import Path
 
 SIDES = Path(__file__).parent / "sides"
+SPARE = (
+    4  # words a title may hold besides the song's name: "On the Beautiful ... Waltz"
+)
 LONGEST = 100  # characters in an answer: one title, not a list of guesses
 
 # title, performer, year, archive.org item, names that win
@@ -85,7 +88,7 @@ def guesses(said):
     """
     bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", said)
     # A title that is wholly in brackets is the title, not an aside.
-    line = bare if plain(bare) else said
+    line = bare if plain(bare) else re.sub(r"[()\[\]]", ",", said)
     parts = re.split(r"[,;/|]|\bor\b", line, flags=re.IGNORECASE)
     parts = [plain(part) for part in parts]
     return [
@@ -112,6 +115,15 @@ def grade(number, text):
             "said": said,
             "song": title,
         }
-    right = any(f" {name} " in f" {guess} " for name in names for guess in titles)
+    # Titles run together with nothing between them are a list too: the title may hold a few
+    # words around the song's name, and no name of another side.
+    others = [name for n, row in enumerate(RECORDS) if n != number for name in row[-1]]
+    right = any(
+        f" {name} " in f" {guess} "
+        and len(guess.split()) - len(name.split()) <= SPARE
+        and not any(f" {other} " in f" {guess} " for other in others)
+        for name in names
+        for guess in titles
+    )
     reason = "named the song" if right else "a different song"
     return {"score": float(right), "reason": reason, "said": said, "song": title}
