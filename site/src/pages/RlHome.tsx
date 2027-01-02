@@ -136,11 +136,12 @@ export default function RlHome() {
       <header className="px-5 pb-9 pt-12 text-center md:pt-[72px]">
         <h1 className={`${display} mx-auto mb-5 text-[32px] leading-[1.15] text-[#222] md:text-[46px]`}>Whimsical Bench</h1>
         <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-          {[['Code', REPO], ['Runs', `${REPO}/tree/main/evals`]].map(([label, href]) => (
-            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#363636] px-5 py-2 text-[16px] text-white hover:bg-[#222]">
-              {label}
-            </a>
-          ))}
+          <a href={REPO} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#363636] px-5 py-2 text-[16px] text-white hover:bg-[#222]">
+            Code
+          </a>
+          <Link to={worldPath(worlds[0])} className="rounded-full bg-[#363636] px-5 py-2 text-[16px] text-white hover:bg-[#222]">
+            Runs
+          </Link>
         </div>
       </header>
 
