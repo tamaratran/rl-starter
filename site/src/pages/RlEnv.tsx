@@ -9,7 +9,6 @@ import GeoguesserGallery from '../components/GeoguesserGallery';
 import WeighGallery from '../components/WeighGallery';
 import ChessBoard from '../components/ChessBoard';
 import Code from '../components/Backwards';
-import PuzzlePage from '../components/PuzzlePage';
 import SudokuGrid from '../components/SudokuGrid';
 import { CodetalkPage, OneHandPage } from '../components/WordGames';
 import { resultColors } from '../components/resultColors';
@@ -519,7 +518,8 @@ const RlEnv = () => {
   const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
   const nextWorld = worlds[(index + 1) % worlds.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
-  const correct = input?.correct;
+  // Timed Reply has no Answer panel: the target is in the prompt.
+  const correct = world.id === 'timedreply' ? undefined : input?.correct;
   // Where the best answer the environment allows is below full marks, scores are shown as a share of it.
   const top = correct?.score ?? 1;
   // A wide picture is too small in a row of five: the input and answer take one row, the models the next.
@@ -538,7 +538,7 @@ const RlEnv = () => {
     && !gallery && world.id !== 'maze' && !walked;
   // A predictive page opens with its footage and has no Input panel either.
   // Sudoku 1000's board is drawn above the results, so it has no Input panel either.
-  const bare = walked || (footage && spec?.category === 'predictive') || world.id === 'sudoku1000';
+  const bare = walked || (footage && spec?.category === 'predictive') || world.id === 'sudoku1000' || world.id === 'timedreply';
 
   const results = (
     <>
@@ -573,7 +573,7 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${bare ? 'lg:grid-cols-4' : wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${world.id === 'timedreply' ? 'lg:grid-cols-3' : bare ? 'lg:grid-cols-4' : wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
           style={bare ? (wide ? undefined : { maxWidth: 928 }) : wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
         >
           {!above && !bare && (
@@ -626,7 +626,11 @@ const RlEnv = () => {
             const name = other?.name ?? model.name;
             const run = runs[slug];
             const video = input?.outputs?.[slug] ?? run?.video;
-            const answer = input?.answers?.[slug];
+            // Timed Reply is graded on time taken: its panel shows the reply that came closest to 25 s.
+            const answer = world.id === 'timedreply' ? undefined : input?.answers?.[slug];
+            const closest = world.id === 'timedreply'
+              ? run?.seconds?.reduce((best, each) => (Math.abs(each - 25) < Math.abs(best - 25) ? each : best))
+              : undefined;
             const won = answer?.won ?? (video ? run?.won : undefined);
             const score = run?.score;
             const pct = score !== undefined ? Math.min(100, Math.round((score / top) * 100)) : null;
@@ -662,6 +666,13 @@ const RlEnv = () => {
                   />
                 ) : answer && world.id === 'backwards' ? (
                   <Code name={name} text={answer.text} reason={answer.reason} />
+                ) : closest !== undefined ? (
+                  <div className="px-2.5 py-7 text-center">
+                    <p className={`${display} text-[44px] font-medium leading-none tabular-nums`}>{closest.toFixed(1)} s</p>
+                    <p className="mt-2 text-[13px] text-[#555]">
+                      closest of {run?.seconds?.length} replies, {Math.abs(closest - 25).toFixed(1)} s {closest < 25 ? 'early' : 'late'}
+                    </p>
+                  </div>
                 ) : answer ? (
                   <p title={answer.reason} className={`px-2.5 py-2 ${answerText(answer.text)}`}>
                     {answer.text}
@@ -760,8 +771,6 @@ const RlEnv = () => {
         <OneHandPage />
       ) : world.id === 'codetalk' ? (
         <CodetalkPage />
-      ) : world.id === 'timedreply' ? (
-        <PuzzlePage key={world.id} id={world.id} />
       ) : (
         <>
           {/* An interactive world's results come first, with its walkthrough under them. */}

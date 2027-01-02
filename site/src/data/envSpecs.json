@@ -2,14 +2,14 @@
   "cameraman": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
+    "objective": "Film six dancers standing in a circle around your camera so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
     "given": [
-      "The 19.3-second dance video and a camera in the 3D office"
+      "The 19.3-second dance video and a camera on a tripod in the middle of the 3D office"
     ],
     "actions": [
       {
         "name": "camera",
-        "detail": "Preview frame 0–154 with pan −0.75 to 5.75, tilt −0.6 to 0.6 and zoom 0.35 to 1.75."
+        "detail": "Preview frame 0–154 from the tripod with pan −60° to 360° (turning around the circle of dancers), tilt −35° to 35° and zoom 0.5 to 2."
       }
     ],
     "turns": "One camera setting per frame, 155 frames at 8 fps.",
@@ -356,6 +356,30 @@
       }
     ],
     "turns": "One answer."
+  },
+  "record": {
+    "category": "predictive",
+    "kind": "oneshot",
+    "objective": "Name the song on an old record from its sound.",
+    "given": [
+      "One whole side of a 78 rpm record from 1900 to 1922, as a sound file in a Linux VM (two to four minutes, mono, no tags)",
+      "No list of songs to choose from"
+    ],
+    "actions": [
+      {
+        "name": "shell",
+        "detail": "run a command in the VM: ffmpeg and Python with numpy and scipy, no internet"
+      },
+      {
+        "name": "look",
+        "detail": "see a picture file from the VM, such as a spectrogram the model drew"
+      },
+      {
+        "name": "answer",
+        "detail": "a file holding the song's title on one line; it wins when it holds a name the song is known by"
+      }
+    ],
+    "turns": "One attempt a record: up to 400 tool calls in 50 minutes, then the answer file is graded."
   },
   "longword": {
     "category": "digital",

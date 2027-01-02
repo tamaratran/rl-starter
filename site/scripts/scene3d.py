@@ -17,8 +17,9 @@ The hotel room's tracer draws each wall as its own room, 1040 wide. Here the fou
 a square room 1280 across, each wall's furniture and things kept as far from its wall as drawn.
 
 Cameraman's office is painted flat through a lens, with no end walls and nothing behind the
-camera. Its drawing is played with the lens and the brush swapped for recorders, between the
-ends of the camera's slider. Each dancer repeats their own tracked cut throughout the dance.
+camera. Its drawing is played with the lens and the brush swapped for recorders, and the room is
+carried on behind until the tripod stands in its middle. The six dancers stand in a circle
+around the tripod (`worlds/cameraman/circle.py`), each repeating their own tracked cut.
 
 Mirror's cube is the tracer's own boxes on its table, each with a mirrored plate on every face
 inside a rim of black plastic, as the tracer shades them. The page turns it; nobody walks.
@@ -111,14 +112,14 @@ class Spot:
 
 
 def office():
-    """The office, fallback figures at frame 40 and the full tracked dance."""
+    """The office and the full tracked dance: six dancers in a circle around the tripod."""
+    from worlds.cameraman import circle
     from worlds.cameraman import scene as film
-    from worlds.cameraman import tracked
     from worlds.cameraman.moving import HIGH, LOW
 
     middle = (LOW[0] + HIGH[0]) / 2 * film.WIDTH
     ends = (LOW[0] * film.WIDTH - 110, HIGH[0] * film.WIDTH + 110)  # the page's end walls
-    back = -150.0  # the page's wall behind the camera
+    back = -2 * circle.EYE[2] - film.WALL  # the page's far wall: the tripod stands in the middle of the room
     found = []
 
     def put(low, high, color, skin="paint"):
@@ -205,16 +206,18 @@ def office():
     finally:
         film.ImageDraw = kept
     put((ends[0] - 1, film.CEILING, film.WALL), (ends[1] + 1, film.FLOOR, film.WALL + 10), "#d9d2c4", None)  # the picture's ground colour is the window wall
-    for dancer in range(film.SHOTS):
-        points, away = tracked.stand(dancer, 40, False)
-        parts, _, _ = film.solids(points, film.WARDROBE[dancer])
-        step = np.array([-middle, 0, away - film.STAGE])
-        for a, b, radius, color in parts:
-            a, b = np.asarray(a, float) + step, np.asarray(b, float) + step
-            if np.allclose(a, b):
-                found.append({"kind": "egg", "middle": a.round(1).tolist(), "radii": [round(float(radius), 1)] * 3, "color": color, "skin": "paint", "standIn": True})
-            else:
-                found.append({"kind": "rod", "a": a.round(1).tolist(), "b": b.round(1).tolist(), "radius": round(float(radius), 1), "color": color, "skin": "paint", "standIn": True})
+    # The painted office only reaches a little behind the old camera. Carry its ceiling
+    # lamps and the carpet's seams on to the far wall.
+    for solid_ in [each for each in found if each["kind"] == "box"]:
+        low, high = solid_["low"], solid_["high"]
+        if solid_.get("skin") == "lamp":
+            for row in range(1, 4):
+                if low[2] - 260 * row > back + 40:
+                    found.append(solid_ | {"low": [low[0], low[1], low[2] - 260 * row], "high": [high[0], high[1], high[2] - 260 * row]})
+        elif solid_["color"] == "#68635d" and abs(low[2] - 119.2) < 0.01:
+            for row in range(1, 20):
+                if low[2] - 96 * row > back:
+                    found.append(solid_ | {"low": [low[0], low[1], low[2] - 96 * row], "high": [high[0], high[1], high[2] - 96 * row]})
     added = []
 
     def box(low, high, skin, color):
@@ -232,25 +235,27 @@ def office():
     # a door in the end wall, and the camera's slider rail with the camera on it, where the lens is
     box((right - 4, floor - 250, 300), (right, floor, 420), "wood", "#8f6c48")
     box((right - 10, floor - 130, 318), (right - 4, floor - 124, 336), "steel", "#c9ced3")
-    low_x, high_x = LOW[0] * film.WIDTH - middle, HIGH[0] * film.WIDTH - middle
-    box((low_x, 34, -6), (high_x, 40, 6), "steel", "#8d949a")
-    for x in (low_x, 0.0, high_x - 8):
-        box((x, 40, -4), (x + 8, floor, 4), "paint", "#2b2d31")
-    box((-12, 8, -34), (12, 34, -4), "paint", "#26282d")
+    # a whiteboard and a sideboard on the far wall, and the tripod the camera turns on
+    box((-260, floor - 300, back), (60, floor - 130, back + 4), "paint", "#f4f5f2")
+    box((-266, floor - 306, back), (66, floor - 300, back + 6), "steel", "#b9bec3")
+    box((-266, floor - 130, back), (66, floor - 124, back + 10), "steel", "#b9bec3")
+    box((240, floor - 95, back), (560, floor, back + 60), "wood", "#8f6c48")
+    x, y, z = circle.EYE[0], -circle.EYE[1], -circle.EYE[2]
+    box((x - 3, y + 14, z - 3), (x + 3, floor - 70, z + 3), "steel", "#8d949a")
+    for dx, dz in ((0, 1), (0.87, -0.5), (-0.87, -0.5)):
+        for k in range(8):  # three legs, stepped out to the carpet
+            at, out = floor - 70 + 70 * k / 8, 6 + 34 * k / 8
+            box((x + dx * out - 2.5, at, z + dz * out - 2.5), (x + dx * out + 2.5, at + 70 / 8, z + dz * out + 2.5), "paint", "#2b2d31")
+    box((x - 9, y + 8, z - 9), (x + 9, y + 14, z + 9), "paint", "#2b2d31")
     for solid_ in added:
         if solid_["skin"] is None:
             del solid_["skin"]
-    # Fit the two outside dancers without moving the eye behind the camera rail.
-    told = {"fov": 69, "floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 330.0], "solids": found + added}
-    # Store each cut once, in Three.js coordinates. The VM and the walkthrough
-    # repeat each track relative to its cut start, just like tracked.stand().
-    tracks = []
-    for dancer, (start, end) in enumerate(pairwise(film.CUTS)):
-        frames = []
-        for frame in range(start, end):
-            points, away = tracked.stand(dancer, frame, False)
-            frames.append([[x * film.WIDTH - middle, -y * film.HEIGHT, -away] for x, y in points])
-        tracks.append({"start": start, "frames": frames})
+    # The visitor starts at the tripod's lens, facing the first dancer.
+    told = {"fov": 69, "floor": floor, "wall": wall, "half": (wall - back) / 2, "across": (right - left) / 2, "pace": (wall - back) / 2 - 110, "ceiling": top, "start": [0.0, 0.0], "look": [0.0, 0.0], "eye": circle.EYE.tolist(), "solids": found + added}
+    # Store each cut once, in Three.js coordinates, already standing in the circle. A dancer
+    # repeats her own cut while the camera films the others.
+    joints = circle.staged()[1]
+    tracks = [{"start": start, "frames": joints[start:end].round(1).tolist()} for start, end in pairwise(film.CUTS)]
     told["dance"] = {"fps": film.FPS, "length": film.CUTS[-1], "tracks": tracks}
     write("cameraman", told)
 

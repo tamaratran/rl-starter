@@ -79,17 +79,17 @@
     },
     "cameraman": {
       "gpt-6.3-astra": {
-        "score": 0.8281,
+        "score": 0.8066,
         "attempts": 1,
         "video": "/rl/models/cameraman/gpt-6.3-astra.mp4"
       },
       "claude-fable-5-2": {
-        "score": 0.7208,
+        "score": 0.7981,
         "attempts": 1,
         "video": "/rl/models/cameraman/claude-fable-5-2.mp4"
       },
       "gpt-6.1-terra": {
-        "score": 0.4801,
+        "score": 0.6026,
         "attempts": 1,
         "video": "/rl/models/cameraman/gpt-6.1-terra.mp4"
       }
@@ -634,6 +634,23 @@
       "gpt-6.1-terra": {
         "score": 0.0556,
         "wins": 0,
+        "attempts": 6
+      }
+    },
+    "record": {
+      "gpt-6.3-astra": {
+        "score": 0.8333,
+        "wins": 5,
+        "attempts": 6
+      },
+      "claude-fable-5-2": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6
+      },
+      "gpt-6.1-terra": {
+        "score": 0.1667,
+        "wins": 1,
         "attempts": 6
       }
     }
