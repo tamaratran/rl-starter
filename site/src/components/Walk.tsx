@@ -30,6 +30,35 @@ const disposeMeshes = (root: THREE.Object3D) => {
   }
 };
 
+// A phone has too little graphics memory for the full picture: it crashed the browser.
+const PHONE = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700);
+const SMALL = 512;
+
+// Redraw a model's photographs no larger than `SMALL` across, a quarter or less of their memory.
+const shrink = (root: THREE.Object3D) => {
+  const seen = new Set<THREE.Texture>();
+  root.traverse((part) => {
+    if (!(part instanceof THREE.Mesh)) return;
+    for (const material of [part.material].flat()) {
+      for (const value of Object.values(material)) {
+        if (!(value instanceof THREE.Texture) || seen.has(value)) continue;
+        seen.add(value);
+        const image = value.image as ImageBitmap | undefined;
+        if (typeof ImageBitmap === 'undefined' || !(image instanceof ImageBitmap)) continue;
+        const scale = SMALL / Math.max(image.width, image.height);
+        if (scale >= 1) continue;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        value.image = canvas;
+        value.needsUpdate = true;
+      }
+    }
+  });
+};
+
 // A walk-through of one world, rebuilt for the page from the environment's own solids.
 // `onFail` is called when the browser cannot draw it (no WebGL), so the page can show its pictures instead.
 // One thing the agent can do: its label, what it does, and the move of the visitor's view that matches it, if any.
@@ -80,7 +109,7 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
       failed.current?.();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, PHONE ? 1.5 : 2));
     configure(renderer);
     renderer.domElement.className = 'block h-full w-full';
     box.appendChild(renderer.domElement);
@@ -155,13 +184,14 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
           if (data.lights === 'hotel') {
             scene.environmentIntensity = 0.29;
           }
-          film = compose(renderer, scene, camera);
+          film = compose(renderer, scene, camera, PHONE);
           // Other worlds can be explored while their optional detail layer loads.
           if (data.details !== false) {
             loader.load(
               model,
               ({ scene: details, animations }) => {
                 if (stopped) return disposeMeshes(details);
+                if (PHONE) shrink(details);
                 attachDetails(built, details);
                 dirty = true;
                 if (data.dance) {
