@@ -53,6 +53,7 @@ export type Scene = {
   };
   cracks?: [number, number, number, number, number, number][][]; // rows of x, y, end x, end y, depth, radius
   dance?: Dance;
+  eye?: number[]; // the tripod's lens the dancers were filmed from
   board?: Board;
   marblePath?: number[][]; // x,y,z and the two board slopes every 100 ms
   solids: (Solid & { seared?: boolean; stripes?: Stripes; standIn?: boolean; motion?: string; item?: string; anchor?: number[]; paint?: string; striped?: boolean; facing?: number })[];
