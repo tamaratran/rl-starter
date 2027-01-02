@@ -60,7 +60,9 @@ RECORDS = [
 
 
 # The second halves of titles that are written with a comma.
-TAILS = {"holy night", "heilige nacht", "the"}
+TAILS = {"holy night", "heilige nacht", "the", "waltz", "march"}
+# A composer credit or a catalogue number after a title: "by Strauss", "Op. 314", "No. 2".
+CREDIT = re.compile(r"by |(op|opus|no) \d")
 
 
 def plain(text):
@@ -78,7 +80,7 @@ def answer(text):
 def guesses(said):
     """The titles in one line: split at commas, semicolons, slashes, bars and "or".
 
-    Words in brackets, a "by ..." credit and the second half of a title from `TAILS` are not
+    Words in brackets, a credit or catalogue number (`CREDIT`) and the second half of a title from `TAILS` are not
     titles of their own.
     """
     parts = re.split(
@@ -88,9 +90,7 @@ def guesses(said):
     )
     parts = [plain(part) for part in parts]
     return [
-        part
-        for part in parts
-        if part and part not in TAILS and not part.startswith("by ")
+        part for part in parts if part and part not in TAILS and not CREDIT.match(part)
     ]
 
 
