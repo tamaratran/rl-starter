@@ -200,7 +200,7 @@ export const worlds: WorldItem[] = [
     name: 'Old Record',
     folder: 'worlds/record',
     text: 'Name the song on an old record from its sound file. The clips are six 78 rpm sides from the Internet Archive, recorded between 1905 and 1922.',
-    result: 'Not run yet.',
+    result: 'GPT-6.3 named 5 of the 6 songs, Fable 4 and GPT-6.1 Terra 1. Nobody named Take Me Out to the Ball Game.',
     video: true,
   },
   {

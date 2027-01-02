@@ -636,6 +636,23 @@
         "wins": 0,
         "attempts": 6
       }
+    },
+    "record": {
+      "gpt-6.3-astra": {
+        "score": 0.8333,
+        "wins": 5,
+        "attempts": 6
+      },
+      "claude-fable-5-2": {
+        "score": 0.6667,
+        "wins": 4,
+        "attempts": 6
+      },
+      "gpt-6.1-terra": {
+        "score": 0.1667,
+        "wins": 1,
+        "attempts": 6
+      }
     }
   },
   "variants": []

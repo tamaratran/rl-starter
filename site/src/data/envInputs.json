@@ -2547,6 +2547,23 @@
      "label": "The song on the record",
      "text": "Over There",
      "detail": "Billy Murray, 1917. archive.org/details/78_over-there_billy-murray-george-m-cohan_gbia0088690a"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Over There",
+      "won": true,
+      "reason": "named the song"
+     },
+     "claude-fable-5-2": {
+      "text": "By the Beautiful Sea",
+      "won": false,
+      "reason": "a different song"
+     },
+     "gpt-6.1-terra": {
+      "text": "Alexander's Ragtime Band",
+      "won": false,
+      "reason": "a different song"
+     }
     }
    },
    {
@@ -2556,6 +2573,23 @@
      "label": "The song on the record",
      "text": "Stars and Stripes Forever",
      "detail": "military band, 1919. archive.org/details/78_stars-and-stripes-forever_john-philip-sousa_gbia0086020b"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "The Stars and Stripes Forever",
+      "won": true,
+      "reason": "named the song"
+     },
+     "claude-fable-5-2": {
+      "text": "The Stars and Stripes Forever",
+      "won": true,
+      "reason": "named the song"
+     },
+     "gpt-6.1-terra": {
+      "text": "The Entertainer",
+      "won": false,
+      "reason": "a different song"
+     }
     }
    },
    {
@@ -2565,6 +2599,23 @@
      "label": "The song on the record",
      "text": "Blue Danube Waltz",
      "detail": "Zon-o-phone Concert Band, 1905. archive.org/details/78_blue-danube-waltz_zon-ophone-concert-band-joh-strauss_gbia0026210a"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "The Blue Danube",
+      "won": true,
+      "reason": "named the song"
+     },
+     "claude-fable-5-2": {
+      "text": "The Blue Danube",
+      "won": true,
+      "reason": "named the song"
+     },
+     "gpt-6.1-terra": {
+      "text": "The Washington Post March",
+      "won": false,
+      "reason": "a different song"
+     }
     }
    },
    {
@@ -2574,6 +2625,23 @@
      "label": "The song on the record",
      "text": "Take Me Out to the Ball Game",
      "detail": "Harvey Hindermeyer, 1908. archive.org/details/78_take-me-out-to-the-ball-game_harvey-hindermeyer_gbia0111514b"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Yip-I-Addy-I-Ay",
+      "won": false,
+      "reason": "a different song"
+     },
+     "claude-fable-5-2": {
+      "text": "The Preacher and the Bear",
+      "won": false,
+      "reason": "a different song"
+     },
+     "gpt-6.1-terra": {
+      "text": "Let Me Call You Sweetheart",
+      "won": false,
+      "reason": "a different song"
+     }
     }
    },
    {
@@ -2583,6 +2651,23 @@
      "label": "The song on the record",
      "text": "Auld Lang Syne",
      "detail": "Evan Williams, 1908. archive.org/details/78_auld-lang-syne_evan-williams-burns_gbia0010547a"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Auld Lang Syne",
+      "won": true,
+      "reason": "named the song"
+     },
+     "claude-fable-5-2": {
+      "text": "Auld Lang Syne",
+      "won": true,
+      "reason": "named the song"
+     },
+     "gpt-6.1-terra": {
+      "text": "The Old Rugged Cross",
+      "won": false,
+      "reason": "a different song"
+     }
     }
    },
    {
@@ -2592,6 +2677,23 @@
      "label": "The song on the record",
      "text": "Silent Night, Holy Night",
      "detail": "Hackel-Berge Trio, 1922. archive.org/details/78_silent-night-holy-night_hackel-berge-trio-franz-gruber_gbia0016346b"
+    },
+    "answers": {
+     "gpt-6.3-astra": {
+      "text": "Silent Night",
+      "won": true,
+      "reason": "named the song"
+     },
+     "claude-fable-5-2": {
+      "text": "Silent Night",
+      "won": true,
+      "reason": "named the song"
+     },
+     "gpt-6.1-terra": {
+      "text": "Silent Night",
+      "won": true,
+      "reason": "named the song"
+     }
     }
    }
   ]
