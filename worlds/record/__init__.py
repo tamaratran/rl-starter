@@ -62,7 +62,7 @@ RECORDS = [
 # The second halves of titles that are written with a comma.
 TAILS = {"holy night", "heilige nacht", "the", "waltz", "march"}
 # A composer credit or a catalogue number after a title: "by Strauss", "Op. 314", "No. 2".
-CREDIT = re.compile(r"by .*|(op|opus|no) \d+")
+CREDIT = re.compile(r"by .*|(op|opus|no) \d+( (waltz|march))?")
 
 
 def plain(text):
@@ -83,11 +83,10 @@ def guesses(said):
     Words in brackets, a credit or catalogue number (`CREDIT`) and the second half of a title from `TAILS` are not
     titles of their own.
     """
-    parts = re.split(
-        r"[,;/|]|\bor\b",
-        re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", said),
-        flags=re.IGNORECASE,
-    )
+    bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", said)
+    # A title that is wholly in brackets is the title, not an aside.
+    line = bare if plain(bare) else said
+    parts = re.split(r"[,;/|]|\bor\b", line, flags=re.IGNORECASE)
     parts = [plain(part) for part in parts]
     return [
         part
