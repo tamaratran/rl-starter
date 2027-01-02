@@ -101,7 +101,9 @@ def staged():
             low, high = (level, high) if tall else (low, level)
         camera = np.column_stack([pan, level + tipped, zoom])
         away = np.array([upright(points, c)[1] for points, c in zip(track, camera)])
+        reach = away
         away = steady(steady(np.minimum(away, 2 * np.median(away)), 9))
+        away = np.minimum(away, reach)  # never so far off that her soles sink into the carpet
         cameras.append(camera)
         for points, c, far in zip(track, camera, away):
             joints.append(EYE + upright(points, c)[0] * far)

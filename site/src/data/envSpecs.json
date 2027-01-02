@@ -153,22 +153,6 @@
     "agent": true,
     "replay": "All three cubes"
   },
-  "eyeread": {
-    "category": "predictive",
-    "kind": "oneshot",
-    "objective": "Identify what page in a book someone is reading.",
-    "given": [
-      "The candidate pages, as pictures",
-      "Every frame of a real webcam clip of the reader's face and eyes, in order"
-    ],
-    "actions": [
-      {
-        "name": "answer",
-        "detail": "the printed number of the page"
-      }
-    ],
-    "turns": "One answer."
-  },
   "spacewalk3d": {
     "category": "interactive",
     "kind": "world",

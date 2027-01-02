@@ -20,6 +20,7 @@ from itertools import pairwise
 from typing import Annotated
 
 import numpy as np
+from PIL import Image
 from pydantic import Field
 
 from worlds.agent import HOME, LIMITS
@@ -70,6 +71,8 @@ def view(frame, camera):
     """The office through the lens on the tripod, drawn by the page's renderer."""
     from worlds import walkthrough
 
+    if not walkthrough.enabled:  # a blind run: the picture is withheld, so none is drawn
+        return Image.new("RGB", (WIDTH * FINE, HEIGHT * FINE))
     pan, tilt, zoom = camera
     return walkthrough.render(
         "cameraman",

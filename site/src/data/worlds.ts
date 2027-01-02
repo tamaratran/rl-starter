@@ -100,14 +100,6 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
-    id: 'eyeread',
-    name: 'Eyeread',
-    folder: 'worlds/eyeread',
-    text: 'Identify what page in a book someone is reading.',
-    result: 'On the real webcam clip, GPT-6.3 got page 6 while Fable missed.',
-    video: true,
-  },
-  {
     id: 'penread',
     name: 'Penread',
     folder: 'worlds/penread',
