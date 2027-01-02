@@ -87,6 +87,23 @@ const CONTROLS: Record<string, Action[]> = {
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [drawn, setDrawn] = useState(true);
+  // The 3D world is heavy: it loads when scrolled to and is let go once well past, which phones need.
+  const [near, setNear] = useState(false);
+  const spot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = spot.current;
+    if (!box) return;
+    const watch = new IntersectionObserver(
+      ([seen]) => {
+        // keep its height when it is let go, so the page does not jump
+        if (!seen.isIntersecting) box.style.minHeight = `${box.offsetHeight}px`;
+        setNear(seen.isIntersecting);
+      },
+      { rootMargin: '25% 0px' },
+    );
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [drawn]);
   if (!walk || (!drawn && id === 'grocery3d')) return <Around data={envAround[id]} name={name} />;
   if (!drawn) {
     return (
@@ -96,10 +113,14 @@ const World = ({ id, name }: { id: string; name: string }) => {
     );
   }
   return (
-    <div className="mb-10">
-      <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-        <Walk src={walk.src} name={name} note={walk.note} actions={CONTROLS[id]} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
-      </Suspense>
+    <div className="mb-10" ref={spot}>
+      {near ? (
+        <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
+          <Walk src={walk.src} name={name} note={walk.note} actions={CONTROLS[id]} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
+        </Suspense>
+      ) : (
+        <div className="aspect-[4/3] w-full rounded-[14px] bg-[#111] sm:aspect-video" />
+      )}
     </div>
   );
 };

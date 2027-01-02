@@ -475,10 +475,14 @@ export const configure = (renderer: THREE.WebGLRenderer) => {
   renderer.toneMappingExposure = 1.05;
 };
 
-export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
-  // soft contact shadows where things meet, drawn over the lit picture
-  const film = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+export const compose = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, plain = false) => {
+  // soft contact shadows where things meet, drawn over the lit picture; `plain` leaves them out to save memory
+  const film = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: plain ? 0 : 4 }));
   film.addPass(new RenderPass(scene, camera));
+  if (plain) {
+    film.addPass(new OutputPass());
+    return film;
+  }
   const contact = new GTAOPass(scene, camera, 1, 1);
   contact.updateGtaoMaterial({ radius: 60, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 16 });
   contact.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
