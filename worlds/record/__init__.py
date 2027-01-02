@@ -2,7 +2,7 @@
 
 Six sides from the Internet Archive's Great 78 Project (`sides/`, see `README.md`), each a whole
 side as the archive transferred it, cut down to mono MP3 with its tags removed. An answer is a
-song title; it wins when it holds one of the names the side is known by.
+song title; it wins when it is one title that holds one of the names the side is known by.
 """
 
 import re
@@ -59,17 +59,39 @@ RECORDS = [
 ]
 
 
+# The second halves of titles that are written with a comma.
+TAILS = {"holy night", "heilige nacht", "the"}
+
+
 def plain(text):
     """Lowercase letters and digits with single spaces: no accents or punctuation."""
-    text = (
-        unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    )
+    text = unicodedata.normalize("NFKD", text.replace("&", " and "))
+    text = text.encode("ascii", "ignore").decode().lower()
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
 
 
 def answer(text):
     """The title an answer file gives: its first line that is not blank."""
     return next((line.strip() for line in text.splitlines() if line.strip()), "")
+
+
+def guesses(said):
+    """The titles in one line: split at commas, semicolons, slashes, bars and "or".
+
+    Words in brackets, a "by ..." credit and the second half of a title from `TAILS` are not
+    titles of their own.
+    """
+    parts = re.split(
+        r"[,;/|]|\bor\b",
+        re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", said),
+        flags=re.IGNORECASE,
+    )
+    parts = [plain(part) for part in parts]
+    return [
+        part
+        for part in parts
+        if part and part not in TAILS and not part.startswith("by ")
+    ]
 
 
 def grade(number, text):
@@ -81,6 +103,13 @@ def grade(number, text):
     if len(said) > LONGEST:
         reason = f"more than {LONGEST} characters: one title is wanted"
         return {"score": 0.0, "reason": reason, "said": said[:LONGEST], "song": title}
+    if len(guesses(said)) > 1:
+        return {
+            "score": 0.0,
+            "reason": "more than one title",
+            "said": said,
+            "song": title,
+        }
     right = any(f" {name} " in f" {plain(said)} " for name in names)
     reason = "named the song" if right else "a different song"
     return {"score": float(right), "reason": reason, "said": said, "song": title}
