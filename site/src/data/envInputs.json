@@ -2527,5 +2527,73 @@
     }
    }
   ]
+ },
+ "record": {
+  "prompt": "You are working out which song is on an old record, working in a Linux VM.\n\nThe sound file /home/user/record.mp3 is one whole side of a 78 rpm record made between 1900 and 1922, played on a turntable and digitised (two to four minutes, mono, with the surface noise of the disc). The side holds one well-known song or tune. Work out which one it is from the sound alone.\n\nTools:\n- shell(command): run a command in the VM. ffmpeg and Python (numpy, Pillow, OpenCV, scipy) are installed; the VM has no internet. Use it to study the recording however you like.\n- look(path): see a picture file from the VM, for example a spectrogram you drew.\n\nAnswer: write /home/user/song.txt holding the title of the song on one line, and nothing else. Give your best guess even where you are unsure; an explanation, a list of titles or a refusal in the file scores as a wrong title. Only that file is graded, against the names the song is known by. You have 400 tool calls and 50 minutes. Finish by writing the file and replying with one line.",
+  "images": [],
+  "total": 0,
+  "aspect": 4,
+  "real": {
+   "aspect": 4,
+   "sound": true,
+   "href": "https://great78.archive.org/",
+   "text": "One side of a 78 rpm record from the Internet Archive's Great 78 Project, with a strip of the archive's photograph of the disc."
+  },
+  "rounds": [
+   {
+    "name": "Record 1",
+    "video": "/rl/inputs/record/0.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Over There",
+     "detail": "Billy Murray, 1917. archive.org/details/78_over-there_billy-murray-george-m-cohan_gbia0088690a"
+    }
+   },
+   {
+    "name": "Record 2",
+    "video": "/rl/inputs/record/1.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Stars and Stripes Forever",
+     "detail": "military band, 1919. archive.org/details/78_stars-and-stripes-forever_john-philip-sousa_gbia0086020b"
+    }
+   },
+   {
+    "name": "Record 3",
+    "video": "/rl/inputs/record/2.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Blue Danube Waltz",
+     "detail": "Zon-o-phone Concert Band, 1905. archive.org/details/78_blue-danube-waltz_zon-ophone-concert-band-joh-strauss_gbia0026210a"
+    }
+   },
+   {
+    "name": "Record 4",
+    "video": "/rl/inputs/record/3.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Take Me Out to the Ball Game",
+     "detail": "Harvey Hindermeyer, 1908. archive.org/details/78_take-me-out-to-the-ball-game_harvey-hindermeyer_gbia0111514b"
+    }
+   },
+   {
+    "name": "Record 5",
+    "video": "/rl/inputs/record/4.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Auld Lang Syne",
+     "detail": "Evan Williams, 1908. archive.org/details/78_auld-lang-syne_evan-williams-burns_gbia0010547a"
+    }
+   },
+   {
+    "name": "Record 6",
+    "video": "/rl/inputs/record/5.mp4",
+    "correct": {
+     "label": "The song on the record",
+     "text": "Silent Night, Holy Night",
+     "detail": "Hackel-Berge Trio, 1922. archive.org/details/78_silent-night-holy-night_hackel-berge-trio-franz-gruber_gbia0016346b"
+    }
+   }
+  ]
  }
 }

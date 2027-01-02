@@ -196,6 +196,14 @@ export const worlds: WorldItem[] = [
     video: true,
   },
   {
+    id: 'record',
+    name: 'Old Record',
+    folder: 'worlds/record',
+    text: 'Name the song on an old record from its sound file. The clips are six 78 rpm sides from the Internet Archive, recorded between 1905 and 1922.',
+    result: 'Not run yet.',
+    video: true,
+  },
+  {
     id: 'longword',
     name: 'Longword',
     folder: 'worlds/longword',

@@ -133,6 +133,7 @@ Open an environment folder to see its animated preview and run it independently.
 | [Pandemic](worlds/pandemic/) | Coordinate a Medic and Scientist across a 20-city world map to cure all 4 diseases before outbreaks or decks run out. |
 | [Variant Sudoku](worlds/sudoku/) | Solve a sparse 9×9 Sudoku with Anti-Knight, Killer Cages, Thermometers, and Kropki Dots from the board image. |
 | [Sudoku 1000](worlds/sudoku1000/) | Fill blank cells in two boxes of a 1000x1000 sudoku, given as text the boxes, rows and columns; the cells only come out together. |
+| [Old Record](worlds/record/) | Name the song on one side of an old 78 rpm record, given as a sound file in a VM. |
 | [Vinyl](worlds/vinyl/) | Name the notes of a slow tune from one close-up photo of the record's groove, by measuring its waves. |
 | [Longword](worlds/longword/) | Find the longest word a keyboard rule allows: one hand, the top row, or changing hands on every letter. Most keyboards are shuffled. |
 | [One Hand](worlds/onehand/) | Write a Python program using only the letters on the left half of the keyboard and no digits, so no `print`, `for`, `if`, `in` or `return`, and without running code from a string. |

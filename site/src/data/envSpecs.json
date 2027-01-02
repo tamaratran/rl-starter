@@ -357,6 +357,30 @@
     ],
     "turns": "One answer."
   },
+  "record": {
+    "category": "predictive",
+    "kind": "oneshot",
+    "objective": "Name the song on an old record from its sound.",
+    "given": [
+      "One whole side of a 78 rpm record from 1900 to 1922, as a sound file in a Linux VM (two to four minutes, mono, no tags)",
+      "No list of songs to choose from"
+    ],
+    "actions": [
+      {
+        "name": "shell",
+        "detail": "run a command in the VM: ffmpeg and Python with numpy and scipy, no internet"
+      },
+      {
+        "name": "look",
+        "detail": "see a picture file from the VM, such as a spectrogram the model drew"
+      },
+      {
+        "name": "answer",
+        "detail": "a file holding the song's title on one line; it wins when it holds a name the song is known by"
+      }
+    ],
+    "turns": "One attempt a record: up to 400 tool calls in 50 minutes, then the answer file is graded."
+  },
   "longword": {
     "category": "digital",
     "kind": "oneshot",
