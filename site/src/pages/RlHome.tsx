@@ -22,6 +22,7 @@ const FOOTAGE: Record<string, string> = {
 };
 const STILLS = new Set(['geoguesser', 'keysound', 'poker', 'vinyl', 'weigh']);
 const PICTURES: Record<string, string> = { maze: '/rl/maze.gif', backwards: '/rl/backwards.gif', poker: '/rl/poker.gif' };
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const timeOf = (id: string, slug: string) => (times as Record<string, Record<string, number>>)[id]?.[slug];
 const duration = (seconds: number) =>
@@ -54,7 +55,7 @@ function Clip({ world, shape = 'aspect-[16/10]', tag = true }: { world: WorldIte
 
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || still) return;
     // Only clips on screen play, so a phone never decodes all of them at once.
     const watcher = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {});
@@ -76,7 +77,7 @@ function Clip({ world, shape = 'aspect-[16/10]', tag = true }: { world: WorldIte
     );
   }
   if (STILLS.has(world.id) || PICTURES[world.id]) {
-    return <img src={PICTURES[world.id] ?? `/rl/thumbs/${world.id}.jpg`} alt="" className={frame} />;
+    return <img src={(!still && PICTURES[world.id]) || `/rl/thumbs/${world.id}.jpg`} alt="" className={frame} />;
   }
   return (
     <div className={`${display} ${frame} flex items-center justify-center px-3 text-center text-[17px] font-medium text-[#363636] sm:text-[22px]`}>
