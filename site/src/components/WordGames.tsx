@@ -111,12 +111,12 @@ export function OneHandPage() {
             word="Attempt"
             tally={i => `${models.filter(({ slug }) => attempts[slug as keyof typeof attempts]?.[i]?.won).length}/${models.length}`}
           />
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-12">
-            <div className={`${panel} ${dark.edge} sm:col-span-2 lg:col-span-6`}>
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-6">
+            <div className={`${panel} ${dark.edge} sm:col-span-2 lg:col-span-3`}>
               <h2 className={`${panelTitle} ${dark.bar}`}>Input</h2>
               <Keyboard />
             </div>
-            <div className={`${panel} ${reference.edge} ${reference.fill} sm:col-span-2 lg:col-span-6`}>
+            <div className={`${panel} ${reference.edge} ${reference.fill} sm:col-span-2 lg:col-span-3`}>
               <h2 className={`${panelTitle} ${reference.bar}`}>
                 Answer <VerdictMark passed label="Reference answer" />
               </h2>
@@ -127,7 +127,7 @@ export function OneHandPage() {
               const attempt = attempts[slug as keyof typeof attempts]?.[picked];
               const { edge, bar, fill } = resultColors(attempt?.won);
               return (
-                <div key={slug} className={`${panel} ${edge} ${fill} lg:col-span-3`}>
+                <div key={slug} className={`${panel} ${edge} ${fill} lg:col-span-2`}>
                   <h2 className={`${panelTitle} ${bar}`}>
                     {name}
                     {attempt && <VerdictMark passed={attempt.won} />}
@@ -177,8 +177,8 @@ export function CodetalkPage() {
       <div className="bg-[#fafafa] px-5 py-5">
         <div className="mx-auto max-w-[1160px]">
           <Picker count={played.length} picked={picked} onPick={setPicked} word="Round" tally={() => ''} />
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className={`${panel} ${dark.edge} bg-white sm:col-span-2 lg:col-span-4`}>
+          <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-3">
+            <div className={`${panel} ${dark.edge} bg-white lg:col-span-3`}>
               <h2 className={`${panelTitle} ${dark.bar}`}>Input</h2>
               <ol className="grid gap-2 border-b border-black/10 px-2.5 py-2.5 text-[13px] leading-[1.45] sm:grid-cols-3">
                 {seats.map(([seat, does]) => (

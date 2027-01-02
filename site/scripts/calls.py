@@ -42,7 +42,6 @@ REAL = {
 MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
-    "gpt-6.1-terra": "gpt-6.1-terra",
     "gemini-neon-low": "gemini-neon-low",
 }
 

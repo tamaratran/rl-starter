@@ -20,7 +20,6 @@ CELLS, SEEDS = (100, 150), (0, 1, 2)
 SAVED = {
     "gpt-6.3-astra": "codex/command-codex-gpt-6.3-astra.jsonl",
     "claude-fable-5-2": "claude-code/command-claude_code-claude-fable-5-2.jsonl",
-    "gpt-6.1-terra": "codex/command-codex-gpt-6.1-terra.jsonl",
     "gemini-neon-low": "neon/command-antigravity_strict-gemini-neon-low.jsonl",
 }
 LATE = "No answer within 15 minutes"

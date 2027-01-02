@@ -42,48 +42,6 @@
   "run": "claude-fable-5-2-seed5.json"
  },
  {
-  "model": "GPT-6.1 Terra",
-  "seed": 0,
-  "score": 0.0,
-  "reason": "bowl 1 has the wrong things or the wrong order; bowl 2 has the wrong things or the wrong order",
-  "run": "gpt-6.1-terra-seed0.json"
- },
- {
-  "model": "GPT-6.1 Terra",
-  "seed": 1,
-  "score": 0.0,
-  "reason": "bowl 1 has the wrong things or the wrong order; bowl 2 has the wrong things or the wrong order",
-  "run": "gpt-6.1-terra-seed1.json"
- },
- {
-  "model": "GPT-6.1 Terra",
-  "seed": 2,
-  "score": 0.0,
-  "reason": "never rang the bell",
-  "run": "gpt-6.1-terra-seed2.json"
- },
- {
-  "model": "GPT-6.1 Terra",
-  "seed": 3,
-  "score": 0.0,
-  "reason": "bowl 1 has the wrong things or the wrong order; bowl 2 has the wrong things or the wrong order",
-  "run": "gpt-6.1-terra-seed3.json"
- },
- {
-  "model": "GPT-6.1 Terra",
-  "seed": 4,
-  "score": 0.0,
-  "reason": "bowl 1 has the wrong things or the wrong order; bowl 2 has the wrong things or the wrong order",
-  "run": "gpt-6.1-terra-seed4.json"
- },
- {
-  "model": "GPT-6.1 Terra",
-  "seed": 5,
-  "score": 0.0,
-  "reason": "bowl 1 has the wrong things or the wrong order; bowl 2 has the wrong things or the wrong order",
-  "run": "gpt-6.1-terra-seed5.json"
- },
- {
   "model": "GPT-6.3 Astra",
   "seed": 0,
   "score": 1.0,

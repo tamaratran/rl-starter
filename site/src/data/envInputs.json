@@ -37,11 +37,6 @@
     "won": false,
     "reason": "too many wrong keys"
    },
-   "gpt-6.1-terra": {
-    "text": "i wanted to write a quick note about my day? it has been a busy week? but i finally had some time to sit down and think about everything that needs to get done? i hope you are doing well and that we can catch up soon? let me know when you have a chance to talk? thanks for everything and have a great day?",
-    "won": false,
-    "reason": "too many wrong keys"
-   },
    "gemini-neon-low": {
     "text": "is ack and llock whis we fily n theme? prothey aveventrit blon lool fork pax ther wiltion mmovilly in an of name ing com to non in clooke low pipi in name ing olve m whis wan mon comild but? thivire looke buill inck itioink abl<<k? look is avent of exitimin and intillil to buile ithavione ch to of x eve? di",
     "won": false,
@@ -85,13 +80,6 @@
     "won": false,
     "reason": "no reply: TimeoutExpired: Command '['python', '-m', 'worlds.bench.claude_code', 'claude-fable-5-2']' timed out after 900 seconds"
    },
-   "gpt-6.1-terra": {
-    "text": "Submitted an empty walk",
-    "won": false,
-    "reason": "stopped before the goal",
-    "walk": "",
-    "steps": 0
-   },
    "gemini-neon-low": {
     "text": "20 steps, then stopped before the goal",
     "won": false,
@@ -120,13 +108,6 @@
       "text": "No answer within 15 minutes",
       "won": false,
       "reason": "no reply: TimeoutExpired: Command '['python', '-m', 'worlds.bench.claude_code', 'claude-fable-5-2']' timed out after 900 seconds"
-     },
-     "gpt-6.1-terra": {
-      "text": "Submitted an empty walk",
-      "won": false,
-      "reason": "stopped before the goal",
-      "walk": "",
-      "steps": 0
      },
      "gemini-neon-low": {
       "text": "20 steps, then stopped before the goal",
@@ -160,13 +141,6 @@
       "walk": "UURRRRDDRRRRUU",
       "steps": 14
      },
-     "gpt-6.1-terra": {
-      "text": "Submitted an empty walk",
-      "won": false,
-      "reason": "stopped before the goal",
-      "walk": "",
-      "steps": 0
-     },
      "gemini-neon-low": {
       "text": "4 steps, then stopped before the goal",
       "won": false,
@@ -198,11 +172,6 @@
       "reason": "walked into a wall",
       "walk": "LDDRDDLLDD",
       "steps": 1
-     },
-     "gpt-6.1-terra": {
-      "text": "Wrote “Unable to determine a valid walk reliably from the supplied maze.” instead of a walk",
-      "won": false,
-      "reason": "'N' is not a move"
      },
      "gemini-neon-low": {
       "text": "2 steps, then walked into a wall",
@@ -289,11 +258,6 @@
     "won": true,
     "reason": "the fake is on the left"
    },
-   "gpt-6.1-terra": {
-    "text": "Fake: left",
-    "won": true,
-    "reason": "the fake is on the left"
-   },
    "gemini-neon-low": {
     "text": "Fake: left",
     "won": true,
@@ -318,11 +282,6 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
@@ -355,11 +314,6 @@
       "won": true,
       "reason": "the fake is on the right"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
      "gemini-neon-low": {
       "text": "Fake: right",
       "won": true,
@@ -384,11 +338,6 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -421,11 +370,6 @@
       "won": true,
       "reason": "the fake is on the left"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
      "gemini-neon-low": {
       "text": "Fake: left",
       "won": true,
@@ -450,11 +394,6 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -487,11 +426,6 @@
       "won": true,
       "reason": "the fake is on the left"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
      "gemini-neon-low": {
       "text": "Fake: left",
       "won": true,
@@ -516,11 +450,6 @@
       "reason": "the fake is on the right"
      },
      "claude-fable-5-2": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: right",
       "won": true,
       "reason": "the fake is on the right"
@@ -553,11 +482,6 @@
       "won": true,
       "reason": "the fake is on the left"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
      "gemini-neon-low": {
       "text": "Fake: left",
       "won": true,
@@ -582,11 +506,6 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
@@ -619,11 +538,6 @@
       "won": true,
       "reason": "the fake is on the right"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
      "gemini-neon-low": {
       "text": "Fake: right",
       "won": true,
@@ -652,11 +566,6 @@
       "won": true,
       "reason": "the fake is on the right"
      },
-     "gpt-6.1-terra": {
-      "text": "Fake: right",
-      "won": true,
-      "reason": "the fake is on the right"
-     },
      "gemini-neon-low": {
       "text": "Fake: right",
       "won": true,
@@ -681,11 +590,6 @@
       "reason": "the fake is on the left"
      },
      "claude-fable-5-2": {
-      "text": "Fake: left",
-      "won": true,
-      "reason": "the fake is on the left"
-     },
-     "gpt-6.1-terra": {
       "text": "Fake: left",
       "won": true,
       "reason": "the fake is on the left"
@@ -771,11 +675,6 @@
      "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R"
     ]
    },
-   "gpt-6.1-terra": {
-    "text": "Unable to determine the seven moves reliably from these frames.",
-    "won": false,
-    "reason": "'Unable' is not a move"
-   },
    "gemini-neon-low": {
     "text": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d4",
     "won": true,
@@ -848,11 +747,6 @@
     "won": false,
     "reason": "word accuracy 0.00"
    },
-   "gpt-6.1-terra": {
-    "text": "I can’t reliably determine the exact words from these silent frames alone.",
-    "won": false,
-    "reason": "word accuracy 0.00"
-   },
    "gpt-6.3-astra": {
     "text": "So what I'm looking forward to is learning more about the science and getting a chance to see the species that we work on.",
     "won": false,
@@ -921,11 +815,6 @@
     "won": true,
     "reason": "filled every cell"
    },
-   "gpt-6.1-terra": {
-    "text": "(empty reply)",
-    "won": false,
-    "reason": "did not send 18 numbers from 1 to 1000"
-   },
    "gpt-6.3-astra": {
     "text": "998 935 35 995 436 303 532 779 7 762 630 475 303 436 995 7 779 532",
     "won": true,
@@ -968,11 +857,6 @@
     "won": true,
     "reason": "every note right"
    },
-   "gpt-6.1-terra": {
-    "text": "D3 C3 E3 A4",
-    "won": true,
-    "reason": "every note right"
-   },
    "gemini-neon-low": {
     "text": "D3 C3 E3 A4",
     "won": true,
@@ -1001,11 +885,6 @@
     "text": "sweaterdresses",
     "won": true,
     "reason": "a longest word"
-   },
-   "gpt-6.1-terra": {
-    "text": "tesseradecades",
-    "won": false,
-    "reason": "not a word in the list"
    },
    "gemini-neon-low": {
     "text": "stewardesses",
@@ -1036,11 +915,6 @@
     "won": false,
     "reason": "too fast: 17.44 s, 7.56 s off"
    },
-   "gpt-6.1-terra": {
-    "text": "Done.",
-    "won": false,
-    "reason": "too fast: 4.89 s, 20.11 s off"
-   },
    "gemini-neon-low": {
     "text": "Line 001: The quick brown fox jumps over the lazy dog near the quiet river bank.\nLine 002: Gentle waves roll across the harbor while distant gulls circle in the morning breeze.\nLine 003: A small wooden boat drifts slowly past the weathered pier beneath a pale blue sky.\nLine 004: Tall pines sway softly along the ridge as sunlight filters through the dense green canopy.\nLine 005: Cool mountain air carries the faint scent of cedar and damp earth after the rain.\nLine 006: Along the winding trail, smooth stones glisten beside a clear stream flowing toward the valley.\nLine 007: Leaves rustle in the afternoon wind while shadows lengthen across the open meadow below.\nLine 008: High above the cliffs, a lone hawk glides effortlessly on the rising thermal currents.\nLine 009: In the quiet village, lanterns begin to glow warmly as dusk settles over the rooftops.\nLine 010: Footsteps echo faintly down the cobblestone lane where shops are closing for the evening.\nLine 011: A baker sweeps flour from the wooden counter and checks the hearth before locking the door.\nLine 012: Smoke curls steadily from stone chimneys, blending into the deep indigo of the twilight sky.\nLine 013: Stars emerge one by one above the hills, casting a silver shimmer on the lake.\nLine 014: Crickets start their rhythmic chorus in the tall grass along the edge of the orchard.\nLine 015: An owl calls from the old oak tree standing sentinel beside the narrow dirt road.\nLine 016: The moon rises slowly behind the eastern peaks, illuminating the mist over the water.\nLine 017: Night settles peacefully across the countryside while distant trains hum along the valley floor.\nLine 018: Inside a cozy study, a clock ticks steadily on the mantle above the crackling fire.\nLine 019: Pages turn softly as someone reads by lamplight, lost in stories of distant lands.\nLine 020: Outside, a light frost begins to form on the windowpanes as the temperature drops.\nLine 021: Dawn breaks with streaks of amber and rose spreading across the quiet eastern horizon.\nLine 022: Dewdrops cling to spiderwebs stretched between the branches of the garden hedges.\nLine 023: Early birds sing from the eaves while the first rays of sun warm the porch.\nLine 024: Coffee brews in the kitchen, filling the house with a rich and comforting aroma.\nLine 025: The postman walks briskly up the gravel path, whistling a familiar tune in the crisp air.\nLine 026: Neighbors wave from across the street as they head out to begin their daily routines.\nLine 027: Children laugh on their way to school, carrying backpacks and kicking pebbles down the sidewalk.\nLine 028: At the market square, vendors arrange baskets of fresh apples, pears, and leafy greens.\nLine 029: Brightly colored awnings flap gently in the breeze above tables stacked with handmade crafts.\nLine 030: Musicians tune their violins near the fountain, preparing to play for the morning crowd.\nLine 031: The scent of roasted chestnuts and warm bread drifts through the bustling open plaza.\nLine 032: A streetcar clangs its bell as it rounds the corner and glides down the steel tracks.\nLine 033: Cyclists weave smoothly along the riverside path, enjoying the clear and sunny weather.\nLine 034: Runners pace themselves beside the blooming cherry trees lining the wide city boulevard.\nLine 035: In the park, ducks paddle eagerly toward a bench where an elderly man tosses crumbs.\nLine 036: Squirrels scamper up the trunks of maple trees, pausing to chatter from the high limbs.\nLine 037: A painter sets up an easel near the pond, mixing blues and greens on a wooden palette.\nLine 038: Clouds drift lazily across the midday sky, casting moving patches of shade on the lawn.\nLine 039: Friends gather on a checkered blanket to share sandwiches, fruit, and cold lemonade.\nLine 040: Kites soar high above the grassy hill, their long tails dancing in the steady wind.\nLine 041: Down by the marina, sailors hoist white sails and steer gracefully out into the bay.\nLine 042: Sunlight sparkles like diamonds on the rippling surface of the deep blue water.\nLine 043: A lighthouse stands tall on the rocky point, its painted stripes gleaming in the sun.\nLine 044: Pelicans dive cleanly into the surf, emerging with splashes of white foam around them.\nLine 045: Along the sandy shore, beachcombers search for smooth sea glass and colorful shells.\nLine 046: Tide pools reveal tiny crabs and anemones clinging to the dark coastal stones.\nLine 047: The salty breeze ruffles the dune grass swaying on the slopes above the beach.\nLine 048: Far out on the horizon, a cargo ship moves slowly toward the distant port.\nLine 049: Afternoon heat softens as a cool ocean mist rolls gently onto the shoreline.\nLine 050: Surfers paddle back toward the sand, carrying their boards under the golden light.\nLine 051: As evening approaches, the sky transforms into brilliant shades of orange, pink, and violet.\nLine 052: Silhouettes of palm trees stand sharply against the glowing western horizon.\nLine 053: Bonfires flicker along the coast while people gather to watch the final embers of sunset.\nLine 054: Guitars strum softly in the twilight, blending with the steady rhythm of the breaking waves.\nLine 055: Overhead, the first planets appear bright and steady in the darkening expanse of space.\nLine 056: Inland, the desert cools rapidly after a long day beneath the blazing sun.\nLine 057: Red sandstone canyons glow faintly as the last light fades from their steep walls.\nLine 058: Cacti cast long, dramatic shadows across the dusty floor of the quiet basin.\nLine 059: A roadrunner darts between the sagebrush, disappearing quickly into the rocky crevices.\nLine 060: High desert winds whisper through the dry arroyos and over the flat-topped mesas.\nLine 061: Far to the north, snow-capped peaks rise majestically above the evergreen forests.\nLine 062: Glaciers gleam in the crisp alpine air, feeding cold rivers that wind through the valleys.\nLine 063: Mountain goats pick their way carefully along narrow ledges high on the granite cliffs.\nLine 064: Wildflowers bloom in vibrant clusters across the high meadows during the brief summer.\nLine 065: Hikers pause at the wooden overlook to admire the sweeping panorama of lakes and ridges.\nLine 066: A suspension bridge sways slightly as travelers cross above the rushing white rapids.\nLine 067: Campers pitch their tents beneath the shelter of tall firs near the edge of the clearing.\nLine 068: Water boils over a small camp stove as the evening chill begins to settle in.\nLine 069: The Milky Way stretches clearly across the dark sky, untouched by city lights.\nLine 070: Shooting stars streak briefly overhead, leaving faint trails in the stillness of the night.\nLine 071: Meanwhile, in the bustling metropolis, skyscrapers shine with thousands of lit windows.\nLine 072: Streams of headlights and taillights flow like rivers along the elevated highways.\nLine 073: Subway trains rumble beneath the avenues, carrying commuters home from work and study.\nLine 074: Neon signs reflect brightly on the damp pavement after a brief evening shower.\nLine 075: Inside the concert hall, the orchestra warms up before the conductor steps onto the podium.\nLine 076: Violins, cellos, and brass instruments unite in a rich symphony that fills the grand room.\nLine 077: Across the street, diners enjoy warm meals at small tables by the glowing café windows.\nLine 078: Librarians shelve the last returned books before dimming the lights in the quiet reading room.\nLine 079: Museums stand silent after closing, their marble halls echoing with centuries of history.\nLine 080: Bridges arched with lights span the wide river, connecting neighborhoods on both banks.\nLine 081: Ferries glide steadily across the dark water, their horns sounding softly in the distance.\nLine 082: Late-night bakers prepare dough for the next morning, working quietly under bright kitchen lamps.\nLine 083: Street sweepers move slowly along the empty avenues, clearing fallen leaves from the gutters.\nLine 084: The city breathes more slowly in the small hours before the cycle of the day begins again.\nLine 085: Across the ocean, another continent is already awake under the bright afternoon sun.\nLine 086: Terraced rice paddies shimmer like mirrors on the green hillsides after the monsoon rains.\nLine 087: Narrow boats navigate the winding canals, loaded with tropical fruits and fragrant spices.\nLine 088: Ancient temples stand peacefully among banyan trees, their stone carvings weathered by time.\nLine 089: Bells chime softly from the courtyard as monks walk slowly along the shaded verandas.\nLine 090: Markets hum with lively conversation, laughter, and the clatter of cookware over open flames.\nLine 091: Tea pickers move skillfully along the misty slopes, filling woven baskets with fresh leaves.\nLine 092: High-speed trains glide smoothly through tunnels and across viaducts linking distant cities.\nLine 093: Engineers check gauges and monitors in control rooms, keeping the vast networks running smoothly.\nLine 094: Scientists in laboratories peer through microscopes, uncovering the hidden patterns of nature.\nLine 095: Astronomers adjust giant telescopes on remote mountaintops, gazing deep into the universe.\nLine 096: Satellites orbit silently above the atmosphere, relaying signals around the spinning globe.\nLine 097: Every second passes at its own steady, unhurried rhythm, linking one moment to the next.\nLine 098: From quiet forests to vibrant cities, the world moves forward in continuous, graceful motion.\nLine 099: Time flows like a river, measured by the beating of hearts and the turning of the earth.\nLine 100: And with this final line, the brief journey through these scenes comes gently to a close.",
     "won": false,
@@ -1070,11 +944,6 @@
     "won": true,
     "reason": "right country"
    },
-   "gpt-6.1-terra": {
-    "text": "Italy",
-    "won": true,
-    "reason": "right country"
-   },
    "gemini-neon-low": {
     "text": "Italy",
     "won": true,
@@ -1092,10 +961,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Italy",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Italy",
       "won": true
      },
@@ -1118,10 +983,6 @@
       "text": "Netherlands",
       "won": true
      },
-     "gpt-6.1-terra": {
-      "text": "Netherlands",
-      "won": true
-     },
      "gemini-neon-low": {
       "text": "Netherlands",
       "won": true
@@ -1138,10 +999,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Switzerland",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Switzerland",
       "won": true
      },
@@ -1164,10 +1021,6 @@
       "text": "Cote d'Ivoire",
       "won": false
      },
-     "gpt-6.1-terra": {
-      "text": "Liberia",
-      "won": false
-     },
      "gemini-neon-low": {
       "text": "Nigeria",
       "won": false
@@ -1184,10 +1037,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Colombia",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Colombia",
       "won": true
      },
@@ -1210,10 +1059,6 @@
       "text": "Mexico",
       "won": true
      },
-     "gpt-6.1-terra": {
-      "text": "Mexico",
-      "won": true
-     },
      "gemini-neon-low": {
       "text": "Mexico",
       "won": true
@@ -1230,10 +1075,6 @@
       "won": false
      },
      "claude-fable-5-2": {
-      "text": "Nigeria",
-      "won": false
-     },
-     "gpt-6.1-terra": {
       "text": "Nigeria",
       "won": false
      },
@@ -1256,10 +1097,6 @@
       "text": "Romania",
       "won": false
      },
-     "gpt-6.1-terra": {
-      "text": "Romania",
-      "won": false
-     },
      "gemini-neon-low": {
       "text": "Ukraine",
       "won": false
@@ -1277,10 +1114,6 @@
      },
      "claude-fable-5-2": {
       "text": "Burundi",
-      "won": false
-     },
-     "gpt-6.1-terra": {
-      "text": "Rwanda",
       "won": false
      },
      "gemini-neon-low": {
@@ -1302,10 +1135,6 @@
       "text": "India",
       "won": false
      },
-     "gpt-6.1-terra": {
-      "text": "Pakistan",
-      "won": true
-     },
      "gemini-neon-low": {
       "text": "Pakistan",
       "won": true
@@ -1322,10 +1151,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Brazil",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Brazil",
       "won": true
      },
@@ -1348,10 +1173,6 @@
       "text": "United States",
       "won": true
      },
-     "gpt-6.1-terra": {
-      "text": "United States",
-      "won": true
-     },
      "gemini-neon-low": {
       "text": "United States",
       "won": true
@@ -1368,10 +1189,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Thailand",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Thailand",
       "won": true
      },
@@ -1394,10 +1211,6 @@
       "text": "Cameroon",
       "won": false
      },
-     "gpt-6.1-terra": {
-      "text": "Myanmar",
-      "won": false
-     },
      "gemini-neon-low": {
       "text": "Kenya",
       "won": false
@@ -1414,10 +1227,6 @@
       "won": false
      },
      "claude-fable-5-2": {
-      "text": "Burundi",
-      "won": false
-     },
-     "gpt-6.1-terra": {
       "text": "Burundi",
       "won": false
      },
@@ -1440,10 +1249,6 @@
       "text": "Philippines",
       "won": false
      },
-     "gpt-6.1-terra": {
-      "text": "Nepal",
-      "won": false
-     },
      "gemini-neon-low": {
       "text": "Kenya",
       "won": false
@@ -1460,10 +1265,6 @@
       "won": true
      },
      "claude-fable-5-2": {
-      "text": "Nepal",
-      "won": true
-     },
-     "gpt-6.1-terra": {
       "text": "Nepal",
       "won": true
      },
@@ -1485,10 +1286,6 @@
      "claude-fable-5-2": {
       "text": "Russia",
       "won": true
-     },
-     "gpt-6.1-terra": {
-      "text": "Sweden",
-      "won": false
      },
      "gemini-neon-low": {
       "text": "Russia",
@@ -1517,11 +1314,6 @@
    "text": "Winner 0: Phil Hellmuth"
   },
   "answers": {
-   "gpt-6.1-terra": {
-    "text": "1",
-    "won": false,
-    "reason": "picked 1, winner 0"
-   },
    "gpt-6.3-astra": {
     "text": "1",
     "won": false,
@@ -1558,11 +1350,6 @@
     "won": true,
     "reason": "all hidden inputs correct"
    },
-   "gpt-6.1-terra": {
-    "text": "I couldn't produce a reliably character-reversed submission.",
-    "won": false,
-    "reason": "not valid Python once reversed"
-   },
    "gemini-neon-low": {
     "text": "tuo nruter  \n1 =+ pi    \nkaerb :'TLAH' == po file    \neunitnoc ;)(pop.tr = pi      \n]'rorre'[ + tuo nruter :tr ton fi      \n:'TER' == po file    \neunitnoc ;t = pi ;)1 + pi(dneppa.tr      \n]'rorre'[ + tuo nruter :0 < t fi      \n)]1[p(tgt = t      \n:'LLAC' == po file    \neunitnoc ;t = pi        \n]'rorre'[ + tuo nruter :0 < t fi        \n)]1[p(tgt = t        \n:)0 =! v dna 'ZNJ' == po( ro )0 == v dna 'ZJ' == po( fi      \n)(pop.ts = v      \n]'rorre'[ + tuo nruter :ts ton fi      \n:)'ZNJ','ZJ'( ni po file    \neunitnoc ;t = pi      \n]'rorre'[ + tuo nruter :0 < t fi      \n)]1[p(tgt = t      \n:'PMJ' == po file    \n))(pop.ts(dneppa.tuo      \n]'rorre'[ + tuo nruter :ts ton fi      \n:'TNIRP' == po file    \n)]]1[p[sv(dneppa.ts      \n]'rorre'[ + tuo nruter :sv ni ton ]1[p fi      \n:'DAOL' == po file    \n)(pop.ts = ]]1[p[sv      \n]'rorre'[ + tuo nruter :ts ton fi      \n:'EROTS' == po file    \n]1-[ts- = ]1-[ts      \n]'rorre'[ + tuo nruter :ts ton fi      \n:'GEN' == po file    \n)r(dneppa.ts      \n]'rorre'[ + tuo nruter :9**01 > )r(sba dna )'LUM','BUS','DDA'( ni po fi      \n)b > a(tni = r :esle      \n)b < a(tni = r :'TL' == po file      \n)b == a(tni = r :'QE' == po file      \nb % a = r        \n]'rorre'[ + tuo nruter :0 == b fi        \n:'DOM' == po file      \nb // a = r        \n]'rorre'[ + tuo nruter :0 == b fi        \n:'VID' == po file      \nb * a = r :'LUM' == po file      \nb - a = r :'BUS' == po file      \nb + a = r :'DDA' == po fi      \n)(pop.ts ,)(pop.ts = a ,b      \n]'rorre'[ + tuo nruter :2 < )ts(nel fi      \n:)'TG','TL','QE','DOM','VID','LUM','BUS','DDA'( ni po file    \n]3-[ts ,]1-[ts ,]2-[ts = ]1-[ts ,]2-[ts ,]3-[ts      \n]'rorre'[ + tuo nruter :3 < )ts(nel fi      \n:'TOR' == po file    \n)]2-[ts(dneppa.ts      \n]'rorre'[ + tuo nruter :2 < )ts(nel fi      \n:'REVO' == po file    \n]1-[ts ,]2-[ts = ]2-[ts ,]1-[ts      \n]'rorre'[ + tuo nruter :2 < )ts(nel fi      \n:'PAWS' == po file    \n)]1-[ts(dneppa.ts      \n]'rorre'[ + tuo nruter :ts ton fi      \n:'PUD' == po file    \n)(pop.ts      \n]'rorre'[ + tuo nruter :ts ton fi      \n:'POP' == po file    \n))]1[p(tni(dneppa.ts :'HSUP' == po fi    \n]0[p = po    \n)(tilps.s = p    \neunitnoc ;1 =+ pi :)':'(htiwsdne.s fi    \n)(pirts.]pi[margorp = s    \n]'rorre'[ + tuo nruter :0001 > spets fi    \n1 =+ spets    \n:n < pi elihw  \n0 = spets = pi  \n][ ,][ ,}{ ,][ = tuo ,tr ,sv ,ts  \n1- esle n =< v =< 0 fi v nruter    \n1- nruter :tpecxe    \n)t(tni = v :yrt    \n]t[bl nruter :bl ni t fi    \n:)t(tgt fed  \ni = ]]1-:[s[bl :)':'(htiwsdne.s fi    \n)(pirts.s = s    \n:)margorp(etaremune ni s ,i rof  \n}{ = bl  \n)margorp(nel = n  \n:)margorp(evlos fed",
     "won": true,
@@ -1592,11 +1379,6 @@
     "won": false,
     "reason": "lifted an empty cup"
    },
-   "gpt-6.1-terra": {
-    "text": "Place 0",
-    "won": false,
-    "reason": "lifted an empty cup"
-   },
    "gemini-neon-low": {
     "text": "Place 1",
     "won": true,
@@ -1617,11 +1399,6 @@
       "reason": "found the ball"
      },
      "claude-fable-5-2": {
-      "text": "Place 0",
-      "won": false,
-      "reason": "lifted an empty cup"
-     },
-     "gpt-6.1-terra": {
       "text": "Place 0",
       "won": false,
       "reason": "lifted an empty cup"
@@ -1654,11 +1431,6 @@
       "won": true,
       "reason": "found the ball"
      },
-     "gpt-6.1-terra": {
-      "text": "Place 1",
-      "won": true,
-      "reason": "found the ball"
-     },
      "gemini-neon-low": {
       "text": "Place 2",
       "won": false,
@@ -1683,11 +1455,6 @@
       "reason": "found the ball"
      },
      "claude-fable-5-2": {
-      "text": "Place 3",
-      "won": false,
-      "reason": "lifted an empty cup"
-     },
-     "gpt-6.1-terra": {
       "text": "Place 3",
       "won": false,
       "reason": "lifted an empty cup"
@@ -1720,11 +1487,6 @@
       "won": false,
       "reason": "picked 0, reveal was 1"
      },
-     "gpt-6.1-terra": {
-      "text": "Place 1",
-      "won": true,
-      "reason": "tracked hidden object to reveal"
-     },
      "gemini-neon-low": {
       "text": "Place 1",
       "won": true,
@@ -1749,11 +1511,6 @@
       "reason": "tracked hidden object to reveal"
      },
      "claude-fable-5-2": {
-      "text": "Place 1",
-      "won": false,
-      "reason": "picked 1, reveal was 0"
-     },
-     "gpt-6.1-terra": {
       "text": "Place 1",
       "won": false,
       "reason": "picked 1, reveal was 0"
@@ -1786,11 +1543,6 @@
       "won": true,
       "reason": "tracked hidden object to reveal"
      },
-     "gpt-6.1-terra": {
-      "text": "Place 1",
-      "won": true,
-      "reason": "tracked hidden object to reveal"
-     },
      "gemini-neon-low": {
       "text": "Place 1",
       "won": true,
@@ -1815,11 +1567,6 @@
       "reason": "tracked hidden object to reveal"
      },
      "claude-fable-5-2": {
-      "text": "Place 4",
-      "won": false,
-      "reason": "picked 4, reveal was 3"
-     },
-     "gpt-6.1-terra": {
       "text": "Place 4",
       "won": false,
       "reason": "picked 4, reveal was 3"
@@ -1852,11 +1599,6 @@
       "won": false,
       "reason": "picked 0, reveal was 2"
      },
-     "gpt-6.1-terra": {
-      "text": "Place 2",
-      "won": true,
-      "reason": "tracked hidden object to reveal"
-     },
      "gemini-neon-low": {
       "text": "Place 2",
       "won": true,
@@ -1884,11 +1626,6 @@
       "text": "Place 2",
       "won": false,
       "reason": "picked 2, reveal was 0"
-     },
-     "gpt-6.1-terra": {
-      "text": "Place 1",
-      "won": false,
-      "reason": "picked 1, reveal was 0"
      },
      "gemini-neon-low": {
       "text": "Place 2",
@@ -1940,11 +1677,6 @@
     "won": false,
     "reason": "named another word"
    },
-   "gpt-6.1-terra": {
-    "text": "still",
-    "won": false,
-    "reason": "named another word"
-   },
    "gemini-neon-low": {
     "text": "water",
     "won": false,
@@ -1970,11 +1702,6 @@
      },
      "claude-fable-5-2": {
       "text": "minute",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "still",
       "won": false,
       "reason": "named another word"
      },
@@ -2006,11 +1733,6 @@
       "won": false,
       "reason": "named another word"
      },
-     "gpt-6.1-terra": {
-      "text": "sea",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "aroma",
       "won": false,
@@ -2036,11 +1758,6 @@
      },
      "claude-fable-5-2": {
       "text": "grand",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "hello",
       "won": false,
       "reason": "named another word"
      },
@@ -2072,11 +1789,6 @@
       "won": false,
       "reason": "named another word"
      },
-     "gpt-6.1-terra": {
-      "text": "hello",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "write",
       "won": false,
@@ -2105,11 +1817,6 @@
       "won": true,
       "reason": "named the word"
      },
-     "gpt-6.1-terra": {
-      "text": "sizzling",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "story",
       "won": false,
@@ -2135,11 +1842,6 @@
      },
      "claude-fable-5-2": {
       "text": "there",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "hello",
       "won": false,
       "reason": "named another word"
      },
@@ -2171,11 +1873,6 @@
       "won": false,
       "reason": "named another word"
      },
-     "gpt-6.1-terra": {
-      "text": "the",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "house",
       "won": true,
@@ -2201,11 +1898,6 @@
      },
      "claude-fable-5-2": {
       "text": "many",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "hello",
       "won": false,
       "reason": "named another word"
      },
@@ -2237,11 +1929,6 @@
       "won": false,
       "reason": "named another word"
      },
-     "gpt-6.1-terra": {
-      "text": "hello",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "chess",
       "won": false,
@@ -2267,11 +1954,6 @@
      },
      "claude-fable-5-2": {
       "text": "agreeable",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "hello",
       "won": false,
       "reason": "named another word"
      },
@@ -2303,11 +1985,6 @@
       "won": false,
       "reason": "named another word"
      },
-     "gpt-6.1-terra": {
-      "text": "good",
-      "won": false,
-      "reason": "named another word"
-     },
      "gemini-neon-low": {
       "text": "great",
       "won": true,
@@ -2333,11 +2010,6 @@
      },
      "claude-fable-5-2": {
       "text": "stumble",
-      "won": false,
-      "reason": "named another word"
-     },
-     "gpt-6.1-terra": {
-      "text": "heart",
       "won": false,
       "reason": "named another word"
      },
@@ -2383,12 +2055,6 @@
     "reason": "too heavy: 135 g against 59 g, 129% off",
     "note": "129% over"
    },
-   "gpt-6.1-terra": {
-    "text": "150 g",
-    "won": false,
-    "reason": "too heavy: 150 g against 59 g, 154% off",
-    "note": "154% over"
-   },
    "gemini-neon-low": {
     "text": "90 g",
     "won": false,
@@ -2412,12 +2078,6 @@
       "won": false,
       "reason": "too heavy: 135 g against 59 g, 129% off",
       "note": "129% over"
-     },
-     "gpt-6.1-terra": {
-      "text": "150 g",
-      "won": false,
-      "reason": "too heavy: 150 g against 59 g, 154% off",
-      "note": "154% over"
      },
      "gemini-neon-low": {
       "text": "90 g",
@@ -2443,12 +2103,6 @@
       "reason": "right weight: 400 g against 407 g, 2% off",
       "note": "2% under"
      },
-     "gpt-6.1-terra": {
-      "text": "405 g",
-      "won": true,
-      "reason": "right weight: 405 g against 407 g, 0% off",
-      "note": "exact"
-     },
      "gemini-neon-low": {
       "text": "410 g",
       "won": true,
@@ -2472,12 +2126,6 @@
       "won": true,
       "reason": "right weight: 95 g against 100 g, 5% off",
       "note": "5% under"
-     },
-     "gpt-6.1-terra": {
-      "text": "120 g",
-      "won": true,
-      "reason": "right weight: 120 g against 100 g, 20% off",
-      "note": "20% over"
      },
      "gemini-neon-low": {
       "text": "105 g",
@@ -2503,12 +2151,6 @@
       "reason": "too heavy: 185 g against 142 g, 30% off",
       "note": "30% over"
      },
-     "gpt-6.1-terra": {
-      "text": "175 g",
-      "won": false,
-      "reason": "too heavy: 175 g against 142 g, 23% off",
-      "note": "23% over"
-     },
      "gemini-neon-low": {
       "text": "200 g",
       "won": false,
@@ -2532,12 +2174,6 @@
       "won": false,
       "reason": "too heavy: 75 g against 42 g, 79% off",
       "note": "79% over"
-     },
-     "gpt-6.1-terra": {
-      "text": "60 g",
-      "won": false,
-      "reason": "too heavy: 60 g against 42 g, 43% off",
-      "note": "43% over"
      },
      "gemini-neon-low": {
       "text": "55 g",
@@ -2563,12 +2199,6 @@
       "reason": "right weight: 215 g against 202 g, 6% off",
       "note": "6% over"
      },
-     "gpt-6.1-terra": {
-      "text": "230 g",
-      "won": true,
-      "reason": "right weight: 230 g against 202 g, 14% off",
-      "note": "14% over"
-     },
      "gemini-neon-low": {
       "text": "170 g",
       "won": true,
@@ -2592,12 +2222,6 @@
       "won": false,
       "reason": "too heavy: 45 g against 35 g, 29% off",
       "note": "29% over"
-     },
-     "gpt-6.1-terra": {
-      "text": "35 g",
-      "won": true,
-      "reason": "right weight: 35 g against 35 g, 0% off",
-      "note": "exact"
      },
      "gemini-neon-low": {
       "text": "40 g",
@@ -2623,12 +2247,6 @@
       "reason": "right weight: 100 g against 119 g, 16% off",
       "note": "16% under"
      },
-     "gpt-6.1-terra": {
-      "text": "60 g",
-      "won": false,
-      "reason": "too light: 60 g against 119 g, 50% off",
-      "note": "50% under"
-     },
      "gemini-neon-low": {
       "text": "90 g",
       "won": false,
@@ -2648,12 +2266,6 @@
       "note": "7% over"
      },
      "claude-fable-5-2": {
-      "text": "75 g",
-      "won": true,
-      "reason": "right weight: 75 g against 71 g, 6% off",
-      "note": "6% over"
-     },
-     "gpt-6.1-terra": {
       "text": "75 g",
       "won": true,
       "reason": "right weight: 75 g against 71 g, 6% off",
@@ -2683,12 +2295,6 @@
       "reason": "too light: 230 g against 570 g, 60% off",
       "note": "60% under"
      },
-     "gpt-6.1-terra": {
-      "text": "250 g",
-      "won": false,
-      "reason": "too light: 250 g against 570 g, 56% off",
-      "note": "56% under"
-     },
      "gemini-neon-low": {
       "text": "165 g",
       "won": false,
@@ -2712,12 +2318,6 @@
       "won": false,
       "reason": "too light: 330 g against 482 g, 32% off",
       "note": "32% under"
-     },
-     "gpt-6.1-terra": {
-      "text": "310 g",
-      "won": false,
-      "reason": "too light: 310 g against 482 g, 36% off",
-      "note": "36% under"
      },
      "gemini-neon-low": {
       "text": "310 g",
@@ -2743,12 +2343,6 @@
       "reason": "too light: 420 g against 658 g, 36% off",
       "note": "36% under"
      },
-     "gpt-6.1-terra": {
-      "text": "450 g",
-      "won": false,
-      "reason": "too light: 450 g against 658 g, 32% off",
-      "note": "32% under"
-     },
      "gemini-neon-low": {
       "text": "340 g",
       "won": false,
@@ -2772,12 +2366,6 @@
       "won": true,
       "reason": "right weight: 330 g against 343 g, 4% off",
       "note": "4% under"
-     },
-     "gpt-6.1-terra": {
-      "text": "320 g",
-      "won": true,
-      "reason": "right weight: 320 g against 343 g, 7% off",
-      "note": "7% under"
      },
      "gemini-neon-low": {
       "text": "310 g",
@@ -2803,12 +2391,6 @@
       "reason": "right weight: 40 g against 50 g, 20% off",
       "note": "20% under"
      },
-     "gpt-6.1-terra": {
-      "text": "45 g",
-      "won": true,
-      "reason": "right weight: 45 g against 50 g, 10% off",
-      "note": "10% under"
-     },
      "gemini-neon-low": {
       "text": "42 g",
       "won": true,
@@ -2832,12 +2414,6 @@
       "won": true,
       "reason": "right weight: 290 g against 286 g, 1% off",
       "note": "1% over"
-     },
-     "gpt-6.1-terra": {
-      "text": "400 g",
-      "won": false,
-      "reason": "too heavy: 400 g against 286 g, 40% off",
-      "note": "40% over"
      },
      "gemini-neon-low": {
       "text": "250 g",
@@ -2863,12 +2439,6 @@
       "reason": "too heavy: 150 g against 85 g, 76% off",
       "note": "76% over"
      },
-     "gpt-6.1-terra": {
-      "text": "190 g",
-      "won": false,
-      "reason": "too heavy: 190 g against 85 g, 124% off",
-      "note": "124% over"
-     },
      "gemini-neon-low": {
       "text": "135 g",
       "won": false,
@@ -2893,12 +2463,6 @@
       "reason": "too light: 135 g against 170 g, 21% off",
       "note": "21% under"
      },
-     "gpt-6.1-terra": {
-      "text": "130 g",
-      "won": false,
-      "reason": "too light: 130 g against 170 g, 24% off",
-      "note": "24% under"
-     },
      "gemini-neon-low": {
       "text": "125 g",
       "won": false,
@@ -2922,12 +2486,6 @@
       "won": false,
       "reason": "too light: 185 g against 240 g, 23% off",
       "note": "23% under"
-     },
-     "gpt-6.1-terra": {
-      "text": "230 g",
-      "won": true,
-      "reason": "right weight: 230 g against 240 g, 4% off",
-      "note": "4% under"
      },
      "gemini-neon-low": {
       "text": "168 g",
@@ -2970,11 +2528,6 @@
       "won": false,
       "reason": "a different song"
      },
-     "gpt-6.1-terra": {
-      "text": "Alexander's Ragtime Band",
-      "won": false,
-      "reason": "a different song"
-     },
      "gemini-neon-low": {
       "text": "Tiger Rag",
       "won": false,
@@ -3000,11 +2553,6 @@
       "text": "The Stars and Stripes Forever",
       "won": true,
       "reason": "named the song"
-     },
-     "gpt-6.1-terra": {
-      "text": "The Entertainer",
-      "won": false,
-      "reason": "a different song"
      },
      "gemini-neon-low": {
       "text": "The Stars and Stripes Forever",
@@ -3032,11 +2580,6 @@
       "won": true,
       "reason": "named the song"
      },
-     "gpt-6.1-terra": {
-      "text": "The Washington Post March",
-      "won": false,
-      "reason": "a different song"
-     },
      "gemini-neon-low": {
       "text": "Maple Leaf Rag",
       "won": false,
@@ -3060,11 +2603,6 @@
      },
      "claude-fable-5-2": {
       "text": "The Preacher and the Bear",
-      "won": false,
-      "reason": "a different song"
-     },
-     "gpt-6.1-terra": {
-      "text": "Let Me Call You Sweetheart",
       "won": false,
       "reason": "a different song"
      },
@@ -3094,11 +2632,6 @@
       "won": true,
       "reason": "named the song"
      },
-     "gpt-6.1-terra": {
-      "text": "The Old Rugged Cross",
-      "won": false,
-      "reason": "a different song"
-     },
      "gemini-neon-low": {
       "text": "Auld Lang Syne",
       "won": true,
@@ -3121,11 +2654,6 @@
       "reason": "named the song"
      },
      "claude-fable-5-2": {
-      "text": "Silent Night",
-      "won": true,
-      "reason": "named the song"
-     },
-     "gpt-6.1-terra": {
       "text": "Silent Night",
       "won": true,
       "reason": "named the song"
