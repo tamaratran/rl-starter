@@ -1,0 +1,1 @@
+{"request_hash": "f31644acd1d9eb54f94291ee33cb68fcbaea5daf9229282066ff8c90a595ead3", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"country": "Cote d'Ivoire"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 17.73}

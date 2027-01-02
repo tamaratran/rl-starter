@@ -1,0 +1,1 @@
+{"request_hash": "2cf8da09aee52d194dd168359274e7a70f5af076b371a61f1b371148499f19c1", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"transcript": "So we're trying to show people about our public service"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 68.03}

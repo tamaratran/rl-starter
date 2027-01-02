@@ -1,0 +1,1 @@
+{"request_hash": "756a43be520d48e70be186561e943387f0d5f5941f22b4a9cf6677fe8291f09f", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "spindle"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 125.65}

@@ -1,0 +1,1 @@
+{"request_hash": "3aa82196dca338f193ce7289ecc3fa93b58c7c95da8defafd639798b639acc50", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"country": "Italy"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.02}

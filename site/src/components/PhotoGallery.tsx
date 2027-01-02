@@ -56,7 +56,7 @@ export default function PhotoGallery({ env, name, photos, credit }: Props) {
           onAnimationEnd={() => move(1)}
         />
       </figure>
-      <ul className="my-3 grid gap-2 sm:grid-cols-3" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+      <ul className="my-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Model guesses" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
         {models.map(({ name, slug }) => {
           const answer = photo.answers[slug];
           const run = envRuns[env][slug];

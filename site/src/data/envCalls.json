@@ -2,32 +2,38 @@
  "alarm": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "backwards": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "bags": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "cups": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "geoguesser": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "grocery3d": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "keysound": [
   "claude-fable-5-2",
@@ -37,44 +43,53 @@
  "lipread": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "longword": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "maze": [
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "penread": [
   "claude-fable-5-2",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "poker": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "retro": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "sudoku1000": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "timedreply": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ],
  "vinyl": [
   "claude-fable-5-2",
   "gpt-6.1-terra",
-  "gpt-6.3-astra"
+  "gpt-6.3-astra",
+  "gemini-neon-low"
  ]
 }

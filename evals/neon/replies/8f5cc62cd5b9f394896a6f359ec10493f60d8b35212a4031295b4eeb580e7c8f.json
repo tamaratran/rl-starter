@@ -1,0 +1,1 @@
+{"request_hash": "8f5cc62cd5b9f394896a6f359ec10493f60d8b35212a4031295b4eeb580e7c8f", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "water"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 91.78}

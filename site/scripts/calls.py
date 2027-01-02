@@ -27,6 +27,8 @@ FOLDERS = [
     "bench",
     "codex",
     "claude-code",
+    "neon",
+    "neon/backwards",
     "bagsreal",
 ]
 # Pages whose task is real footage show the attempts on it, not on the drawn version: these
@@ -41,6 +43,7 @@ MODELS = {
     "gpt-6.3-astra": "gpt-6.3-astra",
     "fable-5-2": "claude-fable-5-2",
     "gpt-6.1-terra": "gpt-6.1-terra",
+    "gemini-neon-low": "gemini-neon-low",
 }
 
 

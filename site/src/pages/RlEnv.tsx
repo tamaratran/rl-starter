@@ -609,11 +609,11 @@ const RlEnv = () => {
         )}
 
         <div
-          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${world.id === 'timedreply' ? 'lg:grid-cols-3' : bare ? 'lg:grid-cols-4' : wide ? 'lg:grid-cols-6' : correct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
-          style={bare ? (wide ? undefined : { maxWidth: 928 }) : wide || correct ? undefined : { maxWidth: Math.round(4 * Math.min(380, 380 * aspect)) + 18 }}
+          className={`mx-auto grid grid-cols-1 gap-1.5 sm:grid-cols-2 ${world.id === 'timedreply' ? 'lg:grid-cols-4' : bare ? 'lg:grid-cols-5' : wide ? 'lg:grid-cols-12' : correct ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}
+          style={bare ? (wide ? undefined : { maxWidth: 1160 }) : wide || correct ? undefined : { maxWidth: Math.round(5 * Math.min(380, 380 * aspect)) + 24 }}
         >
           {!above && !bare && (
-            <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-3' : 'lg:col-span-4 lg:col-start-2') : ''}`}>
+            <div className={`${panel} border-[#363636] bg-white ${wide ? (correct ? 'lg:col-span-6' : 'lg:col-span-8 lg:col-start-3') : ''}`}>
               <h2 className={`${panelTitle} bg-[#363636]`}>Input</h2>
               <div className="relative flex justify-center overflow-hidden bg-[#fafafa]" style={{ aspectRatio: aspect }}>
                 {input ? (
@@ -627,7 +627,7 @@ const RlEnv = () => {
             </div>
           )}
           {correct && (
-            <div className={`${panel} ${reference.edge} ${reference.fill} ${bare ? '' : above ? 'lg:col-span-6' : wide ? 'lg:col-span-3' : ''}`}>
+            <div className={`${panel} ${reference.edge} ${reference.fill} ${bare ? '' : above ? 'lg:col-span-full' : wide ? 'lg:col-span-6' : ''}`}>
               <h2 className={`${panelTitle} ${reference.bar}`} title={correct.label}>
                 Answer <VerdictMark passed label="Reference answer" />
               </h2>
@@ -676,7 +676,7 @@ const RlEnv = () => {
             const rank = topTake === undefined ? undefined : topTake ? 'Top score' : 'Lower score';
 
             return (
-              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide && !bare ? 'lg:col-span-2' : ''}`}>
+              <div key={model.slug} className={`${panel} ${edge} ${fill} ${wide && !bare ? 'lg:col-span-3' : ''}`}>
                 <h2 className={`${panelTitle} ${bar}`}>
                   <span className="min-w-0">
                     {name}

@@ -53,6 +53,15 @@ def stray(used, pictures):
     return None
 
 
+def listed(slug):
+    """Antigravity's own name for a model slug: gemini-neon-low is "Gemini Neon (Low)"."""
+    family, _, level = slug.rpartition("-")
+    levels = {"low": "Low", "medium": "Medium", "high": "High", "xhigh": "XHigh"}
+    if " " in slug or level not in levels:
+        return slug
+    return f"{family.replace('-', ' ').title()} ({levels[level]})"
+
+
 def main():
     request = json.load(sys.stdin)
     keys = ("GEMINI_API_KEY", "GOOGLE_API_KEY")  # the subscription, not a key
@@ -81,7 +90,7 @@ def main():
             [
                 "agy",
                 "--model",
-                sys.argv[1],
+                listed(sys.argv[1]),
                 "--input-format",
                 "stream-json",
                 "--output-format",

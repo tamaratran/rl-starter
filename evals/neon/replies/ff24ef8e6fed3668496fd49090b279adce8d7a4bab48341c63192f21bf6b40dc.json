@@ -1,0 +1,1 @@
+{"request_hash": "ff24ef8e6fed3668496fd49090b279adce8d7a4bab48341c63192f21bf6b40dc", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"notes": ["G3", "A3", "E4", "G4", "C4", "D4", "G4", "B4"]}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 43.0}

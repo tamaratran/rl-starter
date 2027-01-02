@@ -1,0 +1,1 @@
+{"request_hash": "b094e411f39db59c0454db33af5255a88bd8f37eee75a77276ebcba4373ad1ec", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "disingenuousnesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 41.83}

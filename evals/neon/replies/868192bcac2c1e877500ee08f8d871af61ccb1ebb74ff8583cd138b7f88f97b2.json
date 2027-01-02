@@ -1,0 +1,1 @@
+{"request_hash": "868192bcac2c1e877500ee08f8d871af61ccb1ebb74ff8583cd138b7f88f97b2", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"transcript": "Welcome to the Ventura Fish and Wildlife Office where we work to protect endangered species."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 74.57}

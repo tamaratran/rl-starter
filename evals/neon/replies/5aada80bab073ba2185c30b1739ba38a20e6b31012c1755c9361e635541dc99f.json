@@ -1,0 +1,1 @@
+{"request_hash": "5aada80bab073ba2185c30b1739ba38a20e6b31012c1755c9361e635541dc99f", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "predicaments"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 89.06}

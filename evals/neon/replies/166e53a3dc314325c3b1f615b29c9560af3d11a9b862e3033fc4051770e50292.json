@@ -1,0 +1,1 @@
+{"request_hash": "166e53a3dc314325c3b1f615b29c9560af3d11a9b862e3033fc4051770e50292", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "space"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 67.73}

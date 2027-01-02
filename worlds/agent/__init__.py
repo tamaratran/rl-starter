@@ -245,6 +245,80 @@ def claude_reply(text):
     return ""
 
 
+UNATTENDED = (
+    "This benchmark is unattended. Use only the tools of the `vm` MCP server. Do not ask for "
+    "input or contact the user. If images are unavailable, make your best attempt with the "
+    "information available.\n\n"
+)
+ANTIGRAVITY_OFF = {
+    "permissions": {
+        "allow": ["mcp(*)"],
+        "deny": [
+            "command(*)",
+            "unsandboxed(*)",
+            "write_file(*)",
+            "edit_file(*)",
+            "web_fetch(*)",
+            "web_search(*)",
+        ],
+    }
+}
+
+
+def antigravity_line(model):
+    """The Antigravity command for one attempt: its own tools denied, the VM's tools on.
+
+    Antigravity takes MCP servers only from its saved configuration, so this saves one server,
+    `vm`, that serves whichever task `AGENT_TASK` names. The server inherits the run's
+    environment, so attempts can run side by side.
+    """
+    from worlds.bench.antigravity_strict import listed
+
+    here = Path(__file__).resolve().parents[2]
+    words = ["agy", "mcp", "add", "--env", f"PYTHONPATH={here}", "vm", sys.executable]
+    subprocess.run([*words, "--", "-m", "worlds.agent", "serve", "-"], check=True, capture_output=True)  # fmt: skip
+    words = ["agy", "--model", listed(model), "--input-format", "stream-json"]
+    words += ["--output-format", "stream-json", "--disable-slash-commands", "--no-server"]
+    return [*words, "--settings", json.dumps(ANTIGRAVITY_OFF), "-p="]
+
+
+def antigravity_strays(text):
+    """Tool calls in Antigravity's events that did not go to the VM's tools."""
+    found = set()
+    for row in text.splitlines():
+        try:
+            step = json.loads(row).get("step_update") or {}
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        if step.get("step_type") != "tool" or step.get("state") != "DONE":
+            continue
+        given = (step.get("tool_info") or {}).get("parameters") or {}
+        tool = step.get("tool_name") or "unknown"
+        # Antigravity keeps each MCP tool's description in a file the model reads first, and
+        # saves the pictures the VM's tools return where the model can open them again.
+        kept = Path.home() / ".gemini" / "antigravity-cli"
+        path = str(given.get("Path", ""))
+        schema = tool == "read_file" and (
+            path.startswith(f"{kept / 'mcp' / 'vm'}/")
+            or (path.startswith(f"{kept / 'brain'}/") and "/.system_generated/steps/" in path)
+        )
+        if not schema and not (tool == "call_mcp_tool" and given.get("ServerName") == "vm"):
+            found.add(tool)
+    return sorted(found)
+
+
+def antigravity_reply(text):
+    """The last thing Antigravity said."""
+    for row in reversed(text.splitlines()):
+        try:
+            event = json.loads(row)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict) and event.get("event") == "result":
+            return str(event["result"].get("response", ""))
+    return ""
+
+
 def run(name, model, folder=None, number=0, agent="codex", blind=False):
     from e2b import Sandbox
 
@@ -279,14 +353,20 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         env = {k: v for k, v in os.environ.items() if k not in keys}
         env["AGENT_BLIND"] = str(int(blind))
         env |= {"AGENT_VM": vm.sandbox_id, "AGENT_LOG": str(folder / "calls.jsonl")}
+        prompt = task.PROMPT
         if agent == "claude":
             words = claude_line(name, model)
+        elif agent == "antigravity":
+            env = {k: v for k, v in env.items() if k not in ("GEMINI_API_KEY", "GOOGLE_API_KEY")}
+            env["AGENT_TASK"] = name
+            words = antigravity_line(model)
+            prompt = json.dumps({"event": "user", "message": {"role": "user", "content": [{"type": "text", "text": UNATTENDED + task.PROMPT}]}}) + "\n"  # fmt: skip
         else:
             words = line(name, model, folder / "reply.txt")
         with tempfile.TemporaryDirectory() as empty:
             done = subprocess.run(
                 words,
-                input=task.PROMPT,
+                input=prompt,
                 capture_output=True,
                 text=True,
                 env=env,
@@ -297,6 +377,8 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         (folder / "events.jsonl").write_text(slim(done.stdout))
         if agent == "claude":
             (folder / "reply.txt").write_text(claude_reply(done.stdout))
+        if agent == "antigravity":
+            (folder / "reply.txt").write_text(antigravity_reply(done.stdout))
         try:
             answer = vm.files.read(f"{HOME}/{task.ANSWER}")
         except Exception:
@@ -321,7 +403,7 @@ def run(name, model, folder=None, number=0, agent="codex", blind=False):
         "seconds": round(time.time() - started),
         f"{agent}_exit": done.returncode,
         # anything here voids the attempt
-        "other_tools": (claude_strays if agent == "claude" else strays)(done.stdout),
+        "other_tools": {"claude": claude_strays, "antigravity": antigravity_strays}.get(agent, strays)(done.stdout),  # fmt: skip
     } | verdict
     if not blind and name.removeprefix("worlds.").removesuffix(".agent") in {
         "cameraman", "concert3d", "cottagebowl3d", "dockyard3d", "earthquake",
@@ -341,11 +423,11 @@ def main():
     parser.add_argument("model", nargs="?", help="the model to run, or the file to grade")
     parser.add_argument("--out")
     parser.add_argument("--round", type=int, default=0, help="which round of the task to play")
-    parser.add_argument("--agent", choices=["codex", "claude"], default="codex")
+    parser.add_argument("--agent", choices=["codex", "claude", "antigravity"], default="codex")
     parser.add_argument("--blind", action="store_true", help="withhold all supplied pictures and videos")
     args = parser.parse_args()
     if args.what == "serve":
-        task = importlib.import_module(args.task)
+        task = importlib.import_module(os.environ["AGENT_TASK"] if args.task == "-" else args.task)
         walkthrough.enabled = os.environ.get("AGENT_BLIND") != "1"
         serve(task)
     elif args.what == "grade":

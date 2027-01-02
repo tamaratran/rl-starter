@@ -1,0 +1,1 @@
+{"request_hash": "d8df5c0d0ae7b85650559372767ec640c0bb4b3d8a28a7be92d769626cc5983c", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "chair"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 112.9}

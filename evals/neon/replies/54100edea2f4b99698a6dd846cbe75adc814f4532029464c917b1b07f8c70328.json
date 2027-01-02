@@ -1,0 +1,1 @@
+{"request_hash": "54100edea2f4b99698a6dd846cbe75adc814f4532029464c917b1b07f8c70328", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "palatally"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 39.82}

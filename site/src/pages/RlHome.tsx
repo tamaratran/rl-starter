@@ -102,13 +102,13 @@ function Card({ world, scores }: { world: WorldItem; scores: (number | undefined
           <h2 className={`${display} mb-1 text-[19px] font-medium text-[#111] group-hover:text-[#ff5a36]`}>{world.name}</h2>
           <p className="text-[14px] leading-[1.45] text-[#555]">{firstSentence(world.text)}</p>
         </div>
-        <div className="grid grid-cols-3 gap-x-3 border-t border-[#f0f0f0] pt-3">
+        <div className="grid grid-cols-4 gap-x-2 border-t border-[#f0f0f0] pt-3">
           {models.map((model, index) => {
             const score = scores[index];
             const shown = score === undefined ? null : Math.round(score * 100);
             return (
               <div key={model.slug} className="min-w-0">
-                <div className="flex items-baseline justify-between gap-1 text-[12px]">
+                <div className="flex items-baseline justify-between gap-0.5 text-[11px] tracking-tight">
                   <span className="truncate text-[#666]">{model.short}</span>
                   <span className="shrink-0 font-medium tabular-nums text-[#222]">{shown === null ? '–' : `${shown}%`}</span>
                 </div>
@@ -159,7 +159,7 @@ export default function RlHome() {
           sound and decide what to do. The model sends back its moves and the environment tells it if it won. Any model can be used. Click
           any environment to watch each model attempt the simulation.
         </p>
-        <div className="mt-10 grid grid-cols-3 gap-2 text-center">
+        <div className="mt-10 grid grid-cols-2 gap-x-2 gap-y-6 text-center sm:grid-cols-4">
           {models.map((model, index) => (
             <div key={model.slug}>
               <p className={`${display} text-[36px] leading-none tabular-nums text-[#222] md:text-[46px]`}>{percent(overall[index])}</p>
@@ -171,7 +171,7 @@ export default function RlHome() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-center text-[13px] text-[#888]">Average score across the {shared.length} environments all three models played</p>
+        <p className="mt-3 text-center text-[13px] text-[#888]">Average score across the {shared.length} environments all four models played</p>
       </section>
 
       <section className="mt-14 bg-[#fafafa] px-5 py-14">

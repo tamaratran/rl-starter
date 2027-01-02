@@ -1,0 +1,1 @@
+{"request_hash": "b5352cd59e93db4be0621b76aac15579e6f42a4b31f72aba7d624f4c012710aa", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "discrediting"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 91.59}

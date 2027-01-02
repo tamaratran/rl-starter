@@ -1,0 +1,1 @@
+{"request_hash": "6a21bdde60ae9a05d000cae5efe9a092f89fd8421393c841372a12e0542a116b", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "illegality"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 49.61}
