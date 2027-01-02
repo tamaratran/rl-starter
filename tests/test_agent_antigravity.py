@@ -17,11 +17,12 @@ def test_listed_turns_a_slug_into_antigravitys_name():
 
 
 def test_strays_allow_only_the_vm_tools_and_their_descriptions():
-    schema = Path.home() / ".gemini/antigravity-cli/mcp/vm/tilt.json"
+    kept = Path.home() / ".gemini/antigravity-cli"
+    schema = kept / "mcp/vm/tilt.json"
     events = [
         tool("call_mcp_tool", ServerName="vm", ToolName="tilt"),
         tool("read_file", Path=str(schema)),
-        tool("read_file", Path=str(Path.home() / ".gemini/antigravity-cli/brain/x/.system_generated/steps/2/media_0.png")),  # fmt: skip
+        tool("read_file", Path=str(kept / "brain/x/.system_generated/steps/2/media_0.png")),
         "not json",
     ]
     assert antigravity_strays("\n".join(events)) == []
