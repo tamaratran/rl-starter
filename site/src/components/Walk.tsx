@@ -43,15 +43,16 @@ const shrink = (root: THREE.Object3D) => {
       for (const value of Object.values(material)) {
         if (!(value instanceof THREE.Texture) || seen.has(value)) continue;
         seen.add(value);
-        const image = value.image as ImageBitmap | undefined;
-        if (typeof ImageBitmap === 'undefined' || !(image instanceof ImageBitmap)) continue;
+        // an ImageBitmap, or an HTML image where the browser loads them that way (Safari before 17)
+        const image = value.image as ImageBitmap | HTMLImageElement | undefined;
+        if (!image?.width || !image.height || image instanceof HTMLCanvasElement) continue;
         const scale = SMALL / Math.max(image.width, image.height);
         if (scale >= 1) continue;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(image.width * scale);
         canvas.height = Math.round(image.height * scale);
         canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-        image.close();
+        if ('close' in image) image.close();
         value.image = canvas;
         value.needsUpdate = true;
       }
@@ -417,6 +418,7 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
       scene.environment?.dispose();
       film?.dispose();
       lit.dispose();
+      renderer.forceContextLoss(); // give the graphics memory back now, not when the browser gets round to it
       renderer.dispose();
       renderer.domElement.remove();
     };
