@@ -87,7 +87,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
 - **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes). Spacewalk clips are filmed from outside the station with the route drawn and the helmet view inset (`worlds/spacewalk3d/film.py`); the model only gets the helmet view.
-- **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`, `timedreply`.
+- **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`. `timedreply` has clips on disk, but its page shows each model's closest reply to 25 s as a number instead.
 - **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `eyeread`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (5 — no per-model simulation clips):** `backwards`, `bags`, `keysound`, `maze`, `poker`
 - **Answers as text, no clips:** `record`
@@ -97,7 +97,7 @@ When adding a new model clip, place the H.264 `yuv420p` `.mp4` at `site/public/r
 
 ## Answer panel (`correct` in `site/src/data/envInputs.json`)
 
-Every environment page shows an "Answer" panel between the input and the model results. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. Cameraman is the exception: its input is the real clip the camera has to match, so it keeps an Input panel under the walkthrough. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
+Every environment page shows an "Answer" panel between the input and the model results. Timed Reply is the exception: the target is in the prompt, so it has no Answer panel. Pages that open with a walkthrough (interactive 3D) or with the input footage (predictive) have no Input panel: Answer sits in one row with the three models. Cameraman is the exception: its input is the real clip the camera has to match, so it keeps an Input panel under the walkthrough. On Vinyl and Poker the clip at the top is a reference: their models receive a drawn groove and a sheet of frames, which the page describes only in the prompt.
 
 - Text answers come from `site/scripts/correct.py`.
 - Chess Retro also draws each answer as a flat board diagram that steps through its moves and rests on the position they reach (`moves` and `boards`, added by `site/scripts/retro_boards.py`, which `correct.py` calls). The board is turned the way the camera sees it, and on the last move the squares that differ from the real position are outlined in red. An answer that is not a legal game stays as text.
