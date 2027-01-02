@@ -1,0 +1,1 @@
+{"request_hash": "65d9ace6bab301e7e87d92f226280c41b2edb4673e6bffd21fb3e98635911048", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "crosswords"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 86.95}

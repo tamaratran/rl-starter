@@ -1,0 +1,1 @@
+{"request_hash": "f8ecbc775eb0a0292945f61538e86e388549ef01dbe362421f3d36ddc32fa9bb", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"transcript": "We're still trying to understand all the details about how to make sure that these species"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 74.22}

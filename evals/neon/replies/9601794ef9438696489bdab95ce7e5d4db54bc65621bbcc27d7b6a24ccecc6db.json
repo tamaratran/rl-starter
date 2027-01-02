@@ -1,0 +1,1 @@
+{"request_hash": "9601794ef9438696489bdab95ce7e5d4db54bc65621bbcc27d7b6a24ccecc6db", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "lumpectomy"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 92.05}

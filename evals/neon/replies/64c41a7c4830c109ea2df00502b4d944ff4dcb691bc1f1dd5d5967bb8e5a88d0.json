@@ -1,0 +1,1 @@
+{"request_hash": "64c41a7c4830c109ea2df00502b4d944ff4dcb691bc1f1dd5d5967bb8e5a88d0", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "dryasdusts"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 60.98}

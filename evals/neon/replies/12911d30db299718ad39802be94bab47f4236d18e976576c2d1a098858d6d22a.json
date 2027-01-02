@@ -1,0 +1,1 @@
+{"request_hash": "12911d30db299718ad39802be94bab47f4236d18e976576c2d1a098858d6d22a", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "barbarianisms"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 31.92}

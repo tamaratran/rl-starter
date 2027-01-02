@@ -1,0 +1,1 @@
+{"request_hash": "a82fcbc39169b7c7ee3acda5508090da2e68611d2f8e89893d2391dc6f10fe07", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "landward"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 65.38}

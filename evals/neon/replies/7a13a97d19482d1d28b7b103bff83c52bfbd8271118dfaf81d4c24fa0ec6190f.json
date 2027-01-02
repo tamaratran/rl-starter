@@ -1,0 +1,1 @@
+{"request_hash": "7a13a97d19482d1d28b7b103bff83c52bfbd8271118dfaf81d4c24fa0ec6190f", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"winner": 1}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.87}

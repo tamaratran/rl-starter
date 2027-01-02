@@ -1,0 +1,1 @@
+{"request_hash": "a10a71e5b33a839f9831bea45e4b9069d3c7ce40d8b2efe3c7918a6d2014d44e", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "bibliophilic"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 32.04}

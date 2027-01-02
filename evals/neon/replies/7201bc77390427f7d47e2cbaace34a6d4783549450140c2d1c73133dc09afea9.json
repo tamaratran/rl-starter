@@ -1,0 +1,1 @@
+{"request_hash": "7201bc77390427f7d47e2cbaace34a6d4783549450140c2d1c73133dc09afea9", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"transcript": "So if you want to be a part of our wildlife conservation team, come join us at the Ventura Fish and Wildlife Office."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 62.77}

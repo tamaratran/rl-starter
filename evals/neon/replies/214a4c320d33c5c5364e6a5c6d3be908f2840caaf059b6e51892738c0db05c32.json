@@ -1,0 +1,1 @@
+{"request_hash": "214a4c320d33c5c5364e6a5c6d3be908f2840caaf059b6e51892738c0db05c32", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "homozygous"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 28.92}

@@ -1,0 +1,1 @@
+{"request_hash": "73059d6b979e302d98c0b36853eb850c06e68b67dfad9a2fd05bbdd8ee30b485", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "caracaras"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 32.26}

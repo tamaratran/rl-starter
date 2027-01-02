@@ -1,0 +1,1 @@
+{"request_hash": "ac64b1bca08fcd3411af9ab62a59a6d0bd36185a30576db93ff614d1228fa044", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "dedifferentiated"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 37.05}

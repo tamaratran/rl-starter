@@ -1,0 +1,1 @@
+{"request_hash": "2f0b636156dddcd5273b38ed4f38980e8d45abcb75eba5c87a3b906c2510aa18", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "dismantlement"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 42.65}

@@ -1,0 +1,1 @@
+{"request_hash": "273d83a8d24120a9e42dce3192b8672f2016dbd00f8f7971aba02059358ac01c", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "poppycock"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 30.08}

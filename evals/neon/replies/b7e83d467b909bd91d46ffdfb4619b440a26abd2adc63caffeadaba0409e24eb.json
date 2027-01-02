@@ -1,0 +1,1 @@
+{"request_hash": "b7e83d467b909bd91d46ffdfb4619b440a26abd2adc63caffeadaba0409e24eb", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "aroma"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 82.92}

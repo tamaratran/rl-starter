@@ -1,0 +1,1 @@
+{"request_hash": "8e119f5746af8967e4bd40b788dff37a12fbc878ff0f8b1d58864f765158f87d", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "paraphrasis"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 29.35}

@@ -1,0 +1,1 @@
+{"request_hash": "f50ac77de83ba7a2cc03913e6c12bbdf784eb0e9fae43c39537182ea570bbea2", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "chess"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 101.65}

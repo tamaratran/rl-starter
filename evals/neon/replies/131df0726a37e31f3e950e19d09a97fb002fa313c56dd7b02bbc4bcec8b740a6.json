@@ -1,0 +1,1 @@
+{"request_hash": "131df0726a37e31f3e950e19d09a97fb002fa313c56dd7b02bbc4bcec8b740a6", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "photoetched"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 71.2}

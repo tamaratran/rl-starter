@@ -1,0 +1,1 @@
+{"request_hash": "c36e13e586bf30ed211ef79fe6f42a401f3b58f3c1c50e6bdad1d2c24f748899", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "monumentalities"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 46.32}

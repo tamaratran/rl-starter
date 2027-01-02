@@ -115,6 +115,11 @@
         "score": 0.6026,
         "attempts": 1,
         "video": "/rl/models/cameraman/gpt-6.1-terra.mp4"
+      },
+      "gemini-neon-low": {
+        "score": 0.0,
+        "attempts": 1,
+        "video": "/rl/models/cameraman/gemini-neon-low.mp4"
       }
     },
     "concert3d": {
@@ -136,6 +141,13 @@
         "score": 0.0,
         "attempts": 6,
         "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "wins": 0
+      },
+      "gemini-neon-low": {
+        "score": 0.0,
+        "attempts": 6,
+        "video": "/rl/models/concert3d/gemini-neon-low.mp4",
         "won": false,
         "wins": 0
       }
@@ -181,6 +193,13 @@
         "score": 0.0,
         "attempts": 9,
         "video": "/rl/models/dockyard3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "wins": 0
+      },
+      "gemini-neon-low": {
+        "score": 0.0,
+        "attempts": 9,
+        "video": "/rl/models/dockyard3d/gemini-neon-low.mp4",
         "won": false,
         "wins": 0
       }
@@ -268,6 +287,13 @@
         "video": "/rl/models/hotelroom/gpt-6.1-terra.mp4",
         "won": true,
         "wins": 4
+      },
+      "gemini-neon-low": {
+        "score": 0.5,
+        "attempts": 6,
+        "video": "/rl/models/hotelroom/gemini-neon-low.mp4",
+        "won": true,
+        "wins": 3
       }
     },
     "earthquake": {
@@ -291,6 +317,13 @@
         "video": "/rl/models/earthquake/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 3
+      },
+      "gemini-neon-low": {
+        "score": 0.2778,
+        "attempts": 9,
+        "video": "/rl/models/earthquake/gemini-neon-low.mp4",
+        "won": false,
+        "wins": 2
       }
     },
     "keysound": {
@@ -306,6 +339,11 @@
       },
       "gpt-6.1-terra": {
         "score": 0.2071,
+        "wins": 0,
+        "attempts": 1
+      },
+      "gemini-neon-low": {
+        "score": 0.1845,
         "wins": 0,
         "attempts": 1
       }
@@ -331,6 +369,13 @@
         "video": "/rl/models/labyrinth/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 1
+      },
+      "gemini-neon-low": {
+        "score": 0.8333,
+        "attempts": 6,
+        "video": "/rl/models/labyrinth/gemini-neon-low.mp4",
+        "won": true,
+        "wins": 5
       }
     },
     "lipread": {
@@ -426,6 +471,13 @@
         "video": "/rl/models/mirror/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 1
+      },
+      "gemini-neon-low": {
+        "score": 0.3333,
+        "attempts": 3,
+        "video": "/rl/models/mirror/gemini-neon-low.mp4",
+        "won": false,
+        "wins": 1
       }
     },
     "poker": {
@@ -491,6 +543,13 @@
         "score": 0.0,
         "attempts": 6,
         "video": "/rl/models/spacewalk3d/gpt-6.1-terra.mp4",
+        "won": false,
+        "wins": 0
+      },
+      "gemini-neon-low": {
+        "score": 0.0,
+        "attempts": 6,
+        "video": "/rl/models/spacewalk3d/gemini-neon-low.mp4",
         "won": false,
         "wins": 0
       }
@@ -642,6 +701,13 @@
         "video": "/rl/models/cottagebowl3d/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 0
+      },
+      "gemini-neon-low": {
+        "score": 0.1667,
+        "attempts": 6,
+        "video": "/rl/models/cottagebowl3d/gemini-neon-low.mp4",
+        "won": true,
+        "wins": 1
       }
     },
     "penread": {
@@ -741,6 +807,11 @@
       "gpt-6.1-terra": {
         "score": 0.1667,
         "wins": 1,
+        "attempts": 6
+      },
+      "gemini-neon-low": {
+        "score": 0.5,
+        "wins": 3,
         "attempts": 6
       }
     }

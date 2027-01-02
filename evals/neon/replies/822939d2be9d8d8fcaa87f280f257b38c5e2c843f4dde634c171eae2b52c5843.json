@@ -1,0 +1,1 @@
+{"request_hash": "822939d2be9d8d8fcaa87f280f257b38c5e2c843f4dde634c171eae2b52c5843", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "rupturewort"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 26.74}

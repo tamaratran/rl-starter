@@ -1,0 +1,1 @@
+{"request_hash": "3e71e17fd3df524869ce38831b17e97732fadc474ebce9252d27d214f555bfc0", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "politicize"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 103.65}

@@ -41,6 +41,11 @@
     "text": "i wanted to write a quick note about my day? it has been a busy week? but i finally had some time to sit down and think about everything that needs to get done? i hope you are doing well and that we can catch up soon? let me know when you have a chance to talk? thanks for everything and have a great day?",
     "won": false,
     "reason": "too many wrong keys"
+   },
+   "gemini-neon-low": {
+    "text": "is ack and llock whis we fily n theme? prothey aveventrit blon lool fork pax ther wiltion mmovilly in an of name ing com to non in clooke low pipi in name ing olve m whis wan mon comild but? thivire looke buill inck itioink abl<<k? look is avent of exitimin and intillil to buile ithavione ch to of x eve? di",
+    "won": false,
+    "reason": "too many wrong keys"
    }
   },
   "images": [],
@@ -2969,6 +2974,11 @@
       "text": "Alexander's Ragtime Band",
       "won": false,
       "reason": "a different song"
+     },
+     "gemini-neon-low": {
+      "text": "Tiger Rag",
+      "won": false,
+      "reason": "a different song"
      }
     }
    },
@@ -2995,6 +3005,11 @@
       "text": "The Entertainer",
       "won": false,
       "reason": "a different song"
+     },
+     "gemini-neon-low": {
+      "text": "The Stars and Stripes Forever",
+      "won": true,
+      "reason": "named the song"
      }
     }
    },
@@ -3019,6 +3034,11 @@
      },
      "gpt-6.1-terra": {
       "text": "The Washington Post March",
+      "won": false,
+      "reason": "a different song"
+     },
+     "gemini-neon-low": {
+      "text": "Maple Leaf Rag",
       "won": false,
       "reason": "a different song"
      }
@@ -3047,6 +3067,11 @@
       "text": "Let Me Call You Sweetheart",
       "won": false,
       "reason": "a different song"
+     },
+     "gemini-neon-low": {
+      "text": "Waltz Me Around Again, Willie",
+      "won": false,
+      "reason": "more than one title"
      }
     }
    },
@@ -3073,6 +3098,11 @@
       "text": "The Old Rugged Cross",
       "won": false,
       "reason": "a different song"
+     },
+     "gemini-neon-low": {
+      "text": "Auld Lang Syne",
+      "won": true,
+      "reason": "named the song"
      }
     }
    },
@@ -3096,6 +3126,11 @@
       "reason": "named the song"
      },
      "gpt-6.1-terra": {
+      "text": "Silent Night",
+      "won": true,
+      "reason": "named the song"
+     },
+     "gemini-neon-low": {
       "text": "Silent Night",
       "won": true,
       "reason": "named the song"

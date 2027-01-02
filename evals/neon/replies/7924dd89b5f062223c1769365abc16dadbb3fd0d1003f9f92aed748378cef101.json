@@ -1,0 +1,1 @@
+{"request_hash": "7924dd89b5f062223c1769365abc16dadbb3fd0d1003f9f92aed748378cef101", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "house"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 66.73}

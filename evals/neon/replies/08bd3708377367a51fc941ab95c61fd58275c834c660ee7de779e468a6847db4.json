@@ -1,0 +1,1 @@
+{"request_hash": "08bd3708377367a51fc941ab95c61fd58275c834c660ee7de779e468a6847db4", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"transcript": "We are here today to talk about how you can help protect our local wildlife and their habitat."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 73.08}

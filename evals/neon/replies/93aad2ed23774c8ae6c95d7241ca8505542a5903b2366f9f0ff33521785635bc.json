@@ -1,0 +1,1 @@
+{"request_hash": "93aad2ed23774c8ae6c95d7241ca8505542a5903b2366f9f0ff33521785635bc", "model": "command:python -m worlds.bench.antigravity_strict gemini-neon-low", "proposal": {"word": "stewardesses"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 36.32}
