@@ -64,8 +64,9 @@ RECORDS = [
 
 # The second halves of titles that are written with a comma.
 TAILS = {"holy night", "heilige nacht", "the", "waltz", "march"}
-# A composer credit or a catalogue number after a title: "by Strauss", "Op. 314", "No. 2".
-CREDIT = re.compile(r"by .*|(op|opus|no) \d+( (waltz|march))?")
+# A composer credit after a title ("by Strauss") and a catalogue number in one ("Op. 314").
+CREDIT = re.compile(r"by .*")
+NUMBER = re.compile(r"\b(op|opus|no) \d+\b")
 
 
 def plain(text):
@@ -83,14 +84,14 @@ def answer(text):
 def guesses(said):
     """The titles in one line: split at commas, semicolons, slashes, bars and "or".
 
-    Words in brackets, a credit or catalogue number (`CREDIT`) and the second half of a title from `TAILS` are not
+    Words in brackets, a credit (`CREDIT`), a catalogue number (`NUMBER`) and the second half of a title from `TAILS` are not
     titles of their own.
     """
     bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", said)
     # A title that is wholly in brackets is the title, not an aside.
     line = bare if plain(bare) else re.sub(r"[()\[\]]", ",", said)
     parts = re.split(r"[,;/|]|\bor\b", line, flags=re.IGNORECASE)
-    parts = [plain(part) for part in parts]
+    parts = [" ".join(NUMBER.sub(" ", plain(part)).split()) for part in parts]
     return [
         part
         for part in parts

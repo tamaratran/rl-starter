@@ -35,6 +35,8 @@ from worlds.record import agent
         (0, "Over There Silent Night", 0),
         (4, "Dixie Yankee Doodle Swanee River Auld Lang Syne", 0),
         (2, "On the Beautiful Blue Danube Waltz", 1),
+        (2, "On the Beautiful Blue Danube Waltz Op. 314", 1),
+        (5, "Over There [Silent Night]", 0),
         (5, "(Over There, Silent Night)", 0),
         (2, "The Blue Danube, Op. 314: Waltz", 1),
         (0, "Over There / Silent Night / Auld Lang Syne", 0),
