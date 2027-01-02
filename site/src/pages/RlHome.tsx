@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import times from '../data/envTimes.json';
-import { REPO, envRuns, models, worldPath, worlds, type WorldItem } from '../data/worlds';
+import { REPO, envRuns, models, ranked, worldPath, worlds, type WorldItem } from '../data/worlds';
 
 const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
 const percent = (score: number) => `${Math.round(score * 100)}%`;
@@ -35,8 +35,7 @@ const median = (values: number[]) => {
 
 const rows = worlds.map((world) => {
   const scores = models.map((model) => envRuns[world.id]?.[model.slug]?.score);
-  const played = scores.filter((score): score is number => score !== undefined);
-  return { world, scores, mean: played.reduce((sum, score) => sum + score, 0) / played.length };
+  return { world, scores };
 });
 // The overall score only averages environments every model has played, so no model is ranked on a different set.
 const shared = rows.filter((row) => row.scores.every((score) => score !== undefined));
@@ -44,7 +43,7 @@ const overall = models.map((_, index) => shared.reduce((sum, row) => sum + row.s
 // Likewise the typical time only counts environments with a saved time for every model.
 const timed = worlds.filter((world) => models.every((model) => timeOf(world.id, model.slug) !== undefined));
 const typical = models.map((model) => median(timed.map((world) => timeOf(world.id, model.slug)!)));
-const hardest = [...rows].sort((a, b) => a.mean - b.mean);
+const hardest = ranked.map((world) => rows.find((row) => row.world === world)!);
 
 function Clip({ world, shape = 'aspect-[16/10]', tag = true }: { world: WorldItem; shape?: string; tag?: boolean }) {
   const [pick] = useState(() => Math.floor(Math.random() * models.length));
@@ -93,6 +92,7 @@ const barColour = (score: number) =>
 function Card({ world, scores }: { world: WorldItem; scores: (number | undefined)[] }) {
   return (
     <Link
+      id={world.id}
       to={worldPath(world)}
       className="group flex flex-col overflow-hidden rounded-[22px] border border-[#ececec] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d6d6d6] hover:shadow-[0_10px_28px_rgba(0,0,0,0.08)]"
     >
@@ -129,6 +129,8 @@ function Card({ world, scores }: { world: WorldItem; scores: (number | undefined
 export default function RlHome() {
   useEffect(() => {
     document.title = 'Whimsical Bench';
+    // Coming back from an environment page lands on its card.
+    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: 'center' });
   }, []);
 
   return (
@@ -139,9 +141,6 @@ export default function RlHome() {
           <a href={REPO} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#363636] px-5 py-2 text-[16px] text-white hover:bg-[#222]">
             Code
           </a>
-          <Link to={worldPath(worlds[0])} className="rounded-full bg-[#363636] px-5 py-2 text-[16px] text-white hover:bg-[#222]">
-            Runs
-          </Link>
         </div>
       </header>
 

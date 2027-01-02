@@ -284,3 +284,10 @@ export const worldPath = (world: WorldItem) => `/env/${world.slug ?? world.id}`;
 
 export const fallbackSource = (world: WorldItem) =>
   world.video ? `/rl/runs/${world.id}.mp4` : `/rl/${world.id}.gif`;
+
+const meanScore = (world: WorldItem) => {
+  const scores = models.flatMap((model) => envRuns[world.id]?.[model.slug]?.score ?? []);
+  return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+};
+// Hardest first: the order of the landing page's cards and of Previous and Next.
+export const ranked = [...worlds].sort((a, b) => meanScore(a) - meanScore(b));
