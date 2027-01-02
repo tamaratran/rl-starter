@@ -795,11 +795,11 @@ const RlEnv = () => {
         <p className="mx-auto mt-3 whitespace-pre-line max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
-            ← {prevWorld.name}
+            ← Prev
           </Link>
           <span className="text-[15px] tabular-nums text-[#777]">{index + 1} of {ranked.length}</span>
           <Link to={worldPath(nextWorld)} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
-            {nextWorld.name} →
+            Next →
           </Link>
         </div>
       </div>
