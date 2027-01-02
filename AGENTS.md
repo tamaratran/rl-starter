@@ -2,13 +2,14 @@
 
 ## Canonical Model Lineup
 
-Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalbench.com) use **only 3 models**:
+Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalbench.com) use **only 4 models**:
 
 | Display Name | Model Target (`worlds.bench`) | Provider | Notes |
 |---|---|---|---|
 | GPT-6.3 Astra | `openai:gpt-6.3-astra` | OpenAI | Rows with saved inputs were run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
 | Claude Fable 5.2 | `anthropic:claude-fable-5-2` | Anthropic | Rows with saved inputs were run on the Claude subscription through Claude Code (`worlds/bench/claude_code.py`), tools off |
 | GPT-6.1 Terra | `codex:gpt-6.1-terra` | OpenAI | Run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
+| Gemini Neon Low | `command:python -m worlds.bench.antigravity_strict gemini-neon-low` | Google | Run on the Google AI subscription through the Antigravity CLI (`worlds/bench/antigravity_strict.py`), tools off. Antigravity cannot be sent pictures, so the model opens each picture file itself; an attempt that calls anything else is thrown out. Rows are in `evals/neon/`, `evals/grocery3d/`, `evals/bagsreal/` and `evals/alarm-room/` |
 
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
 - Gemini Helium Medium left the lineup when its Google AI subscription quota ran out; its saved runs stay in `evals/bench/antigravity-gemini-helium-medium.jsonl` and `evals/antigravity/` but are not shown on the site.
@@ -41,7 +42,7 @@ The digital row includes older 2D simulations and generated puzzles. For example
 
 The site reports VM agent results for nine interactive 3D worlds. Grocery uses tools-off runs from `evals/grocery3d/` for both shop sizes, played as the rush (`worlds.grocery3d.RUSH`: walking takes time and shoppers join queues; the earlier fixed-queue runs are in `evals/grocery3d/fixed/`), and Last Alarm uses tools-off runs from `evals/alarm-room/` for its five alarms (`site/scripts/alarm.py`; `evals/alarm-room/blind/` is the no-pictures run). The `agent` field identifies the source of the displayed scores independently of the task category.
 
-Codex (ChatGPT subscription) or Claude Code (Claude subscription, `--agent claude`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. For rows with `"renderer":"walkthrough"`, install Chrome and run `npm ci` in `site/` before running the VM task or rebuilding clips with `site/scripts/agent_replays.py`. Use `--blind` on the VM run to withhold images and video.
+Codex (ChatGPT subscription), Claude Code (Claude subscription, `--agent claude`) or Antigravity (Google AI subscription, `--agent antigravity`) gets a shell in a fresh E2B VM with no internet, plus the world's own tools; its answer is a file downloaded from the VM and graded outside it (`python -m worlds.agent run <task module> <model> --round N`). Attempts are saved in `evals/<task name>/`. One-shot environments (Maze, Longword and the like) stay tools off. For VM results the site uses the scores and selected replay actions in `evals/agent-site.jsonl`. For rows with `"renderer":"walkthrough"`, install Chrome and run `npm ci` in `site/` before running the VM task or rebuilding clips with `site/scripts/agent_replays.py`. Use `--blind` on the VM run to withhold images and video.
 
 | Task module | One attempt | `--round` | Answer file |
 |---|---|---|---|
@@ -69,13 +70,14 @@ Before a picture environment's score goes on the site, run it once with the pict
 
 The site is a standalone Vite app in `site/`: `cd site && npm install && npm run dev`. Vercel builds it with `site` as the root directory.
 
-Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 models**:
+Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 4 models**:
 
 | Display Name | Short Label | Slug | Provider | `rl-starter` Harness / Model ID |
 |---|---|---|---|---|
 | GPT-6.3 Astra | GPT-6.3 | `gpt-6.3-astra` | `openai` | `openai:gpt-6.3-astra` |
 | Claude Fable 5.2 | Fable 5.2 | `claude-fable-5-2` | `anthropic` | `anthropic:claude-fable-5-2` |
 | GPT-6.1 Terra | Terra | `gpt-6.1-terra` | `openai` | `codex:gpt-6.1-terra` |
+| Gemini Neon Low | Neon | `gemini-neon-low` | `google` | `antigravity_strict gemini-neon-low`; VM tasks with `--agent antigravity` |
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
 - GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` (earlier screen-only runs) and `evals/alarm-room/`.
