@@ -21,7 +21,6 @@ OUT = ROOT / "site/public/rl/inputs/bags"
 MODELS = {
     "gpt-6.3-astra": "command-codex-gpt-6.3-astra.jsonl",
     "claude-fable-5-2": "command-claude_code-claude-fable-5-2.jsonl",
-    "gpt-6.1-terra": "command-codex-gpt-6.1-terra.jsonl",
     "gemini-neon-low": "command-antigravity_strict-gemini-neon-low.jsonl",
 }
 NAMES = {

@@ -30,7 +30,6 @@ RUNS_FILE = ROOT / "site/src/data/envRuns.json"
 RUNS = {
     "gpt-6.3-astra": "evals/codex/command-codex-gpt-6.3-astra.jsonl",
     "claude-fable-5-2": "evals/claude-code/command-claude_code-claude-fable-5-2.jsonl",
-    "gpt-6.1-terra": "evals/codex/command-codex-gpt-6.1-terra.jsonl",
     "gemini-neon-low": "evals/neon/command-antigravity_strict-gemini-neon-low.jsonl",
 }
 

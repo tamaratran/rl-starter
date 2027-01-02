@@ -2,13 +2,12 @@
 
 ## Canonical Model Lineup
 
-Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalbench.com) use **only 4 models**:
+Evaluations, charts, and the Whimsical Bench site (`site/`, served at whimsicalbench.com) use **only 3 models**:
 
 | Display Name | Model Target (`worlds.bench`) | Provider | Notes |
 |---|---|---|---|
 | GPT-6.3 Astra | `openai:gpt-6.3-astra` | OpenAI | Rows with saved inputs were run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
 | Claude Fable 5.2 | `anthropic:claude-fable-5-2` | Anthropic | Rows with saved inputs were run on the Claude subscription through Claude Code (`worlds/bench/claude_code.py`), tools off |
-| GPT-6.1 Terra | `codex:gpt-6.1-terra` | OpenAI | Run on the ChatGPT subscription through Codex (`worlds/bench/codex.py`), tools off |
 | Gemini Neon Low | `command:python -m worlds.bench.antigravity_strict gemini-neon-low` | Google | Run on the Google AI subscription through the Antigravity CLI (`worlds/bench/antigravity_strict.py`), tools off. Antigravity cannot be sent pictures, so the model opens each picture file itself; an attempt that calls anything else is thrown out. Rows are in `evals/neon/`, `evals/grocery3d/`, `evals/bagsreal/` and `evals/alarm-room/` |
 
 - Do not run or re-add retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to benchmark results, tables, or site exports.
@@ -70,17 +69,16 @@ Before a picture environment's score goes on the site, run it once with the pict
 
 The site is a standalone Vite app in `site/`: `cd site && npm install && npm run dev`. Vercel builds it with `site` as the root directory.
 
-Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 4 models**:
+Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 models**:
 
 | Display Name | Short Label | Slug | Provider | `rl-starter` Harness / Model ID |
 |---|---|---|---|---|
 | GPT-6.3 Astra | GPT-6.3 | `gpt-6.3-astra` | `openai` | `openai:gpt-6.3-astra` |
 | Claude Fable 5.2 | Fable 5.2 | `claude-fable-5-2` | `anthropic` | `anthropic:claude-fable-5-2` |
-| GPT-6.1 Terra | Terra | `gpt-6.1-terra` | `openai` | `codex:gpt-6.1-terra` |
 | Gemini Neon Low | Neon | `gemini-neon-low` | `google` | `antigravity_strict gemini-neon-low`; VM tasks with `--agent antigravity` |
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
-- GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` (earlier screen-only runs) and `evals/alarm-room/`.
+- GPT-6.1 Terra left the site: its pages, clips and page data were removed. Its saved runs stay in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/`, `evals/alarm-room/`, the `codex` VM attempts and `evals/agent-site.jsonl`. Do not re-add it to `site/src/data/` or `site/public/rl/`.
 - Cameraman grades one camera setting per frame. Each model has one take across all 155 frames. The six dancers stand in a circle around the camera's tripod (`worlds/cameraman/circle.py`); pan and tilt are degrees, and the page's walkthrough opens at the tripod's lens.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
@@ -88,9 +86,9 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 4 model
 
 Follow the category rules above. A predictive result clip can show the source and the model’s prediction. Keep every submitted answer visible, including empty and failed attempts.
 
-- **All four models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes). Spacewalk clips are filmed from outside the station with the route drawn and the helmet view inset (`worlds/spacewalk3d/film.py`); the model only gets the helmet view.
-- **All four models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`. `timedreply` has clips on disk, but its page shows each model's closest reply to 25 s as a number instead.
-- **Missing GPT-6.1 Terra (GPT-6.3 Astra + Claude Fable 5.2 ready):** `cups`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
+- **All three models, VM tasks:** `cameraman`, `concert3d`, `cottagebowl3d`, `dockyard3d`, `earthquake`, `hotelroom`, `labyrinth`, `mirror`, `spacewalk3d`. Show the first round for each model, except Cottage Bowl (seed 5 to match the ticket) and Mirror (all three cubes). Spacewalk clips are filmed from outside the station with the route drawn and the helmet view inset (`worlds/spacewalk3d/film.py`); the model only gets the helmet view.
+- **All three models, tools off:** `alarm` (first of five alarms), `grocery3d` (first eight-lane shop), `sudoku1000`. `timedreply` has clips on disk, but its page shows each model's closest reply to 25 s as a number instead.
+- **Answers as text:** `cups`, `geoguesser`, `lipread`, `longword`, `retro`, `vinyl`. Their pages show each model's saved answer as text, so no clip is shown for any model there.
 - **Single-replay environments (5 — no per-model simulation clips):** `backwards`, `bags`, `keysound`, `maze`, `poker`
 - **Answers as text, no clips:** `record`
 - **Text pages, no clips:** `onehand` and `codetalk`, titled Telephone on the site (`site/scripts/wordgames.py` exports both to `site/src/data/wordgames.json`). One Hand shows the Sudoku task (`letters sudoku`) with all six programs per model, forbidden characters marked. Codetalk shows all six rounds per model: the note, the coded messages and what the partner and guesser wrote. Claude Fable 5.2 has no Codetalk rounds because the provider's safety filter rejected the prompt; its page says so and shows no score. Gemini Neon Low has four rounds: Google's safety filter rejected the other two.

@@ -13,12 +13,6 @@
       "provider": "anthropic"
     },
     {
-      "slug": "gpt-6.1-terra",
-      "name": "GPT-6.1 Terra",
-      "short": "Terra",
-      "provider": "openai"
-    },
-    {
       "slug": "gemini-neon-low",
       "name": "Gemini Neon Low",
       "short": "Neon",
@@ -31,13 +25,6 @@
         "score": 0.48,
         "attempts": 5,
         "video": "/rl/models/alarm/gpt-6.3-astra.mp4",
-        "won": false,
-        "wins": 0
-      },
-      "gpt-6.1-terra": {
-        "score": 0.4,
-        "attempts": 5,
-        "video": "/rl/models/alarm/gpt-6.1-terra.mp4",
         "won": false,
         "wins": 0
       },
@@ -67,11 +54,6 @@
         "wins": 22,
         "attempts": 24
       },
-      "gpt-6.1-terra": {
-        "score": 0.5,
-        "wins": 12,
-        "attempts": 24
-      },
       "gemini-neon-low": {
         "score": 0.8333,
         "wins": 20,
@@ -85,11 +67,6 @@
         "attempts": 12
       },
       "claude-fable-5-2": {
-        "score": 1.0,
-        "wins": 12,
-        "attempts": 12
-      },
-      "gpt-6.1-terra": {
         "score": 1.0,
         "wins": 12,
         "attempts": 12
@@ -110,11 +87,6 @@
         "score": 0.7981,
         "attempts": 1,
         "video": "/rl/models/cameraman/claude-fable-5-2.mp4"
-      },
-      "gpt-6.1-terra": {
-        "score": 0.6026,
-        "attempts": 1,
-        "video": "/rl/models/cameraman/gpt-6.1-terra.mp4"
       },
       "gemini-neon-low": {
         "score": 0.0,
@@ -137,13 +109,6 @@
         "won": false,
         "wins": 0
       },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "attempts": 6,
-        "video": "/rl/models/concert3d/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 0
-      },
       "gemini-neon-low": {
         "score": 0.0,
         "attempts": 6,
@@ -161,11 +126,6 @@
       "claude-fable-5-2": {
         "score": 0.2222,
         "wins": 2,
-        "attempts": 9
-      },
-      "gpt-6.1-terra": {
-        "score": 0.4444,
-        "wins": 4,
         "attempts": 9
       },
       "gemini-neon-low": {
@@ -188,13 +148,6 @@
         "video": "/rl/models/dockyard3d/claude-fable-5-2.mp4",
         "won": false,
         "wins": 1
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "attempts": 9,
-        "video": "/rl/models/dockyard3d/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 0
       },
       "gemini-neon-low": {
         "score": 0.0,
@@ -221,11 +174,6 @@
         "won": true,
         "variant": ""
       },
-      "gpt-6.1-terra": {
-        "score": 0.5556,
-        "wins": 10,
-        "attempts": 18
-      },
       "gemini-neon-low": {
         "score": 0.6667,
         "wins": 12,
@@ -247,14 +195,6 @@
         "attempts": 12,
         "video": "/rl/models/grocery3d/claude-fable-5-2.mp4",
         "won": true,
-        "variant": "8 and 16 lanes"
-      },
-      "gpt-6.1-terra": {
-        "score": 0.25,
-        "wins": 3,
-        "attempts": 12,
-        "video": "/rl/models/grocery3d/gpt-6.1-terra.mp4",
-        "won": false,
         "variant": "8 and 16 lanes"
       },
       "gemini-neon-low": {
@@ -281,13 +221,6 @@
         "won": true,
         "wins": 5
       },
-      "gpt-6.1-terra": {
-        "score": 0.6667,
-        "attempts": 6,
-        "video": "/rl/models/hotelroom/gpt-6.1-terra.mp4",
-        "won": true,
-        "wins": 4
-      },
       "gemini-neon-low": {
         "score": 0.5,
         "attempts": 6,
@@ -311,13 +244,6 @@
         "won": false,
         "wins": 5
       },
-      "gpt-6.1-terra": {
-        "score": 0.5,
-        "attempts": 9,
-        "video": "/rl/models/earthquake/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 3
-      },
       "gemini-neon-low": {
         "score": 0.2778,
         "attempts": 9,
@@ -334,11 +260,6 @@
       },
       "claude-fable-5-2": {
         "score": 0.1845,
-        "wins": 0,
-        "attempts": 1
-      },
-      "gpt-6.1-terra": {
-        "score": 0.2071,
         "wins": 0,
         "attempts": 1
       },
@@ -363,13 +284,6 @@
         "won": true,
         "wins": 6
       },
-      "gpt-6.1-terra": {
-        "score": 0.1667,
-        "attempts": 6,
-        "video": "/rl/models/labyrinth/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 1
-      },
       "gemini-neon-low": {
         "score": 0.8333,
         "attempts": 6,
@@ -385,11 +299,6 @@
         "attempts": 8
       },
       "claude-fable-5-2": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 8
-      },
-      "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
         "attempts": 8
@@ -417,11 +326,6 @@
         "won": true,
         "variant": ""
       },
-      "gpt-6.1-terra": {
-        "score": 0.1667,
-        "wins": 4,
-        "attempts": 24
-      },
       "gemini-neon-low": {
         "score": 0.5,
         "wins": 12,
@@ -435,11 +339,6 @@
         "attempts": 6
       },
       "claude-fable-5-2": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 6
-      },
-      "gpt-6.1-terra": {
         "score": 0.0,
         "wins": 0,
         "attempts": 6
@@ -465,13 +364,6 @@
         "won": true,
         "wins": 3
       },
-      "gpt-6.1-terra": {
-        "score": 0.3333,
-        "attempts": 3,
-        "video": "/rl/models/mirror/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 1
-      },
       "gemini-neon-low": {
         "score": 0.3333,
         "attempts": 3,
@@ -491,11 +383,6 @@
         "wins": 22,
         "attempts": 35
       },
-      "gpt-6.1-terra": {
-        "score": 0.7143,
-        "wins": 25,
-        "attempts": 35
-      },
       "gemini-neon-low": {
         "score": 0.6,
         "wins": 21,
@@ -511,11 +398,6 @@
       "claude-fable-5-2": {
         "score": 0.3333,
         "wins": 2,
-        "attempts": 6
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
         "attempts": 6
       },
       "gemini-neon-low": {
@@ -538,13 +420,6 @@
         "video": "/rl/models/spacewalk3d/claude-fable-5-2.mp4",
         "won": true,
         "wins": 5
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "attempts": 6,
-        "video": "/rl/models/spacewalk3d/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 0
       },
       "gemini-neon-low": {
         "score": 0.0,
@@ -569,14 +444,6 @@
         "attempts": 18,
         "video": "/rl/models/sudoku1000/claude-fable-5-2.mp4",
         "won": true,
-        "variant": "18 cells, 10 blanks"
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 18,
-        "video": "/rl/models/sudoku1000/gpt-6.1-terra.mp4",
-        "won": false,
         "variant": "18 cells, 10 blanks"
       },
       "gemini-neon-low": {
@@ -619,22 +486,6 @@
         "won": false,
         "variant": ""
       },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 6,
-        "seconds": [
-          4.89,
-          3.85,
-          5.11,
-          3.26,
-          3.3,
-          3.49
-        ],
-        "video": "/rl/models/timedreply/gpt-6.1-terra.mp4",
-        "won": false,
-        "variant": ""
-      },
       "gemini-neon-low": {
         "score": 0.1667,
         "wins": 1,
@@ -669,11 +520,6 @@
         "won": true,
         "variant": "4 notes, white keys"
       },
-      "gpt-6.1-terra": {
-        "score": 0.7222,
-        "wins": 13,
-        "attempts": 18
-      },
       "gemini-neon-low": {
         "score": 0.3333,
         "wins": 6,
@@ -695,13 +541,6 @@
         "won": true,
         "wins": 6
       },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "attempts": 6,
-        "video": "/rl/models/cottagebowl3d/gpt-6.1-terra.mp4",
-        "won": false,
-        "wins": 0
-      },
       "gemini-neon-low": {
         "score": 0.1667,
         "attempts": 6,
@@ -721,11 +560,6 @@
         "wins": 1,
         "attempts": 12
       },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 12
-      },
       "gemini-neon-low": {
         "score": 0.25,
         "wins": 3,
@@ -739,11 +573,6 @@
         "attempts": 18
       },
       "claude-fable-5-2": {
-        "score": 0.4444,
-        "wins": 8,
-        "attempts": 18
-      },
-      "gpt-6.1-terra": {
         "score": 0.4444,
         "wins": 8,
         "attempts": 18
@@ -765,11 +594,6 @@
         "wins": 4,
         "attempts": 6
       },
-      "gpt-6.1-terra": {
-        "score": 0.0,
-        "wins": 0,
-        "attempts": 6
-      },
       "gemini-neon-low": {
         "score": 1.0,
         "wins": 6,
@@ -780,11 +604,6 @@
       "gpt-6.3-astra": {
         "score": 0.3889,
         "wins": 2,
-        "attempts": 6
-      },
-      "gpt-6.1-terra": {
-        "score": 0.0556,
-        "wins": 0,
         "attempts": 6
       },
       "gemini-neon-low": {
@@ -802,11 +621,6 @@
       "claude-fable-5-2": {
         "score": 0.6667,
         "wins": 4,
-        "attempts": 6
-      },
-      "gpt-6.1-terra": {
-        "score": 0.1667,
-        "wins": 1,
         "attempts": 6
       },
       "gemini-neon-low": {
