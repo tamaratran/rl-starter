@@ -62,7 +62,7 @@ RECORDS = [
 # The second halves of titles that are written with a comma.
 TAILS = {"holy night", "heilige nacht", "the", "waltz", "march"}
 # A composer credit or a catalogue number after a title: "by Strauss", "Op. 314", "No. 2".
-CREDIT = re.compile(r"by |(op|opus|no) \d")
+CREDIT = re.compile(r"by .*|(op|opus|no) \d+")
 
 
 def plain(text):
@@ -90,7 +90,9 @@ def guesses(said):
     )
     parts = [plain(part) for part in parts]
     return [
-        part for part in parts if part and part not in TAILS and not CREDIT.match(part)
+        part
+        for part in parts
+        if part and part not in TAILS and not CREDIT.fullmatch(part)
     ]
 
 
@@ -103,13 +105,14 @@ def grade(number, text):
     if len(said) > LONGEST:
         reason = f"more than {LONGEST} characters: one title is wanted"
         return {"score": 0.0, "reason": reason, "said": said[:LONGEST], "song": title}
-    if len(guesses(said)) > 1:
+    titles = guesses(said)
+    if len(titles) > 1:
         return {
             "score": 0.0,
             "reason": "more than one title",
             "said": said,
             "song": title,
         }
-    right = any(f" {name} " in f" {plain(said)} " for name in names)
+    right = any(f" {name} " in f" {guess} " for name in names for guess in titles)
     reason = "named the song" if right else "a different song"
     return {"score": float(right), "reason": reason, "said": said, "song": title}
