@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { REPO, envRuns, fallbackSource, models, variants, worldForRoute, worldPath, worlds } from '../data/worlds';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { REPO, envRuns, fallbackSource, models, ranked, variants, worldForRoute, worldPath, worlds } from '../data/worlds';
 import envInputsData from '../data/envInputs.json';
 import envSpecsData from '../data/envSpecs.json';
 import envAroundData from '../data/envAround.json';
@@ -87,6 +87,23 @@ const CONTROLS: Record<string, Action[]> = {
 const World = ({ id, name }: { id: string; name: string }) => {
   const walk = WALKS[id];
   const [drawn, setDrawn] = useState(true);
+  // The 3D world is heavy: it loads when scrolled to and is let go once well past, which phones need.
+  const [near, setNear] = useState(false);
+  const spot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = spot.current;
+    if (!box) return;
+    const watch = new IntersectionObserver(
+      ([seen]) => {
+        // keep its height when it is let go, so the page does not jump
+        if (!seen.isIntersecting) box.style.minHeight = `${box.offsetHeight}px`;
+        setNear(seen.isIntersecting);
+      },
+      { rootMargin: '25% 0px' },
+    );
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [drawn]);
   if (!walk || (!drawn && id === 'grocery3d')) return <Around data={envAround[id]} name={name} />;
   if (!drawn) {
     return (
@@ -96,10 +113,14 @@ const World = ({ id, name }: { id: string; name: string }) => {
     );
   }
   return (
-    <div className="mb-10">
-      <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
-        <Walk src={walk.src} name={name} note={walk.note} actions={CONTROLS[id]} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
-      </Suspense>
+    <div className="mb-10" ref={spot}>
+      {near ? (
+        <Suspense fallback={<div className="w-full rounded-[14px] bg-[#111]" style={{ aspectRatio: 16 / 9 }} />}>
+          <Walk src={walk.src} name={name} note={walk.note} actions={CONTROLS[id]} motion={id !== 'grocery3d'} onFail={() => setDrawn(false)} />
+        </Suspense>
+      ) : (
+        <div className="aspect-[4/3] w-full rounded-[14px] bg-[#111] sm:aspect-video" />
+      )}
     </div>
   );
 };
@@ -477,8 +498,23 @@ const RlEnv = () => {
   const { search, hash } = useLocation();
   const world = id === undefined ? worlds[0] : worldForRoute(id);
   const [round, setRound] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => setRound(0), [id]);
+
+  // Left and right arrow keys step through the environments, unless a player or board on the page is using them.
+  useEffect(() => {
+    if (!world) return;
+    const at = ranked.indexOf(world);
+    const press = (event: KeyboardEvent) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if ((event.target as Element).closest?.('input, textarea, select, button, video, canvas, [tabindex], [contenteditable], [aria-roledescription]')) return;
+      navigate(worldPath(ranked[(at + step + ranked.length) % ranked.length]));
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [world, navigate]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -494,7 +530,7 @@ const RlEnv = () => {
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-5 font-['Noto_Sans',sans-serif] text-[#363636]">
         <p className="mb-4 text-[20px]">Environment not found.</p>
         <Link to="/" className="rounded-full bg-[#363636] px-5 py-2 text-[15px] text-white hover:bg-[#222]">
-          Back to the first environment
+          Back to Whimsical Bench
         </Link>
       </div>
     );
@@ -504,7 +540,7 @@ const RlEnv = () => {
     return <Navigate to={{ pathname: worldPath(world), search, hash }} replace />;
   }
 
-  const index = worlds.indexOf(world);
+  const index = ranked.indexOf(world);
   const runs = envRuns[world.id] ?? {};
   // Cameraman grades similarity continuously, so compare the displayed takes.
   const bestTake = world.id === 'cameraman'
@@ -515,8 +551,8 @@ const RlEnv = () => {
   const input = rounds ? { ...whole, ...rounds[Math.min(round, rounds.length - 1)] } : whole;
   const spec = envSpecs[world.id];
   const aspect = input?.aspect ?? 16 / 9;
-  const prevWorld = worlds[(index + worlds.length - 1) % worlds.length];
-  const nextWorld = worlds[(index + 1) % worlds.length];
+  const prevWorld = ranked[(index + ranked.length - 1) % ranked.length];
+  const nextWorld = ranked[(index + 1) % ranked.length];
   const codeHref = world.href ?? (world.folder ? `${REPO}/tree/main/${world.folder}` : REPO);
   // Timed Reply has no Answer panel: the target is in the prompt.
   const correct = world.id === 'timedreply' ? undefined : input?.correct;
@@ -748,21 +784,22 @@ const RlEnv = () => {
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans',sans-serif] text-[17px] leading-[1.6] text-[#363636]">
-      <header className="px-5 pb-2 pt-6 text-center">
-        <Link to="/" className={`${display} text-[22px] font-medium text-[#222]`}>
-          Whimsical Bench
+      <header className="mx-auto max-w-[1160px] px-5 pt-5">
+        <Link to={{ pathname: '/', hash: world.id }} className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5e5] px-4 py-1.5 text-[15px] text-[#363636] hover:border-[#bbb] hover:text-[#111]">
+          ← All environments
         </Link>
       </header>
 
-      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-3 text-center">
+      <div className="mx-auto max-w-[1160px] px-5 pb-5 pt-5 text-center">
         <h1 className={`${display} text-[32px] font-medium leading-[1.15] text-[#222] md:text-[46px]`}>{world.name}</h1>
         <p className="mx-auto mt-3 whitespace-pre-line max-w-[640px] text-[17px] leading-[1.5] text-[#555]">{spec?.objective ?? world.text}</p>
-        <div className="mt-4 flex justify-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <Link to={worldPath(prevWorld)} aria-label={`Previous: ${prevWorld.name}`} className={arrow}>
-            ← Previous
+            ← {prevWorld.name}
           </Link>
+          <span className="text-[15px] tabular-nums text-[#777]">{index + 1} of {ranked.length}</span>
           <Link to={worldPath(nextWorld)} aria-label={`Next: ${nextWorld.name}`} className={arrow}>
-            Next →
+            {nextWorld.name} →
           </Link>
         </div>
       </div>
