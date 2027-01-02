@@ -1,0 +1,1 @@
+{"request_hash": "013e6f57fa16d74c6c3814a6f721e7a10fc9c618f1be80214e173c007f8c44a7", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "We're, uh, more, more aware and, uh, far more aware of the, the status of, uh, our listed species."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 19.15}

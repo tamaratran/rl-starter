@@ -1,1 +1,0 @@
-{"request_hash": "f1c2ea662a338f2b97cc0c159de80196783fb53c389d916b66a4af01a3aa02d0", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "The opportunity to see a bear catch their first fish, to watch and share that with people from all over the world is just amazing."}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 16.92}

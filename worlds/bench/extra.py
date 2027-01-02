@@ -1967,7 +1967,7 @@ def jobs(take):
     # No "choice" rounds: its decoys are edits of the spoken sentence, so the sentence the others
     # resemble is the answer, and a model sent no frames picked all 6 (evals/blind).
     for mode in ("transcribe",):
-        for seed in range(6):
+        for seed in range(8):
             yield (
                 "lipread_real",
                 mode,

@@ -1,0 +1,1 @@
+{"request_hash": "32e7013d90d9913daa2218690c267db386cff6b4a91a6b0d37fe6e05f3c93a67", "model": "command:python -m worlds.bench.codex gpt-6.3-astra", "proposal": {"transcript": "We work with different species. We work on endangered, um, fish such as, um"}, "input_tokens": 0, "output_tokens": 0, "cost": null, "seconds": 13.6}

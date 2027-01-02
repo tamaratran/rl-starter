@@ -143,8 +143,8 @@ export const worlds: WorldItem[] = [
     id: 'lipread',
     name: 'Lip Read',
     folder: 'worlds/lipread',
-    text: 'Watch a muted clip of a bear researcher on an Alaskan river and read her lips.',
-    result: 'On six real clips of a bear researcher speaking to camera, writing down the words, GPT-6.3 guessed a sentence each time and got 2% of the words. Fable and GPT-6.1 Terra declined to guess on all six; Terra\'s 1% is words its refusals happen to share with the lines. Sent no pictures, GPT-6.3 got none.',
+    text: 'Watch a muted clip of a wildlife biologist talking about birds of prey and read her lips.',
+    result: 'On eight real clips of a wildlife biologist speaking to camera, writing down the words, GPT-6.3 guessed a sentence each time and got 2% of the words. Fable and GPT-6.1 Terra declined to guess on all eight. Sent no pictures, GPT-6.3 asked for them and scored 1%, from one word a refusal happens to share with a line.',
     video: true,
   },
   {

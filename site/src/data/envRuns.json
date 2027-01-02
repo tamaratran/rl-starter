@@ -294,19 +294,19 @@
     },
     "lipread": {
       "gpt-6.3-astra": {
-        "score": 0.0208,
+        "score": 0.0229,
         "wins": 0,
-        "attempts": 6
+        "attempts": 8
       },
       "claude-fable-5-2": {
         "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 8
       },
       "gpt-6.1-terra": {
-        "score": 0.0079,
+        "score": 0.0,
         "wins": 0,
-        "attempts": 6
+        "attempts": 8
       }
     },
     "longword": {
