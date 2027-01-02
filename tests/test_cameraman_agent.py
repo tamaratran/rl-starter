@@ -31,6 +31,7 @@ def test_the_dancers_stand_in_a_circle_around_the_tripod():
         assert 150 < np.median(np.hypot(hips[:, 0], hips[:, 2])) < 400
         soles = joints[start:end, 11:, 1].min(axis=1)
         assert abs(np.median(soles) + FLOOR) < 25  # ankles just above the carpet
+        assert (soles + FLOOR).min() > 0  # and never under it, where the film would hide them
     assert np.abs(np.diff(cameras[:, 0])).max() < 70  # it turns to the next dancer at a cut
 
 
