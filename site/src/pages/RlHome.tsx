@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import times from '../data/envTimes.json';
 import { REPO, envRuns, models, ranked, worldPath, worlds, type WorldItem } from '../data/worlds';
 
 const display = "font-['Google_Sans','Noto_Sans',sans-serif]";
@@ -24,15 +23,6 @@ const STILLS = new Set(['geoguesser', 'keysound', 'poker', 'vinyl', 'weigh']);
 const PICTURES: Record<string, string> = { maze: '/rl/maze.gif', backwards: '/rl/backwards.gif', poker: '/rl/poker.gif' };
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const timeOf = (id: string, slug: string) => (times as Record<string, Record<string, number>>)[id]?.[slug];
-const duration = (seconds: number) =>
-  seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} min`;
-const median = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
-
 const rows = worlds.map((world) => {
   const scores = models.map((model) => envRuns[world.id]?.[model.slug]?.score);
   return { world, scores };
@@ -40,9 +30,6 @@ const rows = worlds.map((world) => {
 // The overall score only averages environments every model has played, so no model is ranked on a different set.
 const shared = rows.filter((row) => row.scores.every((score) => score !== undefined));
 const overall = models.map((_, index) => shared.reduce((sum, row) => sum + row.scores[index]!, 0) / shared.length);
-// Likewise the typical time only counts environments with a saved time for every model.
-const timed = worlds.filter((world) => models.every((model) => timeOf(world.id, model.slug) !== undefined));
-const typical = models.map((model) => median(timed.map((world) => timeOf(world.id, model.slug)!)));
 const hardest = ranked.map((world) => rows.find((row) => row.world === world)!);
 
 function Clip({ world, shape = 'aspect-[16/10]', tag = true }: { world: WorldItem; shape?: string; tag?: boolean }) {
@@ -159,7 +146,8 @@ export default function RlHome() {
           sound and decide what to do. The model sends back its moves and the environment tells it if it won. Any model can be used. Click
           any environment to watch each model attempt the simulation.
         </p>
-        <div className="mt-10 grid grid-cols-3 gap-2 text-center">
+        <h2 className={`${display} mt-10 text-center text-[22px] font-medium text-[#222] md:text-[26px]`}>Overall scores</h2>
+        <div className="mt-6 grid grid-cols-3 gap-2 text-center">
           {models.map((model, index) => (
             <div key={model.slug}>
               <p className={`${display} text-[36px] leading-none tabular-nums text-[#222] md:text-[46px]`}>{percent(overall[index])}</p>
@@ -167,11 +155,10 @@ export default function RlHome() {
                 <span className="sm:hidden">{model.short}</span>
                 <span className="hidden sm:inline">{model.name}</span>
               </p>
-              <p className="text-[12px] text-[#888] md:text-[13px]">{duration(typical[index])} per attempt</p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-center text-[13px] text-[#888]">Average score across the {shared.length} environments all three models played</p>
+        <p className="mt-3 text-center text-[13px] text-[#888]">Average score over {shared.length} environments</p>
       </section>
 
       <section className="mt-14 bg-[#fafafa] px-5 py-14">
