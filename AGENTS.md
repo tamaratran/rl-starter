@@ -79,7 +79,7 @@ Whimsical Bench (`whimsicalbench.com` / `/rl` / `/env/:id`) shows **only 3 model
 
 - Do not add or re-introduce retired models (`gpt-6-astra`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`) to `site/src/data/envRuns.json`, `site/src/data/worlds.ts`, or `site/public/rl/models/`.
 - GPT-6.1 Terra results live in `evals/codex/`, `evals/bench/` and `evals/cameraman-v2/codex/` as `command-codex-gpt-6.1-terra.jsonl`, plus `evals/alarm/` (earlier screen-only runs) and `evals/alarm-room/`.
-- Cameraman grades one camera setting per frame. Each model has one take across all 155 frames.
+- Cameraman grades one camera setting per frame. Each model has one take across all 155 frames. The six dancers stand in a circle around the camera's tripod (`worlds/cameraman/circle.py`); pan and tilt are degrees, and the page's walkthrough opens at the tripod's lens.
 - Per-model simulation clips live at `site/public/rl/models/<env>/<model-slug>.mp4` and are referenced from `site/src/data/envRuns.json`.
 
 ## Per-Model Replay Clip Coverage

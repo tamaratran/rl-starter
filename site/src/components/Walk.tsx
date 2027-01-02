@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
-import { groove, playback, type Moves } from '../observations/cameraman';
+import { playback } from '../observations/cameraman';
 import { walkMotion } from './walkMotion';
 import { at, attachDetails, build, compose, configure, MATERIALS, photographs, type Scene } from './walkScene';
 
@@ -165,17 +165,9 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
                 attachDetails(built, details);
                 dirty = true;
                 if (data.dance) {
-                  const track = data.dance;
-                  // Fall back to the poses tracked from the video if the dance clips fail to load.
-                  fetch(src.replace('.json', '-moves.json'))
-                    .then(reply => (reply.ok ? reply.json() as Promise<Moves> : null), () => null)
-                    .then(moves => {
-                      if (stopped) return;
-                      dance = moves ? groove(details, track, moves, data.floor) : playback(details, track, data.floor, true);
-                      elapsed = 0;
-                      dance(0);
-                      dirty = true;
-                    });
+                  dance = playback(details, data.dance, data.eye!, true);
+                  elapsed = 0;
+                  dance(0);
                 } else if (animations.length && data.lights !== 'hotel') {
                   // The hotel room's lamp and pictures only swing in an earthquake, and it has none.
                   mixer = new THREE.AnimationMixer(details);
@@ -200,6 +192,7 @@ const Walk = ({ src, name, note, actions, motion = true, onFail }: { src: string
         resetView.current = () => {
           place = null;
           camera.position.set(data.start?.[0] ?? 0, 0, middle + (data.start?.[1] ?? 0));
+          if (data.eye) camera.position.set(data.eye[0], data.eye[1], data.eye[2]); // at the tripod's lens
           if (data.look) look = { yaw: data.look[0], pitch: data.look[1] };
           setTouched(false);
         };

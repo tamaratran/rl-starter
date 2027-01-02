@@ -2,14 +2,14 @@
   "cameraman": {
     "category": "interactive",
     "kind": "world",
-    "objective": "Film a dance in a 3D office so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
+    "objective": "Film six dancers standing in a circle around your camera so that, in each of six cuts, the dancer sits in the same place and at the same size as in the real video.",
     "given": [
-      "The 19.3-second dance video and a camera in the 3D office"
+      "The 19.3-second dance video and a camera on a tripod in the middle of the 3D office"
     ],
     "actions": [
       {
         "name": "camera",
-        "detail": "Preview frame 0–154 with pan −0.75 to 5.75, tilt −0.6 to 0.6 and zoom 0.35 to 1.75."
+        "detail": "Preview frame 0–154 from the tripod with pan −60° to 360° (turning around the circle of dancers), tilt −35° to 35° and zoom 0.5 to 2."
       }
     ],
     "turns": "One camera setting per frame, 155 frames at 8 fps.",

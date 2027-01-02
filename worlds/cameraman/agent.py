@@ -1,15 +1,18 @@
 """Cameraman as an agent task: a shell in a VM that holds the video, and a camera in the office.
 
+The six dancers stand in a circle around the camera's tripod, as they stood around the person
+filming the real video, and the camera turns from one to the next (`circle.py`).
+
     python -m worlds.agent run worlds.cameraman.agent gpt-6.3-astra
 
 The VM holds the real clip, `reference.mp4`. Besides `shell` and `look` (`worlds/agent`), the
-agent has `camera(frame, pan, tilt, zoom)`: it films the 3D office at one moment of the dance,
+agent has `camera(frame, pan, tilt, zoom)` (pan and tilt in degrees): it films the 3D office at one moment of the dance,
 returns the picture and saves it in the VM. The office is drawn outside the VM, so the dancers'
 tracked positions and the real camera's path never enter it.
 
 The answer is `camera.json`: `{"frames": [[pan, tilt, zoom], ...]}`, one row per 1/8 s of the
 clip (`FRAMES` rows). `grade` films the office along it and scores every frame against the real
-video like `Whim/Cameraman-v2`, with no gliding between settings.
+video: how far the lead dancer's joints are from where the video has them.
 """
 
 import json
@@ -21,10 +24,10 @@ from pydantic import Field
 
 from worlds.agent import HOME, LIMITS
 
-from .moving import DIAGONAL, HIGH, LOW, WORST
-from .scene import CUTS, FPS, ROOT, SHOTS, poses
-from .tracked import filmed, real_camera, stand
-from .tracked import view as original_view
+from . import circle
+from .circle import HIGH, LOW
+from .moving import WORST
+from .scene import CUTS, FPS, HEIGHT, ROOT, WIDTH
 
 NAME = "cameraman-agent"
 ANSWER = "camera.json"
@@ -35,8 +38,9 @@ PROMPT = f"""You are the camera operator for a dance video, working in a Linux V
 The real video is in the VM at {HOME}/reference.mp4 (19.3 s, portrait). It has six cuts; each cut \
 films a different lead dancer, and the camera moves and zooms during each cut.
 
-The same dance is staged in a 3D office with six dancers standing in a row. Your job is to film \
-it so that, at every moment, the lead dancer sits in the same place and at the same size in your \
+The same dance is staged in a 3D office. The six dancers stand in a circle around your camera, \
+which is on a tripod in the middle and can only turn, tip and zoom. Your job is to film it so \
+that, at every moment, the lead dancer sits in the same place and at the same size in your \
 picture as in the real video.
 
 Tools:
@@ -48,9 +52,9 @@ It returns the picture and saves it in the VM so your code can read it. Looking 
 is recorded until you write your answer.
 
 Time: frame n is the moment n/{FPS} s into the video, for n = 0 to {FRAMES - 1}.
-Camera: pan {LOW[0]} to {HIGH[0]} slides along the row of dancers (they stand about 1 apart, \
-larger is further right), tilt {LOW[1]} to {HIGH[1]} (larger looks lower), zoom {LOW[2]} to \
-{HIGH[2]} (larger is closer).
+Camera: pan {LOW[0]:g} to {HIGH[0]:g} degrees turns the camera around the circle (larger is \
+further right; pan 0 and pan 360 look the same way), tilt {LOW[1]:g} to {HIGH[1]:g} degrees \
+(larger looks lower), zoom {LOW[2]:g} to {HIGH[2]:g} (larger is closer).
 
 Answer: write {HOME}/camera.json holding {{"frames": [[pan, tilt, zoom], ...]}} with exactly \
 {FRAMES} rows, row n being your camera at frame n. Only that file is graded: the office is \
@@ -59,33 +63,23 @@ scores 0. {LIMITS} Finish by writing the file and \
 replying with one line."""
 
 
-def view(frame, camera, *, replay=False):
+FINE = 3  # the picture is this many times the size the video was tracked at
+
+
+def view(frame, camera):
+    """The office through the lens on the tripod, drawn by the page's renderer."""
     from worlds import walkthrough
 
-    from .scene import FINE, FLOOR, HEIGHT, STAGE, WIDTH
-
-    if not walkthrough.enabled:
-        return original_view(frame, camera)
-    # The website centers the office at the midpoint of the camera rail.
-    middle = (LOW[0] + HIGH[0]) / 2
     pan, tilt, zoom = camera
-    # Keep the lens above the floor. Shift its principal point for lower aims
-    # and compensate for each dancer's distance in the shared pose renderer.
-    eye = min(tilt * HEIGHT, FLOOR - 80)
-    shift = (tilt * HEIGHT - eye) / STAGE
-    # Only the VM's ray-fitted poses need extra room to ground the cast.
-    # In the site films, the feet already rest on the walkthrough floor.
-    if not replay:
-        shift += 0.09
     return walkthrough.render(
         "cameraman",
         width=WIDTH * FINE,
         height=HEIGHT * FINE,
-        focal=zoom * STAGE * FINE,
-        position=[(pan - middle) * WIDTH, -eye, 0],
-        middle=[WIDTH * FINE / 2, (HEIGHT / 2 - shift * zoom * STAGE) * FINE],
-        near=10,  # the slider rail extends six units in front of the lens
-        state={"frame": frame, "tilt": tilt * HEIGHT, "shift": shift, "replay": replay},
+        focal=zoom * circle.FOCAL * FINE,
+        position=circle.EYE.tolist(),
+        rotation=[-np.radians(tilt), -np.radians(pan), 0],
+        near=20,  # past the tripod's head
+        state={"frame": frame},
     )
 
 
@@ -96,14 +90,7 @@ def score(frames):
         raise ValueError(f"camera.json needs {FRAMES} rows of [pan, tilt, zoom]")
     if (path < LOW).any() or (path > HIGH).any():
         raise ValueError("Camera settings outside the available range")
-    errors = []
-    for shot in range(SHOTS):
-        for frame in range(CUTS[shot], CUTS[shot + 1]):
-            seen = filmed(*stand(shot, frame, False), path[frame])
-            gap = np.linalg.norm((seen - poses()[frame]) * DIAGONAL, axis=1)
-            errors.append(float(gap.mean()))
-    closeness = np.clip(1 - np.asarray(errors) / WORST, 0, 1)
-    return float(closeness.mean()), errors
+    return circle.score(path)
 
 
 def grade(text):
@@ -124,7 +111,7 @@ def grade(text):
 
 def real():
     """The real camera on every frame: what a perfect answer holds."""
-    return np.concatenate([real_camera(shot) for shot in range(SHOTS)]).tolist()
+    return circle.real_camera().tolist()
 
 
 def files():
